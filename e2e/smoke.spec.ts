@@ -14,12 +14,63 @@ test("la home carga con su titular", async ({ page }) => {
   );
 });
 
-test("la home no tiene errores de accesibilidad (WCAG 2.2 AA)", async ({
-  page,
+test("el manifiesto PWA y los iconos están disponibles", async ({
+  request,
 }) => {
+  const manifest = await request.get("/manifest.webmanifest");
+  expect(manifest.ok()).toBeTruthy();
+  expect((await manifest.json()).name).toContain("Arca");
+  for (const path of [
+    "/icon.svg",
+    "/favicon.ico",
+    "/apple-icon.png",
+    "/brand/icon-512.png",
+  ]) {
+    expect((await request.get(path)).ok(), path).toBeTruthy();
+  }
+});
+
+test("las plantillas de redes devuelven PNG", async ({ request }) => {
+  const res = await request.get("/brand/social/square?title=Hola");
+  expect(res.ok()).toBeTruthy();
+  expect(res.headers()["content-type"]).toContain("image/png");
+  expect((await request.get("/brand/social/gigante")).status()).toBe(404);
+});
+
+for (const colorScheme of ["dark", "light"] as const) {
+  test.describe(`modo ${colorScheme}`, () => {
+    test.use({ colorScheme });
+
+    for (const path of ["/", "/brand", "/press"]) {
+      test(`${path} sin errores de JavaScript ni de accesibilidad (WCAG 2.2 AA)`, async ({
+        page,
+      }) => {
+        const errors: string[] = [];
+        page.on("pageerror", (err) => errors.push(err.message));
+        await page.goto(path);
+        await page.waitForLoadState("networkidle");
+        await expect(page.locator("html")).toHaveClass(new RegExp(colorScheme));
+        expect(errors, "errores de JavaScript en el navegador").toEqual([]);
+        const results = await new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+          .analyze();
+        expect(results.violations).toEqual([]);
+      });
+    }
+  });
+}
+
+test("la paleta de comandos se abre con Ctrl+K y navega", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "Atajo de teclado solo en escritorio");
   await page.goto("/");
-  const results = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-    .analyze();
-  expect(results.violations).toEqual([]);
+  await page.waitForLoadState("networkidle");
+  await page.keyboard.press("Control+k");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await dialog.getByPlaceholder("Escribe un comando o busca…").fill("marca");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/brand$/);
 });

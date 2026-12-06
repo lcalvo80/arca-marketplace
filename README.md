@@ -36,4 +36,4 @@ Next.js (App Router) + TypeScript estricto · Tailwind CSS · Supabase (Postgres
 
 ## Estado
 
-Fase 0 (repositorio, ramas, CI/CD) en curso. Ver [CHANGELOG.md](CHANGELOG.md).
+Fase 0 (repositorio y CI/CD) completada. Fase 1 (sistema de diseño y marca): manual vivo en `/brand` y resumen en [brand-kit/README.md](brand-kit/README.md). Ver [CHANGELOG.md](CHANGELOG.md).
