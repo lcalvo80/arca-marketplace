@@ -1,0 +1,45 @@
+name: CodeQL
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+  schedule:
+    - cron: "27 4 * * 1"
+
+permissions:
+  contents: read
+  security-events: read
+  actions: read
+
+jobs:
+  analyze:
+    name: codeql
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript
+          queries: security-and-quality
+      # En repositorios privados sin GitHub Code Security no se pueden subir los
+      # resultados a la pestaña Security: se guardan como SARIF y el job falla
+      # si CodeQL encuentra algún problema.
+      - uses: github/codeql-action/analyze@v4
+        with:
+          upload: never
+          output: sarif
+      - name: Fallar si hay hallazgos
+        run: |
+          COUNT=$(jq '[.runs[].results[]] | length' sarif/*.sarif)
+          echo "Hallazgos de CodeQL: $COUNT"
+          jq -r '.runs[].results[] | "- \(.ruleId): \(.locations[0].physicalLocation.artifactLocation.uri):\(.locations[0].physicalLocation.region.startLine)"' sarif/*.sarif
+          test "$COUNT" -eq 0
+      - name: Guardar informe SARIF
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeql-sarif
+          path: sarif/
+          if-no-files-found: ignore

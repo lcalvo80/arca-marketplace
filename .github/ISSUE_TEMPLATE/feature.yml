@@ -1,0 +1,29 @@
+name: Nueva funcionalidad
+description: Propón una mejora o funcionalidad nueva.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Problema
+      description: ¿Qué necesidad o problema resuelve?
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Propuesta
+      description: ¿Cómo debería funcionar?
+    validations:
+      required: true
+  - type: dropdown
+    id: rol
+    attributes:
+      label: ¿Para quién?
+      multiple: true
+      options: [Comprador, Creador, Admin]
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Criterios de aceptación
+      placeholder: "- Dado… cuando… entonces…"
