@@ -8,7 +8,7 @@
 | `dev`                                  | Integración y pre-producción. **Rama por defecto.** | Dominio fijo de `dev`                 |
 | `feat/*`, `fix/*`, `chore/*`, `docs/*` | Una tarea                                           | URL de preview de cada PR             |
 
-Nadie hace push directo a `main` ni a `dev`: todo entra por pull request (PR).
+Nadie hace push directo a `main` ni a `dev`: todo entra por pull request (PR). Como GitHub Free no protege ramas privadas, el check `branch-guard` avisa en rojo si alguien lo hace.
 
 ## Flujo de cada tarea
 
@@ -31,8 +31,8 @@ Solo cuando el responsable del producto lo pide expresamente («publica en produ
 
 1. Sube la versión en `package.json` (SemVer) y añade la entrada en `CHANGELOG.md` (en un PR a `dev`).
 2. Abre el PR `dev → main` con las notas de versión.
-3. El responsable lo revisa y lo fusiona.
-4. El flujo `release.yml` crea la etiqueta `vX.Y.Z` y la GitHub Release; `db-migrate.yml` aplica las migraciones a producción tras la aprobación manual del entorno `production`.
+3. El responsable lo revisa y lo fusiona (esa es la aprobación).
+4. El flujo `release.yml` crea la etiqueta `vX.Y.Z` y la GitHub Release; `db-migrate.yml` aplica las migraciones a producción.
 
 ## Reglas
 
