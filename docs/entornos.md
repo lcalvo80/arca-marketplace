@@ -10,11 +10,19 @@
 
 ## GitHub
 
-### Protección de ramas (rulesets)
+### Protección de ramas
 
-- **`main`**: sin push directo, sin force-push ni borrado; solo por PR; checks `quality` y `security` en verde; 1 aprobación; historial lineal (squash).
-  - Como el PR `dev → main` lo abre la misma cuenta que lo aprueba y GitHub no deja aprobar un PR propio, el ruleset permite al **administrador del repositorio** fusionar ese PR saltándose la aprobación (_bypass_ solo mediante PR). La regla práctica: solo se fusiona en `main` con la orden expresa del responsable.
-- **`dev`**: sin push directo ni force-push ni borrado; solo por PR; checks `quality` y `security` en verde.
+GitHub Free no permite proteger ramas en repositorios privados y se ha decidido no pagar GitHub Pro ([ADR 0003](decisiones/0003-costes-minimos.md)). En su lugar:
+
+- **Regla de trabajo:** nadie hace push directo a `main` ni a `dev`; todo entra por PR (ver `CONTRIBUTING.md`).
+- **Detección:** `branch-guard.yml` pone el CI en rojo si llega a `main` o `dev` un commit que no viene de un PR fusionado.
+- **Producción:** el PR `dev → main` solo lo fusiona el responsable.
+
+Ajustes manuales del repositorio (Settings), gratuitos:
+
+- _General_ → rama por defecto **`dev`**; permitir solo _squash merge_; borrar ramas automáticamente tras fusionar.
+- _Code security_ → Dependabot alerts y security updates.
+- _Environments_ → crear `development` y `production` (en repositorios privados gratuitos no hay _required reviewers_; la aprobación consiste en que el responsable fusione `dev → main`).
 
 ### Secretos y variables de GitHub Actions
 
@@ -37,7 +45,9 @@ El entorno `production` exige **aprobación manual** (_required reviewers_) ante
 6. **Deployment Checks**: en Settings → Deployment Checks se marcan como obligatorios los checks `e2e` para que un despliegue de producción no se promocione si falla el smoke test.
 7. Rollback: ver [runbooks/rollback.md](runbooks/rollback.md).
 
-## Stripe
+## Stripe (pendiente, Fase 5)
+
+Se configurará más adelante. Plan previsto:
 
 Dos endpoints de webhook, cada uno con su secreto (`STRIPE_WEBHOOK_SECRET`):
 
