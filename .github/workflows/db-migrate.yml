@@ -2,7 +2,7 @@ name: DB migrate
 
 # Aplica las migraciones SQL versionadas de supabase/migrations/.
 # dev  -> proyecto Supabase arca-dev (entorno "development").
-# main -> proyecto Supabase arca-prod (entorno "production", con aprobación manual).
+# main -> proyecto Supabase arca-prod (entorno "production"). Solo el responsable fusiona en main.
 on:
   push:
     branches: [dev, main]

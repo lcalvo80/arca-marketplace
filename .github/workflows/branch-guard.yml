@@ -1,0 +1,30 @@
+name: Branch guard
+
+# Sustituto gratuito de la protección de ramas (GitHub Free no la ofrece en
+# repositorios privados): cada commit que llega a main o dev debe venir de un
+# pull request fusionado. Si no, este check se pone en rojo para avisar.
+on:
+  push:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  guard:
+    name: branch-guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comprobar que el commit viene de un PR fusionado
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PRS=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+            --jq '[.[] | select(.merged_at != null)] | length')
+          if [ "$PRS" -gt 0 ]; then
+            echo "Correcto: $GITHUB_SHA viene de un PR fusionado."
+            exit 0
+          fi
+          echo "::error::Push directo a $GITHUB_REF_NAME sin PR ($GITHUB_SHA). Revierte o abre un PR; ver CONTRIBUTING.md."
+          exit 1
