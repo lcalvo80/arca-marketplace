@@ -1,0 +1,39 @@
+# Arca
+
+**Artefactos de IA, listos para usar.** Marketplace donde los creadores publican artefactos hechos con IA (apps, dashboards, herramientas y plantillas) y los compradores los descubren, prueban, compran y descargan.
+
+> Arca no está afiliada ni respaldada por Anthropic. Claude es una marca de Anthropic.
+
+- Especificación completa y plan por fases: [docs/SPEC.md](docs/SPEC.md)
+- Entornos, ramas y despliegues: [docs/entornos.md](docs/entornos.md)
+- Decisiones de arquitectura (ADR): [docs/decisiones/](docs/decisiones/)
+- Runbooks de operación: [docs/runbooks/](docs/runbooks/)
+- Cómo contribuir: [CONTRIBUTING.md](CONTRIBUTING.md)
+
+## Arrancar en local en 5 pasos
+
+1. **Requisitos:** Node 22 (`nvm use`) y pnpm 10 (`corepack enable`).
+2. **Instalar:** `pnpm install`
+3. **Variables:** `cp .env.example .env.local` y rellena los valores (pídelos al responsable; nunca se suben al repositorio).
+4. **Arrancar:** `pnpm dev` y abre <http://localhost:3000>.
+5. **Comprobar:** `pnpm lint && pnpm typecheck && pnpm test && pnpm build`.
+
+## Scripts
+
+| Comando                             | Qué hace                                                                       |
+| ----------------------------------- | ------------------------------------------------------------------------------ |
+| `pnpm dev`                          | Servidor de desarrollo                                                         |
+| `pnpm build` / `pnpm start`         | Compilación y servidor de producción                                           |
+| `pnpm lint`                         | ESLint                                                                         |
+| `pnpm format` / `pnpm format:check` | Prettier (escribe / comprueba)                                                 |
+| `pnpm typecheck`                    | Genera los tipos de rutas de Next.js y ejecuta TypeScript                      |
+| `pnpm test`                         | Vitest con cobertura (mínimo 70 % en `src/lib/`)                               |
+| `pnpm test:e2e`                     | Playwright + axe. Sin `BASE_URL` levanta `pnpm start` (haz antes `pnpm build`) |
+
+## Stack
+
+Next.js (App Router) + TypeScript estricto · Tailwind CSS · Supabase (Postgres, Auth, Storage, RLS) · Stripe Connect · Resend · Upstash · PostHog · Sentry · Vercel + GitHub Actions. Motivos en [ADR 0001](docs/decisiones/0001-stack-tecnico.md).
+
+## Estado
+
+Fase 0 (repositorio, ramas, CI/CD) en curso. Ver [CHANGELOG.md](CHANGELOG.md).
