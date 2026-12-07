@@ -25,40 +25,21 @@ import {
 import { getCategories, searchCatalog } from "@/lib/catalog/queries";
 import { categoryLabel } from "@/lib/i18n/category";
 import { localizedAlternates } from "@/lib/i18n/metadata";
-import { siteConfig } from "@/config/site";
 import { FilterForm } from "./filter-form";
 import { MobileFilters } from "./mobile-filters";
 
 export async function generateMetadata({
   params,
-  searchParams,
 }: PageProps<"/[locale]/explore">): Promise<Metadata> {
   const { locale } = await params;
-  const lang = toLocale(locale);
-  const t = await getTranslations({ locale: lang, namespace: "explore" });
-  const base: Metadata = {
+  const t = await getTranslations({
+    locale: toLocale(locale),
+    namespace: "explore",
+  });
+  return {
     title: t("metaTitle"),
     description: t("metaDescription"),
     alternates: localizedAlternates(locale, "/explore"),
-  };
-  // Al compartir Explorar filtrado por una categoría, sale su propia imagen.
-  const { category } = parseFilters(await searchParams);
-  if (!category) return base;
-  const categories = await getCategories();
-  if (!categories.some((c) => c.slug === category)) return base;
-  const name = categoryLabel(categories, lang, category, category) ?? category;
-  const image = `/api/og/categoria/${category}?lang=${lang}`;
-  return {
-    ...base,
-    title: `${name} · ${t("metaTitle")}`,
-    openGraph: {
-      type: "website",
-      siteName: siteConfig.name,
-      title: name,
-      url: `/explore?category=${category}`,
-      images: [{ url: image, width: 1200, height: 630, alt: name }],
-    },
-    twitter: { card: "summary_large_image", images: [image] },
   };
 }
 

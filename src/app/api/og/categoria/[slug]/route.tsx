@@ -7,9 +7,10 @@ import { brandImage } from "@/lib/og/brand-image";
 import { clampText } from "@/lib/og/text";
 
 /**
- * Imagen para compartir una categoría (1200×630). Las categorías no tienen
- * página propia: es Explorar filtrado, que la enlaza en sus metadatos.
- * `?lang=en` la da en inglés.
+ * Imagen para compartir una categoría (1200×630). `?lang=en` la da en inglés.
+ * Las categorías aún no tienen página propia: Explorar no la enlaza en sus
+ * metadatos porque leer el filtro de la URL haría que toda su cabecera
+ * (título y descripción) llegara tarde, en streaming.
  */
 export async function GET(
   request: Request,
