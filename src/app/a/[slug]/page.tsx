@@ -16,8 +16,14 @@ import { RatingStars } from "@/components/marketplace/rating-stars";
 import { ShareButton } from "@/components/marketplace/share-button";
 import { Badge } from "@/components/ui/badge";
 import { exploreHref, LICENSE_LABELS } from "@/lib/catalog/filters";
-import { getArtifact, getRelated, getReviews } from "@/lib/catalog/queries";
+import {
+  getArtifact,
+  getRelated,
+  getReviews,
+  type ArtifactDetail,
+} from "@/lib/catalog/queries";
 import { BuyBox, MobileBuyBar } from "./buy-box";
+import { CreatorReply, FollowButtons, MyReview } from "./community";
 import { PurchaseNotice } from "./purchase-notice";
 
 const dateFormat = new Intl.DateTimeFormat("es-ES", { dateStyle: "long" });
@@ -43,22 +49,18 @@ export async function generateMetadata({
   };
 }
 
-async function Reviews({
-  artifactId,
-  rating,
-  count,
-}: {
-  artifactId: string;
-  rating: number;
-  count: number;
-}) {
-  const reviews = await getReviews(artifactId);
+async function Reviews({ artifact }: { artifact: ArtifactDetail }) {
+  const { rating, ratingCount: count } = artifact;
+  const reviews = await getReviews(artifact.id);
   return (
     <section aria-labelledby="valoraciones-title" className="space-y-4">
       <h2 id="valoraciones-title" className="text-2xl font-semibold">
         Valoraciones
       </h2>
       {count > 0 ? <RatingStars rating={rating} count={count} /> : null}
+      <Suspense fallback={null}>
+        <MyReview artifact={artifact} />
+      </Suspense>
       {reviews.length === 0 ? (
         <p className="text-muted-foreground">
           Aún no tiene valoraciones. Solo pueden valorar quienes lo consiguen.
@@ -71,10 +73,35 @@ async function Reviews({
                 <span className="font-medium">{r.authorName}</span>
                 <RatingStars rating={r.rating} />
               </div>
-              {r.body ? <p className="text-foreground/90">{r.body}</p> : null}
+              {r.body ? (
+                <p className="text-foreground/90 whitespace-pre-line">
+                  {r.body}
+                </p>
+              ) : null}
               <p className="text-muted-foreground text-xs">
                 {dateFormat.format(new Date(r.createdAt))}
+                {r.edited ? " · editada" : null}
               </p>
+              {r.reply ? (
+                <div className="bg-muted/60 ml-4 space-y-1 rounded-xl border-l-2 p-3">
+                  <p className="text-sm font-medium">
+                    Respuesta de {artifact.creatorName}
+                  </p>
+                  <p className="text-foreground/90 text-sm whitespace-pre-line">
+                    {r.reply.body}
+                  </p>
+                  <p className="text-muted-foreground text-xs">
+                    {dateFormat.format(new Date(r.reply.createdAt))}
+                  </p>
+                </div>
+              ) : null}
+              <Suspense fallback={null}>
+                <CreatorReply
+                  artifact={artifact}
+                  reviewId={r.id}
+                  reply={r.reply?.body ?? ""}
+                />
+              </Suspense>
             </li>
           ))}
         </ul>
@@ -181,7 +208,12 @@ async function ArtifactContent({
                 </span>
               ) : null}
             </div>
-            <ShareButton title={a.title} campaign={`artifact-${a.slug}`} />
+            <div className="flex flex-wrap gap-2">
+              <ShareButton title={a.title} campaign={`artifact-${a.slug}`} />
+              <Suspense fallback={null}>
+                <FollowButtons artifact={a} />
+              </Suspense>
+            </div>
           </header>
 
           {a.demoUrl ? (
@@ -300,11 +332,7 @@ async function ArtifactContent({
           ) : null}
 
           <Suspense fallback={<PageSkeleton />}>
-            <Reviews
-              artifactId={a.id}
-              rating={a.rating}
-              count={a.ratingCount}
-            />
+            <Reviews artifact={a} />
           </Suspense>
         </article>
 

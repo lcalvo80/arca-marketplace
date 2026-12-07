@@ -6,6 +6,12 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Fase 7 (comunidad):
+  - Valoraciones de 1 a 5 estrellas con comentario, solo de quien tiene el artefacto (y nunca del propio creador). Se pueden editar y borrar; se marcan como «editada».
+  - El creador puede responder en público a cada valoración (una respuesta, editable o eliminable).
+  - Favoritos (botón en la ficha y página `/favoritos`, también en el menú de usuario) y «Avísame de versiones nuevas».
+  - Migración `comunidad` con pruebas en `supabase/tests/06_comunidad.sql`.
+
 - Fase 6 (biblioteca y entrega):
   - `/library`: lo que tienes, con descarga, versión actual, tamaño, instrucciones del creador, enlace a la versión publicada por el creador, pedido y licencia. Aviso de **versión nueva** (con sus novedades) si descargaste una anterior. Lo comprado se conserva aunque el creador lo retire de la venta.
   - Descarga segura: la base de datos comprueba que lo tienes y el límite de 20 descargas por hora, registra la descarga y abre durante 5 minutos el permiso para firmar la URL de ese paquete (la URL caduca en 5 minutos). El archivo se llama `<artefacto>-v<versión>`.

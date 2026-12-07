@@ -27,6 +27,7 @@ describe("requiredRoles", () => {
     expect(requiredRoles("/comprar/mi-artefacto")).toContain("buyer");
     expect(requiredRoles("/pedidos")).toContain("buyer");
     expect(requiredRoles("/pedidos/123")).toContain("creator");
+    expect(requiredRoles("/favoritos")).toContain("buyer");
   });
 });
 
