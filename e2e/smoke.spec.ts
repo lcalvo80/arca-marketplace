@@ -101,6 +101,8 @@ test.describe("acceso", () => {
   for (const path of [
     "/library",
     "/dashboard",
+    "/dashboard/ventas",
+    "/dashboard/artefactos/11111111-1111-4111-8111-111111111111",
     "/admin",
     "/onboarding/creador",
   ]) {
@@ -154,8 +156,12 @@ test.describe("catálogo", () => {
     let filters = page.getByRole("complementary", { name: "Filtros" });
     if (await mobileTrigger.isVisible()) {
       await expect(mobileTrigger).toHaveText("Filtros (2)");
-      await mobileTrigger.click();
       filters = page.getByRole("dialog", { name: "Filtros" });
+      // Si se pulsa antes de que la página esté lista, se vuelve a pulsar.
+      await expect(async () => {
+        if (!(await filters.isVisible())) await mobileTrigger.click();
+        await expect(filters).toBeVisible({ timeout: 1000 });
+      }).toPass();
     }
     await expect(filters.getByLabel("Buscar", { exact: true })).toHaveValue(
       "kanban",
@@ -189,6 +195,19 @@ test.describe("catálogo", () => {
     expect(csp).not.toContain("allow-same-origin");
     expect(csp).toContain("connect-src 'none'");
     expect(res.headers()["set-cookie"]).toBeUndefined();
+  });
+
+  test("la vista previa de un borrador ajeno da 404, privada y aislada", async ({
+    request,
+  }) => {
+    const res = await request.get(
+      "/preview/borrador/11111111-1111-4111-8111-111111111111",
+    );
+    expect(res.status()).toBe(404);
+    expect(res.headers()["cache-control"]).toBe("no-store");
+    expect(res.headers()["content-security-policy"]).toContain(
+      "sandbox allow-scripts",
+    );
   });
 
   test("la API de búsqueda ignora consultas cortas", async ({ request }) => {
