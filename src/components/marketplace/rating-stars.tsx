@@ -1,22 +1,24 @@
 import { StarIcon } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { formatRating, starFills } from "@/lib/format";
+import { intlLocale, toLocale } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 
 type RatingStarsProps = {
   rating: number;
   count?: number;
-  locale?: string;
   className?: string;
 };
 
 /** Valoración de 0 a 5 con medias estrellas. Accesible como texto. */
-export function RatingStars({
-  rating,
-  count,
-  locale = "es-ES",
-  className,
-}: RatingStarsProps) {
-  const label = `${formatRating(rating, locale)} de 5${count !== undefined ? `, ${count} valoraciones` : ""}`;
+export function RatingStars({ rating, count, className }: RatingStarsProps) {
+  const t = useTranslations("common");
+  const locale = intlLocale(toLocale(useLocale()));
+  const value = formatRating(rating, locale);
+  const label =
+    count !== undefined
+      ? t("ratingWithCount", { rating: value, count })
+      : t("rating", { rating: value });
   return (
     <span className={cn("inline-flex items-center gap-1.5 text-sm", className)}>
       <span className="flex" role="img" aria-label={label}>
@@ -39,7 +41,7 @@ export function RatingStars({
         ))}
       </span>
       <span className="font-mono tabular-nums" aria-hidden>
-        {formatRating(rating, locale)}
+        {value}
       </span>
       {count !== undefined ? (
         <span className="text-muted-foreground" aria-hidden>

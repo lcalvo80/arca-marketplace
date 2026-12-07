@@ -1,9 +1,12 @@
 "use client";
 
 import { CheckCircle2Icon, UploadCloudIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useId, useRef, useState } from "react";
-import { finalizeUpload, prepareUpload } from "@/app/dashboard/actions";
+import {
+  finalizeUpload,
+  prepareUpload,
+} from "@/app/[locale]/dashboard/actions";
 import type { UploadPurpose } from "@/lib/creator/paths";
 import type { Finding } from "@/lib/upload/findings";
 import { cn } from "@/lib/utils";

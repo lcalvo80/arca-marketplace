@@ -13,6 +13,8 @@ export default defineConfig({
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL,
+    // Navegador en español: la web elige el idioma por Accept-Language.
+    locale: "es-ES",
     trace: "off",
     // Opcional: navegador ya instalado en la máquina (p. ej. contenedores sin descarga).
     launchOptions: process.env.PW_CHROMIUM_PATH

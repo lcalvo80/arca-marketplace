@@ -1,12 +1,13 @@
 import { ArrowRightIcon } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 
 export function SectionHeader({
   id,
   title,
   description,
   href,
-  linkLabel = "Ver todo",
+  linkLabel,
 }: {
   id: string;
   title: string;
@@ -14,6 +15,7 @@ export function SectionHeader({
   href?: string;
   linkLabel?: string;
 }) {
+  const t = useTranslations("common");
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div className="space-y-1">
@@ -29,7 +31,7 @@ export function SectionHeader({
           href={href}
           className="text-link inline-flex min-h-11 items-center gap-1 text-sm font-medium underline-offset-4 hover:underline"
         >
-          {linkLabel}
+          {linkLabel ?? t("seeAll")}
           <span className="sr-only">: {title}</span>
           <ArrowRightIcon className="size-4" aria-hidden />
         </Link>

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import Markdown from "react-markdown";
 
 /** Markdown de los textos legales (escritos por Arca): admite enlaces internos. */

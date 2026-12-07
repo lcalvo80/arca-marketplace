@@ -9,8 +9,9 @@ import {
   ShieldIcon,
   SparklesIcon,
 } from "lucide-react";
-import Link from "next/link";
-import { signOut } from "@/app/login/actions";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { signOut } from "@/app/[locale]/login/actions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -31,10 +32,11 @@ type Props = {
 };
 
 export function UserMenuDropdown({ name, username, avatarUrl, role }: Props) {
+  const t = useTranslations("userMenu");
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={`Tu cuenta (${name})`}>
+        <Button variant="ghost" size="icon" aria-label={t("account", { name })}>
           <Avatar className="size-8">
             {avatarUrl ? <AvatarImage src={avatarUrl} alt="" /> : null}
             <AvatarFallback className="text-xs font-semibold">
@@ -53,36 +55,36 @@ export function UserMenuDropdown({ name, username, avatarUrl, role }: Props) {
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link href="/library">
-            <LibraryIcon strokeWidth={1.5} /> Mi biblioteca
+            <LibraryIcon strokeWidth={1.5} /> {t("library")}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href="/pedidos">
-            <ReceiptIcon strokeWidth={1.5} /> Mis pedidos
+            <ReceiptIcon strokeWidth={1.5} /> {t("orders")}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href="/favoritos">
-            <HeartIcon strokeWidth={1.5} /> Mis favoritos
+            <HeartIcon strokeWidth={1.5} /> {t("favorites")}
           </Link>
         </DropdownMenuItem>
         {role === "buyer" ? (
           <DropdownMenuItem asChild>
             <Link href="/onboarding/creador">
-              <SparklesIcon strokeWidth={1.5} /> Hazte creador
+              <SparklesIcon strokeWidth={1.5} /> {t("becomeCreator")}
             </Link>
           </DropdownMenuItem>
         ) : (
           <DropdownMenuItem asChild>
             <Link href="/dashboard">
-              <LayoutDashboardIcon strokeWidth={1.5} /> Panel de creador
+              <LayoutDashboardIcon strokeWidth={1.5} /> {t("dashboard")}
             </Link>
           </DropdownMenuItem>
         )}
         {role === "admin" ? (
           <DropdownMenuItem asChild>
             <Link href="/admin">
-              <ShieldIcon strokeWidth={1.5} /> Administración
+              <ShieldIcon strokeWidth={1.5} /> {t("admin")}
             </Link>
           </DropdownMenuItem>
         ) : null}
@@ -90,7 +92,7 @@ export function UserMenuDropdown({ name, username, avatarUrl, role }: Props) {
         <form action={signOut}>
           <DropdownMenuItem asChild>
             <button type="submit" className="w-full">
-              <LogOutIcon strokeWidth={1.5} /> Cerrar sesión
+              <LogOutIcon strokeWidth={1.5} /> {t("signOut")}
             </button>
           </DropdownMenuItem>
         </form>

@@ -11,7 +11,8 @@ import {
   SearchIcon,
   SunIcon,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -51,14 +52,15 @@ function commandFilter(value: string, search: string, keywords?: string[]) {
 }
 
 const pages = [
-  { href: "/", label: "Inicio", icon: HomeIcon },
-  { href: "/explore", label: "Explorar el catálogo", icon: CompassIcon },
-  { href: "/brand", label: "Manual de marca", icon: BookOpenIcon },
-  { href: "/press", label: "Kit de prensa", icon: NewspaperIcon },
-];
+  { href: "/", label: "home", icon: HomeIcon },
+  { href: "/explore", label: "explore", icon: CompassIcon },
+  { href: "/brand", label: "brand", icon: BookOpenIcon },
+  { href: "/press", label: "press", icon: NewspaperIcon },
+] as const;
 
 /** Paleta de comandos: ⌘K / Ctrl+K. Busca artefactos del catálogo y páginas. */
 export function CommandMenu() {
+  const t = useTranslations("command");
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Suggestion[]>([]);
@@ -109,7 +111,9 @@ export function CommandMenu() {
         onClick={() => setOpen(true)}
       >
         <SearchIcon strokeWidth={1.5} />
-        <span className="sr-only flex-1 text-left sm:not-sr-only">Buscar…</span>
+        <span className="sr-only flex-1 text-left sm:not-sr-only">
+          {t("search")}
+        </span>
         <kbd
           aria-hidden="true"
           className="bg-muted text-muted-foreground hidden rounded-md px-1.5 font-mono text-[0.7rem] sm:inline"
@@ -120,44 +124,42 @@ export function CommandMenu() {
       <CommandDialog
         open={open}
         onOpenChange={setOpen}
-        title="Paleta de comandos"
-        description="Busca páginas y acciones"
+        title={t("title")}
+        description={t("description")}
       >
         <Command filter={commandFilter}>
           <CommandInput
-            placeholder="Busca artefactos o escribe un comando…"
+            placeholder={t("placeholder")}
             value={query}
             onValueChange={setQuery}
           />
           <CommandList>
-            <CommandEmpty>
-              Sin resultados. Prueba con otra palabra.
-            </CommandEmpty>
-            <CommandGroup heading="Páginas">
+            <CommandEmpty>{t("empty")}</CommandEmpty>
+            <CommandGroup heading={t("pages")}>
               {pages.map(({ href, label, icon: Icon }) => (
                 <CommandItem
                   key={href}
                   onSelect={() => run(() => router.push(href))}
                 >
-                  <Icon strokeWidth={1.5} /> {label}
+                  <Icon strokeWidth={1.5} /> {t(label)}
                 </CommandItem>
               ))}
             </CommandGroup>
             <CommandSeparator />
-            <CommandGroup heading="Tema">
+            <CommandGroup heading={t("theme")}>
               <CommandItem onSelect={() => run(() => setTheme("dark"))}>
-                <MoonIcon strokeWidth={1.5} /> Oscuro
+                <MoonIcon strokeWidth={1.5} /> {t("dark")}
               </CommandItem>
               <CommandItem onSelect={() => run(() => setTheme("light"))}>
-                <SunIcon strokeWidth={1.5} /> Claro
+                <SunIcon strokeWidth={1.5} /> {t("light")}
               </CommandItem>
               <CommandItem onSelect={() => run(() => setTheme("system"))}>
-                <MonitorIcon strokeWidth={1.5} /> Sistema
-                <CommandShortcut>Auto</CommandShortcut>
+                <MonitorIcon strokeWidth={1.5} /> {t("system")}
+                <CommandShortcut>{t("auto")}</CommandShortcut>
               </CommandItem>
             </CommandGroup>
             {q.length >= 2 ? (
-              <CommandGroup heading="Artefactos">
+              <CommandGroup heading={t("artifacts")}>
                 {results.map((r) => (
                   <CommandItem
                     key={r.slug}
@@ -179,7 +181,7 @@ export function CommandMenu() {
                     )
                   }
                 >
-                  <SearchIcon strokeWidth={1.5} /> Buscar «{q}» en el catálogo
+                  <SearchIcon strokeWidth={1.5} /> {t("searchCatalog", { q })}
                 </CommandItem>
               </CommandGroup>
             ) : null}

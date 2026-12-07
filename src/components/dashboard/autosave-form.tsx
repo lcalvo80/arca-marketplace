@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import {
   useEffect,
   useRef,
@@ -8,7 +8,7 @@ import {
   useTransition,
   type ReactNode,
 } from "react";
-import type { SaveResult } from "@/app/dashboard/actions";
+import type { SaveResult } from "@/app/[locale]/dashboard/actions";
 import { Button } from "@/components/ui/button";
 
 type Props = {

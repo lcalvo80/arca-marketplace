@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import type { CreatorSummary } from "@/lib/catalog/queries";
@@ -14,6 +15,7 @@ export function initials(name: string): string {
 }
 
 export function CreatorCard({ creator }: { creator: CreatorSummary }) {
+  const t = useTranslations("common");
   return (
     <Link
       href={`/c/${creator.username}`}
@@ -30,11 +32,13 @@ export function CreatorCard({ creator }: { creator: CreatorSummary }) {
         <p className="text-muted-foreground truncate text-sm">
           @{creator.username}
           {creator.artifactCount > 0
-            ? ` · ${creator.artifactCount} ${creator.artifactCount === 1 ? "artefacto" : "artefactos"}`
+            ? ` · ${t("artifactCount", { count: creator.artifactCount })}`
             : null}
         </p>
       </div>
-      {creator.isFounding ? <Badge variant="outline">Fundador</Badge> : null}
+      {creator.isFounding ? (
+        <Badge variant="outline">{t("founding")}</Badge>
+      ) : null}
     </Link>
   );
 }

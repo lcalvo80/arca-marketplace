@@ -1,6 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { pickAttribution } from "@/lib/attribution";
 import { createPublicClient } from "@/lib/supabase/public";
 import {
@@ -10,29 +11,22 @@ import {
   type WaitlistState,
 } from "@/lib/waitlist";
 
-const OK: WaitlistState = {
-  status: "ok",
-  message: "¡Apuntado! Te avisaremos por email cuando abramos.",
-};
-
 /** Alta en la lista de espera. Si el email ya estaba, respondemos igual (no revelamos quién está). */
 export async function joinWaitlist(
   _prev: WaitlistState,
   formData: FormData,
 ): Promise<WaitlistState> {
+  const t = await getTranslations("waitlist.form");
   const parsed = waitlistSchema.safeParse({
     email: formData.get("email"),
     role: formData.get("role"),
   });
   if (!parsed.success) {
-    return { status: "error", message: "Escribe un email válido." };
+    return { status: "error", message: t("invalidEmail") };
   }
   const supabase = createPublicClient();
   if (!supabase) {
-    return {
-      status: "error",
-      message: "La lista de espera aún no está disponible.",
-    };
+    return { status: "error", message: t("unavailable") };
   }
   const { error } = await supabase.from("waitlist").insert({
     email: parsed.data.email,
@@ -41,11 +35,8 @@ export async function joinWaitlist(
     utm: pickAttribution(formData),
   });
   if (error && error.code !== "23505") {
-    return {
-      status: "error",
-      message: "No se pudo guardar. Inténtalo de nuevo.",
-    };
+    return { status: "error", message: t("saveFailed") };
   }
   if (!error) updateTag(WAITLIST_TAG);
-  return OK;
+  return { status: "ok", message: t("ok") };
 }

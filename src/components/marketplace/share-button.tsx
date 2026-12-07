@@ -1,6 +1,7 @@
 "use client";
 
 import { Share2Icon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { shareUrl } from "@/lib/share";
@@ -13,6 +14,7 @@ export function ShareButton({
   title: string;
   campaign: string;
 }) {
+  const t = useTranslations("common");
   async function share() {
     const url = shareUrl(window.location.href.split("?")[0], campaign);
     if (navigator.share) {
@@ -25,16 +27,16 @@ export function ShareButton({
     }
     try {
       await navigator.clipboard.writeText(url);
-      toast.success("Enlace copiado");
+      toast.success(t("linkCopied"));
     } catch {
-      toast.error("No se pudo copiar el enlace");
+      toast.error(t("linkCopyFailed"));
     }
   }
 
   return (
     <Button variant="outline" onClick={share}>
       <Share2Icon strokeWidth={1.5} aria-hidden />
-      Compartir
+      {t("share")}
     </Button>
   );
 }

@@ -26,7 +26,11 @@ export function creatorPayoutCents(
 
 /** Puntos básicos a porcentaje legible: 1500 → «15 %», 1250 → «12,5 %». */
 export function formatBps(bps: number, locale = "es-ES"): string {
-  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(bps / 100)} %`;
+  const value = new Intl.NumberFormat(locale, {
+    maximumFractionDigits: 2,
+  }).format(bps / 100);
+  // En español el signo va separado («15 %»); en inglés, pegado («15%»).
+  return locale.startsWith("en") ? `${value}%` : `${value} %`;
 }
 
 /**

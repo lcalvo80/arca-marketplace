@@ -130,6 +130,7 @@ Ver la [política de cookies](/legal/cookies).`,
 
 - \`sb-…-auth-token\`: mantiene tu sesión iniciada. Dura hasta que cierras sesión.
 - \`arca_consent\`: recuerda tu elección sobre cookies. Dura 6 meses.
+- \`arca_locale\`: recuerda el idioma en que navegas (español o inglés). Dura 1 año.
 
 Además, el navegador guarda en su almacenamiento local (\`theme\`) si prefieres el modo claro u oscuro. No sale de tu dispositivo.
 
