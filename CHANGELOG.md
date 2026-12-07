@@ -6,6 +6,11 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Fase 2 (modelo de datos): migraciones de Supabase con 14 tablas, RLS en todas, permisos por columna, triggers (perfil al registrarse, búsqueda, valoraciones, reglas de estado), funciones `become_creator` y `claim_free_artifact`, 4 buckets de Storage con sus reglas, 10 categorías y seed de desarrollo (3 creadores, 20 artefactos).
+  - Pruebas de la base de datos sin Docker (`pnpm db:test`) y job `database` en el CI.
+  - Tipos TypeScript del esquema (`src/lib/supabase/database.types.ts`, `pnpm db:types`).
+  - Guía [runbooks/supabase.md](docs/runbooks/supabase.md).
+
 - Fase 1: sistema de diseño y marca.
   - Tokens (color, tipografía, radios, sombras, movimiento) en `globals.css` y `src/lib/brand.ts`, con modo oscuro por defecto y claro según el sistema; tests de contraste WCAG AA.
   - Logo (cofre «A» con chispa) en SVG y PNG, favicon, iconos de app, manifiesto PWA e imagen OG por defecto, generados con `pnpm brand:assets`.

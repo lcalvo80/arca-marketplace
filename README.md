@@ -29,6 +29,9 @@
 | `pnpm typecheck`                    | Genera los tipos de rutas de Next.js y ejecuta TypeScript                      |
 | `pnpm test`                         | Vitest con cobertura (mínimo 70 % en `src/lib/`)                               |
 | `pnpm test:e2e`                     | Playwright + axe. Sin `BASE_URL` levanta `pnpm start` (haz antes `pnpm build`) |
+| `pnpm brand:assets`                 | Regenera logos, PNG, favicon e iconos de app                                   |
+| `pnpm db:test`                      | Prueba migraciones, seed y reglas RLS en un Postgres local (`DATABASE_URL`)    |
+| `pnpm db:types`                     | Regenera los tipos de la base de datos desde Supabase (`SUPABASE_PROJECT_ID`)  |
 
 ## Stack
 
@@ -36,4 +39,4 @@ Next.js (App Router) + TypeScript estricto · Tailwind CSS · Supabase (Postgres
 
 ## Estado
 
-Fase 0 (repositorio y CI/CD) completada. Fase 1 (sistema de diseño y marca): manual vivo en `/brand` y resumen en [brand-kit/README.md](brand-kit/README.md). Ver [CHANGELOG.md](CHANGELOG.md).
+Fase 0 (repositorio y CI/CD) completada. Fase 1 (sistema de diseño y marca) completada: manual vivo en `/brand` y resumen en [brand-kit/README.md](brand-kit/README.md). Fase 2 en curso: modelo de datos en `supabase/` (configuración en [docs/runbooks/supabase.md](docs/runbooks/supabase.md)). Ver [CHANGELOG.md](CHANGELOG.md).
