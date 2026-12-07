@@ -3,6 +3,8 @@
 import { updateTag } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { pickAttribution } from "@/lib/attribution";
+import { limitByIp } from "@/lib/security/limit";
+import { RATE_LIMITS } from "@/lib/security/rate-limit";
 import { createPublicClient } from "@/lib/supabase/public";
 import {
   WAITLIST_TAG,
@@ -23,6 +25,10 @@ export async function joinWaitlist(
   });
   if (!parsed.success) {
     return { status: "error", message: t("invalidEmail") };
+  }
+  if (!(await limitByIp(RATE_LIMITS.waitlist))) {
+    const common = await getTranslations("common");
+    return { status: "error", message: common("tooMany") };
   }
   const supabase = createPublicClient();
   if (!supabase) {

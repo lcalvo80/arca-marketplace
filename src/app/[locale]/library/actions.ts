@@ -3,6 +3,8 @@
 import { redirect } from "next/navigation";
 import { isUuid } from "@/lib/creator/paths";
 import { downloadErrorKey, downloadFilename } from "@/lib/library/download";
+import { limitByUser } from "@/lib/security/limit";
+import { RATE_LIMITS } from "@/lib/security/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -16,6 +18,8 @@ export async function downloadArtifact(formData: FormData): Promise<void> {
   if (!supabase) redirect("/login?error=config");
   const { data: claims } = await supabase.auth.getClaims();
   if (!claims?.claims?.sub) redirect("/login?next=/library");
+  if (!(await limitByUser(RATE_LIMITS.download, claims.claims.sub)))
+    redirect("/library?error=limite");
 
   const { data, error } = await supabase
     .rpc("request_download", { target: artifactId })

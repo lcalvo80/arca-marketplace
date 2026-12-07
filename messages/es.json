@@ -78,7 +78,8 @@
     "rating": "{rating} de 5",
     "ratingWithCount": "{rating} de 5, {count, plural, one {# valoración} other {# valoraciones}}",
     "uncategorized": "Sin categoría",
-    "coverOf": "Portada de {title}"
+    "coverOf": "Portada de {title}",
+    "tooMany": "Demasiados intentos seguidos. Espera unos minutos y vuelve a probar."
   },
   "home": {
     "step1Title": "Pruébalo antes de comprar",

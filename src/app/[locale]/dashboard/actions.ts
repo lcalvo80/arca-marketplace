@@ -34,6 +34,8 @@ import {
   validateMedia,
   validatePackage,
 } from "@/lib/upload/validate";
+import { limitByUser } from "@/lib/security/limit";
+import { RATE_LIMITS } from "@/lib/security/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 /*
@@ -171,6 +173,12 @@ export async function prepareUpload(input: {
   version?: string;
 }): Promise<PrepareResult> {
   const s = await session();
+  if (!(await limitByUser(RATE_LIMITS.upload, s.userId)))
+    return {
+      ok: false,
+      error:
+        "Has subido muchos archivos seguidos. Espera un rato y vuelve a probar.",
+    };
   const a = await ownArtifact(s, input.artifactId);
   if (!a) return { ok: false, error: "Artefacto no encontrado." };
   if (!(input.purpose in BUCKET_FOR))

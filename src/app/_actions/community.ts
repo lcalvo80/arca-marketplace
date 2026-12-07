@@ -8,6 +8,8 @@ import { loginPath } from "@/lib/auth/access";
 import { CATALOG_TAG } from "@/lib/catalog/queries";
 import { REVIEW_MAX, replySchema, reviewSchema } from "@/lib/community/schemas";
 import { isUuid } from "@/lib/creator/paths";
+import { limitByUser } from "@/lib/security/limit";
+import { RATE_LIMITS } from "@/lib/security/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 /*
@@ -65,6 +67,10 @@ export async function saveReview(
   if (!slug || !parsed.success)
     return { error: issueMessage(t, parsed.error, "checkReview") };
   const { supabase, userId } = await signedIn(`/a/${slug}`);
+  if (!(await limitByUser(RATE_LIMITS.review, userId))) {
+    const common = await getTranslations("common");
+    return { error: common("tooMany") };
+  }
   const { artifactId, rating, body } = parsed.data;
   const { data: existing } = await supabase
     .from("reviews")

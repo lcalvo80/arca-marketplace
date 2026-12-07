@@ -6,6 +6,10 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Fase 8 (seguridad), ver [ADR 0007](docs/decisiones/0007-cabeceras-y-limites.md):
+  - Cabeceras de seguridad en toda la web: CSP, HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy, nosniff y COOP. Se quita `X-Powered-By`.
+  - Límite de peticiones en el login, las subidas, las descargas, el pago, el webhook de Stripe, la lista de espera y las valoraciones. Usa Upstash Redis si está configurado; si no, memoria.
+
 - Fase 7 (idiomas), con next-intl ([ADR 0006](docs/decisiones/0006-idiomas.md)):
   - La web en español (`/es`, por defecto) e inglés (`/en`). Las URL sin idioma redirigen al de la cookie del selector o al del navegador.
   - Selector de idioma en la cabecera; la elección se recuerda un año (cookie `arca_locale`, añadida a la política de cookies).
