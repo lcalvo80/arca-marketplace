@@ -105,7 +105,7 @@ Solo con los proveedores que necesitamos para prestar el servicio, con contrato 
 - **Stripe** (pagos y cobros de creadores).
 - **Resend** (envío de correos).
 - **Sentry** (registro de errores técnicos, servidores en la UE). Recibe el error y la página donde ocurrió; lo configuramos para que no reciba tu correo, tu IP, cookies ni el contenido de formularios. Base legal: interés legítimo en que la web funcione.
-- **PostHog** (estadísticas de uso, servidores en la UE). Solo si aceptas las cookies de medición; mide páginas vistas, sin grabar sesiones ni lo que escribes. Base legal: consentimiento.
+- **PostHog** (estadísticas de uso, servidores en la UE). Si aceptas las cookies de medición, mide páginas vistas y si compartes un artefacto o te apuntas a la lista de espera, sin grabar sesiones ni lo que escribes. Base legal: consentimiento. Aparte, Arca le envía recuentos anónimos (una venta, una publicación, un alta de creador) que no llevan tu nombre, tu correo ni ningún identificador tuyo.
 
 Algunos de estos proveedores pueden tratar datos fuera del Espacio Económico Europeo con las garantías previstas en el RGPD (cláusulas contractuales tipo o marco de privacidad UE–EE. UU.).
 

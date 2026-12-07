@@ -26,7 +26,9 @@ En Sentry → Alerts → Create Alert → «Issues»:
 3. En Vercel añade `NEXT_PUBLIC_POSTHOG_KEY` y, si no es la UE por defecto, `NEXT_PUBLIC_POSTHOG_HOST` (`https://eu.i.posthog.com` o `https://us.i.posthog.com`).
 4. Vuelve a desplegar.
 
-PostHog solo se carga si la persona acepta las cookies de medición. Mide páginas vistas; no hay grabación de sesiones, encuestas ni captura automática de clics. La política de cookies ya lo explica.
+PostHog solo se carga si la persona acepta las cookies de medición. Mide páginas vistas y dos acciones (`share_clicked`, `waitlist_joined`); no hay grabación de sesiones, encuestas ni captura automática de clics. La política de cookies ya lo explica.
+
+El servidor envía además recuentos anónimos (`creator_onboarded`, `artifact_published`, `checkout_started`, `purchase_completed`) con el identificador fijo `arca-servidor`: datos del artefacto o del pedido, nunca de la persona. Con ellos se monta el embudo del Anexo B.7 (red → lista de espera → compra) en un panel de PostHog. La lista de eventos está en `src/lib/observability/events.ts`.
 
 ## Apagar
 

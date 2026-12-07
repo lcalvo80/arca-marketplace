@@ -1,12 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { joinWaitlist } from "@/app/_actions/waitlist";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Attribution } from "@/lib/attribution";
+import { EVENTS } from "@/lib/observability/events";
+import { track } from "@/lib/observability/track";
 import type { WaitlistSource, WaitlistState } from "@/lib/waitlist";
 
 const initial: WaitlistState = { status: "idle" };
@@ -25,6 +27,9 @@ export function WaitlistForm({
 } = {}) {
   const t = useTranslations("waitlist.form");
   const [state, action, pending] = useActionState(joinWaitlist, initial);
+  useEffect(() => {
+    if (state.status === "ok") track(EVENTS.waitlistJoined, { source });
+  }, [state.status, source]);
 
   if (state.status === "ok") {
     return (
