@@ -1,7 +1,14 @@
 "use server";
 
+import { updateTag } from "next/cache";
+import { pickAttribution } from "@/lib/attribution";
 import { createPublicClient } from "@/lib/supabase/public";
-import { waitlistSchema, type WaitlistState } from "@/lib/waitlist";
+import {
+  WAITLIST_TAG,
+  waitlistSchema,
+  waitlistSource,
+  type WaitlistState,
+} from "@/lib/waitlist";
 
 const OK: WaitlistState = {
   status: "ok",
@@ -30,7 +37,8 @@ export async function joinWaitlist(
   const { error } = await supabase.from("waitlist").insert({
     email: parsed.data.email,
     role_interest: parsed.data.role,
-    source: "home",
+    source: waitlistSource(formData.get("source")),
+    utm: pickAttribution(formData),
   });
   if (error && error.code !== "23505") {
     return {
@@ -38,5 +46,6 @@ export async function joinWaitlist(
       message: "No se pudo guardar. Inténtalo de nuevo.",
     };
   }
+  if (!error) updateTag(WAITLIST_TAG);
   return OK;
 }

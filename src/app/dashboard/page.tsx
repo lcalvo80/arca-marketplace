@@ -11,6 +11,7 @@ import {
   setWeeklySummary,
 } from "@/app/dashboard/actions";
 import { ConfirmSubmit } from "@/components/dashboard/confirm-submit";
+import { CopyText } from "@/components/dashboard/copy-text";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { PageShell, PageSkeleton } from "@/components/layout/page-shell";
 import { EmptyState } from "@/components/marketplace/empty-state";
@@ -23,7 +24,10 @@ import {
   isBlocked,
   type CreatorArtifact,
 } from "@/lib/creator/queries";
+import { siteConfig } from "@/config/site";
+import { inviteUrl } from "@/lib/attribution";
 import { formatPrice, formatRating } from "@/lib/format";
+import { getMyReferrals } from "@/lib/growth/queries";
 import { requireUser } from "@/lib/supabase/session";
 
 export const metadata: Metadata = {
@@ -105,6 +109,13 @@ function ArtifactActions({
           </Link>
         </Button>
       )}
+      {a.status === "approved" ? (
+        <Button asChild variant="outline" size="sm">
+          <Link href={`/dashboard/artefactos/${a.id}/kit`}>
+            Kit de lanzamiento
+          </Link>
+        </Button>
+      ) : null}
       {a.status === "approved" && !pendingVersion ? (
         <Button asChild variant="outline" size="sm">
           <Link href={`/dashboard/artefactos/${a.id}/version`}>
@@ -144,15 +155,16 @@ async function Dashboard({
   if (user.role === "creator" && !user.creatorAgreementAccepted)
     redirect("/onboarding/creador");
   const params = await searchParams;
-  const [artifacts, orders, blocked, payout, weeklySummary] = await Promise.all(
-    [
+  const [artifacts, orders, blocked, payout, weeklySummary, referrals] =
+    await Promise.all([
       getMyArtifacts(),
       getMyOrders(new Date(0)),
       isBlocked(),
       getPayoutStatus(),
       getWeeklySummaryPref(),
-    ],
-  );
+      getMyReferrals(),
+    ]);
+  const invite = inviteUrl(siteConfig.url, user.username);
 
   const paid = orders.filter((o) => o.status === "paid");
   const byArtifact = new Map<string, { count: number; netCents: number }>();
@@ -386,6 +398,30 @@ async function Dashboard({
             </div>
           </>
         )}
+      </section>
+
+      <section
+        aria-labelledby="invitar-title"
+        className="space-y-3 rounded-2xl border p-4"
+      >
+        <h2 id="invitar-title" className="font-semibold">
+          Invita a otros creadores
+        </h2>
+        <p className="text-muted-foreground text-sm">
+          Comparte tu enlace. Contamos quién llega con él.
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <code className="bg-muted rounded px-2 py-1 text-sm break-all">
+            {invite}
+          </code>
+          <CopyText label="Enlace de invitación" text={invite} />
+        </div>
+        <p className="text-sm">
+          Cuentas creadas con tu enlace:{" "}
+          <strong className="tabular-nums">{referrals.signups}</strong> ·
+          Apuntados a la lista de espera:{" "}
+          <strong className="tabular-nums">{referrals.waitlist}</strong>
+        </p>
       </section>
 
       <section

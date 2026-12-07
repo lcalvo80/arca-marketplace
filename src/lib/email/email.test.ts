@@ -95,6 +95,7 @@ describe("resto de correos", () => {
     });
     expect(ok.subject).toBe("Publicado: Panel");
     expect(ok.html).toContain(`href="${site}/a/panel"`);
+    expect(ok.html).toContain(`href="${site}/dashboard/artefactos/a1/kit"`);
     const no = await reviewResultEmail({
       title: "Panel",
       slug: "panel",
@@ -107,6 +108,7 @@ describe("resto de correos", () => {
     expect(no.subject).toBe("Necesita cambios: La versión 1.2.0 de Panel");
     expect(no.html).toContain(`href="${site}/dashboard/artefactos/a1"`);
     expect(no.html).not.toContain("<b>la</b>");
+    expect(no.html).not.toContain("/kit");
     expect(no.text).toContain("Falta <b>la</b> licencia");
   });
 

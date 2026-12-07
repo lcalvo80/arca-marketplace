@@ -49,6 +49,10 @@ for (const colorScheme of ["dark", "light"] as const) {
       "/explore",
       "/explore?q=zzzz",
       "/a/no-existe",
+      "/creators",
+      "/waitlist",
+      "/legal/terminos",
+      "/legal/cookies",
     ]) {
       test(`${path} sin errores de JavaScript ni de accesibilidad (WCAG 2.2 AA)`, async ({
         page,
@@ -261,5 +265,89 @@ test.describe("SEO", () => {
     const res = await request.get("/a/no-existe/opengraph-image");
     expect(res.status()).toBe(200);
     expect(res.headers()["content-type"]).toBe("image/png");
+  });
+});
+
+test.describe("legal y crecimiento", () => {
+  test("el aviso de cookies pide elegir y recuerda la elección", async ({
+    page,
+    context,
+  }) => {
+    await page.goto("/");
+    const banner = page.getByRole("region", { name: "Cookies" });
+    await expect(banner).toBeVisible();
+    await banner.getByRole("button", { name: "Rechazar" }).click();
+    await expect(banner).toBeHidden();
+    const consent = (await context.cookies()).find(
+      (c) => c.name === "arca_consent",
+    );
+    expect(consent?.value).toBe("v1.analytics=0");
+    await page.reload();
+    await expect(page.getByRole("region", { name: "Cookies" })).toBeHidden();
+    await page.goto("/legal/cookies");
+    await expect(
+      page.getByText("Has rechazado las cookies de medición."),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Aceptar medición" }).click();
+    await expect(
+      page.getByText("Has aceptado las cookies de medición."),
+    ).toBeVisible();
+  });
+
+  for (const slug of [
+    "terminos",
+    "privacidad",
+    "cookies",
+    "acuerdo-creador",
+    "reembolsos",
+    "aviso-legal",
+  ]) {
+    test(`/legal/${slug} se marca como borrador y no se indexa`, async ({
+      page,
+    }) => {
+      await page.goto(`/legal/${slug}`);
+      await expect(page.locator("h1")).toBeVisible();
+      await expect(
+        page.getByText("Borrador — revisar con abogado"),
+      ).toBeVisible();
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+        "content",
+        /noindex/,
+      );
+    });
+  }
+
+  test("un texto legal inexistente muestra «no encontrado»", async ({
+    page,
+  }) => {
+    await page.goto("/legal/no-existe");
+    await expect(page.getByText("Aquí no hay nada")).toBeVisible();
+  });
+
+  test("el pie enlaza a los textos legales", async ({ page }) => {
+    await page.goto("/");
+    const footer = page.getByRole("navigation", { name: "Pie de página" });
+    await expect(
+      footer.getByRole("link", { name: "Privacidad" }),
+    ).toHaveAttribute("href", "/legal/privacidad");
+  });
+
+  test("/creators lleva la invitación al alta y a la lista de espera", async ({
+    page,
+  }) => {
+    await page.goto("/creators?ref=Ana_Demo&utm_source=x");
+    await expect(
+      page.getByRole("link", { name: "Empieza a vender" }),
+    ).toHaveAttribute("href", "/onboarding/creador?ref=ana_demo");
+    await expect(page.locator('input[name="ref"]')).toHaveValue("ana_demo");
+    await expect(page.locator('input[name="utm_source"]')).toHaveValue("x");
+    await expect(page.locator('input[name="source"]')).toHaveValue("creators");
+  });
+
+  test("las imágenes del kit solo existen para artefactos publicados", async ({
+    request,
+  }) => {
+    expect((await request.get("/a/no-existe/kit/square")).status()).toBe(404);
+    expect((await request.get("/a/no-existe/kit/story")).status()).toBe(404);
   });
 });

@@ -118,6 +118,11 @@ export function reviewResultEmail(data: {
           ? `${site}/a/${data.slug}`
           : `${site}/dashboard/artefactos/${data.artifactId}`
       }
+      kitUrl={
+        data.approved && !data.version
+          ? `${site}/dashboard/artefactos/${data.artifactId}/kit`
+          : undefined
+      }
     />,
   );
 }

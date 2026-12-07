@@ -6,6 +6,14 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Fase 7 (legal y crecimiento):
+  - Textos legales en `/legal/…` (términos, privacidad, cookies, acuerdo del creador, reembolsos y aviso legal), marcados «Borrador — revisar con abogado», sin indexar y con los datos de la empresa como [PENDIENTE]. Enlazados en el pie, el alta de creador y la compra.
+  - Aviso de cookies con consentimiento real: aceptar y rechazar pesan igual, la elección se guarda 6 meses y se cambia desde la política de cookies. Hoy no hay cookies de medición.
+  - `/creators` (ventajas, cómo funciona, comisión vigente) y `/waitlist` con contador.
+  - UTM y referidos sin cookies: la lista de espera guarda de dónde viene cada alta y el enlace `?ref=<usuario>` apunta quién invitó a una cuenta nueva. El panel muestra tu enlace de invitación y cuántos han llegado con él.
+  - Kit de lanzamiento al aprobarse un artefacto: imágenes 1080×1080, 1080×1350 y 1200×675 descargables y textos para X y LinkedIn con UTM. El correo de aprobación lo enlaza.
+  - Migración `crecimiento` con pruebas en `supabase/tests/08_crecimiento.sql`.
+
 - Fase 7 (correos), con Resend y React Email. Apagados hasta configurar Resend y un dominio ([guía](docs/runbooks/activar-correos.md)):
   - Bienvenida (una sola vez), «Has hecho una venta» al creador, «Aprobado» / «Necesita cambios» (artefactos y versiones, con el motivo), aviso de versión nueva a quien lo pidió y resumen semanal de los lunes para creadores con actividad.
   - Plantillas de Arca para el enlace de acceso y la confirmación de correo de Supabase (`supabase/templates/`, se regeneran con `pnpm email:templates`).

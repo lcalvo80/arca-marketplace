@@ -1,5 +1,6 @@
 import { CheckIcon } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { formatBps } from "@/lib/fees";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -7,7 +8,7 @@ import { PageShell, PageSkeleton } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { requireUser } from "@/lib/supabase/session";
-import { createPublicClient } from "@/lib/supabase/public";
+import { getPublicFees } from "@/lib/growth/queries";
 import { acceptCreatorAgreement } from "./actions";
 
 export const metadata: Metadata = {
@@ -41,7 +42,7 @@ async function BecomeCreator({
     redirect("/dashboard");
   }
   const { error } = await searchParams;
-  const fees = await getFees();
+  const fees = await getPublicFees();
 
   return (
     <section className="mx-auto max-w-xl space-y-8">
@@ -93,8 +94,15 @@ async function BecomeCreator({
             ) : null}
           </ul>
           <p className="text-muted-foreground text-xs">
-            Esto es un resumen. El texto legal completo y la conexión de cobros
-            llegarán antes de abrir las ventas.
+            Esto es un resumen. Lee el{" "}
+            <Link
+              href="/legal/acuerdo-creador"
+              target="_blank"
+              className="text-link underline"
+            >
+              acuerdo del creador completo
+            </Link>{" "}
+            (borrador pendiente de revisión legal).
           </p>
           <label className="flex items-start gap-3 pt-2">
             <input
@@ -123,22 +131,4 @@ async function BecomeCreator({
       </form>
     </section>
   );
-}
-
-async function getFees() {
-  const supabase = createPublicClient();
-  if (!supabase) return null;
-  const { data } = await supabase
-    .from("platform_settings")
-    .select(
-      "default_fee_bps, founding_fee_bps, founding_period_days, founding_creator_limit",
-    )
-    .maybeSingle();
-  if (!data) return null;
-  return {
-    default: data.default_fee_bps,
-    founding: data.founding_fee_bps,
-    foundingDays: data.founding_period_days,
-    foundingLimit: data.founding_creator_limit,
-  };
 }

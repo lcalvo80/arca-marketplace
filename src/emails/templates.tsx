@@ -110,8 +110,11 @@ export function ReviewResult({
   approved,
   reason,
   url,
+  kitUrl,
 }: {
   title: string;
+  /** Kit de lanzamiento (solo al aprobar un artefacto nuevo). */
+  kitUrl?: string;
   /** Solo si se revisaba una versión nueva. */
   version?: string;
   approved: boolean;
@@ -142,7 +145,14 @@ export function ReviewResult({
       </ButtonLink>
       {approved ? (
         <Text muted>
-          Compártelo: desde la ficha tienes el botón «Compartir».
+          {kitUrl ? (
+            <>
+              Para anunciarlo tienes imágenes y textos listos en tu{" "}
+              <A href={kitUrl}>kit de lanzamiento</A>.
+            </>
+          ) : (
+            "Compártelo: desde la ficha tienes el botón «Compartir»."
+          )}
         </Text>
       ) : (
         <Text muted>Cuando lo corrijas, vuelve a enviarlo a revisión.</Text>

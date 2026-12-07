@@ -5,11 +5,23 @@ import { joinWaitlist } from "@/app/_actions/waitlist";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { WaitlistState } from "@/lib/waitlist";
+import type { Attribution } from "@/lib/attribution";
+import type { WaitlistSource, WaitlistState } from "@/lib/waitlist";
 
 const initial: WaitlistState = { status: "idle" };
 
-export function WaitlistForm() {
+export function WaitlistForm({
+  source = "home",
+  attribution = {},
+  defaultRole = "both",
+  tone = "dark",
+}: {
+  source?: WaitlistSource;
+  attribution?: Attribution;
+  defaultRole?: "buyer" | "creator" | "both";
+  /** Fondo sobre el que va: cambia el color del error para que se lea. */
+  tone?: "dark" | "light";
+} = {}) {
   const [state, action, pending] = useActionState(joinWaitlist, initial);
 
   if (state.status === "ok") {
@@ -26,6 +38,10 @@ export function WaitlistForm() {
       className="flex w-full max-w-xl flex-col gap-3"
       noValidate
     >
+      <input type="hidden" name="source" value={source} />
+      {Object.entries(attribution).map(([k, v]) => (
+        <input key={k} type="hidden" name={k} value={v} />
+      ))}
       <div className="flex flex-col gap-3 sm:flex-row">
         <div className="flex-1 space-y-1.5">
           <Label htmlFor="waitlist-email" className="sr-only">
@@ -66,7 +82,7 @@ export function WaitlistForm() {
               type="radio"
               name="role"
               value={value}
-              defaultChecked={value === "both"}
+              defaultChecked={value === defaultRole}
               className="accent-signal size-4"
             />
             {label}
@@ -77,7 +93,7 @@ export function WaitlistForm() {
         <p
           id="waitlist-error"
           role="alert"
-          className="text-sm font-medium text-red-300"
+          className={`text-sm font-medium ${tone === "dark" ? "text-red-300" : "text-destructive"}`}
         >
           {state.message}
         </p>

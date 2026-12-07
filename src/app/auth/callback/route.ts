@@ -1,6 +1,8 @@
 import { after, NextResponse, type NextRequest } from "next/server";
 import { safeNextPath } from "@/lib/auth/access";
+import { refFromPath } from "@/lib/attribution";
 import { notifyWelcome } from "@/lib/email/notify";
+import { recordReferral } from "@/lib/growth/referral";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -18,7 +20,12 @@ export async function GET(request: NextRequest) {
   const ok = result !== undefined && result.error === null;
   const userId = result?.data.user?.id;
   // Bienvenida la primera vez que alguien entra (después de responder).
-  if (ok && userId) after(() => notifyWelcome(userId));
+  if (ok && userId) {
+    after(() => notifyWelcome(userId));
+    // Invitación (?ref= en la ruta de vuelta): solo cuenta en cuentas nuevas.
+    const ref = refFromPath(next);
+    if (ref) after(() => recordReferral(userId, ref));
+  }
 
   return NextResponse.redirect(
     new URL(ok ? next : "/login?error=callback", request.url),
