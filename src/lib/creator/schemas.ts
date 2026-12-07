@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 /** Formularios del panel del creador. Mismos límites que la base de datos. */
 

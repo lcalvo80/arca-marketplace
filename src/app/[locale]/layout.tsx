@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Geist_Mono, Inter } from "next/font/google";
 import { notFound } from "next/navigation";
+import { preload } from "react-dom";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -74,6 +75,9 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const messages = await getMessages({ locale });
+  // El grano del hero es el elemento más grande de muchas páginas (LCP): se
+  // pide junto al HTML en vez de esperar a que lo descubra el CSS.
+  preload("/brand/grain.svg", { as: "image", fetchPriority: "high" });
   return (
     <html
       lang={locale}

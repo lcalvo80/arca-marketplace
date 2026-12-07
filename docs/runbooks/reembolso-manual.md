@@ -1,0 +1,35 @@
+# Runbook — Reembolso manual
+
+Úsalo cuando hay que devolver el dinero de una compra (error, artefacto que no funciona, reclamación aceptada). La política está en `/legal/reembolsos`.
+
+## 1. Comprobar el pedido
+
+1. Pide al comprador el número de pedido (está en `/pedidos`) o su email.
+2. En Stripe → _Payments_, busca el pago. En sus _metadata_ aparecen `order_id` y `buyer_id`.
+
+## 2. Reembolsar en Stripe
+
+1. Abre el pago → **Refund** (Reembolsar).
+2. Importe completo (para retirar el acceso tiene que ser total).
+3. Marca **revertir la transferencia** al creador y **devolver la comisión de la plataforma**, para que el dinero salga de quien lo recibió y no del bolsillo de Arca.
+4. Motivo: el que corresponda.
+
+## 3. Qué hace Arca sola
+
+Stripe envía `charge.refunded` al webhook y Arca, si el reembolso es **total**:
+
+- Pasa el pedido a «Reembolsado».
+- Retira el artefacto de la biblioteca del comprador.
+- Resta la venta del contador del artefacto.
+- Lo registra en `/admin/auditoria` (`order.refunded`).
+
+Un reembolso **parcial** no retira el acceso: solo queda registrado (`order.partial_refund`).
+
+## 4. Comprobar
+
+- `/pedidos/<id>` muestra «Reembolsado».
+- Si el pedido no cambia en unos minutos, el webhook no ha llegado: ver [webhook caído](webhook-caido.md).
+
+## 5. Avisar
+
+Escribe al comprador confirmando el reembolso (Stripe tarda 5–10 días hábiles en devolverlo a la tarjeta) y, si procede, al creador explicando el motivo.
