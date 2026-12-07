@@ -1,7 +1,10 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { Logo } from "@/components/brand/logo";
 import { CommandMenu } from "@/components/command-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Skeleton } from "@/components/ui/skeleton";
+import { UserMenu } from "./user-menu";
 
 export function SiteHeader() {
   return (
@@ -17,6 +20,9 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-2">
           <CommandMenu />
           <ThemeToggle />
+          <Suspense fallback={<Skeleton className="size-11 rounded-full" />}>
+            <UserMenu />
+          </Suspense>
         </div>
       </div>
     </header>

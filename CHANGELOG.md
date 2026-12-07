@@ -6,6 +6,12 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Fase 2 (autenticación): login con enlace mágico, Google y GitHub (Supabase Auth con `@supabase/ssr`), vuelta en `/auth/callback` y cierre de sesión.
+  - `src/proxy.ts` refresca la sesión y protege `/library`, `/dashboard` (creador), `/admin` (admin) y `/onboarding`; las páginas lo vuelven a comprobar en el servidor.
+  - «Hazte creador» en `/onboarding/creador` y menú de cuenta en la cabecera.
+  - Páginas base de `/library`, `/dashboard` y `/admin` (en construcción).
+  - Sin variables de Supabase la web sigue funcionando y el login muestra un aviso.
+
 - Fase 2 (modelo de datos): migraciones de Supabase con 14 tablas, RLS en todas, permisos por columna, triggers (perfil al registrarse, búsqueda, valoraciones, reglas de estado), funciones `become_creator` y `claim_free_artifact`, 4 buckets de Storage con sus reglas, 10 categorías y seed de desarrollo (3 creadores, 20 artefactos).
   - Pruebas de la base de datos sin Docker (`pnpm db:test`) y job `database` en el CI.
   - Tipos TypeScript del esquema (`src/lib/supabase/database.types.ts`, `pnpm db:types`).

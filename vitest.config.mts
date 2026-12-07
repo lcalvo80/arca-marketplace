@@ -13,7 +13,12 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/lib/**/*.ts"],
-      exclude: ["src/lib/**/*.test.ts"],
+      exclude: [
+        "src/lib/**/*.test.ts",
+        // Adaptadores finos sobre Supabase y Next (cookies, red): se prueban con E2E.
+        "src/lib/supabase/{server,session,proxy}.ts",
+        "src/lib/supabase/database.types.ts",
+      ],
       thresholds: { lines: 70, functions: 70, branches: 70, statements: 70 },
     },
   },
