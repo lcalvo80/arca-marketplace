@@ -11,7 +11,7 @@ import {
   MIN_RATINGS,
   SORTS,
   type CatalogFilters,
-} from "@/lib/catalog/filters";
+} from "@/lib/catalog/filter-options";
 import { toLocale, withLocale } from "@/lib/i18n/locale";
 import type { Category } from "@/lib/catalog/queries";
 

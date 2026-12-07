@@ -1,61 +1,34 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 /** Filtros del catálogo (/explore). Todo llega de la URL, así que se valida y se normaliza. */
 
-export const SORTS = [
-  "relevance",
-  "new",
-  "popular",
-  "rating",
-  "price_asc",
-  "price_desc",
-] as const;
-export type Sort = (typeof SORTS)[number];
-
-export const SORT_LABELS: Record<Sort, string> = {
-  relevance: "Relevancia",
-  new: "Más nuevos",
-  popular: "Más vendidos",
-  rating: "Mejor valorados",
-  price_asc: "Precio: de menor a mayor",
-  price_desc: "Precio: de mayor a menor",
-};
-
-export const PRICES = ["all", "free", "paid"] as const;
-export type PriceFilter = (typeof PRICES)[number];
-
-export const LICENSES = ["personal", "commercial"] as const;
-export type License = (typeof LICENSES)[number];
-
-export const LICENSE_LABELS: Record<License, string> = {
-  personal: "Uso personal",
-  commercial: "Uso comercial",
-};
-
-export const MIN_RATINGS = [4, 3] as const;
-
-export const PAGE_SIZE = 24;
-export const MAX_PAGE = 200;
-
-export type CatalogFilters = {
-  q: string;
-  category: string | null;
-  price: PriceFilter;
-  minRating: number | null;
-  license: License | null;
-  sort: Sort;
-  page: number;
-};
-
-export const DEFAULT_FILTERS: CatalogFilters = {
-  q: "",
-  category: null,
-  price: "all",
-  minRating: null,
-  license: null,
-  sort: "relevance",
-  page: 1,
-};
+export {
+  DEFAULT_FILTERS,
+  LICENSE_LABELS,
+  LICENSES,
+  MAX_PAGE,
+  MIN_RATINGS,
+  PAGE_SIZE,
+  PRICES,
+  SORT_LABELS,
+  SORTS,
+} from "./filter-options";
+export type {
+  CatalogFilters,
+  License,
+  PriceFilter,
+  Sort,
+} from "./filter-options";
+import {
+  DEFAULT_FILTERS,
+  LICENSES,
+  MAX_PAGE,
+  MIN_RATINGS,
+  PAGE_SIZE,
+  PRICES,
+  SORTS,
+  type CatalogFilters,
+} from "./filter-options";
 
 type RawParams = Record<string, string | string[] | undefined>;
 
