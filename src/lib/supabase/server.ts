@@ -30,3 +30,23 @@ export async function createClient() {
     },
   });
 }
+
+/**
+ * Igual que createClient, pero nunca escribe cookies. Para respuestas que no
+ * deben tocar la sesión (p. ej. la vista previa aislada de un borrador).
+ */
+export async function createReadOnlyClient() {
+  const config = readSupabaseConfig();
+  if (!config) return null;
+  const cookieStore = await cookies();
+  return createServerClient<Database>(config.url, config.publishableKey, {
+    cookies: {
+      getAll() {
+        return cookieStore.getAll();
+      },
+      setAll() {
+        // Sin escritura: la sesión la refresca el proxy en las páginas normales.
+      },
+    },
+  });
+}

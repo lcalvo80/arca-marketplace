@@ -1,0 +1,114 @@
+/** Agrega ventas para el gráfico y los totales del panel. Importes en céntimos. */
+
+export type SaleLike = {
+  amountCents: number;
+  feeCents: number;
+  status: "pending" | "paid" | "refunded" | "failed";
+  createdAt: string;
+};
+
+export type Period = "30d" | "12m";
+
+export type Bucket = {
+  key: string;
+  label: string;
+  netCents: number;
+  count: number;
+};
+
+export type SalesSummary = {
+  grossCents: number;
+  feeCents: number;
+  netCents: number;
+  count: number;
+  refunded: number;
+  buckets: Bucket[];
+};
+
+const MONTHS = [
+  "ene",
+  "feb",
+  "mar",
+  "abr",
+  "may",
+  "jun",
+  "jul",
+  "ago",
+  "sep",
+  "oct",
+  "nov",
+  "dic",
+];
+
+/** Fecha de inicio del periodo (en UTC), para pedir los pedidos. */
+export function periodStart(period: Period, now: Date): Date {
+  return period === "30d"
+    ? new Date(
+        Date.UTC(
+          now.getUTCFullYear(),
+          now.getUTCMonth(),
+          now.getUTCDate() - 29,
+        ),
+      )
+    : new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11, 1));
+}
+
+function emptyBuckets(period: Period, now: Date): Bucket[] {
+  const start = periodStart(period, now);
+  if (period === "30d") {
+    return Array.from({ length: 30 }, (_, i) => {
+      const d = new Date(start.getTime() + i * 86_400_000);
+      return {
+        key: d.toISOString().slice(0, 10),
+        label: `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`,
+        netCents: 0,
+        count: 0,
+      };
+    });
+  }
+  return Array.from({ length: 12 }, (_, i) => {
+    const d = new Date(
+      Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + i, 1),
+    );
+    return {
+      key: d.toISOString().slice(0, 7),
+      label: `${MONTHS[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(2)}`,
+      netCents: 0,
+      count: 0,
+    };
+  });
+}
+
+/** Solo cuentan los pedidos pagados; los reembolsados se cuentan aparte. */
+export function summarizeSales(
+  orders: readonly SaleLike[],
+  period: Period,
+  now: Date,
+): SalesSummary {
+  const buckets = emptyBuckets(period, now);
+  const index = new Map(buckets.map((b, i) => [b.key, i]));
+  const summary: SalesSummary = {
+    grossCents: 0,
+    feeCents: 0,
+    netCents: 0,
+    count: 0,
+    refunded: 0,
+    buckets,
+  };
+  for (const o of orders) {
+    if (o.status === "refunded") summary.refunded += 1;
+    if (o.status !== "paid") continue;
+    const key =
+      period === "30d" ? o.createdAt.slice(0, 10) : o.createdAt.slice(0, 7);
+    const i = index.get(key);
+    if (i === undefined) continue;
+    const net = o.amountCents - o.feeCents;
+    buckets[i].netCents += net;
+    buckets[i].count += 1;
+    summary.grossCents += o.amountCents;
+    summary.feeCents += o.feeCents;
+    summary.netCents += net;
+    summary.count += 1;
+  }
+  return summary;
+}

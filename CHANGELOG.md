@@ -6,6 +6,15 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Fase 4 (panel del creador):
+  - `/dashboard`: artefactos con estado, versión, ventas, ingresos y valoración; acciones para editar, subir versión nueva, archivar, restaurar y borrar borradores. En el móvil, tarjetas en vez de tabla. Aviso si la cuenta está bloqueada.
+  - Asistente de 4 pasos en `/dashboard/artefactos/<id>`: archivos, detalles, precio y licencia, y vista previa con envío a revisión (lista de lo que falta).
+  - Subidas directas a Supabase con progreso real (sin pasar por el límite de 4,5 MB de Vercel). El servidor revisa cada archivo: tipo real, tamaño, zips peligrosos (rutas que escapan de la carpeta, enlaces, cifrado, ejecutables, bombas zip) y patrones de código sospechoso (minería, `eval`, exfiltración, captura de credenciales).
+  - Guardado automático de detalles y precio en borradores. En un artefacto publicado se guarda a mano, avisando de que vuelve a revisión.
+  - Versión nueva en `/dashboard/artefactos/<id>/version`: número, cambios e instrucciones. Se revisa sin retirar el artefacto.
+  - `/dashboard/ventas`: totales y gráfico de los últimos 30 días o 12 meses, y lista de pedidos. Los cobros con Stripe llegan en la Fase 5.
+  - Vista previa privada del borrador en `/preview/borrador/<id>`, aislada igual que la pública.
+
 - Fase 4 (base de datos): migración `creador_moderacion`.
   - Acuerdo de creador obligatorio para publicar (`accept_creator_agreement`), con resumen en «Hazte creador».
   - Cada versión del paquete se revisa. Solo una versión aprobada puede ser la actual, y la elige el sistema (la de número más alto), no el creador.

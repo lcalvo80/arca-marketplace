@@ -1,0 +1,527 @@
+"use server";
+
+import { createHash, randomBytes } from "node:crypto";
+import { updateTag } from "next/cache";
+import { redirect } from "next/navigation";
+import { CATALOG_TAG } from "@/lib/catalog/queries";
+import {
+  BUCKET_FOR,
+  isOwnPath,
+  isUuid,
+  uploadPath,
+  type UploadPurpose,
+} from "@/lib/creator/paths";
+import {
+  detailsSchema,
+  missingForReview,
+  nextVersion,
+  PLACEHOLDER_TITLE,
+  pricingSchema,
+  slugify,
+  versionSchema,
+} from "@/lib/creator/schemas";
+import { readUploaded } from "@/lib/creator/storage-read";
+import { hasBlocking, type Finding } from "@/lib/upload/findings";
+import {
+  DEMO_MAX_BYTES,
+  IMAGE_MAX_BYTES,
+  MAX_SCREENSHOTS,
+  PACKAGE_EXTENSIONS,
+  PACKAGE_MAX_BYTES,
+} from "@/lib/upload/limits";
+import {
+  validateDemo,
+  validateMedia,
+  validatePackage,
+} from "@/lib/upload/validate";
+import { createClient } from "@/lib/supabase/server";
+
+/*
+ * Acciones del panel del creador. Todas actúan con la sesión del usuario: la
+ * base de datos (RLS y triggers) es quien decide qué puede hacer. Aquí se
+ * valida la entrada y el contenido real de los archivos.
+ */
+
+type Session = {
+  supabase: NonNullable<Awaited<ReturnType<typeof createClient>>>;
+  userId: string;
+};
+
+async function session(): Promise<Session> {
+  const supabase = await createClient();
+  if (!supabase) redirect("/login?error=config");
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims?.sub;
+  if (!userId) redirect("/login?next=/dashboard");
+  return { supabase, userId };
+}
+
+async function ownArtifact(s: Session, artifactId: string) {
+  if (!isUuid(artifactId)) return null;
+  const { data } = await s.supabase
+    .from("artifacts")
+    .select(
+      "id, status, slug, title, tagline, description_md, category_id, cover_path, demo_path",
+    )
+    .eq("id", artifactId)
+    .eq("creator_id", s.userId)
+    .maybeSingle();
+  return data;
+}
+
+/** Si el artefacto estaba publicado, el catálogo debe dejar de mostrar lo viejo. */
+function refreshCatalogIf(wasPublic: boolean) {
+  if (wasPublic) updateTag(CATALOG_TAG);
+}
+
+function dbError(message: string | undefined): string {
+  if (!message) return "No se pudo guardar. Inténtalo de nuevo.";
+  if (/permission|row-level|42501/i.test(message)) {
+    return "No tienes permiso para hacer esto. ¿Has aceptado el acuerdo de creador?";
+  }
+  return "No se pudo guardar. Inténtalo de nuevo.";
+}
+
+// ---------------------------------------------------------------------------
+// Borradores
+// ---------------------------------------------------------------------------
+
+export async function createDraft(): Promise<void> {
+  const s = await session();
+  const slug = `borrador-${randomBytes(5).toString("hex")}`;
+  const { data, error } = await s.supabase
+    .from("artifacts")
+    .insert({ creator_id: s.userId, slug, title: PLACEHOLDER_TITLE })
+    .select("id")
+    .single();
+  if (error || !data) redirect("/dashboard?error=draft");
+  redirect(`/dashboard/artefactos/${data.id}`);
+}
+
+export async function deleteDraft(artifactId: string): Promise<void> {
+  const s = await session();
+  const a = await ownArtifact(s, artifactId);
+  if (!a || a.status !== "draft") redirect("/dashboard?error=delete");
+  // Primero los archivos (las reglas de Storage solo dejan borrar los propios).
+  for (const bucket of [
+    "artifact-files",
+    "artifact-demos",
+    "artifact-media",
+  ] as const) {
+    for (const folder of ["package", "demo", "media"]) {
+      const prefix = `${s.userId}/${artifactId}/${folder}`;
+      const { data: files } = await s.supabase.storage
+        .from(bucket)
+        .list(prefix, { limit: 100 });
+      if (files?.length) {
+        await s.supabase.storage
+          .from(bucket)
+          .remove(files.map((f) => `${prefix}/${f.name}`));
+      }
+    }
+  }
+  await s.supabase.from("artifacts").delete().eq("id", artifactId);
+  redirect("/dashboard?borrado=1");
+}
+
+export async function archiveArtifact(artifactId: string): Promise<void> {
+  const s = await session();
+  const a = await ownArtifact(s, artifactId);
+  if (!a) redirect("/dashboard");
+  await s.supabase
+    .from("artifacts")
+    .update({ status: "archived" })
+    .eq("id", artifactId);
+  refreshCatalogIf(a.status === "approved");
+  redirect("/dashboard?archivado=1");
+}
+
+/** Un artefacto archivado vuelve como borrador: hay que enviarlo otra vez a revisión. */
+export async function restoreArtifact(artifactId: string): Promise<void> {
+  const s = await session();
+  const a = await ownArtifact(s, artifactId);
+  if (!a || a.status !== "archived") redirect("/dashboard");
+  await s.supabase
+    .from("artifacts")
+    .update({ status: "draft" })
+    .eq("id", artifactId);
+  redirect(`/dashboard/artefactos/${artifactId}`);
+}
+
+// ---------------------------------------------------------------------------
+// Subidas: el servidor elige la ruta y firma la subida; el navegador sube el
+// archivo directamente a Supabase; luego el servidor lo valida y lo registra.
+// ---------------------------------------------------------------------------
+
+const MAX_BYTES: Record<UploadPurpose, number> = {
+  package: PACKAGE_MAX_BYTES,
+  demo: DEMO_MAX_BYTES,
+  cover: IMAGE_MAX_BYTES,
+  screenshot: IMAGE_MAX_BYTES,
+};
+
+export type PrepareResult =
+  { ok: true; signedUrl: string; path: string } | { ok: false; error: string };
+
+export async function prepareUpload(input: {
+  artifactId: string;
+  purpose: UploadPurpose;
+  fileName: string;
+  size: number;
+  version?: string;
+}): Promise<PrepareResult> {
+  const s = await session();
+  const a = await ownArtifact(s, input.artifactId);
+  if (!a) return { ok: false, error: "Artefacto no encontrado." };
+  if (!(input.purpose in BUCKET_FOR))
+    return { ok: false, error: "Tipo de archivo no válido." };
+  if (
+    !Number.isFinite(input.size) ||
+    input.size <= 0 ||
+    input.size > MAX_BYTES[input.purpose]
+  ) {
+    return {
+      ok: false,
+      error: `El archivo supera el máximo de ${Math.round(MAX_BYTES[input.purpose] / 1048576)} MB.`,
+    };
+  }
+  const lower = input.fileName.toLowerCase();
+  if (
+    input.purpose === "package" &&
+    !PACKAGE_EXTENSIONS.some((e) => lower.endsWith(e))
+  ) {
+    return { ok: false, error: "Sube un .html, .jsx, .tsx o .zip." };
+  }
+  if (input.purpose === "demo" && !/\.html?$/.test(lower)) {
+    return { ok: false, error: "La demo tiene que ser un archivo .html." };
+  }
+  if (
+    input.purpose === "package" &&
+    input.version &&
+    !versionSchema.shape.version.safeParse(input.version).success
+  ) {
+    return { ok: false, error: "Versión no válida." };
+  }
+  const path = uploadPath({
+    userId: s.userId,
+    artifactId: input.artifactId,
+    purpose: input.purpose,
+    fileName: input.fileName,
+  });
+  const { data, error } = await s.supabase.storage
+    .from(BUCKET_FOR[input.purpose])
+    .createSignedUploadUrl(path);
+  if (error || !data) return { ok: false, error: dbError(error?.message) };
+  return { ok: true, signedUrl: data.signedUrl, path: data.path };
+}
+
+export type FinalizeResult =
+  | { ok: true; findings: Finding[] }
+  | { ok: false; error: string; findings?: Finding[] };
+
+export async function finalizeUpload(input: {
+  artifactId: string;
+  purpose: UploadPurpose;
+  path: string;
+  fileName: string;
+  /** Solo para una versión nueva de un artefacto ya publicado. */
+  version?: { version: string; changelogMd: string; instructionsMd?: string };
+}): Promise<FinalizeResult> {
+  const s = await session();
+  const a = await ownArtifact(s, input.artifactId);
+  if (!a || !isOwnPath(input.path, s.userId, input.artifactId, input.purpose)) {
+    return { ok: false, error: "Archivo no válido." };
+  }
+  const bucket = BUCKET_FOR[input.purpose];
+  const discard = async () => {
+    await s.supabase.storage.from(bucket).remove([input.path]);
+  };
+  const bytes = await readUploaded(
+    s.supabase,
+    bucket,
+    input.path,
+    MAX_BYTES[input.purpose],
+  );
+  if (!bytes) {
+    await discard();
+    return {
+      ok: false,
+      error: "No hemos podido leer el archivo. Vuelve a subirlo.",
+    };
+  }
+
+  const result =
+    input.purpose === "package"
+      ? validatePackage(input.fileName, bytes)
+      : input.purpose === "demo"
+        ? validateDemo(bytes)
+        : validateMedia(bytes, input.purpose === "screenshot");
+  if (!result.ok || hasBlocking(result.findings)) {
+    await discard();
+    return {
+      ok: false,
+      error: "El archivo no se puede aceptar.",
+      findings: result.findings,
+    };
+  }
+
+  const wasPublic = a.status === "approved";
+  if (input.purpose === "package") {
+    const sha256 = createHash("sha256").update(bytes).digest("hex");
+    let version: string;
+    let changelogMd: string | null = "Primera versión.";
+    let instructionsMd: string | null = null;
+    if (input.version) {
+      const parsed = versionSchema.safeParse(input.version);
+      if (!parsed.success) {
+        await discard();
+        return {
+          ok: false,
+          error: parsed.error.issues[0]?.message ?? "Versión no válida.",
+        };
+      }
+      ({ version, changelogMd, instructionsMd } = parsed.data);
+    } else {
+      // En un borrador, subir otro paquete sustituye al pendiente.
+      const { data: existing } = await s.supabase
+        .from("artifact_versions")
+        .select("id, version, review_status, file_path, instructions_md")
+        .eq("artifact_id", input.artifactId);
+      if (existing?.some((v) => v.review_status === "approved")) {
+        await discard();
+        return {
+          ok: false,
+          error:
+            "Este artefacto ya tiene versiones publicadas: sube una versión nueva.",
+        };
+      }
+      for (const v of existing ?? []) {
+        if (v.review_status !== "pending") continue;
+        instructionsMd = instructionsMd ?? v.instructions_md;
+        await s.supabase.from("artifact_versions").delete().eq("id", v.id);
+        await s.supabase.storage.from(bucket).remove([v.file_path]);
+      }
+      // Si hubo versiones rechazadas, la nueva lleva el número siguiente.
+      version = nextVersion(
+        (existing ?? [])
+          .filter((v) => v.review_status === "rejected")
+          .map((v) => v.version),
+      );
+    }
+    const { error } = await s.supabase.from("artifact_versions").insert({
+      artifact_id: input.artifactId,
+      version,
+      file_path: input.path,
+      file_size: bytes.byteLength,
+      sha256,
+      changelog_md: changelogMd,
+      instructions_md: instructionsMd,
+    });
+    if (error) {
+      await discard();
+      return {
+        ok: false,
+        error: /mayor que/.test(error.message)
+          ? error.message
+          : dbError(error.message),
+      };
+    }
+  } else if (input.purpose === "demo" || input.purpose === "cover") {
+    const previous = input.purpose === "demo" ? a.demo_path : a.cover_path;
+    const { error } = await s.supabase
+      .from("artifacts")
+      .update(
+        input.purpose === "demo"
+          ? { demo_path: input.path }
+          : { cover_path: input.path },
+      )
+      .eq("id", input.artifactId);
+    if (error) {
+      await discard();
+      return { ok: false, error: dbError(error.message) };
+    }
+    if (previous && previous !== input.path)
+      await s.supabase.storage.from(bucket).remove([previous]);
+  } else {
+    const { count } = await s.supabase
+      .from("artifact_media")
+      .select("id", { count: "exact", head: true })
+      .eq("artifact_id", input.artifactId);
+    if ((count ?? 0) >= MAX_SCREENSHOTS) {
+      await discard();
+      return { ok: false, error: `Como mucho ${MAX_SCREENSHOTS} capturas.` };
+    }
+    const { error } = await s.supabase.from("artifact_media").insert({
+      artifact_id: input.artifactId,
+      type: result.kind.startsWith("video/") ? "video" : "image",
+      path: input.path,
+      sort_order: count ?? 0,
+    });
+    if (error) {
+      await discard();
+      return { ok: false, error: dbError(error.message) };
+    }
+  }
+  refreshCatalogIf(wasPublic && input.purpose !== "package");
+  return { ok: true, findings: result.findings };
+}
+
+export async function removeMedia(
+  artifactId: string,
+  mediaId: string,
+): Promise<{ ok: boolean }> {
+  const s = await session();
+  const a = await ownArtifact(s, artifactId);
+  if (!a || !isUuid(mediaId)) return { ok: false };
+  const { data } = await s.supabase
+    .from("artifact_media")
+    .delete()
+    .eq("id", mediaId)
+    .eq("artifact_id", artifactId)
+    .select("path")
+    .maybeSingle();
+  if (data?.path)
+    await s.supabase.storage.from("artifact-media").remove([data.path]);
+  refreshCatalogIf(a.status === "approved");
+  return { ok: Boolean(data) };
+}
+
+export async function removeDemo(artifactId: string): Promise<{ ok: boolean }> {
+  const s = await session();
+  const a = await ownArtifact(s, artifactId);
+  if (!a?.demo_path) return { ok: false };
+  const { error } = await s.supabase
+    .from("artifacts")
+    .update({ demo_path: null })
+    .eq("id", artifactId);
+  if (error) return { ok: false };
+  await s.supabase.storage.from("artifact-demos").remove([a.demo_path]);
+  refreshCatalogIf(a.status === "approved");
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Detalles y precio (autoguardado)
+// ---------------------------------------------------------------------------
+
+export type SaveResult =
+  | { ok: true; savedAt: string; status: string }
+  | { ok: false; error?: string; fieldErrors?: Record<string, string> };
+
+function fieldErrors(
+  issues: readonly { path: readonly PropertyKey[]; message: string }[],
+) {
+  const out: Record<string, string> = {};
+  for (const i of issues) {
+    const key = String(i.path[0] ?? "form");
+    out[key] ??= i.message;
+  }
+  return out;
+}
+
+export async function saveDetails(
+  artifactId: string,
+  input: Record<string, string>,
+): Promise<SaveResult> {
+  const s = await session();
+  const a = await ownArtifact(s, artifactId);
+  if (!a) return { ok: false, error: "Artefacto no encontrado." };
+  const parsed = detailsSchema.safeParse(input);
+  if (!parsed.success)
+    return { ok: false, fieldErrors: fieldErrors(parsed.error.issues) };
+  const d = parsed.data;
+  const { data, error } = await s.supabase
+    .from("artifacts")
+    .update({
+      title: d.title,
+      tagline: d.tagline,
+      description_md: d.descriptionMd,
+      category_id: d.categoryId,
+      tags: d.tags,
+      requirements_md: d.requirementsMd,
+      claude_share_url: d.claudeShareUrl,
+    })
+    .eq("id", artifactId)
+    .select("status, updated_at")
+    .single();
+  if (error || !data) return { ok: false, error: dbError(error?.message) };
+  // Las instrucciones viven en la versión pendiente (la que se va a revisar).
+  await s.supabase
+    .from("artifact_versions")
+    .update({ instructions_md: d.instructionsMd })
+    .eq("artifact_id", artifactId)
+    .eq("review_status", "pending");
+  refreshCatalogIf(a.status === "approved" && data.status !== "approved");
+  return { ok: true, savedAt: data.updated_at, status: data.status };
+}
+
+export async function savePricing(
+  artifactId: string,
+  input: Record<string, string>,
+): Promise<SaveResult> {
+  const s = await session();
+  const a = await ownArtifact(s, artifactId);
+  if (!a) return { ok: false, error: "Artefacto no encontrado." };
+  const parsed = pricingSchema.safeParse(input);
+  if (!parsed.success)
+    return { ok: false, fieldErrors: fieldErrors(parsed.error.issues) };
+  const { data, error } = await s.supabase
+    .from("artifacts")
+    .update({
+      price_cents: parsed.data.price,
+      currency: parsed.data.currency,
+      license_type: parsed.data.license,
+    })
+    .eq("id", artifactId)
+    .select("status, updated_at")
+    .single();
+  if (error || !data) return { ok: false, error: dbError(error?.message) };
+  refreshCatalogIf(a.status === "approved");
+  return { ok: true, savedAt: data.updated_at, status: data.status };
+}
+
+// ---------------------------------------------------------------------------
+// Enviar a revisión
+// ---------------------------------------------------------------------------
+
+export async function submitForReview(
+  artifactId: string,
+): Promise<{ ok: false; missing: string[] } | never> {
+  const s = await session();
+  const a = await ownArtifact(s, artifactId);
+  if (!a) redirect("/dashboard");
+  const { count } = await s.supabase
+    .from("artifact_versions")
+    .select("id", { count: "exact", head: true })
+    .eq("artifact_id", artifactId);
+  const missing = missingForReview({
+    title: a.title,
+    tagline: a.tagline,
+    descriptionMd: a.description_md,
+    categoryId: a.category_id,
+    coverPath: a.cover_path,
+    hasPackage: (count ?? 0) > 0,
+  });
+  if (missing.length) return { ok: false, missing };
+
+  // La URL definitiva sale del título; si ya existe, se añade un número.
+  const base = slugify(a.title);
+  let slug = a.slug.startsWith("borrador-") ? base : a.slug;
+  for (let n = 2; n < 50; n++) {
+    const { error } = await s.supabase
+      .from("artifacts")
+      .update({ slug, status: "pending_review" })
+      .eq("id", artifactId);
+    if (!error) {
+      refreshCatalogIf(a.status === "approved");
+      redirect("/dashboard?enviado=1");
+    }
+    if (error.code !== "23505")
+      return { ok: false, missing: [dbError(error.message)] };
+    slug = `${base}-${n}`;
+  }
+  return {
+    ok: false,
+    missing: ["No hemos podido reservar la dirección del artefacto."],
+  };
+}
