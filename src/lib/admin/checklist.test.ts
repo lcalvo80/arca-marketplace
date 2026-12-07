@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vitest";
+import { canApprove, reviewChecklist, type ChecklistInput } from "./checklist";
+
+const base: ChecklistInput = {
+  hasPackage: true,
+  findings: [],
+  hashMatches: true,
+  hasCover: true,
+  hasDemo: true,
+  descriptionLength: 120,
+  priceCents: 900,
+};
+
+const state = (input: ChecklistInput, label: string) =>
+  reviewChecklist(input).find((c) => c.label.startsWith(label))?.state;
+
+describe("reviewChecklist", () => {
+  it("todo correcto se puede aprobar", () => {
+    const checks = reviewChecklist(base);
+    expect(checks.every((c) => c.state === "ok")).toBe(true);
+    expect(canApprove(checks)).toBe(true);
+  });
+
+  it("los avisos no impiden aprobar; los bloqueos sí", () => {
+    const warn: ChecklistInput = {
+      ...base,
+      hasDemo: false,
+      descriptionLength: 10,
+      hashMatches: null,
+      findings: [{ code: "wasm", severity: "warn", message: "x" }],
+    };
+    expect(state(warn, "Análisis")).toBe("warn");
+    expect(state(warn, "Demo")).toBe("warn");
+    expect(state(warn, "El paquete no ha cambiado")).toBe("warn");
+    expect(canApprove(reviewChecklist(warn))).toBe(true);
+
+    const blocked: ChecklistInput = {
+      ...base,
+      findings: [{ code: "miner", severity: "block", message: "x" }],
+    };
+    expect(state(blocked, "Análisis")).toBe("fail");
+    expect(canApprove(reviewChecklist(blocked))).toBe(false);
+  });
+
+  it.each<[Partial<ChecklistInput>, string]>([
+    [{ hasPackage: false }, "Paquete"],
+    [{ findings: null }, "Análisis"],
+    [{ hashMatches: false }, "El paquete no ha cambiado"],
+    [{ hasCover: false }, "Portada"],
+    [{ priceCents: 50 }, "Precio"],
+  ])("%j hace fallar «%s»", (change, label) => {
+    const input = { ...base, ...change };
+    expect(state(input, label)).toBe("fail");
+    expect(canApprove(reviewChecklist(input))).toBe(false);
+  });
+
+  it("gratis es un precio válido", () => {
+    expect(state({ ...base, priceCents: 0 }, "Precio")).toBe("ok");
+  });
+});

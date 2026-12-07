@@ -1,31 +1,80 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { PageShell, PageSkeleton } from "@/components/layout/page-shell";
+import Link from "next/link";
+import { AdminPage, Notice, dateTime } from "@/components/admin/admin-page";
 import { EmptyState } from "@/components/marketplace/empty-state";
+import { Badge } from "@/components/ui/badge";
+import { getReviewQueue } from "@/lib/admin/queries";
 import { requireUser } from "@/lib/supabase/session";
 
 export const metadata: Metadata = {
-  title: "Administración",
+  title: "Revisión",
   robots: { index: false },
 };
 
-export default function AdminPage() {
+const DONE: Record<string, string> = {
+  aprobado: "Artefacto aprobado y publicado.",
+  rechazado: "Artefacto rechazado. El creador verá el motivo en su panel.",
+  "version-aprobada": "Versión aprobada: ya es la que reciben los compradores.",
+  "version-rechazada":
+    "Versión rechazada. El artefacto sigue a la venta con la versión anterior.",
+};
+
+export default function ReviewQueuePage({ searchParams }: PageProps<"/admin">) {
   return (
-    <PageShell>
-      <h1 className="mb-8 text-4xl font-semibold">Administración</h1>
-      <Suspense fallback={<PageSkeleton />}>
-        <Admin />
-      </Suspense>
-    </PageShell>
+    <AdminPage
+      title="Cola de revisión"
+      description="Artefactos nuevos y versiones nuevas, del más antiguo al más reciente."
+    >
+      <Queue searchParams={searchParams} />
+    </AdminPage>
   );
 }
 
-async function Admin() {
+async function Queue({
+  searchParams,
+}: Pick<PageProps<"/admin">, "searchParams">) {
   await requireUser("/admin", ["admin"]);
+  const { revisado } = await searchParams;
+  const queue = await getReviewQueue();
   return (
-    <EmptyState
-      title="En construcción"
-      description="Moderación, reportes, creadores y comisiones."
-    />
+    <div className="space-y-6">
+      {typeof revisado === "string" && DONE[revisado] ? (
+        <Notice>{DONE[revisado]}</Notice>
+      ) : null}
+      {queue.length === 0 ? (
+        <EmptyState
+          title="No hay nada pendiente"
+          description="Cuando un creador envíe algo a revisión, aparecerá aquí."
+        />
+      ) : (
+        <ul className="divide-y rounded-2xl border">
+          {queue.map((item) => (
+            <li
+              key={`${item.kind}-${item.artifactId}`}
+              className="flex flex-wrap items-center justify-between gap-3 p-4"
+            >
+              <div className="space-y-1">
+                <Link
+                  href={`/admin/revision/${item.artifactId}`}
+                  className="font-medium hover:underline"
+                >
+                  {item.title}
+                </Link>
+                <p className="text-muted-foreground text-sm">
+                  @{item.creator} ·{" "}
+                  {item.version ? `versión ${item.version} · ` : ""}
+                  enviado el {dateTime.format(new Date(item.submittedAt))}
+                </p>
+              </div>
+              <Badge
+                variant={item.kind === "artifact" ? "secondary" : "outline"}
+              >
+                {item.kind === "artifact" ? "Artefacto" : "Versión nueva"}
+              </Badge>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

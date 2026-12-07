@@ -23,3 +23,20 @@ export function creatorPayoutCents(
 ): number {
   return amountCents - platformFeeCents(amountCents, feeBps);
 }
+
+/** Puntos básicos a porcentaje legible: 1500 → «15 %», 1250 → «12,5 %». */
+export function formatBps(bps: number, locale = "es-ES"): string {
+  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(bps / 100)} %`;
+}
+
+/**
+ * Porcentaje escrito por una persona («12,5», «15») a puntos básicos.
+ * Vacío devuelve null; un valor fuera de 0–100 o mal escrito, "invalid".
+ */
+export function percentToBps(raw: string): number | null | "invalid" {
+  const text = raw.trim().replace(",", ".").replace(/\s*%$/, "");
+  if (text === "") return null;
+  if (!/^\d{1,3}(\.\d{1,2})?$/.test(text)) return "invalid";
+  const bps = Math.round(Number(text) * 100);
+  return bps <= MAX_FEE_BPS ? bps : "invalid";
+}

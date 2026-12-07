@@ -104,6 +104,9 @@ test.describe("acceso", () => {
     "/dashboard/ventas",
     "/dashboard/artefactos/11111111-1111-4111-8111-111111111111",
     "/admin",
+    "/admin/revision/11111111-1111-4111-8111-111111111111",
+    "/admin/usuarios",
+    "/admin/auditoria",
     "/onboarding/creador",
   ]) {
     test(`${path} sin sesión redirige al login y recuerda la ruta`, async ({

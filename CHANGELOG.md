@@ -6,6 +6,12 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Fase 4 (moderación):
+  - Cola de revisión en `/admin` con artefactos nuevos y versiones nuevas, del más antiguo al más reciente.
+  - Ficha de revisión: demo aislada, ficha completa, versiones, nuevo análisis del paquete al abrirla (con comprobación de su huella SHA-256), descarga temporal del paquete, comprobaciones automáticas y a mano, y aprobar o rechazar con motivo.
+  - Reportes (marcar en revisión, resolver o descartar), usuarios (comisión propia y bloqueo), destacados, comisiones de la plataforma y registro de auditoría.
+  - Migración `rechazo_conserva_paquete`: rechazar un artefacto ya no rechaza su paquete. Así, si el problema era la ficha, el creador la corrige y lo reenvía sin volver a subir el paquete.
+
 - Fase 4 (panel del creador):
   - `/dashboard`: artefactos con estado, versión, ventas, ingresos y valoración; acciones para editar, subir versión nueva, archivar, restaurar y borrar borradores. En el móvil, tarjetas en vez de tabla. Aviso si la cuenta está bloqueada.
   - Asistente de 4 pasos en `/dashboard/artefactos/<id>`: archivos, detalles, precio y licencia, y vista previa con envío a revisión (lista de lo que falta).

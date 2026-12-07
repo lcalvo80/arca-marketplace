@@ -1,0 +1,348 @@
+import "server-only";
+import { createHash } from "node:crypto";
+import { readUploaded } from "@/lib/creator/storage-read";
+import type { Database } from "@/lib/supabase/database.types";
+import { createClient } from "@/lib/supabase/server";
+import type { Finding } from "@/lib/upload/findings";
+import { PACKAGE_MAX_BYTES } from "@/lib/upload/limits";
+import { validatePackage } from "@/lib/upload/validate";
+
+/**
+ * Datos del panel de administración. Se leen con la sesión del admin: la base
+ * de datos (RLS y funciones con require_admin) rechaza a cualquier otro.
+ */
+
+type Enums = Database["public"]["Enums"];
+
+async function client() {
+  const supabase = await createClient();
+  if (!supabase) throw new Error("Supabase no está configurado");
+  return supabase;
+}
+
+export type QueueItem = {
+  kind: "artifact" | "version";
+  artifactId: string;
+  title: string;
+  creator: string;
+  version: string | null;
+  submittedAt: string;
+};
+
+/** Artefactos pendientes y versiones nuevas de artefactos ya publicados, del más antiguo al más nuevo. */
+export async function getReviewQueue(): Promise<QueueItem[]> {
+  const supabase = await client();
+  const [artifacts, versions] = await Promise.all([
+    supabase
+      .from("artifacts")
+      .select(
+        "id, title, updated_at, creator:profiles!artifacts_creator_id_fkey (username), versions:artifact_versions (version, review_status)",
+      )
+      .eq("status", "pending_review")
+      .order("updated_at"),
+    supabase
+      .from("artifact_versions")
+      .select(
+        "version, created_at, artifact:artifacts!inner (id, title, status, creator:profiles!artifacts_creator_id_fkey (username))",
+      )
+      .eq("review_status", "pending")
+      .eq("artifact.status", "approved")
+      .order("created_at"),
+  ]);
+  if (artifacts.error) throw new Error(artifacts.error.message);
+  if (versions.error) throw new Error(versions.error.message);
+  const items: QueueItem[] = [
+    ...artifacts.data.map((a) => ({
+      kind: "artifact" as const,
+      artifactId: a.id,
+      title: a.title,
+      creator: a.creator?.username ?? "",
+      version:
+        a.versions.find((v) => v.review_status === "pending")?.version ?? null,
+      submittedAt: a.updated_at,
+    })),
+    ...versions.data.map((v) => ({
+      kind: "version" as const,
+      artifactId: v.artifact.id,
+      title: v.artifact.title,
+      creator: v.artifact.creator?.username ?? "",
+      version: v.version,
+      submittedAt: v.created_at,
+    })),
+  ];
+  return items.sort((a, b) => (a.submittedAt < b.submittedAt ? -1 : 1));
+}
+
+export type ReviewVersion = {
+  id: string;
+  version: string;
+  reviewStatus: Enums["review_status"];
+  isCurrent: boolean;
+  filePath: string;
+  fileName: string;
+  fileSize: number;
+  sha256: string;
+  changelogMd: string | null;
+  instructionsMd: string | null;
+  createdAt: string;
+};
+
+export type ReviewItem = {
+  id: string;
+  slug: string;
+  title: string;
+  tagline: string | null;
+  descriptionMd: string | null;
+  category: string | null;
+  tags: string[];
+  priceCents: number;
+  currency: Enums["currency_code"];
+  license: Enums["license_type"];
+  requirementsMd: string | null;
+  claudeShareUrl: string | null;
+  status: Enums["artifact_status"];
+  featured: boolean;
+  coverPath: string | null;
+  demoPath: string | null;
+  media: { id: string; type: "image" | "video"; path: string }[];
+  creator: {
+    id: string;
+    username: string;
+    displayName: string | null;
+    blocked: boolean;
+  };
+  versions: ReviewVersion[];
+};
+
+export async function getReviewItem(id: string): Promise<ReviewItem | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const supabase = await client();
+  const { data, error } = await supabase
+    .from("artifacts")
+    .select(
+      `id, slug, title, tagline, description_md, tags, price_cents, currency, license_type, requirements_md,
+       claude_share_url, status, featured, cover_path, demo_path,
+       category:categories (name_es),
+       creator:profiles!artifacts_creator_id_fkey (id, username, display_name),
+       media:artifact_media (id, type, path, sort_order),
+       versions:artifact_versions (id, version, review_status, is_current, file_path, file_size, sha256,
+         changelog_md, instructions_md, created_at)`,
+    )
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+  // blocked_at no se puede leer de la tabla: solo a través de la función del admin.
+  const { data: users } = data.creator
+    ? await supabase.rpc("admin_list_users", {
+        search: data.creator.username,
+        max_count: 20,
+      })
+    : { data: [] };
+  const blocked = Boolean(
+    users?.find((u) => u.id === data.creator?.id)?.blocked_at,
+  );
+  const semver = (v: string) => v.split(".").map(Number);
+  return {
+    id: data.id,
+    slug: data.slug,
+    title: data.title,
+    tagline: data.tagline,
+    descriptionMd: data.description_md,
+    category: data.category?.name_es ?? null,
+    tags: data.tags,
+    priceCents: data.price_cents,
+    currency: data.currency,
+    license: data.license_type,
+    requirementsMd: data.requirements_md,
+    claudeShareUrl: data.claude_share_url,
+    status: data.status,
+    featured: data.featured,
+    coverPath: data.cover_path,
+    demoPath: data.demo_path,
+    media: [...data.media]
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .map((m) => ({ id: m.id, type: m.type, path: m.path })),
+    creator: {
+      id: data.creator?.id ?? "",
+      username: data.creator?.username ?? "",
+      displayName: data.creator?.display_name ?? null,
+      blocked,
+    },
+    versions: data.versions
+      .map((v) => ({
+        id: v.id,
+        version: v.version,
+        reviewStatus: v.review_status,
+        isCurrent: v.is_current,
+        filePath: v.file_path,
+        fileName:
+          v.file_path.split("/").pop()?.replace(/^\d+-/, "") ?? v.file_path,
+        fileSize: v.file_size,
+        sha256: v.sha256,
+        changelogMd: v.changelog_md,
+        instructionsMd: v.instructions_md,
+        createdAt: v.created_at,
+      }))
+      .sort((a, b) => {
+        const [x, y] = [semver(a.version), semver(b.version)];
+        for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return y[i] - x[i];
+        return 0;
+      }),
+  };
+}
+
+export type Rescan = {
+  findings: Finding[] | null;
+  hashMatches: boolean | null;
+  kind: string | null;
+};
+
+/** Vuelve a analizar el paquete tal y como está guardado (la revisión del admin es la que cuenta). */
+export async function rescanVersion(version: ReviewVersion): Promise<Rescan> {
+  const supabase = await client();
+  const bytes = await readUploaded(
+    supabase,
+    "artifact-files",
+    version.filePath,
+    PACKAGE_MAX_BYTES,
+  );
+  if (!bytes) return { findings: null, hashMatches: null, kind: null };
+  const result = validatePackage(version.fileName, bytes);
+  const sha = createHash("sha256").update(bytes).digest("hex");
+  return {
+    findings: result.findings,
+    hashMatches: sha === version.sha256,
+    kind: result.ok ? result.kind : null,
+  };
+}
+
+/** Enlace temporal (5 minutos) para descargar el paquete y revisarlo a mano. */
+export async function packageDownloadUrl(path: string): Promise<string | null> {
+  const supabase = await client();
+  const { data } = await supabase.storage
+    .from("artifact-files")
+    .createSignedUrl(path, 300, { download: true });
+  return data?.signedUrl ?? null;
+}
+
+export type ReportRow = {
+  id: string;
+  reason: string;
+  details: string | null;
+  status: Enums["report_status"];
+  createdAt: string;
+  artifact: {
+    id: string;
+    slug: string;
+    title: string;
+    status: Enums["artifact_status"];
+  } | null;
+  reporter: string | null;
+};
+
+export async function getReports(status: "open" | "all"): Promise<ReportRow[]> {
+  const supabase = await client();
+  let query = supabase
+    .from("reports")
+    .select(
+      "id, reason, details, status, created_at, artifact:artifacts (id, slug, title, status), reporter:profiles!reports_reporter_id_fkey (username)",
+    )
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (status === "open") query = query.in("status", ["open", "reviewing"]);
+  const { data, error } = await query;
+  if (error) throw new Error(error.message);
+  return data.map((r) => ({
+    id: r.id,
+    reason: r.reason,
+    details: r.details,
+    status: r.status,
+    createdAt: r.created_at,
+    artifact: r.artifact,
+    reporter: r.reporter?.username ?? null,
+  }));
+}
+
+export type AdminUser =
+  Database["public"]["Functions"]["admin_list_users"]["Returns"][number];
+
+export async function listUsers(search: string): Promise<AdminUser[]> {
+  const supabase = await client();
+  const { data, error } = await supabase.rpc("admin_list_users", {
+    search: search || undefined,
+    max_count: 200,
+  });
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function getSettings() {
+  const supabase = await client();
+  const { data, error } = await supabase
+    .from("platform_settings")
+    .select(
+      "default_fee_bps, founding_fee_bps, founding_creator_limit, founding_until",
+    )
+    .single();
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export type AuditRow = {
+  id: number;
+  action: string;
+  entity: string;
+  entityId: string | null;
+  actor: string | null;
+  metadata: unknown;
+  createdAt: string;
+};
+
+export async function getAuditLog(limit = 100): Promise<AuditRow[]> {
+  const supabase = await client();
+  const { data, error } = await supabase
+    .from("audit_log")
+    .select(
+      "id, action, entity, entity_id, metadata, created_at, actor:profiles!audit_log_actor_id_fkey (username)",
+    )
+    .order("id", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(error.message);
+  return data.map((r) => ({
+    id: r.id,
+    action: r.action,
+    entity: r.entity,
+    entityId: r.entity_id,
+    actor: r.actor?.username ?? null,
+    metadata: r.metadata,
+    createdAt: r.created_at,
+  }));
+}
+
+export type PublishedRow = {
+  id: string;
+  slug: string;
+  title: string;
+  featured: boolean;
+  salesCount: number;
+};
+
+export async function getPublished(): Promise<PublishedRow[]> {
+  const supabase = await client();
+  const { data, error } = await supabase
+    .from("artifacts")
+    .select("id, slug, title, featured, sales_count")
+    .eq("status", "approved")
+    .order("featured", { ascending: false })
+    .order("sales_count", { ascending: false })
+    .limit(300);
+  if (error) throw new Error(error.message);
+  return data.map((a) => ({
+    id: a.id,
+    slug: a.slug,
+    title: a.title,
+    featured: a.featured,
+    salesCount: a.sales_count,
+  }));
+}

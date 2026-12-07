@@ -23,6 +23,7 @@ export default defineConfig({
         "src/lib/supabase/public.ts",
         "src/lib/catalog/queries.ts",
         "src/lib/creator/{queries,storage-read}.ts",
+        "src/lib/admin/queries.ts",
         // Ayuda de los tests para construir zips.
         "src/lib/upload/test-zip.ts",
       ],

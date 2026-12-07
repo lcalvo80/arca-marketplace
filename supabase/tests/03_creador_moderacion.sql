@@ -67,6 +67,19 @@ do $$ begin
   raise exception 'FALLO: rechazar exige un motivo';
 exception when invalid_parameter_value then null; end $$;
 select pg_temp.check(
+  (select status = 'rejected' from public.admin_review_artifact('40000000-0000-4000-a000-000000000001', false,
+     'La descripción es demasiado breve.')),
+  'el admin rechaza con motivo');
+select pg_temp.check(
+  (select review_status = 'pending' from public.artifact_versions where id = '50000000-0000-4000-a000-000000000001'),
+  'rechazar el artefacto no rechaza su paquete');
+reset role;
+select pg_temp.as_user('30000000-0000-4000-a000-000000000001');
+update public.artifacts set description_md = 'Una descripción más completa del artefacto.', status = 'pending_review'
+ where id = '40000000-0000-4000-a000-000000000001';
+reset role;
+select pg_temp.as_user('30000000-0000-4000-a000-000000000002');
+select pg_temp.check(
   (select status = 'approved' and published_at is not null
      from public.admin_review_artifact('40000000-0000-4000-a000-000000000001', true)),
   'el admin aprueba');
