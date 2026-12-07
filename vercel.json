@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "resumen-semanal": {
+      "schedule": "0 7 * * 1",
+      "timezone": "Europe/Madrid",
+      "path": "/api/cron/resumen-semanal",
+      "requestMethod": "GET"
+    }
+  }
+}

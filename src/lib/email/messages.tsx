@@ -1,0 +1,164 @@
+import { render } from "@react-email/render";
+import type { ReactElement } from "react";
+import {
+  NewVersion,
+  Purchase,
+  ReviewResult,
+  Sale,
+  SignInLink,
+  WeeklySummary,
+  Welcome,
+} from "@/emails/templates";
+import { formatPrice, type Currency } from "@/lib/format";
+
+/*
+ * Correos listos para enviar: asunto, HTML y texto plano. Las URL se montan
+ * aquí a partir de la dirección pública del sitio.
+ */
+
+export type Email = { subject: string; html: string; text: string };
+
+async function build(subject: string, element: ReactElement): Promise<Email> {
+  const [html, text] = await Promise.all([
+    render(element),
+    render(element, {
+      plainText: true,
+      htmlToTextOptions: {
+        selectors: [{ selector: "h1", options: { uppercase: false } }],
+      },
+    }),
+  ]);
+  return { subject, html, text };
+}
+
+function base(siteUrl: string): string {
+  return siteUrl.replace(/\/$/, "");
+}
+
+export function welcomeEmail(data: { name: string; siteUrl: string }) {
+  const site = base(data.siteUrl);
+  return build(
+    "Te damos la bienvenida a Arca",
+    <Welcome
+      name={data.name}
+      exploreUrl={`${site}/explore`}
+      creatorUrl={`${site}/onboarding/creador`}
+    />,
+  );
+}
+
+/**
+ * Plantillas de acceso para Supabase Auth (enlace mágico y confirmación). Se
+ * generan con la URL `{{ .ConfirmationURL }}`, que Supabase sustituye al enviar.
+ */
+export function signInTemplate(firstTime: boolean) {
+  return build(
+    firstTime ? "Confirma tu correo en Arca" : "Tu enlace para entrar en Arca",
+    <SignInLink url="{{ .ConfirmationURL }}" firstTime={firstTime} />,
+  );
+}
+
+export function purchaseEmail(data: {
+  title: string;
+  amountCents: number;
+  currency: Currency;
+  orderId: string;
+  siteUrl: string;
+}) {
+  const site = base(data.siteUrl);
+  return build(
+    `Gracias por tu compra: ${data.title}`,
+    <Purchase
+      title={data.title}
+      price={formatPrice(data.amountCents, data.currency)}
+      libraryUrl={`${site}/library`}
+      orderUrl={`${site}/pedidos/${data.orderId}`}
+    />,
+  );
+}
+
+export function saleEmail(data: {
+  title: string;
+  netCents: number;
+  currency: Currency;
+  siteUrl: string;
+}) {
+  return build(
+    `Has vendido ${data.title}`,
+    <Sale
+      title={data.title}
+      net={formatPrice(Math.max(0, data.netCents), data.currency)}
+      salesUrl={`${base(data.siteUrl)}/dashboard/ventas`}
+    />,
+  );
+}
+
+export function reviewResultEmail(data: {
+  title: string;
+  slug: string;
+  artifactId: string;
+  version?: string;
+  approved: boolean;
+  reason?: string | null;
+  siteUrl: string;
+}) {
+  const site = base(data.siteUrl);
+  const what = data.version
+    ? `La versión ${data.version} de ${data.title}`
+    : data.title;
+  return build(
+    data.approved ? `Publicado: ${what}` : `Necesita cambios: ${what}`,
+    <ReviewResult
+      title={data.title}
+      version={data.version}
+      approved={data.approved}
+      reason={data.reason}
+      url={
+        data.approved
+          ? `${site}/a/${data.slug}`
+          : `${site}/dashboard/artefactos/${data.artifactId}`
+      }
+    />,
+  );
+}
+
+export function newVersionEmail(data: {
+  title: string;
+  slug: string;
+  version: string;
+  changelog: string | null;
+  siteUrl: string;
+}) {
+  const site = base(data.siteUrl);
+  return build(
+    `Versión nueva de ${data.title} (${data.version})`,
+    <NewVersion
+      title={data.title}
+      version={data.version}
+      changelog={data.changelog}
+      libraryUrl={`${site}/library`}
+      artifactUrl={`${site}/a/${data.slug}`}
+    />,
+  );
+}
+
+export function weeklySummaryEmail(data: {
+  name: string;
+  sales: number;
+  net: { currency: Currency; cents: number }[];
+  reviews: number;
+  siteUrl: string;
+}) {
+  const site = base(data.siteUrl);
+  return build(
+    "Tu semana en Arca",
+    <WeeklySummary
+      name={data.name}
+      sales={data.sales}
+      net={data.net.map((n) => formatPrice(n.cents, n.currency))}
+      reviews={data.reviews}
+      dashboardUrl={`${site}/dashboard`}
+      settingsUrl={`${site}/dashboard#avisos`}
+    />,
+  );
+}

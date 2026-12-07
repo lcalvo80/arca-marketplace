@@ -2,8 +2,13 @@
 
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { CATALOG_TAG } from "@/lib/catalog/queries";
 import { isUuid } from "@/lib/creator/paths";
+import {
+  notifyArtifactReviewed,
+  notifyVersionReviewed,
+} from "@/lib/email/notify";
 import { percentToBps } from "@/lib/fees";
 import { rejectionSchema } from "@/lib/creator/schemas";
 import { createClient } from "@/lib/supabase/server";
@@ -57,13 +62,15 @@ export async function reviewArtifact(
       };
   }
   const supabase = await db();
-  const { error } = await supabase.rpc("admin_review_artifact", {
+  const { data, error } = await supabase.rpc("admin_review_artifact", {
     target: input.target,
     approve: input.approve,
     reason: input.approve ? undefined : input.reason,
   });
   if (error) return fail(error.message);
   updateTag(CATALOG_TAG);
+  // El correo al creador sale después de responder: no retrasa al admin.
+  after(() => notifyArtifactReviewed(data));
   redirect(`/admin?revisado=${input.approve ? "aprobado" : "rechazado"}`);
 }
 
@@ -83,13 +90,15 @@ export async function reviewVersion(
       };
   }
   const supabase = await db();
-  const { error } = await supabase.rpc("admin_review_version", {
+  const { data, error } = await supabase.rpc("admin_review_version", {
     target: input.target,
     approve: input.approve,
     reason: input.approve ? undefined : input.reason,
   });
   if (error) return fail(error.message);
   updateTag(CATALOG_TAG);
+  // Correo al creador y, si se aprueba, aviso a quienes lo pidieron.
+  after(() => notifyVersionReviewed(data));
   redirect(
     `/admin?revisado=${input.approve ? "version-aprobada" : "version-rechazada"}`,
   );

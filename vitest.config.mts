@@ -32,6 +32,7 @@ export default defineConfig({
         "src/lib/purchase/{state,orders}.ts",
         "src/lib/library/queries.ts",
         "src/lib/community/queries.ts",
+        "src/lib/email/notify.ts",
         // Ayuda de los tests para construir zips.
         "src/lib/upload/test-zip.ts",
       ],

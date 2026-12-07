@@ -21,7 +21,8 @@ export type WebhookDeps = {
     taxCents: number;
   }): Promise<{ newlyPaid: boolean; transferReversalCents: number }>;
   /** Avisa al comprador («Gracias por tu compra»). Un fallo aquí no frena el webhook. */
-  purchaseConfirmed(orderId: string, email: string): Promise<void>;
+  /** Pago confirmado por primera vez: correos al comprador (si hay correo) y al creador. */
+  purchaseConfirmed(orderId: string, email: string | null): Promise<void>;
   checkoutExpired(orderId: string): Promise<void>;
   chargeRefunded(paymentIntentId: string, fully: boolean): Promise<void>;
   accountUpdated(
@@ -74,9 +75,9 @@ async function completeSession(
     await deps.reverseTransfer(paymentIntentId, transferReversalCents, orderId);
   }
   const email = session.customer_details?.email ?? session.customer_email;
-  if (newlyPaid && email) {
+  if (newlyPaid) {
     try {
-      await deps.purchaseConfirmed(orderId, email);
+      await deps.purchaseConfirmed(orderId, email ?? null);
     } catch (error) {
       // El correo es un extra: el pago y el acceso ya están confirmados.
       console.error(

@@ -6,6 +6,12 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Fase 7 (correos), con Resend y React Email. Apagados hasta configurar Resend y un dominio ([guía](docs/runbooks/activar-correos.md)):
+  - Bienvenida (una sola vez), «Has hecho una venta» al creador, «Aprobado» / «Necesita cambios» (artefactos y versiones, con el motivo), aviso de versión nueva a quien lo pidió y resumen semanal de los lunes para creadores con actividad.
+  - Plantillas de Arca para el enlace de acceso y la confirmación de correo de Supabase (`supabase/templates/`, se regeneran con `pnpm email:templates`).
+  - «Avisos por correo» en el panel del creador para activar o desactivar el resumen semanal.
+  - Migración `correos` con pruebas en `supabase/tests/07_correos.sql`.
+
 - Fase 7 (comunidad):
   - Valoraciones de 1 a 5 estrellas con comentario, solo de quien tiene el artefacto (y nunca del propio creador). Se pueden editar y borrar; se marcan como «editada».
   - El creador puede responder en público a cada valoración (una respuesta, editable o eliminable).

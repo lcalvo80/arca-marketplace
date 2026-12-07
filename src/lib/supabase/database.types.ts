@@ -314,6 +314,36 @@ export type Database = {
           },
         ];
       };
+      email_prefs: {
+        Row: {
+          updated_at: string;
+          user_id: string;
+          weekly_summary: boolean;
+          welcome_sent_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          updated_at?: string;
+          user_id: string;
+          weekly_summary?: boolean;
+          welcome_sent_at?: string | null;
+        };
+        Update: {
+          updated_at?: string;
+          user_id?: string;
+          weekly_summary?: boolean;
+          welcome_sent_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "email_prefs_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       entitlements: {
         Row: {
           artifact_id: string;
@@ -929,6 +959,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      claim_welcome_email: { Args: { target: string }; Returns: boolean };
       create_checkout_order: {
         Args: { buyer: string; target: string; waiver_accepted: boolean };
         Returns: {
@@ -1096,6 +1127,23 @@ export type Database = {
       stripe_payout_failed: {
         Args: { account: string; payout: string; reason: string };
         Returns: undefined;
+      };
+      version_alert_recipients: {
+        Args: { target: string };
+        Returns: {
+          email: string;
+        }[];
+      };
+      weekly_creator_summaries: {
+        Args: { since: string };
+        Returns: {
+          creator_id: string;
+          email: string;
+          name: string;
+          net_by_currency: Json;
+          reviews: number;
+          sales: number;
+        }[];
       };
     };
     Enums: {
