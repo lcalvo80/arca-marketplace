@@ -13,6 +13,7 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
   - Perfil público de creador en `/c/<usuario>`, página de «no encontrado» y página de error.
   - Vista previa segura en `/preview/<slug>` ([ADR 0004](docs/decisiones/0004-vista-previa-aislada.md)).
   - Búsqueda de artefactos en la paleta ⌘K (`/api/search`).
+  - SEO: `sitemap.xml` (artefactos, creadores y categorías), `robots.txt` (solo se indexa producción), datos estructurados JSON-LD (Product, Offer, AggregateRating, Person, ProfilePage) e imágenes Open Graph dinámicas por artefacto y por creador.
   - Migración `catalogo`: columna `featured` (solo la cambia un admin) y funciones `search_artifacts` y `featured_creators`, con sus pruebas de base de datos.
 
 - Fase 2 (autenticación): login con enlace mágico, Google y GitHub (Supabase Auth con `@supabase/ssr`), vuelta en `/auth/callback` y cierre de sesión.

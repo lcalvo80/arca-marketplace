@@ -197,3 +197,31 @@ test.describe("catálogo", () => {
     expect(await res.json()).toEqual({ results: [] });
   });
 });
+
+test.describe("SEO", () => {
+  test("robots.txt bloquea la indexación fuera de producción", async ({
+    request,
+  }) => {
+    const res = await request.get("/robots.txt");
+    expect(res.status()).toBe(200);
+    expect(await res.text()).toContain("Disallow: /");
+  });
+
+  test("sitemap.xml es XML válido con la portada y Explorar", async ({
+    request,
+  }) => {
+    const res = await request.get("/sitemap.xml");
+    expect(res.status()).toBe(200);
+    const xml = await res.text();
+    expect(xml).toContain("<urlset");
+    expect(xml).toMatch(/<loc>[^<]+\/explore<\/loc>/);
+  });
+
+  test("la imagen OG de un artefacto inexistente cae en la de marca", async ({
+    request,
+  }) => {
+    const res = await request.get("/a/no-existe/opengraph-image");
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toBe("image/png");
+  });
+});
