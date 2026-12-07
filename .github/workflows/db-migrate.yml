@@ -35,4 +35,7 @@ jobs:
       - name: Vincular proyecto
         run: supabase link --project-ref "$SUPABASE_PROJECT_ID" --password "$SUPABASE_DB_PASSWORD"
       - name: Aplicar migraciones
-        run: supabase db push --password "$SUPABASE_DB_PASSWORD"
+        run: >-
+          supabase db push --password "$SUPABASE_DB_PASSWORD"
+          ${{ github.ref_name == 'dev' && '--include-seed' || '' }}
+      # El seed (datos ficticios) solo se carga en arca-dev; nunca en producción.

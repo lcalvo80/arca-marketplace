@@ -33,7 +33,7 @@ Ajustes manuales del repositorio (Settings), gratuitos:
 | `SUPABASE_DB_PASSWORD`            | Secret   | Entornos `development` y `production` | Contraseña de la base de datos de cada proyecto |
 | `SUPABASE_PROJECT_ID`             | Variable | Entornos `development` y `production` | `ref` del proyecto `arca-dev` / `arca-prod`     |
 
-El entorno `production` exige **aprobación manual** (_required reviewers_) antes de aplicar migraciones.
+Paso a paso para crearlos: [runbooks/supabase.md](runbooks/supabase.md).
 
 ## Vercel
 
