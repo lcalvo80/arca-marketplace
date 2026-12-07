@@ -22,6 +22,12 @@ describe("requiredRoles", () => {
     expect(requiredRoles("/library")).toContain("buyer");
     expect(requiredRoles("/onboarding/creador")).toContain("buyer");
   });
+
+  it("pide sesión para comprar y ver pedidos", () => {
+    expect(requiredRoles("/comprar/mi-artefacto")).toContain("buyer");
+    expect(requiredRoles("/pedidos")).toContain("buyer");
+    expect(requiredRoles("/pedidos/123")).toContain("creator");
+  });
 });
 
 describe("decideAccess", () => {

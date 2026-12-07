@@ -1,0 +1,123 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { siteConfig } from "@/config/site";
+import { loginPath } from "@/lib/auth/access";
+import { isUuid } from "@/lib/creator/paths";
+import { checkoutSessionParams } from "@/lib/stripe/checkout";
+import { getStripe } from "@/lib/stripe/client";
+import { readStripeConfig } from "@/lib/stripe/config";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+
+/*
+ * Conseguir y comprar artefactos. «Conseguir gratis» actúa con la sesión del
+ * usuario; la compra crea el pedido con la clave de servidor (los usuarios no
+ * pueden escribir pedidos) y abre Stripe Checkout.
+ */
+
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+function readTarget(formData: FormData) {
+  const artifactId = String(formData.get("artifactId") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  if (!isUuid(artifactId) || !SLUG.test(slug)) return null;
+  return { artifactId, slug };
+}
+
+async function signedIn(next: string) {
+  const supabase = await createClient();
+  if (!supabase) redirect("/login?error=config");
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims?.sub) redirect(loginPath(next));
+  return {
+    supabase,
+    userId: claims.sub,
+    email: typeof claims.email === "string" ? claims.email : null,
+  };
+}
+
+/** «Conseguir gratis»: acceso directo (requiere sesión). */
+export async function claimFree(formData: FormData): Promise<void> {
+  const target = readTarget(formData);
+  if (!target) redirect("/explore");
+  const { supabase } = await signedIn(`/a/${target.slug}`);
+  const { error } = await supabase.rpc("claim_free_artifact", {
+    target: target.artifactId,
+  });
+  redirect(`/a/${target.slug}?${error ? "error=gratis" : "conseguido=1"}`);
+}
+
+export type CheckoutState = { error: string } | null;
+
+const KNOWN_ERRORS = new Set(["22023", "23505", "P0002"]);
+
+/** Comprar: crea el pedido pendiente y redirige a Stripe Checkout. */
+export async function startCheckout(
+  _prev: CheckoutState,
+  formData: FormData,
+): Promise<CheckoutState> {
+  const target = readTarget(formData);
+  if (!target) return { error: "No encontramos este artefacto." };
+  const { userId, email } = await signedIn(`/comprar/${target.slug}`);
+
+  if (formData.get("waiver") !== "on") {
+    return {
+      error:
+        "Para comprar, marca la casilla de acceso inmediato al contenido digital.",
+    };
+  }
+  const config = readStripeConfig();
+  const stripe = getStripe();
+  const db = createAdminClient();
+  if (!config || !stripe || !db) {
+    return { error: "Las compras aún no están abiertas. Vuelve muy pronto." };
+  }
+
+  const { data: order, error } = await db
+    .rpc("create_checkout_order", {
+      buyer: userId,
+      target: target.artifactId,
+      waiver_accepted: true,
+    })
+    .single();
+  if (error || !order) {
+    return {
+      error:
+        error && KNOWN_ERRORS.has(error.code)
+          ? error.message
+          : "No hemos podido preparar el pago. Inténtalo de nuevo.",
+    };
+  }
+
+  let url: string | null = null;
+  try {
+    const session = await stripe.checkout.sessions.create(
+      checkoutSessionParams(
+        {
+          orderId: order.order_id,
+          buyerId: userId,
+          buyerEmail: email,
+          amountCents: order.amount_cents,
+          currency: order.currency,
+          feeCents: order.fee_cents,
+          destination: order.destination,
+          title: order.title,
+          tagline: order.tagline,
+          slug: order.slug,
+        },
+        { siteUrl: siteConfig.url, automaticTax: config.automaticTax },
+      ),
+      { idempotencyKey: `checkout-${order.order_id}` },
+    );
+    url = session.url;
+  } catch (e) {
+    console.error("Stripe Checkout", e instanceof Error ? e.message : e);
+  }
+  if (!url) {
+    await db.rpc("stripe_checkout_expired", { target: order.order_id });
+    return { error: "No hemos podido abrir el pago. Inténtalo de nuevo." };
+  }
+  redirect(url);
+}

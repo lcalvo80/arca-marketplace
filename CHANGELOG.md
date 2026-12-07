@@ -6,6 +6,15 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Fase 5 (pagos con Stripe Connect). El código está completo y los pagos quedan apagados hasta configurar las claves ([guía](docs/runbooks/activar-stripe.md)):
+  - «Conseguir gratis» funciona: añade el artefacto a tu cuenta (pide entrar si no hay sesión). La caja de compra muestra «Ya es tuyo» si ya lo tienes y «Es tuyo» al creador.
+  - Compra en `/comprar/<artefacto>`: casilla obligatoria de acceso inmediato y renuncia al desistimiento (se guarda con fecha en el pedido) y pago en Stripe Checkout (tarjeta, Apple Pay, Google Pay, Link), con IVA incluido y NIF de empresa opcional cuando se active Stripe Tax.
+  - Pedidos en `/pedidos` y `/pedidos/<id>`, con estado, IVA y la renuncia aceptada.
+  - Webhook `/api/webhooks/stripe`: comprueba la firma (cuenta y Connect), no procesa dos veces el mismo evento y gestiona pagos completados, diferidos y caducados, reembolsos, cuentas de creadores y transferencias fallidas.
+  - `/dashboard/cobros`: alta del creador en Stripe Connect Express, estado de la cuenta y acceso a su panel de Stripe. La estadística «Cobros» del panel lleva aquí.
+  - Migración `pagos`: comisión por creador (propia, Creador Fundador o general), pedidos y ajuste de IVA y comisión al confirmarse el pago, registro de eventos de Stripe y funciones reservadas al servidor. Pruebas en `supabase/tests/04_pagos.sql`.
+  - [ADR 0005](docs/decisiones/0005-iva-y-comision.md): cobro, IVA y comisión, **a validar con asesor fiscal**.
+
 - Fase 4 (moderación):
   - Cola de revisión en `/admin` con artefactos nuevos y versiones nuevas, del más antiguo al más reciente.
   - Ficha de revisión: demo aislada, ficha completa, versiones, nuevo análisis del paquete al abrirla (con comprobación de su huella SHA-256), descarga temporal del paquete, comprobaciones automáticas y a mano, y aprobar o rechazar con motivo.
@@ -66,3 +75,7 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 - CI/CD en GitHub Actions: `ci.yml`, `e2e.yml`, `db-migrate.yml`, `release.yml` y `codeql.yml`; Dependabot.
 - Endpoint `/api/health` para el smoke test de cada despliegue.
 - Documentación: README, CONTRIBUTING, entornos, ADR 0001 (stack) y 0002 (Stripe frente a Shopify), runbook de rollback.
+
+### Cambiado
+
+- Los ingresos netos del creador descuentan el IVA además de la comisión. La comisión se calcula sobre el precio sin IVA.

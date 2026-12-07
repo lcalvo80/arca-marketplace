@@ -102,6 +102,10 @@ test.describe("acceso", () => {
     "/library",
     "/dashboard",
     "/dashboard/ventas",
+    "/dashboard/cobros",
+    "/pedidos",
+    "/pedidos/11111111-1111-4111-8111-111111111111",
+    "/comprar/panel-de-gastos",
     "/dashboard/artefactos/11111111-1111-4111-8111-111111111111",
     "/admin",
     "/admin/revision/11111111-1111-4111-8111-111111111111",
@@ -211,6 +215,16 @@ test.describe("catálogo", () => {
     expect(res.headers()["content-security-policy"]).toContain(
       "sandbox allow-scripts",
     );
+  });
+
+  test("el webhook de Stripe no hace nada con los pagos apagados", async ({
+    request,
+  }) => {
+    const res = await request.post("/api/webhooks/stripe", {
+      data: "{}",
+      headers: { "stripe-signature": "t=1,v1=falsa" },
+    });
+    expect(res.status()).toBe(503);
   });
 
   test("la API de búsqueda ignora consultas cortas", async ({ request }) => {

@@ -1,0 +1,99 @@
+import "server-only";
+import type Stripe from "stripe";
+import type { AdminClient } from "@/lib/supabase/admin";
+import type { WebhookDeps } from "./webhook";
+
+function fail(what: string, error: { message: string } | null): void {
+  if (error) throw new Error(`${what}: ${error.message}`);
+}
+
+/** Efectos reales del webhook: base de datos con la clave secreta y API de Stripe. */
+export function webhookDeps(db: AdminClient, stripe: Stripe): WebhookDeps {
+  return {
+    async alreadyProcessed(eventId) {
+      const { data, error } = await db
+        .from("stripe_events")
+        .select("id")
+        .eq("id", eventId)
+        .maybeSingle();
+      fail("Leer eventos", error);
+      return data !== null;
+    },
+    async markProcessed(eventId, type) {
+      const { error } = await db
+        .from("stripe_events")
+        .upsert(
+          { id: eventId, type },
+          { onConflict: "id", ignoreDuplicates: true },
+        );
+      fail("Registrar evento", error);
+    },
+    async checkoutCompleted(input) {
+      const { data, error } = await db
+        .rpc("stripe_checkout_completed", {
+          target: input.orderId,
+          session_id: input.sessionId,
+          payment_intent: input.paymentIntentId,
+          amount_total: input.amountTotal ?? 0,
+          tax: input.taxCents,
+        })
+        .single();
+      fail("Confirmar pago", error);
+      return { transferReversalCents: data?.transfer_reversal_cents ?? 0 };
+    },
+    async checkoutExpired(orderId) {
+      const { error } = await db.rpc("stripe_checkout_expired", {
+        target: orderId,
+      });
+      fail("Caducar pedido", error);
+    },
+    async chargeRefunded(paymentIntentId, fully) {
+      const { error } = await db.rpc("stripe_charge_refunded", {
+        payment_intent: paymentIntentId,
+        fully,
+      });
+      fail("Registrar reembolso", error);
+    },
+    async accountUpdated(accountId, charges, payouts) {
+      const { error } = await db.rpc("stripe_account_updated", {
+        account: accountId,
+        charges,
+        payouts,
+      });
+      fail("Actualizar cuenta", error);
+    },
+    async payoutFailed(accountId, payoutId, reason) {
+      const { error } = await db.rpc("stripe_payout_failed", {
+        account: accountId,
+        payout: payoutId,
+        reason,
+      });
+      fail("Registrar transferencia fallida", error);
+    },
+    async reverseTransfer(paymentIntentId, amountCents, orderId) {
+      const intent = await stripe.paymentIntents.retrieve(paymentIntentId, {
+        expand: ["latest_charge"],
+      });
+      const charge = intent.latest_charge;
+      const transferId =
+        charge && typeof charge !== "string"
+          ? typeof charge.transfer === "string"
+            ? charge.transfer
+            : (charge.transfer?.id ?? null)
+          : null;
+      if (!transferId)
+        throw new Error("El pago aún no tiene transferencia al creador");
+      const transfer = await stripe.transfers.retrieve(transferId);
+      const pending = amountCents - transfer.amount_reversed;
+      if (pending <= 0) return;
+      await stripe.transfers.createReversal(
+        transferId,
+        {
+          amount: pending,
+          metadata: { order_id: orderId, motivo: "iva-y-comision" },
+        },
+        { idempotencyKey: `ajuste-${orderId}-${transfer.amount_reversed}` },
+      );
+    },
+  };
+}

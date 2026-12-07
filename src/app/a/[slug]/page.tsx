@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { exploreHref, LICENSE_LABELS } from "@/lib/catalog/filters";
 import { getArtifact, getRelated, getReviews } from "@/lib/catalog/queries";
 import { BuyBox, MobileBuyBar } from "./buy-box";
+import { PurchaseNotice } from "./purchase-notice";
 
 const dateFormat = new Intl.DateTimeFormat("es-ES", { dateStyle: "long" });
 
@@ -114,6 +115,9 @@ async function ArtifactContent({
   return (
     <>
       <JsonLd data={productJsonLd(siteConfig.url, a)} />
+      <Suspense fallback={null}>
+        <PurchaseNotice />
+      </Suspense>
       <nav
         aria-label="Migas de pan"
         className="text-muted-foreground mb-6 text-sm"

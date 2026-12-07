@@ -45,14 +45,11 @@ Paso a paso para crearlos: [runbooks/supabase.md](runbooks/supabase.md).
 6. **Deployment Checks**: en Settings → Deployment Checks se marcan como obligatorios los checks `e2e` para que un despliegue de producción no se promocione si falla el smoke test.
 7. Rollback: ver [runbooks/rollback.md](runbooks/rollback.md).
 
-## Stripe (pendiente, Fase 5)
+## Stripe
 
-Se configurará más adelante. Plan previsto:
+El código está listo y los pagos quedan apagados mientras no haya claves. Cómo activarlos: [runbooks/activar-stripe.md](runbooks/activar-stripe.md). Decisión sobre IVA y comisión: [ADR 0005](decisiones/0005-iva-y-comision.md).
 
-Dos endpoints de webhook, cada uno con su secreto (`STRIPE_WEBHOOK_SECRET`):
-
-- Producción (modo live): `https://<dominio>/api/webhooks/stripe`
-- Dev (modo test): `https://<dominio-dev>/api/webhooks/stripe`
+En cada entorno, un webhook para los eventos de la cuenta (`STRIPE_WEBHOOK_SECRET`) y otro para los de Connect (`STRIPE_CONNECT_WEBHOOK_SECRET`), ambos a `https://<dominio>/api/webhooks/stripe`. Modo test en Preview y `dev`; live en producción.
 
 En local se usa `stripe listen --forward-to localhost:3000/api/webhooks/stripe`.
 

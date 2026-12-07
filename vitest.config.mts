@@ -24,6 +24,12 @@ export default defineConfig({
         "src/lib/catalog/queries.ts",
         "src/lib/creator/{queries,storage-read}.ts",
         "src/lib/admin/queries.ts",
+        // Adaptadores de pago sobre Supabase y la API de Stripe: la lógica que
+        // deciden (webhook, parámetros del pago) está en archivos probados aparte,
+        // y lo que escriben, en las funciones de supabase/tests/04_pagos.sql.
+        "src/lib/supabase/admin.ts",
+        "src/lib/stripe/{client,connect,webhook-deps}.ts",
+        "src/lib/purchase/{state,orders}.ts",
         // Ayuda de los tests para construir zips.
         "src/lib/upload/test-zip.ts",
       ],

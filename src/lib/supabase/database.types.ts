@@ -400,14 +400,16 @@ export type Database = {
           created_at: string;
           currency: Database["public"]["Enums"]["currency_code"];
           id: string;
+          platform_fee_bps: number;
           platform_fee_cents: number;
           status: Database["public"]["Enums"]["order_status"];
           stripe_checkout_session_id: string | null;
           stripe_payment_intent_id: string | null;
           tax_cents: number;
           withdrawal_waiver_accepted_at: string | null;
+          order_transfer_reversal: number | null;
         };
-        ComputedFields: never;
+        ComputedFields: "order_transfer_reversal";
         Insert: {
           amount_cents: number;
           artifact_id: string;
@@ -415,6 +417,7 @@ export type Database = {
           created_at?: string;
           currency?: Database["public"]["Enums"]["currency_code"];
           id?: string;
+          platform_fee_bps?: number;
           platform_fee_cents?: number;
           status?: Database["public"]["Enums"]["order_status"];
           stripe_checkout_session_id?: string | null;
@@ -429,6 +432,7 @@ export type Database = {
           created_at?: string;
           currency?: Database["public"]["Enums"]["currency_code"];
           id?: string;
+          platform_fee_bps?: number;
           platform_fee_cents?: number;
           status?: Database["public"]["Enums"]["order_status"];
           stripe_checkout_session_id?: string | null;
@@ -650,6 +654,25 @@ export type Database = {
           },
         ];
       };
+      stripe_events: {
+        Row: {
+          id: string;
+          processed_at: string;
+          type: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id: string;
+          processed_at?: string;
+          type: string;
+        };
+        Update: {
+          id?: string;
+          processed_at?: string;
+          type?: string;
+        };
+        Relationships: [];
+      };
       waitlist: {
         Row: {
           created_at: string;
@@ -805,6 +828,7 @@ export type Database = {
         Args: { blocked: boolean; fee_bps: number; target: string };
         Returns: undefined;
       };
+      artifact_purchasable: { Args: { target: string }; Returns: boolean };
       audit: {
         Args: {
           action: string;
@@ -862,6 +886,20 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      create_checkout_order: {
+        Args: { buyer: string; target: string; waiver_accepted: boolean };
+        Returns: {
+          amount_cents: number;
+          currency: Database["public"]["Enums"]["currency_code"];
+          destination: string;
+          fee_cents: number;
+          order_id: string;
+          slug: string;
+          tagline: string;
+          title: string;
+        }[];
+      };
+      creator_fee_bps: { Args: { creator: string }; Returns: number };
       featured_creators: {
         Args: { max_count?: number };
         Returns: {
@@ -878,6 +916,24 @@ export type Database = {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_blocked: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_creator: { Args: Record<PropertyKey, never>; Returns: boolean };
+      my_payout_status: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          charges_enabled: boolean;
+          fee_bps: number;
+          has_account: boolean;
+          payouts_enabled: boolean;
+        }[];
+      };
+      order_transfer_reversal: {
+        Args: {
+          o: Omit<
+            Database["public"]["Tables"]["orders"]["Row"],
+            Database["public"]["Tables"]["orders"]["ComputedFields"]
+          >;
+        };
+        Returns: number;
+      };
       owns_artifact: { Args: { target: string }; Returns: boolean };
       promote_latest_version: { Args: { target: string }; Returns: undefined };
       require_admin: { Args: Record<PropertyKey, never>; Returns: string };
@@ -914,7 +970,37 @@ export type Database = {
           total_count: number;
         }[];
       };
+      set_stripe_account: {
+        Args: { account: string; creator: string };
+        Returns: undefined;
+      };
       storage_owner_folder: { Args: { object_name: string }; Returns: boolean };
+      stripe_account_updated: {
+        Args: { account: string; charges: boolean; payouts: boolean };
+        Returns: boolean;
+      };
+      stripe_charge_refunded: {
+        Args: { fully: boolean; payment_intent: string };
+        Returns: boolean;
+      };
+      stripe_checkout_completed: {
+        Args: {
+          amount_total: number;
+          payment_intent: string;
+          session_id: string;
+          target: string;
+          tax: number;
+        };
+        Returns: {
+          newly_paid: boolean;
+          transfer_reversal_cents: number;
+        }[];
+      };
+      stripe_checkout_expired: { Args: { target: string }; Returns: boolean };
+      stripe_payout_failed: {
+        Args: { account: string; payout: string; reason: string };
+        Returns: undefined;
+      };
     };
     Enums: {
       artifact_status:
