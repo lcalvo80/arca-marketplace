@@ -11,6 +11,11 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
   - `/admin/pedidos`: buscar pedidos y reembolsarlos con motivo. Devuelve el pago completo, recupera del creador su parte y queda en la auditoría; el acceso se retira cuando Stripe lo confirma.
   - El login solo muestra los botones de Google y GitHub si están activados en Supabase.
 
+- Crecimiento (Fase 9):
+  - Eventos de PostHog del Anexo B.6. En el navegador, solo con consentimiento: `share_clicked` y `waitlist_joined`. Desde el servidor, recuentos anónimos sin datos de nadie: `creator_onboarded`, `artifact_published`, `checkout_started` y `purchase_completed`.
+  - Feed de novedades para herramientas de publicación: `/api/feed/new-artifacts.json` (JSON Feed) y `/api/feed/rss.xml` (RSS), con UTM `utm_source=feed`.
+  - Política de privacidad actualizada con los recuentos anónimos.
+
 - Revisión del plan: [docs/pendientes.md](docs/pendientes.md) con lo que falta (código, claves y decisiones, ajustes) y la Fase 9 en la especificación.
 
 - Fase 8 (observabilidad), ver [runbook](docs/runbooks/activar-observabilidad.md):

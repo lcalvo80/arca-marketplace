@@ -11,6 +11,8 @@ import {
 } from "@/lib/email/notify";
 import { percentToBps } from "@/lib/fees";
 import { rejectionSchema } from "@/lib/creator/schemas";
+import { EVENTS } from "@/lib/observability/events";
+import { trackServer } from "@/lib/observability/server-events";
 import { reportError } from "@/lib/observability/report";
 import { getStripe } from "@/lib/stripe/client";
 import { refundOrder as stripeRefund } from "@/lib/stripe/refund";
@@ -74,6 +76,13 @@ export async function reviewArtifact(
   updateTag(CATALOG_TAG);
   // El correo al creador sale después de responder: no retrasa al admin.
   after(() => notifyArtifactReviewed(data));
+  if (input.approve)
+    after(() =>
+      trackServer(EVENTS.artifactPublished, {
+        artifact: data.slug,
+        price_cents: data.price_cents,
+      }),
+    );
   redirect(`/admin?revisado=${input.approve ? "aprobado" : "rechazado"}`);
 }
 

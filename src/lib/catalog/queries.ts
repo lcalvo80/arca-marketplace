@@ -426,3 +426,14 @@ export async function getSitemapEntries() {
     creators: [...creators],
   };
 }
+
+/** Últimos artefactos publicados, para el feed de novedades. */
+export async function getLatestArtifacts(
+  limit = 20,
+): Promise<ArtifactSummary[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+  const { items } = await runSearch({ sort: "new", limit });
+  return items;
+}

@@ -4,6 +4,8 @@ import { Share2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { EVENTS } from "@/lib/observability/events";
+import { track } from "@/lib/observability/track";
 import { shareUrl } from "@/lib/share";
 
 /** Comparte con el menú nativo del móvil o, si no existe, copia el enlace. */
@@ -17,6 +19,10 @@ export function ShareButton({
   const t = useTranslations("common");
   async function share() {
     const url = shareUrl(window.location.href.split("?")[0], campaign);
+    track(EVENTS.shareClicked, {
+      campaign,
+      method: "share" in navigator ? "native" : "copy",
+    });
     if (navigator.share) {
       try {
         await navigator.share({ title, url });

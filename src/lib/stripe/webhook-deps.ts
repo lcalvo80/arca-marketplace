@@ -1,4 +1,6 @@
 import "server-only";
+import { EVENTS } from "@/lib/observability/events";
+import { trackServer } from "@/lib/observability/server-events";
 import type Stripe from "stripe";
 import { siteConfig } from "@/config/site";
 import { readEmailConfig } from "@/lib/email/config";
@@ -51,15 +53,20 @@ export function webhookDeps(db: AdminClient, stripe: Stripe): WebhookDeps {
     },
     async purchaseConfirmed(orderId, email) {
       await notifySale(orderId);
-      const config = readEmailConfig();
-      if (!config || !email) return;
       const { data, error } = await db
         .from("orders")
-        .select("amount_cents, currency, artifact:artifacts (title)")
+        .select("amount_cents, currency, artifact:artifacts (title, slug)")
         .eq("id", orderId)
         .single();
       fail("Leer pedido", error);
       if (!data?.artifact) return;
+      await trackServer(EVENTS.purchaseCompleted, {
+        artifact: data.artifact.slug,
+        amount_cents: data.amount_cents,
+        currency: data.currency,
+      });
+      const config = readEmailConfig();
+      if (!config || !email) return;
       await sendEmail(
         config,
         email,

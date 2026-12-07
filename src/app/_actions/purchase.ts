@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
 import { siteConfig } from "@/config/site";
 import { loginPath } from "@/lib/auth/access";
@@ -9,7 +10,9 @@ import { toLocale } from "@/lib/i18n/locale";
 import { checkoutSessionParams } from "@/lib/stripe/checkout";
 import { getStripe } from "@/lib/stripe/client";
 import { readStripeConfig } from "@/lib/stripe/config";
+import { EVENTS } from "@/lib/observability/events";
 import { reportError } from "@/lib/observability/report";
+import { trackServer } from "@/lib/observability/server-events";
 import { limitByUser } from "@/lib/security/limit";
 import { RATE_LIMITS } from "@/lib/security/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -128,5 +131,12 @@ export async function startCheckout(
     await db.rpc("stripe_checkout_expired", { target: order.order_id });
     return { error: t("errOpen") };
   }
+  after(() =>
+    trackServer(EVENTS.checkoutStarted, {
+      artifact: order.slug,
+      amount_cents: order.amount_cents,
+      currency: order.currency,
+    }),
+  );
   redirect(url);
 }
