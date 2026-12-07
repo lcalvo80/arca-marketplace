@@ -4,6 +4,7 @@ import {
   LayoutDashboardIcon,
   LibraryIcon,
   LogOutIcon,
+  HeartIcon,
   ReceiptIcon,
   ShieldIcon,
   SparklesIcon,
@@ -58,6 +59,11 @@ export function UserMenuDropdown({ name, username, avatarUrl, role }: Props) {
         <DropdownMenuItem asChild>
           <Link href="/pedidos">
             <ReceiptIcon strokeWidth={1.5} /> Mis pedidos
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/favoritos">
+            <HeartIcon strokeWidth={1.5} /> Mis favoritos
           </Link>
         </DropdownMenuItem>
         {role === "buyer" ? (

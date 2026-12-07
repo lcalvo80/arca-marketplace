@@ -303,7 +303,9 @@ export type Review = {
   rating: number;
   body: string;
   createdAt: string;
+  edited: boolean;
   authorName: string;
+  reply: { body: string; createdAt: string } | null;
 };
 
 export async function getReviews(artifactId: string): Promise<Review[]> {
@@ -315,7 +317,7 @@ export async function getReviews(artifactId: string): Promise<Review[]> {
   const { data, error } = await supabase
     .from("reviews")
     .select(
-      "id, rating, body, created_at, author:profiles!reviews_buyer_id_fkey (username, display_name)",
+      "id, rating, body, created_at, updated_at, creator_reply, creator_reply_at, author:profiles!reviews_buyer_id_fkey (username, display_name)",
     )
     .eq("artifact_id", artifactId)
     .order("created_at", { ascending: false })
@@ -327,7 +329,12 @@ export async function getReviews(artifactId: string): Promise<Review[]> {
     rating: r.rating,
     body: r.body ?? "",
     createdAt: r.created_at,
+    edited: r.updated_at !== null,
     authorName: r.author?.display_name ?? r.author?.username ?? "Usuario",
+    reply:
+      r.creator_reply && r.creator_reply_at
+        ? { body: r.creator_reply, createdAt: r.creator_reply_at }
+        : null,
   }));
 }
 

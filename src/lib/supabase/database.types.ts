@@ -617,8 +617,11 @@ export type Database = {
           body: string | null;
           buyer_id: string;
           created_at: string;
+          creator_reply: string | null;
+          creator_reply_at: string | null;
           id: string;
           rating: number;
+          updated_at: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -626,16 +629,22 @@ export type Database = {
           body?: string | null;
           buyer_id: string;
           created_at?: string;
+          creator_reply?: string | null;
+          creator_reply_at?: string | null;
           id?: string;
           rating: number;
+          updated_at?: string | null;
         };
         Update: {
           artifact_id?: string;
           body?: string | null;
           buyer_id?: string;
           created_at?: string;
+          creator_reply?: string | null;
+          creator_reply_at?: string | null;
           id?: string;
           rating?: number;
+          updated_at?: string | null;
         };
         Relationships: [
           {
@@ -672,6 +681,40 @@ export type Database = {
           type?: string;
         };
         Relationships: [];
+      };
+      version_alerts: {
+        Row: {
+          artifact_id: string;
+          created_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          artifact_id: string;
+          created_at?: string;
+          user_id: string;
+        };
+        Update: {
+          artifact_id?: string;
+          created_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "version_alerts_artifact_id_fkey";
+            columns: ["artifact_id"];
+            isOneToOne: false;
+            referencedRelation: "artifacts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "version_alerts_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       waitlist: {
         Row: {
@@ -972,6 +1015,10 @@ export type Database = {
       };
       owns_artifact: { Args: { target: string }; Returns: boolean };
       promote_latest_version: { Args: { target: string }; Returns: undefined };
+      reply_to_review: {
+        Args: { reply: string; target: string };
+        Returns: undefined;
+      };
       request_download: {
         Args: { target: string };
         Returns: {
