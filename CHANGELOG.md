@@ -16,6 +16,10 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
   - Feed de novedades para herramientas de publicación: `/api/feed/new-artifacts.json` (JSON Feed) y `/api/feed/rss.xml` (RSS), con UTM `utm_source=feed`.
   - Política de privacidad actualizada con los recuentos anónimos.
 
+- Calidad (Fase 9):
+  - Pruebas de navegador con sesión iniciada (trabajo `e2e-sesiones`, con Supabase local): comprador, creador y admin.
+  - Lighthouse CI en cada PR sobre la app compilada (rendimiento ≥ 90, accesibilidad, SEO y buenas prácticas ≥ 95). Se retira `e2e.yml`, que nunca llegaba a ejecutarse.
+
 - Revisión del plan: [docs/pendientes.md](docs/pendientes.md) con lo que falta (código, claves y decisiones, ajustes) y la Fase 9 en la especificación.
 
 - Fase 8 (observabilidad), ver [runbook](docs/runbooks/activar-observabilidad.md):
@@ -140,6 +144,12 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 - CI/CD en GitHub Actions: `ci.yml`, `e2e.yml`, `db-migrate.yml`, `release.yml` y `codeql.yml`; Dependabot.
 - Endpoint `/api/health` para el smoke test de cada despliegue.
 - Documentación: README, CONTRIBUTING, entornos, ADR 0001 (stack) y 0002 (Stripe frente a Shopify), runbook de rollback.
+
+### Corregido
+
+- Crear o guardar una categoría con el icono «Chispa (por defecto)» daba «Icono no válido».
+- Las páginas con sesión iniciada fallaban al prerenderizar porque Supabase leía la hora antes de tiempo; ahora lo hace en la petición.
+- El aviso de cookies decía que no usábamos cookies de medición; ahora menciona PostHog.
 
 ### Cambiado
 

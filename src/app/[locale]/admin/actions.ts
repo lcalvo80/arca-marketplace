@@ -198,7 +198,8 @@ export async function saveCategory(
     new_slug: String(formData.get("slug") ?? "").trim(),
     new_name_es: String(formData.get("nameEs") ?? ""),
     new_name_en: String(formData.get("nameEn") ?? ""),
-    new_icon: String(formData.get("icon") ?? "").trim(),
+    // «Chispa (por defecto)» llega vacío: la función espera null para «sin icono».
+    new_icon: (String(formData.get("icon") ?? "").trim() || null) as string,
     new_sort_order: order,
   });
   if (error) return fail(error.message);

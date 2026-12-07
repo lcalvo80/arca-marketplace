@@ -1,5 +1,6 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import type { Database } from "./database.types";
 import { readSupabaseConfig } from "./config";
@@ -12,6 +13,8 @@ export async function createClient() {
   const config = readSupabaseConfig();
   if (!config) return null;
   const cookieStore = await cookies();
+  // supabase-js lee Date.now() al cargar la sesión: que ocurra en la petición, no en el prerender.
+  await io();
 
   return createServerClient<Database>(config.url, config.publishableKey, {
     cookies: {
@@ -39,6 +42,8 @@ export async function createReadOnlyClient() {
   const config = readSupabaseConfig();
   if (!config) return null;
   const cookieStore = await cookies();
+  // supabase-js lee Date.now() al cargar la sesión: que ocurra en la petición, no en el prerender.
+  await io();
   return createServerClient<Database>(config.url, config.publishableKey, {
     cookies: {
       getAll() {

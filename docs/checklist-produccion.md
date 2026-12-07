@@ -24,4 +24,4 @@ La lista completa de lo que falta (código, claves, decisiones y ajustes) está 
 - Crear el proyecto Supabase `arca-prod` y sus secretos en GitHub (`db-migrate.yml`).
 - Dominio propio: hoy no hay; las cabeceras HSTS y la vista previa aislada en dominio separado ([ADR 0004](decisiones/0004-vista-previa-aislada.md)) lo esperan.
 - Ajustes de GitHub pendientes: rama por defecto `dev`, borrado automático de ramas, entorno `development`.
-- El workflow `e2e.yml` (Playwright y Lighthouse contra cada despliegue de Vercel) nunca llega a ejecutarse: GitHub no recibe el estado «success» del despliegue. Las pruebas de navegador corren ya en CI sobre la app compilada; Lighthouse contra producción queda como paso manual hasta arreglarlo.
+- Pruebas de navegador y Lighthouse corren en CI sobre la app compilada (trabajos `e2e` y `e2e-sesiones`); el antiguo `e2e.yml`, que nunca llegaba a ejecutarse, se ha retirado. Lighthouse contra producción: medir con PageSpeed tras publicar.
