@@ -6,6 +6,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { Analytics } from "@/components/analytics";
 import { CookieBanner } from "@/components/legal/cookie-consent";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { siteConfig } from "@/config/site";
@@ -91,6 +92,7 @@ export default async function LocaleLayout({
               {children}
               <Toaster />
               <CookieBanner />
+              <Analytics />
             </TooltipProvider>
           </ThemeProvider>
         </NextIntlClientProvider>

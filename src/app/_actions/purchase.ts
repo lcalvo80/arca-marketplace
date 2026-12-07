@@ -9,6 +9,7 @@ import { toLocale } from "@/lib/i18n/locale";
 import { checkoutSessionParams } from "@/lib/stripe/checkout";
 import { getStripe } from "@/lib/stripe/client";
 import { readStripeConfig } from "@/lib/stripe/config";
+import { reportError } from "@/lib/observability/report";
 import { limitByUser } from "@/lib/security/limit";
 import { RATE_LIMITS } from "@/lib/security/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -121,7 +122,7 @@ export async function startCheckout(
     );
     url = session.url;
   } catch (e) {
-    console.error("Stripe Checkout", e instanceof Error ? e.message : e);
+    await reportError(e, "stripe-checkout", { order_id: order.order_id });
   }
   if (!url) {
     await db.rpc("stripe_checkout_expired", { target: order.order_id });

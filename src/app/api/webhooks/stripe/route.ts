@@ -2,6 +2,7 @@ import { readStripeConfig } from "@/lib/stripe/config";
 import { getStripe } from "@/lib/stripe/client";
 import { handleStripeEvent, verifyStripeEvent } from "@/lib/stripe/webhook";
 import { webhookDeps } from "@/lib/stripe/webhook-deps";
+import { reportError } from "@/lib/observability/report";
 import { clientIp, rateLimit, RATE_LIMITS } from "@/lib/security/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -47,13 +48,12 @@ export async function POST(request: Request) {
     const outcome = await handleStripeEvent(event, webhookDeps(db, stripe));
     return Response.json(outcome);
   } catch (error) {
-    // Sin datos personales en el registro: solo el evento y el motivo.
-    console.error(
-      "Webhook de Stripe",
-      event.id,
-      event.type,
-      error instanceof Error ? error.message : error,
-    );
+    // Sin datos personales: solo el evento y el motivo. En Sentry, el área
+    // «webhook-stripe» dispara la alerta de webhooks fallidos.
+    await reportError(error, "webhook-stripe", {
+      event_id: event.id,
+      event_type: event.type,
+    });
     return Response.json({ error: "No se pudo procesar" }, { status: 500 });
   }
 }

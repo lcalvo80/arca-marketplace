@@ -1,3 +1,8 @@
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver
+  # Dependencias de las herramientas de compilación de Sentry: no necesitan
+  # sus scripts de instalación.
+  - "@parcel/watcher"
+  - "@swc/core"
+  - core-js

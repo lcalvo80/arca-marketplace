@@ -20,7 +20,7 @@ function save(consent: Consent) {
   window.dispatchEvent(new Event(EVENT));
 }
 
-function useConsent(): Consent | null | undefined {
+export function useConsent(): Consent | null | undefined {
   // undefined = aún no se ha leído (servidor y primer render).
   const [consent, setConsent] = useState<Consent | null | undefined>();
   useEffect(() => {

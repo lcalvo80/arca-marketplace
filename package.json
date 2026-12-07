@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@react-email/render": "2.3.1",
+    "@sentry/nextjs": "11.23.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "class-variance-authority": "^0.7.1",
@@ -30,6 +31,7 @@
     "next-intl": "4.16.4",
     "next-themes": "^0.4.6",
     "pdf-lib": "^1.17.1",
+    "posthog-js": "1.457.12",
     "radix-ui": "^1.8.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",

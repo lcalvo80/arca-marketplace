@@ -104,6 +104,8 @@ Solo con los proveedores que necesitamos para prestar el servicio, con contrato 
 - **Vercel** (alojamiento de la web).
 - **Stripe** (pagos y cobros de creadores).
 - **Resend** (envío de correos).
+- **Sentry** (registro de errores técnicos, servidores en la UE). Recibe el error y la página donde ocurrió; lo configuramos para que no reciba tu correo, tu IP, cookies ni el contenido de formularios. Base legal: interés legítimo en que la web funcione.
+- **PostHog** (estadísticas de uso, servidores en la UE). Solo si aceptas las cookies de medición; mide páginas vistas, sin grabar sesiones ni lo que escribes. Base legal: consentimiento.
 
 Algunos de estos proveedores pueden tratar datos fuera del Espacio Económico Europeo con las garantías previstas en el RGPD (cláusulas contractuales tipo o marco de privacidad UE–EE. UU.).
 
@@ -134,7 +136,11 @@ Ver la [política de cookies](/legal/cookies).`,
 
 Además, el navegador guarda en su almacenamiento local (\`theme\`) si prefieres el modo claro u oscuro. No sale de tu dispositivo.
 
-**Medición** (solo si las aceptas): hoy Arca **no usa ninguna**. Si en el futuro añadimos una herramienta de estadísticas, solo se cargará si la aceptas y la listaremos aquí.
+**Medición** (solo si las aceptas):
+
+- \`ph_…_posthog\`: estadísticas de uso de PostHog (servidores en la UE). Cuenta páginas vistas de forma agregada; no graba sesiones ni lo que escribes. Dura 1 año. Si no aceptas, PostHog ni siquiera se carga; si retiras tu consentimiento, deja de medir y borra tu identificador.
+
+Si Arca todavía no tiene activada esta herramienta, no se instala ninguna cookie de medición.
 
 ## Cambiar tu elección
 
