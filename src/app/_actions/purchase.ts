@@ -9,6 +9,8 @@ import { toLocale } from "@/lib/i18n/locale";
 import { checkoutSessionParams } from "@/lib/stripe/checkout";
 import { getStripe } from "@/lib/stripe/client";
 import { readStripeConfig } from "@/lib/stripe/config";
+import { limitByUser } from "@/lib/security/limit";
+import { RATE_LIMITS } from "@/lib/security/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -67,6 +69,10 @@ export async function startCheckout(
 
   if (formData.get("waiver") !== "on") {
     return { error: t("errWaiver") };
+  }
+  if (!(await limitByUser(RATE_LIMITS.checkout, userId))) {
+    const common = await getTranslations("common");
+    return { error: common("tooMany") };
   }
   const config = readStripeConfig();
   const stripe = getStripe();

@@ -1,11 +1,27 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { securityHeaders } from "./src/lib/security/headers";
 
 // Mensajes y formato por idioma: src/i18n/request.ts.
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  poweredByHeader: false,
+  // Cabeceras de seguridad en todo menos /preview, que lleva su propia CSP
+  // (sandbox) para poder mostrarse dentro de la ficha.
+  async headers() {
+    return [
+      {
+        source: "/((?!preview/).*)",
+        headers: securityHeaders({
+          supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+          vercelEnv: process.env.VERCEL_ENV,
+          dev: process.env.NODE_ENV === "development",
+        }),
+      },
+    ];
+  },
   images: {
     // Portadas, capturas y avatares de Supabase Storage (buckets públicos).
     remotePatterns: [

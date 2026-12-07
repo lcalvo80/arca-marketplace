@@ -2,6 +2,7 @@ import { readStripeConfig } from "@/lib/stripe/config";
 import { getStripe } from "@/lib/stripe/client";
 import { handleStripeEvent, verifyStripeEvent } from "@/lib/stripe/webhook";
 import { webhookDeps } from "@/lib/stripe/webhook-deps";
+import { clientIp, rateLimit, RATE_LIMITS } from "@/lib/security/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -10,6 +11,20 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * responde 503 sin hacer nada.
  */
 export async function POST(request: Request) {
+  // Stripe reintenta si recibe 429; el límite solo frena abusos de una IP.
+  const limited = await rateLimit(
+    RATE_LIMITS.webhook,
+    clientIp(request.headers),
+  );
+  if (!limited.ok) {
+    return Response.json(
+      { error: "Demasiadas peticiones" },
+      {
+        status: 429,
+        headers: { "Retry-After": String(limited.retryAfterSeconds) },
+      },
+    );
+  }
   const config = readStripeConfig();
   const stripe = getStripe();
   const db = createAdminClient();

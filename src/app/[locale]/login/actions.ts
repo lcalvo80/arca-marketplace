@@ -11,6 +11,8 @@ import {
   providerSchema,
   type LoginFormState,
 } from "@/lib/auth/schemas";
+import { limitByIp } from "@/lib/security/limit";
+import { rateLimit, RATE_LIMITS } from "@/lib/security/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 // Origen de la petición (sirve en local, en previews y en producción).
@@ -38,6 +40,11 @@ export async function signInWithEmail(
   if (!parsed.success) {
     return { status: "error", message: t("invalidEmail") };
   }
+  // Por IP y por email: frena tanto los envíos masivos como el acoso a una cuenta.
+  const allowed =
+    (await limitByIp(RATE_LIMITS.loginIp)) &&
+    (await rateLimit(RATE_LIMITS.loginEmail, parsed.data.toLowerCase())).ok;
+  if (!allowed) return { status: "error", message: t("tooMany") };
 
   const supabase = await createClient();
   if (!supabase) return { status: "error", message: t("errorConfig") };
@@ -59,6 +66,7 @@ export async function signInWithProvider(formData: FormData): Promise<void> {
   const provider = providerSchema.safeParse(formData.get("provider"));
   const next = safeNextPath(formData.get("next"));
   if (!provider.success) redirect("/login?error=provider");
+  if (!(await limitByIp(RATE_LIMITS.loginIp))) redirect("/login?error=rate");
 
   const supabase = await createClient();
   if (!supabase) redirect("/login?error=config");

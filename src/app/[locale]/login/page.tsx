@@ -32,6 +32,7 @@ const ERRORS = {
   callback: "errorCallback",
   provider: "errorProvider",
   config: "errorConfig",
+  rate: "tooMany",
 } as const;
 
 function isErrorKey(key: string | null): key is keyof typeof ERRORS {
