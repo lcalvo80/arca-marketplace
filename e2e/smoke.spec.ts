@@ -41,7 +41,7 @@ for (const colorScheme of ["dark", "light"] as const) {
   test.describe(`modo ${colorScheme}`, () => {
     test.use({ colorScheme });
 
-    for (const path of ["/", "/brand", "/press"]) {
+    for (const path of ["/", "/brand", "/press", "/login"]) {
       test(`${path} sin errores de JavaScript ni de accesibilidad (WCAG 2.2 AA)`, async ({
         page,
       }) => {
@@ -73,4 +73,48 @@ test("la paleta de comandos se abre con Ctrl+K y navega", async ({
   await dialog.getByPlaceholder("Escribe un comando o busca…").fill("marca");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/brand$/);
+});
+
+test.describe("acceso", () => {
+  for (const path of [
+    "/library",
+    "/dashboard",
+    "/admin",
+    "/onboarding/creador",
+  ]) {
+    test(`${path} sin sesión redirige al login y recuerda la ruta`, async ({
+      page,
+    }) => {
+      await page.goto(path);
+      await expect(page).toHaveURL(
+        new RegExp(`/login\\?next=${encodeURIComponent(path)}$`),
+      );
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        "Entra en Arca",
+      );
+    });
+  }
+
+  test("el login valida el email antes de enviar", async ({ page }) => {
+    await page.goto("/login");
+    await page.waitForLoadState("networkidle");
+    await page.getByLabel("Email").fill("no-es-un-email");
+    await page
+      .getByRole("button", { name: "Enviarme un enlace para entrar" })
+      .click();
+    await expect(
+      page.getByRole("alert").filter({ hasText: "Escribe un email válido." }),
+    ).toBeVisible();
+  });
+
+  test("la cabecera muestra «Entrar» sin sesión", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "Entrar" }).click();
+    await expect(page).toHaveURL(/\/login$/);
+  });
+
+  test("el callback sin código vuelve al login con aviso", async ({ page }) => {
+    await page.goto("/auth/callback?next=//evil.com");
+    await expect(page).toHaveURL(/\/login\?error=callback$/);
+  });
 });

@@ -1,0 +1,32 @@
+import "server-only";
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
+import type { Database } from "./database.types";
+import { readSupabaseConfig } from "./config";
+
+/**
+ * Cliente de Supabase para Server Components, Server Actions y Route Handlers.
+ * Actúa con la sesión del usuario (RLS aplica). Devuelve null si Supabase no está configurado.
+ */
+export async function createClient() {
+  const config = readSupabaseConfig();
+  if (!config) return null;
+  const cookieStore = await cookies();
+
+  return createServerClient<Database>(config.url, config.publishableKey, {
+    cookies: {
+      getAll() {
+        return cookieStore.getAll();
+      },
+      setAll(cookiesToSet) {
+        try {
+          for (const { name, value, options } of cookiesToSet) {
+            cookieStore.set(name, value, options);
+          }
+        } catch {
+          // En un Server Component no se pueden escribir cookies; el proxy ya refresca la sesión.
+        }
+      },
+    },
+  });
+}

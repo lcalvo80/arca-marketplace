@@ -39,4 +39,4 @@ Next.js (App Router) + TypeScript estricto · Tailwind CSS · Supabase (Postgres
 
 ## Estado
 
-Fase 0 (repositorio y CI/CD) completada. Fase 1 (sistema de diseño y marca) completada: manual vivo en `/brand` y resumen en [brand-kit/README.md](brand-kit/README.md). Fase 2 en curso: modelo de datos en `supabase/` (configuración en [docs/runbooks/supabase.md](docs/runbooks/supabase.md)). Ver [CHANGELOG.md](CHANGELOG.md).
+Fase 0 (repositorio y CI/CD) completada. Fase 1 (sistema de diseño y marca) completada: manual vivo en `/brand` y resumen en [brand-kit/README.md](brand-kit/README.md). Fase 2 en curso: modelo de datos en `supabase/` y login con Supabase Auth (configuración en [docs/runbooks/supabase.md](docs/runbooks/supabase.md)). Ver [CHANGELOG.md](CHANGELOG.md).
