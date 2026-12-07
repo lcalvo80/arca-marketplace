@@ -1,5 +1,6 @@
 import { CheckIcon } from "lucide-react";
 import type { Metadata } from "next";
+import { formatBps } from "@/lib/fees";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageShell, PageSkeleton } from "@/components/layout/page-shell";
@@ -122,10 +123,6 @@ async function BecomeCreator({
       </form>
     </section>
   );
-}
-
-function formatBps(bps: number): string {
-  return `${new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 }).format(bps / 100)} %`;
 }
 
 async function getFees() {

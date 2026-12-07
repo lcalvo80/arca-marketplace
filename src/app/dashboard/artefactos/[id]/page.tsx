@@ -395,7 +395,7 @@ function ReviewStep({ artifact }: { artifact: CreatorArtifact }) {
     descriptionMd: artifact.descriptionMd,
     categoryId: artifact.categoryId,
     coverPath: artifact.coverPath,
-    hasPackage: artifact.versions.length > 0,
+    hasPackage: artifact.versions.some((v) => v.reviewStatus !== "rejected"),
   });
   return (
     <div className="space-y-10">

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { creatorPayoutCents, platformFeeCents } from "./fees";
+import {
+  creatorPayoutCents,
+  formatBps,
+  percentToBps,
+  platformFeeCents,
+} from "./fees";
 
 describe("platformFeeCents", () => {
   it("aplica el 15 % por defecto", () => {
@@ -32,5 +37,28 @@ describe("creatorPayoutCents", () => {
         creatorPayoutCents(amount, 1500) + platformFeeCents(amount, 1500),
       ).toBe(amount);
     }
+  });
+});
+
+describe("formatBps y percentToBps", () => {
+  it("formatea puntos básicos como porcentaje", () => {
+    expect(formatBps(1500)).toBe("15 %");
+    expect(formatBps(1250)).toBe("12,5 %");
+    expect(formatBps(0)).toBe("0 %");
+  });
+
+  it.each<[string, number | null | "invalid"]>([
+    ["15", 1500],
+    ["12,5", 1250],
+    ["12.55", 1255],
+    [" 7 % ", 700],
+    ["100", 10_000],
+    ["", null],
+    ["101", "invalid"],
+    ["-1", "invalid"],
+    ["1.234", "invalid"],
+    ["abc", "invalid"],
+  ])("%j → %j", (input, out) => {
+    expect(percentToBps(input)).toBe(out);
   });
 });

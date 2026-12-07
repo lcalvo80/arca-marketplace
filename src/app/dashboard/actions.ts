@@ -493,7 +493,8 @@ export async function submitForReview(
   const { count } = await s.supabase
     .from("artifact_versions")
     .select("id", { count: "exact", head: true })
-    .eq("artifact_id", artifactId);
+    .eq("artifact_id", artifactId)
+    .neq("review_status", "rejected");
   const missing = missingForReview({
     title: a.title,
     tagline: a.tagline,
