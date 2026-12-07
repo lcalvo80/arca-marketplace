@@ -41,7 +41,15 @@ for (const colorScheme of ["dark", "light"] as const) {
   test.describe(`modo ${colorScheme}`, () => {
     test.use({ colorScheme });
 
-    for (const path of ["/", "/brand", "/press", "/login"]) {
+    for (const path of [
+      "/",
+      "/brand",
+      "/press",
+      "/login",
+      "/explore",
+      "/explore?q=zzzz",
+      "/a/no-existe",
+    ]) {
       test(`${path} sin errores de JavaScript ni de accesibilidad (WCAG 2.2 AA)`, async ({
         page,
       }) => {
@@ -70,9 +78,23 @@ test("la paleta de comandos se abre con Ctrl+K y navega", async ({
   await page.keyboard.press("Control+k");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
-  await dialog.getByPlaceholder("Escribe un comando o busca…").fill("marca");
+  const input = dialog.getByPlaceholder(
+    "Busca artefactos o escribe un comando…",
+  );
+  await input.fill("marca");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/brand$/);
+
+  // Una búsqueda que no es una página lleva al catálogo con la búsqueda puesta.
+  await page.keyboard.press("Control+k");
+  await input.fill("planificador");
+  await expect(
+    dialog.getByRole("option", {
+      name: /Buscar «planificador» en el catálogo/,
+    }),
+  ).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/explore\?q=planificador$/);
 });
 
 test.describe("acceso", () => {
@@ -116,5 +138,62 @@ test.describe("acceso", () => {
   test("el callback sin código vuelve al login con aviso", async ({ page }) => {
     await page.goto("/auth/callback?next=//evil.com");
     await expect(page).toHaveURL(/\/login\?error=callback$/);
+  });
+});
+
+test.describe("catálogo", () => {
+  test("/explore conserva los filtros en la URL y los muestra", async ({
+    page,
+  }) => {
+    await page.goto("/explore?q=kanban&price=free&sort=new");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Explorar",
+    );
+    // En el móvil los filtros viven en un panel lateral: se abre primero.
+    const mobileTrigger = page.getByRole("button", { name: /^Filtros/ });
+    let filters = page.getByRole("complementary", { name: "Filtros" });
+    if (await mobileTrigger.isVisible()) {
+      await expect(mobileTrigger).toHaveText("Filtros (2)");
+      await mobileTrigger.click();
+      filters = page.getByRole("dialog", { name: "Filtros" });
+    }
+    await expect(filters.getByLabel("Buscar", { exact: true })).toHaveValue(
+      "kanban",
+    );
+    await expect(filters.getByLabel("Ordenar por")).toHaveValue("new");
+    await expect(filters.getByRole("radio", { name: "Gratis" })).toBeChecked();
+  });
+
+  test("los filtros no válidos no rompen la página", async ({ page }) => {
+    const res = await page.goto("/explore?sort=drop&price=x&page=-1");
+    expect(res?.status()).toBe(200);
+    await expect(page.getByLabel("Ordenar por")).toHaveValue("relevance");
+  });
+
+  test("un artefacto o creador inexistente muestra «no encontrado»", async ({
+    page,
+  }) => {
+    for (const path of ["/a/no-existe", "/c/nadie_aqui", "/a/..%2F..%2Fetc"]) {
+      await page.goto(path);
+      await expect(page.getByText("Aquí no hay nada")).toBeVisible();
+    }
+  });
+
+  test("la vista previa inexistente da 404 y siempre va aislada", async ({
+    request,
+  }) => {
+    const res = await request.get("/preview/no-existe");
+    expect(res.status()).toBe(404);
+    const csp = res.headers()["content-security-policy"];
+    expect(csp).toContain("sandbox allow-scripts");
+    expect(csp).not.toContain("allow-same-origin");
+    expect(csp).toContain("connect-src 'none'");
+    expect(res.headers()["set-cookie"]).toBeUndefined();
+  });
+
+  test("la API de búsqueda ignora consultas cortas", async ({ request }) => {
+    const res = await request.get("/api/search?q=a");
+    expect(res.ok()).toBeTruthy();
+    expect(await res.json()).toEqual({ results: [] });
   });
 });

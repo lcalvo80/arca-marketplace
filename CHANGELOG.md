@@ -6,6 +6,15 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Fase 3 (catálogo público):
+  - Portada con buscador, categorías, Destacados, Nuevos, Más vendidos, creadores destacados, llamada a creadores y lista de espera.
+  - `/explore` con búsqueda de texto, filtros (categoría, precio, valoración, licencia), orden y paginación en la URL. En el móvil los filtros se abren en un panel lateral.
+  - Ficha `/a/<slug>` con vista previa en vivo, capturas, descripción, requisitos, historial de versiones, reseñas, creador, relacionados, botón de compra fijo en el móvil y compartir con UTM. Las compras se activan en la Fase 5.
+  - Perfil público de creador en `/c/<usuario>`, página de «no encontrado» y página de error.
+  - Vista previa segura en `/preview/<slug>` ([ADR 0004](docs/decisiones/0004-vista-previa-aislada.md)).
+  - Búsqueda de artefactos en la paleta ⌘K (`/api/search`).
+  - Migración `catalogo`: columna `featured` (solo la cambia un admin) y funciones `search_artifacts` y `featured_creators`, con sus pruebas de base de datos.
+
 - Fase 2 (autenticación): login con enlace mágico, Google y GitHub (Supabase Auth con `@supabase/ssr`), vuelta en `/auth/callback` y cierre de sesión.
   - `src/proxy.ts` refresca la sesión y protege `/library`, `/dashboard` (creador), `/admin` (admin) y `/onboarding`; las páginas lo vuelven a comprobar en el servidor.
   - «Hazte creador» en `/onboarding/creador` y menú de cuenta en la cabecera.

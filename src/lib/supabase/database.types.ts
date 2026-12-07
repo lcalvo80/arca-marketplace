@@ -113,6 +113,7 @@ export type Database = {
           rejection_reason: string | null;
           cover_path: string | null;
           demo_path: string | null;
+          featured: boolean;
           claude_share_url: string | null;
           search_vector: unknown | null;
           rating_avg: number;
@@ -139,6 +140,7 @@ export type Database = {
           rejection_reason?: string | null;
           cover_path?: string | null;
           demo_path?: string | null;
+          featured?: boolean;
           claude_share_url?: string | null;
           search_vector?: unknown | null;
           rating_avg?: number;
@@ -165,6 +167,7 @@ export type Database = {
           rejection_reason?: string | null;
           cover_path?: string | null;
           demo_path?: string | null;
+          featured?: boolean;
           claude_share_url?: string | null;
           search_vector?: unknown | null;
           rating_avg?: number;
@@ -657,6 +660,52 @@ export type Database = {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_creator: { Args: Record<PropertyKey, never>; Returns: boolean };
       owns_artifact: { Args: { target: string }; Returns: boolean };
+      catalog_tsquery: { Args: { raw: string }; Returns: unknown };
+      featured_creators: {
+        Args: { max_count?: number };
+        Returns: {
+          username: string;
+          display_name: string;
+          avatar_url: string | null;
+          bio: string | null;
+          is_founding_creator: boolean;
+          artifact_count: number;
+          sales_total: number;
+        }[];
+      };
+      search_artifacts: {
+        Args: {
+          q?: string | null;
+          category?: string | null;
+          price?: string;
+          min_rating?: number | null;
+          license?: Database["public"]["Enums"]["license_type"] | null;
+          sort?: string;
+          featured_only?: boolean;
+          creator?: string | null;
+          page_size?: number;
+          page_offset?: number;
+        };
+        Returns: {
+          id: string;
+          slug: string;
+          title: string;
+          tagline: string | null;
+          price_cents: number;
+          currency: Database["public"]["Enums"]["currency_code"];
+          license_type: Database["public"]["Enums"]["license_type"];
+          cover_path: string | null;
+          rating_avg: number;
+          rating_count: number;
+          sales_count: number;
+          published_at: string | null;
+          category_slug: string | null;
+          category_name: string | null;
+          creator_username: string;
+          creator_name: string;
+          total_count: number;
+        }[];
+      };
     };
     Enums: {
       artifact_status:
