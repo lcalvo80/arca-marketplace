@@ -48,6 +48,23 @@ describe("contentSecurityPolicy", () => {
   });
 });
 
+describe("CSP con servicios externos", () => {
+  it("añade los orígenes de Sentry y PostHog solo si se pasan", () => {
+    const csp = contentSecurityPolicy({
+      extra: {
+        connect: ["https://o1.ingest.de.sentry.io"],
+        script: ["https://eu-assets.i.posthog.com"],
+      },
+    });
+    expect(directive(csp, "connect-src")).toContain(
+      "https://o1.ingest.de.sentry.io",
+    );
+    expect(directive(csp, "script-src")).toContain(
+      "https://eu-assets.i.posthog.com",
+    );
+  });
+});
+
 describe("securityHeaders", () => {
   it("incluye las cabeceras de la lista de producción", () => {
     const keys = securityHeaders({}).map((h) => h.key);

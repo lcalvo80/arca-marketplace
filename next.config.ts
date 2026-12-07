@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { observabilityOrigins } from "./src/lib/observability/config";
 import { securityHeaders } from "./src/lib/security/headers";
 
 // Mensajes y formato por idioma: src/i18n/request.ts.
@@ -18,6 +19,12 @@ const nextConfig: NextConfig = {
           supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
           vercelEnv: process.env.VERCEL_ENV,
           dev: process.env.NODE_ENV === "development",
+          // Sentry y PostHog solo entran en la CSP si tienen clave.
+          extra: observabilityOrigins({
+            sentryDsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
+            posthogKey: process.env.NEXT_PUBLIC_POSTHOG_KEY,
+            posthogHost: process.env.NEXT_PUBLIC_POSTHOG_HOST,
+          }),
         }),
       },
     ];

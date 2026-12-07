@@ -10,6 +10,8 @@ type CspOptions = {
   /** Entorno de Vercel: en las previews se permite la barra de comentarios. */
   vercelEnv?: string;
   dev?: boolean;
+  /** Orígenes de servicios externos activos (Sentry, PostHog). */
+  extra?: { connect: string[]; script: string[] };
 };
 
 function origin(url: string | undefined): string | null {
@@ -25,6 +27,7 @@ export function contentSecurityPolicy({
   supabaseUrl,
   vercelEnv,
   dev = false,
+  extra = { connect: [], script: [] },
 }: CspOptions): string {
   const supabase = origin(supabaseUrl);
   const vercelLive = vercelEnv === "preview" ? ["https://vercel.live"] : [];
@@ -35,11 +38,17 @@ export function contentSecurityPolicy({
       "'unsafe-inline'",
       ...(dev ? ["'unsafe-eval'"] : []),
       ...vercelLive,
+      ...extra.script,
     ],
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "data:", "blob:", "https://*.supabase.co"],
     "font-src": ["'self'", "data:"],
-    "connect-src": ["'self'", ...(supabase ? [supabase] : []), ...vercelLive],
+    "connect-src": [
+      "'self'",
+      ...(supabase ? [supabase] : []),
+      ...vercelLive,
+      ...extra.connect,
+    ],
     // La única web que se incrusta es la vista previa, servida desde /preview.
     "frame-src": ["'self'", ...vercelLive],
     "object-src": ["'none'"],
