@@ -6,6 +6,12 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Fase 8 (observabilidad), ver [runbook](docs/runbooks/activar-observabilidad.md):
+  - Sentry registra los errores del servidor y del navegador, sin datos personales (ni IP, ni cookies, ni formularios). Los fallos del webhook y del pago de Stripe llevan su etiqueta para poder avisar.
+  - PostHog mide páginas vistas solo si se aceptan las cookies de medición; sin grabación de sesiones. Si se retira el consentimiento, deja de medir.
+  - Las dos herramientas están apagadas mientras no haya claves: no se descarga su código ni se amplía la CSP.
+  - Privacidad y cookies actualizadas con los dos proveedores.
+
 - Fase 8 (calidad y documentación):
   - Pruebas de navegador en cada PR (nuevo trabajo `e2e` en CI), con comprobación de las cabeceras de seguridad.
   - Pruebas de RLS para las tablas que no tenían (`supabase/tests/09_rls_revision.sql`).
@@ -27,7 +33,7 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 - Fase 7 (legal y crecimiento):
   - Textos legales en `/legal/…` (términos, privacidad, cookies, acuerdo del creador, reembolsos y aviso legal), marcados «Borrador — revisar con abogado», sin indexar y con los datos de la empresa como [PENDIENTE]. Enlazados en el pie, el alta de creador y la compra.
-  - Aviso de cookies con consentimiento real: aceptar y rechazar pesan igual, la elección se guarda 6 meses y se cambia desde la política de cookies. Hoy no hay cookies de medición.
+  - Aviso de cookies con consentimiento real: aceptar y rechazar pesan igual, la elección se guarda 6 meses y se cambia desde la política de cookies. Al principio no había cookies de medición.
   - `/creators` (ventajas, cómo funciona, comisión vigente) y `/waitlist` con contador.
   - UTM y referidos sin cookies: la lista de espera guarda de dónde viene cada alta y el enlace `?ref=<usuario>` apunta quién invitó a una cuenta nueva. El panel muestra tu enlace de invitación y cuántos han llegado con él.
   - Kit de lanzamiento al aprobarse un artefacto: imágenes 1080×1080, 1080×1350 y 1200×675 descargables y textos para X y LinkedIn con UTM. El correo de aprobación lo enlaza.
