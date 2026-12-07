@@ -11,6 +11,7 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
   - Ficha de revisión: demo aislada, ficha completa, versiones, nuevo análisis del paquete al abrirla (con comprobación de su huella SHA-256), descarga temporal del paquete, comprobaciones automáticas y a mano, y aprobar o rechazar con motivo.
   - Reportes (marcar en revisión, resolver o descartar), usuarios (comisión propia y bloqueo), destacados, comisiones de la plataforma y registro de auditoría.
   - Migración `rechazo_conserva_paquete`: rechazar un artefacto ya no rechaza su paquete. Así, si el problema era la ficha, el creador la corrige y lo reenvía sin volver a subir el paquete.
+  - Migración `storage_borrar_propios`: cada usuario puede ver sus propios archivos de demos, medios y avatares. Storage lo exige para borrarlos o sustituirlos; sin ello, al quitar una captura o cambiar la portada, el archivo viejo se quedaba ocupando espacio.
 
 - Fase 4 (panel del creador):
   - `/dashboard`: artefactos con estado, versión, ventas, ingresos y valoración; acciones para editar, subir versión nueva, archivar, restaurar y borrar borradores. En el móvil, tarjetas en vez de tabla. Aviso si la cuenta está bloqueada.

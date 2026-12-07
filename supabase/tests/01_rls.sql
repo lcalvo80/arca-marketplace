@@ -183,6 +183,17 @@ do $$ begin
   raise exception 'FALLO: un buyer no sube medios de artefactos';
 exception when insufficient_privilege then null; end $$;
 insert into storage.objects (bucket_id, name) values ('avatars', '10000000-0000-4000-a000-000000000003/avatar.png');
+-- Ver los propios archivos públicos es lo que permite borrarlos o sustituirlos.
+select pg_temp.check((select count(*) from storage.objects where bucket_id = 'avatars') = 1,
+  'cada usuario ve su avatar');
+delete from storage.objects where bucket_id = 'avatars';
+select pg_temp.check((select count(*) from storage.objects where bucket_id = 'avatars') = 0,
+  'cada usuario borra su avatar');
+insert into storage.objects (bucket_id, name) values ('avatars', '10000000-0000-4000-a000-000000000003/avatar.png');
+reset role;
+select pg_temp.as_user('00000000-0000-4000-a000-000000000001');
+select pg_temp.check((select count(*) from storage.objects where bucket_id = 'avatars') = 0,
+  'nadie ve los archivos de otro usuario');
 reset role;
 
 -- ---------- Búsqueda ----------
