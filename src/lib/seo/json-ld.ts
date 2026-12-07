@@ -4,8 +4,9 @@ import type { ArtifactDetail, CreatorProfile } from "@/lib/catalog/queries";
 
 type Thing = Record<string, unknown>;
 
+/** Une la base (que puede llevar idioma: `https://arca.app/en`) con una ruta interna. */
 function abs(base: string, path: string): string {
-  return new URL(path, base).toString();
+  return new URL(`${base.replace(/\/$/, "")}${path}`).toString();
 }
 
 /** Céntimos a «12.50»: schema.org pide el precio con punto decimal. */

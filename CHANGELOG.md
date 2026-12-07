@@ -6,6 +6,14 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Fase 7 (idiomas), con next-intl ([ADR 0006](docs/decisiones/0006-idiomas.md)):
+  - La web en español (`/es`, por defecto) e inglés (`/en`). Las URL sin idioma redirigen al de la cookie del selector o al del navegador.
+  - Selector de idioma en la cabecera; la elección se recuerda un año (cookie `arca_locale`, añadida a la política de cookies).
+  - Precios, porcentajes y fechas con el formato de cada idioma. Stripe Checkout se abre en el idioma de la página.
+  - `hreflang` y URL canónica en cada página; el sitemap lista las dos versiones.
+  - Traducido: zona pública y de comprador. Siguen en español el panel del creador, la administración, `/brand`, los correos y los textos legales (con aviso en inglés).
+  - Test que comprueba que los dos idiomas tienen las mismas claves y variables.
+
 - Fase 7 (legal y crecimiento):
   - Textos legales en `/legal/…` (términos, privacidad, cookies, acuerdo del creador, reembolsos y aviso legal), marcados «Borrador — revisar con abogado», sin indexar y con los datos de la empresa como [PENDIENTE]. Enlazados en el pie, el alta de creador y la compra.
   - Aviso de cookies con consentimiento real: aceptar y rechazar pesan igual, la elección se guarda 6 meses y se cambia desde la política de cookies. Hoy no hay cookies de medición.

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { joinWaitlist } from "@/app/_actions/waitlist";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,7 @@ export function WaitlistForm({
   /** Fondo sobre el que va: cambia el color del error para que se lea. */
   tone?: "dark" | "light";
 } = {}) {
+  const t = useTranslations("waitlist.form");
   const [state, action, pending] = useActionState(joinWaitlist, initial);
 
   if (state.status === "ok") {
@@ -45,14 +47,14 @@ export function WaitlistForm({
       <div className="flex flex-col gap-3 sm:flex-row">
         <div className="flex-1 space-y-1.5">
           <Label htmlFor="waitlist-email" className="sr-only">
-            Tu email
+            {t("email")}
           </Label>
           <Input
             id="waitlist-email"
             name="email"
             type="email"
             autoComplete="email"
-            placeholder="tu@email.com"
+            placeholder={t("placeholder")}
             required
             aria-invalid={state.status === "error" || undefined}
             aria-describedby={
@@ -62,18 +64,12 @@ export function WaitlistForm({
           />
         </div>
         <Button type="submit" variant="signal" disabled={pending}>
-          {pending ? "Enviando…" : "Avisadme"}
+          {pending ? t("sending") : t("submit")}
         </Button>
       </div>
       <fieldset className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-        <legend className="sr-only">Me interesa</legend>
-        {(
-          [
-            ["buyer", "Comprar"],
-            ["creator", "Vender"],
-            ["both", "Las dos cosas"],
-          ] as const
-        ).map(([value, label]) => (
+        <legend className="sr-only">{t("interest")}</legend>
+        {(["buyer", "creator", "both"] as const).map((value) => (
           <label
             key={value}
             className="inline-flex min-h-11 items-center gap-2"
@@ -85,7 +81,7 @@ export function WaitlistForm({
               defaultChecked={value === defaultRole}
               className="accent-signal size-4"
             />
-            {label}
+            {t(value)}
           </label>
         ))}
       </fieldset>

@@ -1,9 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
 import { siteConfig } from "@/config/site";
 import { loginPath } from "@/lib/auth/access";
 import { isUuid } from "@/lib/creator/paths";
+import { toLocale } from "@/lib/i18n/locale";
 import { checkoutSessionParams } from "@/lib/stripe/checkout";
 import { getStripe } from "@/lib/stripe/client";
 import { readStripeConfig } from "@/lib/stripe/config";
@@ -58,21 +60,19 @@ export async function startCheckout(
   _prev: CheckoutState,
   formData: FormData,
 ): Promise<CheckoutState> {
+  const t = await getTranslations("checkout");
   const target = readTarget(formData);
-  if (!target) return { error: "No encontramos este artefacto." };
+  if (!target) return { error: t("errNotFound") };
   const { userId, email } = await signedIn(`/comprar/${target.slug}`);
 
   if (formData.get("waiver") !== "on") {
-    return {
-      error:
-        "Para comprar, marca la casilla de acceso inmediato al contenido digital.",
-    };
+    return { error: t("errWaiver") };
   }
   const config = readStripeConfig();
   const stripe = getStripe();
   const db = createAdminClient();
   if (!config || !stripe || !db) {
-    return { error: "Las compras aún no están abiertas. Vuelve muy pronto." };
+    return { error: t("errClosed") };
   }
 
   const { data: order, error } = await db
@@ -85,9 +85,7 @@ export async function startCheckout(
   if (error || !order) {
     return {
       error:
-        error && KNOWN_ERRORS.has(error.code)
-          ? error.message
-          : "No hemos podido preparar el pago. Inténtalo de nuevo.",
+        error && KNOWN_ERRORS.has(error.code) ? error.message : t("errPrepare"),
     };
   }
 
@@ -107,7 +105,11 @@ export async function startCheckout(
           tagline: order.tagline,
           slug: order.slug,
         },
-        { siteUrl: siteConfig.url, automaticTax: config.automaticTax },
+        {
+          siteUrl: siteConfig.url,
+          automaticTax: config.automaticTax,
+          locale: toLocale(await getLocale()),
+        },
       ),
       { idempotencyKey: `checkout-${order.order_id}` },
     );
@@ -117,7 +119,7 @@ export async function startCheckout(
   }
   if (!url) {
     await db.rpc("stripe_checkout_expired", { target: order.order_id });
-    return { error: "No hemos podido abrir el pago. Inténtalo de nuevo." };
+    return { error: t("errOpen") };
   }
   redirect(url);
 }

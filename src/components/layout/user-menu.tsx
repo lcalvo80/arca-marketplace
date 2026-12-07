@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/supabase/session";
 import { UserMenuDropdown } from "./user-menu-dropdown";
@@ -7,9 +8,10 @@ import { UserMenuDropdown } from "./user-menu-dropdown";
 export async function UserMenu() {
   const user = await getCurrentUser();
   if (!user) {
+    const t = await getTranslations("header");
     return (
       <Button asChild variant="outline">
-        <Link href="/login">Entrar</Link>
+        <Link href="/login">{t("signIn")}</Link>
       </Button>
     );
   }

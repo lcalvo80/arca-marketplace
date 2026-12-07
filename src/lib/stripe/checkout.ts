@@ -1,4 +1,5 @@
 import type Stripe from "stripe";
+import { DEFAULT_LOCALE, withLocale, type Locale } from "@/lib/i18n/locale";
 
 /** Pedido ya creado en la base de datos (create_checkout_order). */
 export type CheckoutOrder = {
@@ -24,7 +25,13 @@ export const CHECKOUT_TTL_SECONDS = 30 * 60;
  */
 export function checkoutSessionParams(
   order: CheckoutOrder,
-  options: { siteUrl: string; automaticTax: boolean; now?: Date },
+  options: {
+    siteUrl: string;
+    automaticTax: boolean;
+    /** Idioma de la página de pago y de las URL de vuelta. */
+    locale?: Locale;
+    now?: Date;
+  },
 ): Stripe.Checkout.SessionCreateParams {
   if (!Number.isInteger(order.amountCents) || order.amountCents <= 0) {
     throw new RangeError("El importe debe ser un entero positivo en céntimos");
@@ -38,6 +45,7 @@ export function checkoutSessionParams(
   }
   const site = options.siteUrl.replace(/\/$/, "");
   const now = options.now ?? new Date();
+  const locale = options.locale ?? DEFAULT_LOCALE;
   const metadata = { order_id: order.orderId, buyer_id: order.buyerId };
 
   return {
@@ -46,7 +54,7 @@ export function checkoutSessionParams(
     customer_email: order.buyerEmail ?? undefined,
     // Para guardar el NIF de empresa, Stripe necesita crear el cliente.
     customer_creation: options.automaticTax ? "always" : "if_required",
-    locale: "es",
+    locale,
     line_items: [
       {
         quantity: 1,
@@ -76,7 +84,7 @@ export function checkoutSessionParams(
       : {}),
     metadata,
     expires_at: Math.floor(now.getTime() / 1000) + CHECKOUT_TTL_SECONDS,
-    success_url: `${site}/pedidos/${order.orderId}?pagado=1`,
-    cancel_url: `${site}/a/${order.slug}?pago=cancelado`,
+    success_url: `${site}${withLocale(locale, `/pedidos/${order.orderId}`)}?pagado=1`,
+    cancel_url: `${site}${withLocale(locale, `/a/${order.slug}`)}?pago=cancelado`,
   };
 }

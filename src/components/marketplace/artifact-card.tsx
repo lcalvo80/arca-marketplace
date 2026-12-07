@@ -1,5 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
 import type { Currency } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -28,6 +29,7 @@ export function ArtifactCard({
   data: ArtifactCardData;
   className?: string;
 }) {
+  const t = useTranslations("common");
   return (
     <Link
       href={data.href}
@@ -62,7 +64,7 @@ export function ArtifactCard({
           </p>
         </div>
         <div className="text-muted-foreground mt-auto flex items-center justify-between gap-2 text-sm">
-          <span>por {data.creatorName}</span>
+          <span>{t("by", { name: data.creatorName })}</span>
           {data.rating !== undefined ? (
             <RatingStars rating={data.rating} count={data.ratingCount} />
           ) : null}

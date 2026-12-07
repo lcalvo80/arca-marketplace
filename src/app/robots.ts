@@ -1,5 +1,17 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
+import { LOCALES, withLocale } from "@/lib/i18n/locale";
+
+const PRIVATE = [
+  "/login",
+  "/library",
+  "/pedidos",
+  "/favoritos",
+  "/comprar",
+  "/dashboard",
+  "/admin",
+  "/onboarding",
+];
 
 /**
  * Solo producción se indexa: las vistas previas de Vercel y local quedan fuera
@@ -17,11 +29,8 @@ export default function robots(): MetadataRoute.Robots {
         "/api/",
         "/preview/",
         "/auth/",
-        "/login",
-        "/library",
-        "/dashboard",
-        "/admin",
-        "/onboarding",
+        // Zonas privadas, en todos los idiomas (/es/…, /en/…).
+        ...LOCALES.flatMap((l) => PRIVATE.map((path) => withLocale(l, path))),
       ],
     },
     sitemap: new URL("/sitemap.xml", siteConfig.url).toString(),

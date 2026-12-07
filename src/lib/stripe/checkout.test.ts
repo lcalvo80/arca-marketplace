@@ -49,19 +49,36 @@ describe("checkoutSessionParams", () => {
     expect(p.customer_email).toBe("ana@example.com");
   });
 
-  it("vuelve a la página de pedido o al artefacto", () => {
+  it("vuelve a la página de pedido o al artefacto, en español por defecto", () => {
     const p = checkoutSessionParams(order, {
       siteUrl: "https://arca.test/",
       automaticTax: false,
       now,
     });
+    expect(p.locale).toBe("es");
     expect(p.success_url).toBe(
-      `https://arca.test/pedidos/${order.orderId}?pagado=1`,
+      `https://arca.test/es/pedidos/${order.orderId}?pagado=1`,
     );
     expect(p.cancel_url).toBe(
-      "https://arca.test/a/panel-de-gastos?pago=cancelado",
+      "https://arca.test/es/a/panel-de-gastos?pago=cancelado",
     );
     expect(p.expires_at).toBe(now.getTime() / 1000 + CHECKOUT_TTL_SECONDS);
+  });
+
+  it("en inglés, Stripe y las URL de vuelta van en inglés", () => {
+    const p = checkoutSessionParams(order, {
+      siteUrl: "https://arca.test",
+      automaticTax: false,
+      locale: "en",
+      now,
+    });
+    expect(p.locale).toBe("en");
+    expect(p.success_url).toBe(
+      `https://arca.test/en/pedidos/${order.orderId}?pagado=1`,
+    );
+    expect(p.cancel_url).toBe(
+      "https://arca.test/en/a/panel-de-gastos?pago=cancelado",
+    );
   });
 
   it("con Stripe Tax pide dirección y NIF opcional", () => {

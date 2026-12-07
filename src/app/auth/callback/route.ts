@@ -3,6 +3,7 @@ import { safeNextPath } from "@/lib/auth/access";
 import { refFromPath } from "@/lib/attribution";
 import { notifyWelcome } from "@/lib/email/notify";
 import { recordReferral } from "@/lib/growth/referral";
+import { splitLocale, withLocale } from "@/lib/i18n/locale";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -27,7 +28,13 @@ export async function GET(request: NextRequest) {
     if (ref) after(() => recordReferral(userId, ref));
   }
 
+  // Si falla, al login en el idioma de la ruta pedida (o en el del visitante, vía proxy).
+  const { locale } = splitLocale(next);
+  const failure = "/login?error=callback";
   return NextResponse.redirect(
-    new URL(ok ? next : "/login?error=callback", request.url),
+    new URL(
+      ok ? next : locale ? withLocale(locale, failure) : failure,
+      request.url,
+    ),
   );
 }

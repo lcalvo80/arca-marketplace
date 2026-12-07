@@ -2,9 +2,11 @@
 
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import type { z } from "zod";
 import { loginPath } from "@/lib/auth/access";
 import { CATALOG_TAG } from "@/lib/catalog/queries";
-import { replySchema, reviewSchema } from "@/lib/community/schemas";
+import { REVIEW_MAX, replySchema, reviewSchema } from "@/lib/community/schemas";
 import { isUuid } from "@/lib/creator/paths";
 import { createClient } from "@/lib/supabase/server";
 
@@ -33,11 +35,27 @@ async function signedIn(next: string) {
 
 export type FormState = { error?: string; ok?: string } | null;
 
+type Translator = Awaited<ReturnType<typeof getTranslations<"reviewForm">>>;
+
+/** Mensaje de validación en el idioma de quien escribe (los esquemas no dependen del idioma). */
+function issueMessage(
+  t: Translator,
+  error: z.ZodError | undefined,
+  fallback: "checkReview" | "checkReply",
+): string {
+  const field = error?.issues[0]?.path[0];
+  if (field === "rating") return t("ratingInvalid");
+  if (field === "body" || field === "reply")
+    return t("tooLong", { max: REVIEW_MAX });
+  return t(fallback);
+}
+
 /** Crear o editar la valoración propia (solo si se tiene el artefacto). */
 export async function saveReview(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
+  const t = await getTranslations("reviewForm");
   const slug = readSlug(formData);
   const parsed = reviewSchema.safeParse({
     artifactId: formData.get("artifactId"),
@@ -45,9 +63,7 @@ export async function saveReview(
     body: formData.get("body") ?? "",
   });
   if (!slug || !parsed.success)
-    return {
-      error: parsed.error?.issues[0]?.message ?? "Revisa la valoración.",
-    };
+    return { error: issueMessage(t, parsed.error, "checkReview") };
   const { supabase, userId } = await signedIn(`/a/${slug}`);
   const { artifactId, rating, body } = parsed.data;
   const { data: existing } = await supabase
@@ -66,13 +82,10 @@ export async function saveReview(
         .insert({ artifact_id: artifactId, buyer_id: userId, rating, body });
   if (error)
     return {
-      error:
-        error.code === "42501"
-          ? "Solo puede valorar quien tiene el artefacto."
-          : "No se pudo guardar la valoración. Inténtalo de nuevo.",
+      error: error.code === "42501" ? t("onlyBuyers") : t("saveFailed"),
     };
   updateTag(CATALOG_TAG);
-  return { ok: existing ? "Valoración actualizada." : "¡Gracias por valorar!" };
+  return { ok: existing ? t("updated") : t("thanks") };
 }
 
 /** Borrar la valoración propia. */
@@ -94,25 +107,23 @@ export async function replyToReview(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
+  const t = await getTranslations("reviewForm");
   const slug = readSlug(formData);
   const parsed = replySchema.safeParse({
     reviewId: formData.get("reviewId"),
     reply: formData.get("reply") ?? "",
   });
   if (!slug || !parsed.success)
-    return {
-      error: parsed.error?.issues[0]?.message ?? "Revisa la respuesta.",
-    };
+    return { error: issueMessage(t, parsed.error, "checkReply") };
   const { supabase } = await signedIn(`/a/${slug}`);
   const { error } = await supabase.rpc("reply_to_review", {
     target: parsed.data.reviewId,
     reply: parsed.data.reply,
   });
-  if (error)
-    return { error: "No se pudo guardar la respuesta. Inténtalo de nuevo." };
+  if (error) return { error: t("replyFailed") };
   updateTag(CATALOG_TAG);
   return {
-    ok: parsed.data.reply ? "Respuesta publicada." : "Respuesta quitada.",
+    ok: parsed.data.reply ? t("replyPublished") : t("replyRemoved"),
   };
 }
 

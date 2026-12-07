@@ -10,6 +10,8 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     include: ["src/**/*.test.{ts,tsx}"],
+    // next-intl importa `next/navigation` sin extensión: Vite debe procesarlo.
+    server: { deps: { inline: ["next-intl"] } },
     coverage: {
       provider: "v8",
       include: ["src/lib/**/*.ts"],

@@ -1,22 +1,25 @@
-import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 
 const LINKS = [
-  { href: "/creators", label: "Vender en Arca" },
-  { href: "/waitlist", label: "Lista de espera" },
-  { href: "/press", label: "Prensa" },
-  { href: "/legal/terminos", label: "Términos" },
-  { href: "/legal/privacidad", label: "Privacidad" },
-  { href: "/legal/cookies", label: "Cookies" },
-  { href: "/legal/reembolsos", label: "Reembolsos" },
-  { href: "/legal/acuerdo-creador", label: "Acuerdo del creador" },
-  { href: "/legal/aviso-legal", label: "Aviso legal" },
+  { href: "/creators", label: "sell" },
+  { href: "/waitlist", label: "waitlist" },
+  { href: "/press", label: "press" },
+  { href: "/legal/terminos", label: "terms" },
+  { href: "/legal/privacidad", label: "privacy" },
+  { href: "/legal/cookies", label: "cookies" },
+  { href: "/legal/reembolsos", label: "refunds" },
+  { href: "/legal/acuerdo-creador", label: "creatorAgreement" },
+  { href: "/legal/aviso-legal", label: "legalNotice" },
 ] as const;
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const t = await getTranslations("footer");
+  const site = await getTranslations("site");
   return (
     <footer className="text-muted-foreground mt-auto border-t">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-8 text-sm sm:px-6">
-        <nav aria-label="Pie de página">
+        <nav aria-label={t("nav")}>
           <ul className="flex flex-wrap gap-x-4 gap-y-1">
             {LINKS.map((l) => (
               <li key={l.href}>
@@ -24,16 +27,13 @@ export function SiteFooter() {
                   className="hover:text-foreground inline-flex min-h-11 items-center underline-offset-4 hover:underline"
                   href={l.href}
                 >
-                  {l.label}
+                  {t(l.label)}
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
-        <p>
-          Arca no está afiliada ni respaldada por Anthropic. Claude es una marca
-          de Anthropic.
-        </p>
+        <p>{site("disclaimer")}</p>
       </div>
     </footer>
   );

@@ -7,22 +7,30 @@ import {
   requiredRoles,
   type Role,
 } from "@/lib/auth/access";
+import { withLocale, type Locale } from "@/lib/i18n/locale";
 import type { Database } from "./database.types";
 import { readSupabaseConfig } from "./config";
 
 /**
  * Refresca la sesión de Supabase en cada petición y aplica las reglas de acceso por rol.
  * Las páginas protegidas vuelven a comprobarlo en el servidor (defensa en profundidad).
+ * `localized` indica el idioma de la URL y la ruta sin prefijo (`/en/library` → `/library`).
  */
-export async function updateSession(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
+export async function updateSession(
+  request: NextRequest,
+  localized?: { locale: Locale; path: string },
+) {
+  const { search } = request.nextUrl;
+  const pathname = localized?.path ?? request.nextUrl.pathname;
+  const localize = (path: string) =>
+    localized ? withLocale(localized.locale, path) : path;
   const config = readSupabaseConfig();
-  const protectedRoute = requiredRoles(pathname) !== null;
+  const protectedRoute = localized ? requiredRoles(pathname) !== null : false;
 
   if (!config) {
     // Sin Supabase no hay sesiones: las rutas protegidas van al login, que lo explica.
     return protectedRoute
-      ? redirectTo(request, loginPath(pathname + search))
+      ? redirectTo(request, localize(loginPath(pathname + search)))
       : NextResponse.next({ request });
   }
 
@@ -65,9 +73,13 @@ export async function updateSession(request: NextRequest) {
 
   const decision = decideAccess(pathname, role);
   if (decision.type === "login")
-    return redirectTo(request, loginPath(pathname + search), response);
+    return redirectTo(
+      request,
+      localize(loginPath(pathname + search)),
+      response,
+    );
   if (decision.type === "forbidden")
-    return redirectTo(request, decision.redirectTo, response);
+    return redirectTo(request, localize(decision.redirectTo), response);
   return response;
 }
 

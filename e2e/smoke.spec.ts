@@ -329,7 +329,7 @@ test.describe("legal y crecimiento", () => {
     const footer = page.getByRole("navigation", { name: "Pie de página" });
     await expect(
       footer.getByRole("link", { name: "Privacidad" }),
-    ).toHaveAttribute("href", "/legal/privacidad");
+    ).toHaveAttribute("href", "/es/legal/privacidad");
   });
 
   test("/creators lleva la invitación al alta y a la lista de espera", async ({
@@ -338,7 +338,7 @@ test.describe("legal y crecimiento", () => {
     await page.goto("/creators?ref=Ana_Demo&utm_source=x");
     await expect(
       page.getByRole("link", { name: "Empieza a vender" }),
-    ).toHaveAttribute("href", "/onboarding/creador?ref=ana_demo");
+    ).toHaveAttribute("href", "/es/onboarding/creador?ref=ana_demo");
     await expect(page.locator('input[name="ref"]')).toHaveValue("ana_demo");
     await expect(page.locator('input[name="utm_source"]')).toHaveValue("x");
     await expect(page.locator('input[name="source"]')).toHaveValue("creators");
@@ -349,5 +349,53 @@ test.describe("legal y crecimiento", () => {
   }) => {
     expect((await request.get("/a/no-existe/kit/square")).status()).toBe(404);
     expect((await request.get("/a/no-existe/kit/story")).status()).toBe(404);
+  });
+});
+
+test.describe("idiomas", () => {
+  test("una URL sin idioma va al del navegador", async ({ browser }) => {
+    const context = await browser.newContext({ locale: "en-US" });
+    const page = await context.newPage();
+    await page.goto("/explore?q=kanban");
+    await expect(page).toHaveURL(/\/en\/explore\?q=kanban$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await context.close();
+  });
+
+  test("el selector cambia de idioma y se recuerda", async ({ page }) => {
+    await page.goto("/es/explore");
+    await page.waitForLoadState("networkidle");
+    await page
+      .getByRole("button", { name: "Cambiar idioma (ahora: español)" })
+      .click();
+    await page.getByRole("menuitem", { name: "English" }).click();
+    await expect(page).toHaveURL(/\/en\/explore$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    // La siguiente URL sin idioma sigue en inglés (cookie del selector).
+    await page.goto("/creators");
+    await expect(page).toHaveURL(/\/en\/creators$/);
+  });
+
+  test("las páginas declaran sus versiones en otros idiomas", async ({
+    page,
+  }) => {
+    await page.goto("/en/explore");
+    await expect(
+      page.locator('link[rel="alternate"][hreflang="es"]'),
+    ).toHaveAttribute("href", /\/es\/explore$/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      /\/en\/explore$/,
+    );
+  });
+
+  test("los textos legales avisan de que solo están en español", async ({
+    page,
+  }) => {
+    await page.goto("/en/legal/privacidad");
+    await expect(
+      page.getByText("This legal text is only available in Spanish."),
+    ).toBeVisible();
+    await expect(page.locator("article")).toHaveAttribute("lang", "es");
   });
 });

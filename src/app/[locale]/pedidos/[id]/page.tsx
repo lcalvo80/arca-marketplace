@@ -1,0 +1,129 @@
+import { toLocale } from "@/lib/i18n/locale";
+import type { Metadata } from "next";
+import { getFormatter, getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { PageShell, PageSkeleton } from "@/components/layout/page-shell";
+import { PriceTag } from "@/components/marketplace/price-tag";
+import { Button } from "@/components/ui/button";
+import { isUuid } from "@/lib/creator/paths";
+import { getMyOrder } from "@/lib/purchase/orders";
+import { requireUser } from "@/lib/supabase/session";
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/pedidos/[id]">): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({
+    locale: toLocale(locale),
+    namespace: "orders",
+  });
+  return { title: t("order"), robots: { index: false } };
+}
+
+export default function OrderPage({
+  params,
+  searchParams,
+}: PageProps<"/[locale]/pedidos/[id]">) {
+  return (
+    <PageShell>
+      <Suspense fallback={<PageSkeleton />}>
+        <Order params={params} searchParams={searchParams} />
+      </Suspense>
+    </PageShell>
+  );
+}
+
+async function Order({
+  params,
+  searchParams,
+}: Pick<PageProps<"/[locale]/pedidos/[id]">, "params" | "searchParams">) {
+  const { id } = await params;
+  const user = await requireUser(`/pedidos/${id}`);
+  if (!isUuid(id)) notFound();
+  const order = await getMyOrder(user.id, id);
+  if (!order) notFound();
+  const justPaid = (await searchParams).pagado === "1";
+  const t = await getTranslations("orders");
+  const status = await getTranslations("orderStatus");
+  const format = await getFormatter();
+  const dateTime = (iso: string) =>
+    format.dateTime(new Date(iso), { dateStyle: "long", timeStyle: "short" });
+
+  return (
+    <section className="mx-auto max-w-lg space-y-8">
+      <header className="space-y-2">
+        <p className="text-muted-foreground text-sm">
+          <Link href="/pedidos" className="underline-offset-4 hover:underline">
+            {t("back")}
+          </Link>
+        </p>
+        <h1 className="text-4xl font-semibold">
+          {order.status === "paid" && justPaid ? t("thanks") : t("order")}
+        </h1>
+      </header>
+
+      {order.status === "pending" ? (
+        <p role="status" className="bg-muted rounded-xl border p-4 text-sm">
+          {justPaid ? t("confirming") : t("incomplete")}
+        </p>
+      ) : null}
+
+      <dl className="bg-card shadow-soft divide-y rounded-2xl border">
+        <Row label={t("artifact")}>
+          {order.artifact ? (
+            <Link
+              href={`/a/${order.artifact.slug}`}
+              className="text-link underline-offset-4 hover:underline"
+            >
+              {order.artifact.title}
+            </Link>
+          ) : (
+            t("withdrawn")
+          )}
+        </Row>
+        <Row label={t("status")}>{status(order.status)}</Row>
+        <Row label={t("date")}>{dateTime(order.createdAt)}</Row>
+        <Row label={t("total")}>
+          <PriceTag amountCents={order.amountCents} currency={order.currency} />
+        </Row>
+        {order.taxCents > 0 ? (
+          <Row label={t("vat")}>
+            <PriceTag amountCents={order.taxCents} currency={order.currency} />
+          </Row>
+        ) : null}
+        <Row label={t("number")}>
+          <span className="font-mono text-xs break-all">{order.id}</span>
+        </Row>
+      </dl>
+
+      {order.waiverAcceptedAt ? (
+        <p className="text-muted-foreground text-sm">
+          {t("waiver", { date: dateTime(order.waiverAcceptedAt) })}
+        </p>
+      ) : null}
+
+      {order.status === "paid" ? (
+        <Button asChild size="lg">
+          <Link href="/library">{t("goLibrary")}</Link>
+        </Button>
+      ) : null}
+    </section>
+  );
+}
+
+function Row({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+      <dt className="text-muted-foreground text-sm">{label}</dt>
+      <dd className="text-right">{children}</dd>
+    </div>
+  );
+}
