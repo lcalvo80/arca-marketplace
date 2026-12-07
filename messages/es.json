@@ -9,6 +9,13 @@
     "home": "Arca, ir al inicio",
     "signIn": "Entrar"
   },
+  "mobileNav": {
+    "label": "Navegación principal",
+    "home": "Inicio",
+    "explore": "Explorar",
+    "library": "Biblioteca",
+    "sell": "Vender"
+  },
   "footer": {
     "nav": "Pie de página",
     "sell": "Vender en Arca",
@@ -140,6 +147,8 @@
     "filters": "Filtros",
     "results": "{count, plural, one {# artefacto} other {# artefactos}}",
     "forQuery": " para «{q}»",
+    "ogCategoryEyebrow": "Categoría",
+    "ogCategorySubtitle": "Apps, paneles y plantillas hechas con IA en {site}. Pruébalas antes de comprar.",
     "inCategory": " en {category}",
     "clear": "Quitar filtros",
     "emptyTitle": "No hay artefactos con estos filtros",

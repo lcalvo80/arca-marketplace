@@ -9,6 +9,13 @@
     "home": "Arca, go to home page",
     "signIn": "Sign in"
   },
+  "mobileNav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "explore": "Explore",
+    "library": "Library",
+    "sell": "Sell"
+  },
   "footer": {
     "nav": "Footer",
     "sell": "Sell on Arca",
@@ -140,6 +147,8 @@
     "filters": "Filters",
     "results": "{count, plural, one {# artifact} other {# artifacts}}",
     "forQuery": " for “{q}”",
+    "ogCategoryEyebrow": "Category",
+    "ogCategorySubtitle": "AI-made apps, dashboards and templates on {site}. Try them before you buy.",
     "inCategory": " in {category}",
     "clear": "Clear filters",
     "emptyTitle": "No artifacts match these filters",

@@ -423,3 +423,36 @@ test.describe("seguridad", () => {
     expect(res.headers()["x-frame-options"]).toBeUndefined();
   });
 });
+
+test.describe("navegación móvil", () => {
+  test("la barra inferior sale solo en móvil y lleva a Explorar", async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto("/es");
+    const nav = page.getByRole("navigation", { name: "Navegación principal" });
+    if (!isMobile) {
+      await expect(nav).toBeHidden();
+      return;
+    }
+    await expect(nav).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Inicio" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    const explore = nav.getByRole("link", { name: "Explorar" });
+    const box = await explore.boundingBox();
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+    await explore.click();
+    await expect(page).toHaveURL(/\/es\/explore/);
+    await expect(explore).toHaveAttribute("aria-current", "page");
+  });
+
+  test("la imagen para compartir una categoría es un PNG", async ({
+    request,
+  }) => {
+    const res = await request.get("/api/og/categoria/productividad?lang=en");
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toContain("image/png");
+  });
+});
