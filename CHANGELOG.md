@@ -16,6 +16,11 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
   - Feed de novedades para herramientas de publicación: `/api/feed/new-artifacts.json` (JSON Feed) y `/api/feed/rss.xml` (RSS), con UTM `utm_source=feed`.
   - Política de privacidad actualizada con los recuentos anónimos.
 
+- Móvil y pulido (Fase 9):
+  - Barra de navegación inferior en móvil (Inicio, Explorar, Biblioteca, Vender), con botones de 44 px o más. No sale en la ficha de un artefacto, que ya tiene abajo su barra de compra; el aviso de cookies queda por encima de ella.
+  - Fundido corto del contenido al navegar dentro de la web (View Transitions); se desactiva con «reducir movimiento».
+  - Imagen para compartir una categoría (`/api/og/categoria/<slug>`), que usa Explorar al filtrar por esa categoría.
+
 - Revisión del plan: [docs/pendientes.md](docs/pendientes.md) con lo que falta (código, claves y decisiones, ajustes) y la Fase 9 en la especificación.
 
 - Fase 8 (observabilidad), ver [runbook](docs/runbooks/activar-observabilidad.md):

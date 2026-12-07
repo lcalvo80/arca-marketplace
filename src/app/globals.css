@@ -226,3 +226,17 @@
 @view-transition {
   navigation: auto;
 }
+
+/* Fundido corto del contenido al navegar dentro de la app (<ViewTransition>). */
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 180ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

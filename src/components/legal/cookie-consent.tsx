@@ -40,7 +40,7 @@ export function CookieBanner() {
   return (
     <section
       aria-label={t("label")}
-      className="bg-background fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl space-y-3 rounded-2xl border p-4 shadow-lg"
+      className="bg-background fixed inset-x-3 bottom-20 z-50 mx-auto max-w-xl space-y-3 rounded-2xl border p-4 shadow-lg md:bottom-3"
     >
       <p className="text-sm">
         {t("text")}{" "}
