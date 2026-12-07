@@ -8,6 +8,7 @@ import {
   createDraft,
   deleteDraft,
   restoreArtifact,
+  setWeeklySummary,
 } from "@/app/dashboard/actions";
 import { ConfirmSubmit } from "@/components/dashboard/confirm-submit";
 import { StatusBadge } from "@/components/dashboard/status-badge";
@@ -18,6 +19,7 @@ import {
   getMyArtifacts,
   getMyOrders,
   getPayoutStatus,
+  getWeeklySummaryPref,
   isBlocked,
   type CreatorArtifact,
 } from "@/lib/creator/queries";
@@ -142,12 +144,15 @@ async function Dashboard({
   if (user.role === "creator" && !user.creatorAgreementAccepted)
     redirect("/onboarding/creador");
   const params = await searchParams;
-  const [artifacts, orders, blocked, payout] = await Promise.all([
-    getMyArtifacts(),
-    getMyOrders(new Date(0)),
-    isBlocked(),
-    getPayoutStatus(),
-  ]);
+  const [artifacts, orders, blocked, payout, weeklySummary] = await Promise.all(
+    [
+      getMyArtifacts(),
+      getMyOrders(new Date(0)),
+      isBlocked(),
+      getPayoutStatus(),
+      getWeeklySummaryPref(),
+    ],
+  );
 
   const paid = orders.filter((o) => o.status === "paid");
   const byArtifact = new Map<string, { count: number; netCents: number }>();
@@ -381,6 +386,32 @@ async function Dashboard({
             </div>
           </>
         )}
+      </section>
+
+      <section
+        id="avisos"
+        aria-labelledby="avisos-title"
+        className="space-y-3 rounded-2xl border p-4"
+      >
+        <h2 id="avisos-title" className="font-semibold">
+          Avisos por correo
+        </h2>
+        <p className="text-muted-foreground text-sm">
+          Te avisamos de cada venta y de cada revisión. Además, los lunes te
+          enviamos un resumen de la semana si has tenido ventas o valoraciones.
+        </p>
+        <form action={setWeeklySummary}>
+          <input
+            type="hidden"
+            name="enabled"
+            value={weeklySummary ? "0" : "1"}
+          />
+          <Button type="submit" variant="outline" size="sm">
+            {weeklySummary
+              ? "Desactivar el resumen semanal"
+              : "Activar el resumen semanal"}
+          </Button>
+        </form>
       </section>
     </div>
   );

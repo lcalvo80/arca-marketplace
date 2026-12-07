@@ -1,7 +1,7 @@
 "use server";
 
 import { createHash, randomBytes } from "node:crypto";
-import { updateTag } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { CATALOG_TAG } from "@/lib/catalog/queries";
 import {
@@ -525,4 +525,24 @@ export async function submitForReview(
     ok: false,
     missing: ["No hemos podido reservar la dirección del artefacto."],
   };
+}
+
+/** Activar o desactivar el resumen semanal por correo. */
+export async function setWeeklySummary(formData: FormData): Promise<void> {
+  const enabled = formData.get("enabled") === "1";
+  const supabase = await createClient();
+  if (!supabase) return;
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims?.sub;
+  if (!userId) return;
+  const { data: updated } = await supabase
+    .from("email_prefs")
+    .update({ weekly_summary: enabled })
+    .eq("user_id", userId)
+    .select("user_id");
+  if (!updated?.length)
+    await supabase
+      .from("email_prefs")
+      .insert({ user_id: userId, weekly_summary: enabled });
+  refresh();
 }

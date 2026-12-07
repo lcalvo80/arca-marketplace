@@ -15,9 +15,11 @@
     "test:e2e": "playwright test --trace off",
     "brand:assets": "node scripts/brand-assets.mjs",
     "db:test": "bash scripts/db-test.sh",
-    "db:types": "pnpm dlx supabase@2 gen types typescript --project-id \"$SUPABASE_PROJECT_ID\" --schema public > src/lib/supabase/database.types.ts && prettier --write src/lib/supabase/database.types.ts"
+    "db:types": "pnpm dlx supabase@2 gen types typescript --project-id \"$SUPABASE_PROJECT_ID\" --schema public > src/lib/supabase/database.types.ts && prettier --write src/lib/supabase/database.types.ts",
+    "email:templates": "UPDATE_TEMPLATES=1 vitest run src/lib/email/supabase-templates.test.ts"
   },
   "dependencies": {
+    "@react-email/render": "2.3.1",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "class-variance-authority": "^0.7.1",

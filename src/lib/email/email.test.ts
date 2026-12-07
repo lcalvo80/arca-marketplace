@@ -1,7 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 import { readEmailConfig } from "./config";
-import { purchaseEmail } from "./purchase";
-import { sendEmail } from "./send";
+import {
+  newVersionEmail,
+  purchaseEmail,
+  reviewResultEmail,
+  saleEmail,
+  weeklySummaryEmail,
+  welcomeEmail,
+} from "./messages";
+import { sendEmail, sendEmailBatch } from "./send";
+import { parseNetByCurrency } from "./summary";
 
 describe("readEmailConfig", () => {
   it("sin clave o remitente, los correos están apagados", () => {
@@ -22,8 +30,8 @@ describe("readEmailConfig", () => {
   });
 });
 
-describe("purchaseEmail", () => {
-  const email = purchaseEmail({
+describe("purchaseEmail", async () => {
+  const email = await purchaseEmail({
     title: 'Panel <script>alert("x")</script>',
     amountCents: 900,
     currency: "EUR",
@@ -39,19 +47,150 @@ describe("purchaseEmail", () => {
     expect(email.text).toContain("https://arca.test/pedidos/pedido-1");
     expect(email.text).toMatch(/9\s€ \(IVA incluido\)/);
     expect(email.html).toContain('href="https://arca.test/library"');
+    expect(email.html).toContain('lang="es"');
   });
 
   it("escapa el título del creador en el HTML", () => {
     expect(email.html).not.toContain("<script>");
-    expect(email.html).toContain(
-      "&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;",
-    );
+    expect(email.html).toContain("&lt;script&gt;");
   });
 
   it("lleva el aviso sobre Anthropic", () => {
     expect(email.text).toContain(
       "Arca no está afiliada ni respaldada por Anthropic",
     );
+  });
+});
+
+const site = "https://arca.test";
+
+describe("resto de correos", () => {
+  it("bienvenida con enlaces a explorar y a hacerse creador", async () => {
+    const e = await welcomeEmail({ name: "Ana", siteUrl: site });
+    expect(e.subject).toBe("Te damos la bienvenida a Arca");
+    expect(e.text).toContain("Ana");
+    expect(e.html).toContain(`href="${site}/explore"`);
+    expect(e.html).toContain(`href="${site}/onboarding/creador"`);
+  });
+
+  it("venta: importe neto para el creador", async () => {
+    const e = await saleEmail({
+      title: "Panel",
+      netCents: 363,
+      currency: "EUR",
+      siteUrl: site,
+    });
+    expect(e.subject).toBe("Has vendido Panel");
+    expect(e.text).toMatch(/3,63\s€/);
+    expect(e.html).toContain(`href="${site}/dashboard/ventas"`);
+  });
+
+  it("aprobado enlaza a la ficha; rechazado, al panel con el motivo", async () => {
+    const ok = await reviewResultEmail({
+      title: "Panel",
+      slug: "panel",
+      artifactId: "a1",
+      approved: true,
+      siteUrl: site,
+    });
+    expect(ok.subject).toBe("Publicado: Panel");
+    expect(ok.html).toContain(`href="${site}/a/panel"`);
+    const no = await reviewResultEmail({
+      title: "Panel",
+      slug: "panel",
+      artifactId: "a1",
+      version: "1.2.0",
+      approved: false,
+      reason: "Falta <b>la</b> licencia",
+      siteUrl: site,
+    });
+    expect(no.subject).toBe("Necesita cambios: La versión 1.2.0 de Panel");
+    expect(no.html).toContain(`href="${site}/dashboard/artefactos/a1"`);
+    expect(no.html).not.toContain("<b>la</b>");
+    expect(no.text).toContain("Falta <b>la</b> licencia");
+  });
+
+  it("versión nueva con novedades y cómo dejar de recibirlo", async () => {
+    const e = await newVersionEmail({
+      title: "Panel",
+      slug: "panel",
+      version: "2.0.0",
+      changelog: "Modo oscuro",
+      siteUrl: site,
+    });
+    expect(e.subject).toBe("Versión nueva de Panel (2.0.0)");
+    expect(e.text).toContain("Modo oscuro");
+    expect(e.text).toContain("Dejar de avisarme");
+  });
+
+  it("resumen semanal con importes por moneda y enlace para desactivarlo", async () => {
+    const e = await weeklySummaryEmail({
+      name: "Ana",
+      sales: 2,
+      net: [{ currency: "EUR", cents: 726 }],
+      reviews: 1,
+      siteUrl: site,
+    });
+    expect(e.text).toMatch(/7,26\s€/);
+    expect(e.html).toContain(`href="${site}/dashboard#avisos"`);
+  });
+
+  it("todos llevan el aviso sobre Anthropic", async () => {
+    const e = await welcomeEmail({ name: "Ana", siteUrl: site });
+    expect(e.html).toContain("Claude es una marca de Anthropic");
+  });
+});
+
+describe("parseNetByCurrency", () => {
+  it("lee las monedas conocidas e ignora el resto", () => {
+    expect(parseNetByCurrency({ EUR: 363, USD: 0, XXX: 5 })).toEqual([
+      { currency: "EUR", cents: 363 },
+    ]);
+    expect(parseNetByCurrency(null)).toEqual([]);
+    expect(parseNetByCurrency([1])).toEqual([]);
+    expect(parseNetByCurrency({ USD: "120" })).toEqual([
+      { currency: "USD", cents: 120 },
+    ]);
+  });
+});
+
+describe("sendEmailBatch", () => {
+  it("envía en lotes de 100, un mensaje por persona", async () => {
+    const fetchImpl = vi.fn(async () => new Response("{}", { status: 200 }));
+    const to = Array.from({ length: 150 }, (_, i) => `u${i}@example.com`);
+    const batches = await sendEmailBatch(
+      { apiKey: "re_x", from: "hola@arca.test" },
+      to,
+      { subject: "s", html: "h", text: "t" },
+      { idempotencyKey: "version-1", fetchImpl },
+    );
+    expect(batches).toBe(2);
+    const calls = fetchImpl.mock.calls as unknown as [string, RequestInit][];
+    expect(calls[0][0]).toBe("https://api.resend.com/emails/batch");
+    const first = JSON.parse(String(calls[0][1].body));
+    expect(first).toHaveLength(100);
+    expect(first[0]).toEqual({
+      from: "hola@arca.test",
+      to: ["u0@example.com"],
+      subject: "s",
+      html: "h",
+      text: "t",
+    });
+    expect(JSON.parse(String(calls[1][1].body))).toHaveLength(50);
+    expect(calls[1][1].headers).toMatchObject({
+      "Idempotency-Key": "version-1-1",
+    });
+  });
+
+  it("sin destinatarios no llama a Resend", async () => {
+    const fetchImpl = vi.fn();
+    await sendEmailBatch(
+      { apiKey: "re_x", from: "a@b.c" },
+      [],
+      { subject: "", html: "", text: "" },
+      { fetchImpl },
+    );
+    expect(fetchImpl).not.toHaveBeenCalled();
   });
 });
 

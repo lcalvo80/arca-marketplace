@@ -1,0 +1,220 @@
+import "server-only";
+import { siteConfig } from "@/config/site";
+import { createAdminClient, type AdminClient } from "@/lib/supabase/admin";
+import type { Database } from "@/lib/supabase/database.types";
+import { readEmailConfig, type EmailConfig } from "./config";
+import {
+  newVersionEmail,
+  reviewResultEmail,
+  saleEmail,
+  weeklySummaryEmail,
+  welcomeEmail,
+} from "./messages";
+import { parseNetByCurrency } from "./summary";
+import { sendEmail, sendEmailBatch } from "./send";
+
+/*
+ * Correos automáticos. Necesitan Resend (RESEND_API_KEY, EMAIL_FROM) y la clave
+ * secreta de Supabase para leer los correos de los destinatarios. Sin ellas no
+ * se envía nada y la app funciona igual. Un fallo de correo nunca rompe la
+ * acción que lo provoca: se registra en el log y sigue.
+ */
+
+type Ctx = { config: EmailConfig; db: AdminClient };
+
+function context(): Ctx | null {
+  const config = readEmailConfig();
+  const db = config ? createAdminClient() : null;
+  return config && db ? { config, db } : null;
+}
+
+async function safely(what: string, run: (ctx: Ctx) => Promise<void>) {
+  const ctx = context();
+  if (!ctx) return;
+  try {
+    await run(ctx);
+  } catch (error) {
+    console.error(
+      `Correo: ${what}`,
+      error instanceof Error ? error.message : error,
+    );
+  }
+}
+
+async function emailOf(
+  db: AdminClient,
+  userId: string,
+): Promise<string | null> {
+  const { data, error } = await db.auth.admin.getUserById(userId);
+  if (error) throw new Error(`Leer usuario: ${error.message}`);
+  return data.user?.email ?? null;
+}
+
+/** Bienvenida, una sola vez por persona (la base de datos lo garantiza). */
+export function notifyWelcome(userId: string): Promise<void> {
+  return safely("bienvenida", async ({ config, db }) => {
+    const { data: first, error } = await db.rpc("claim_welcome_email", {
+      target: userId,
+    });
+    if (error) throw new Error(error.message);
+    if (!first) return;
+    const [email, profile] = await Promise.all([
+      emailOf(db, userId),
+      db
+        .from("profiles")
+        .select("username, display_name")
+        .eq("id", userId)
+        .single(),
+    ]);
+    if (!email) return;
+    const name = profile.data?.display_name ?? profile.data?.username ?? "";
+    await sendEmail(
+      config,
+      email,
+      await welcomeEmail({ name, siteUrl: siteConfig.url }),
+      { idempotencyKey: `bienvenida-${userId}` },
+    );
+  });
+}
+
+/** Aviso al creador de una venta pagada. */
+export function notifySale(orderId: string): Promise<void> {
+  return safely("venta", async ({ config, db }) => {
+    const { data, error } = await db
+      .from("orders")
+      .select(
+        "amount_cents, tax_cents, platform_fee_cents, currency, artifact:artifacts (title, creator_id)",
+      )
+      .eq("id", orderId)
+      .single();
+    if (error) throw new Error(error.message);
+    if (!data.artifact) return;
+    const email = await emailOf(db, data.artifact.creator_id);
+    if (!email) return;
+    await sendEmail(
+      config,
+      email,
+      await saleEmail({
+        title: data.artifact.title,
+        netCents: data.amount_cents - data.tax_cents - data.platform_fee_cents,
+        currency: data.currency,
+        siteUrl: siteConfig.url,
+      }),
+      { idempotencyKey: `venta-${orderId}` },
+    );
+  });
+}
+
+type ArtifactRow = Database["public"]["Tables"]["artifacts"]["Row"];
+type VersionRow = Database["public"]["Tables"]["artifact_versions"]["Row"];
+
+/** Resultado de la revisión de un artefacto nuevo, al creador. */
+export function notifyArtifactReviewed(artifact: ArtifactRow): Promise<void> {
+  return safely("revisión de artefacto", async ({ config, db }) => {
+    const approved = artifact.status === "approved";
+    const email = await emailOf(db, artifact.creator_id);
+    if (!email) return;
+    await sendEmail(
+      config,
+      email,
+      await reviewResultEmail({
+        title: artifact.title,
+        slug: artifact.slug,
+        artifactId: artifact.id,
+        approved,
+        reason: artifact.rejection_reason,
+        siteUrl: siteConfig.url,
+      }),
+      { idempotencyKey: `revision-${artifact.id}-${artifact.updated_at}` },
+    );
+  });
+}
+
+/**
+ * Resultado de la revisión de una versión nueva, al creador; si se aprueba,
+ * aviso a quienes lo pidieron.
+ */
+export function notifyVersionReviewed(version: VersionRow): Promise<void> {
+  return safely("revisión de versión", async ({ config, db }) => {
+    const { data: artifact, error } = await db
+      .from("artifacts")
+      .select("id, slug, title, creator_id, status")
+      .eq("id", version.artifact_id)
+      .single();
+    if (error) throw new Error(error.message);
+    const approved = version.review_status === "approved";
+    const creatorEmail = await emailOf(db, artifact.creator_id);
+    if (creatorEmail)
+      await sendEmail(
+        config,
+        creatorEmail,
+        await reviewResultEmail({
+          title: artifact.title,
+          slug: artifact.slug,
+          artifactId: artifact.id,
+          version: version.version,
+          approved,
+          reason: version.rejection_reason,
+          siteUrl: siteConfig.url,
+        }),
+        { idempotencyKey: `revision-version-${version.id}` },
+      );
+    if (!approved || artifact.status !== "approved") return;
+    const { data: rows, error: rError } = await db.rpc(
+      "version_alert_recipients",
+      { target: artifact.id },
+    );
+    if (rError) throw new Error(rError.message);
+    const recipients = rows.map((r) => r.email);
+    if (recipients.length === 0) return;
+    await sendEmailBatch(
+      config,
+      recipients,
+      await newVersionEmail({
+        title: artifact.title,
+        slug: artifact.slug,
+        version: version.version,
+        changelog: version.changelog_md,
+        siteUrl: siteConfig.url,
+      }),
+      { idempotencyKey: `version-${version.id}` },
+    );
+  });
+}
+
+/** Resumen semanal a cada creador con actividad. Devuelve cuántos se enviaron. */
+export async function sendWeeklySummaries(now = new Date()): Promise<number> {
+  const ctx = context();
+  if (!ctx) return 0;
+  const since = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+  const { data, error } = await ctx.db.rpc("weekly_creator_summaries", {
+    since: since.toISOString(),
+  });
+  if (error) throw new Error(`Resumen semanal: ${error.message}`);
+  const week = now.toISOString().slice(0, 10);
+  let sent = 0;
+  for (const row of data) {
+    try {
+      await sendEmail(
+        ctx.config,
+        row.email,
+        await weeklySummaryEmail({
+          name: row.name,
+          sales: Number(row.sales),
+          net: parseNetByCurrency(row.net_by_currency),
+          reviews: Number(row.reviews),
+          siteUrl: siteConfig.url,
+        }),
+        { idempotencyKey: `resumen-${row.creator_id}-${week}` },
+      );
+      sent++;
+    } catch (e) {
+      console.error(
+        "Correo: resumen semanal",
+        row.creator_id,
+        e instanceof Error ? e.message : e,
+      );
+    }
+  }
+  return sent;
+}

@@ -2,7 +2,8 @@ import "server-only";
 import type Stripe from "stripe";
 import { siteConfig } from "@/config/site";
 import { readEmailConfig } from "@/lib/email/config";
-import { purchaseEmail } from "@/lib/email/purchase";
+import { purchaseEmail } from "@/lib/email/messages";
+import { notifySale } from "@/lib/email/notify";
 import { sendEmail } from "@/lib/email/send";
 import type { AdminClient } from "@/lib/supabase/admin";
 import type { WebhookDeps } from "./webhook";
@@ -49,8 +50,9 @@ export function webhookDeps(db: AdminClient, stripe: Stripe): WebhookDeps {
       };
     },
     async purchaseConfirmed(orderId, email) {
+      await notifySale(orderId);
       const config = readEmailConfig();
-      if (!config) return;
+      if (!config || !email) return;
       const { data, error } = await db
         .from("orders")
         .select("amount_cents, currency, artifact:artifacts (title)")
@@ -61,7 +63,7 @@ export function webhookDeps(db: AdminClient, stripe: Stripe): WebhookDeps {
       await sendEmail(
         config,
         email,
-        purchaseEmail({
+        await purchaseEmail({
           title: data.artifact.title,
           amountCents: data.amount_cents,
           currency: data.currency,

@@ -1,5 +1,6 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { safeNextPath } from "@/lib/auth/access";
+import { notifyWelcome } from "@/lib/email/notify";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -15,6 +16,9 @@ export async function GET(request: NextRequest) {
     searchParams.get("code") ?? "",
   );
   const ok = result !== undefined && result.error === null;
+  const userId = result?.data.user?.id;
+  // Bienvenida la primera vez que alguien entra (después de responder).
+  if (ok && userId) after(() => notifyWelcome(userId));
 
   return NextResponse.redirect(
     new URL(ok ? next : "/login?error=callback", request.url),

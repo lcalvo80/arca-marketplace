@@ -205,6 +205,17 @@ export async function isBlocked(): Promise<boolean> {
   return data === true;
 }
 
+/** ¿Quiere el resumen semanal por correo? Sin preferencia guardada, sí. */
+export async function getWeeklySummaryPref(): Promise<boolean> {
+  const supabase = await createClient();
+  if (!supabase) return true;
+  const { data } = await supabase
+    .from("email_prefs")
+    .select("weekly_summary")
+    .maybeSingle();
+  return data?.weekly_summary ?? true;
+}
+
 export type PayoutStatus = {
   hasAccount: boolean;
   chargesEnabled: boolean;
