@@ -1,42 +1,22 @@
-import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { safeNextPath } from "@/lib/auth/access";
 import { createClient } from "@/lib/supabase/server";
 
-const OTP_TYPES: readonly EmailOtpType[] = [
-  "magiclink",
-  "email",
-  "signup",
-  "invite",
-  "recovery",
-  "email_change",
-];
-
 /**
- * Vuelta del login (enlace mágico u OAuth). Convierte el código en sesión y
- * redirige a la ruta interna pedida.
+ * Vuelta del login (enlace mágico u OAuth, ambos con PKCE). Supabase valida el
+ * código; si es válido crea la sesión y redirigimos a la ruta interna pedida.
  */
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const next = safeNextPath(searchParams.get("next"));
-  const fail = NextResponse.redirect(
-    new URL("/login?error=callback", request.url),
-  );
 
   const supabase = await createClient();
-  if (!supabase) return fail;
+  const result = await supabase?.auth.exchangeCodeForSession(
+    searchParams.get("code") ?? "",
+  );
+  const ok = result !== undefined && result.error === null;
 
-  const code = searchParams.get("code");
-  const tokenHash = searchParams.get("token_hash");
-  const type = searchParams.get("type") as EmailOtpType | null;
-
-  let ok = false;
-  if (code) {
-    ok = !(await supabase.auth.exchangeCodeForSession(code)).error;
-  } else if (tokenHash && type && OTP_TYPES.includes(type)) {
-    ok = !(await supabase.auth.verifyOtp({ token_hash: tokenHash, type }))
-      .error;
-  }
-
-  return ok ? NextResponse.redirect(new URL(next, request.url)) : fail;
+  return NextResponse.redirect(
+    new URL(ok ? next : "/login?error=callback", request.url),
+  );
 }
