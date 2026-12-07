@@ -54,18 +54,6 @@
     "description": "Puede ser un fallo puntual. Vuelve a intentarlo en unos segundos.",
     "retry": "Reintentar"
   },
-  "categories": {
-    "productividad": "Productividad",
-    "educacion": "Educación",
-    "negocio": "Negocio y finanzas",
-    "marketing": "Marketing y contenido",
-    "datos": "Datos y gráficos",
-    "diseno": "Diseño",
-    "desarrollo": "Desarrollo",
-    "juegos": "Juegos",
-    "salud": "Salud y bienestar",
-    "utilidades": "Utilidades"
-  },
   "common": {
     "free": "Gratis",
     "by": "por {name}",
@@ -263,7 +251,7 @@
   },
   "login": {
     "metaTitle": "Entrar",
-    "metaDescription": "Entra en Arca con un enlace mágico, Google o GitHub.",
+    "metaDescription": "Entra en Arca con un enlace mágico en tu correo.",
     "errorCallback": "El enlace no es válido o ha caducado. Pide uno nuevo.",
     "errorProvider": "No hemos podido conectar con ese proveedor. Prueba con el email.",
     "errorConfig": "El acceso aún no está disponible en este entorno.",

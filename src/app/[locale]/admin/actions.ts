@@ -11,6 +11,9 @@ import {
 } from "@/lib/email/notify";
 import { percentToBps } from "@/lib/fees";
 import { rejectionSchema } from "@/lib/creator/schemas";
+import { reportError } from "@/lib/observability/report";
+import { getStripe } from "@/lib/stripe/client";
+import { refundOrder as stripeRefund } from "@/lib/stripe/refund";
 import { createClient } from "@/lib/supabase/server";
 
 /*
@@ -161,6 +164,95 @@ export async function updateSettings(
   return {
     ok: true,
     message: "Comisiones guardadas. Se aplican a las ventas nuevas.",
+  };
+}
+
+/** Crear (sin `target`) o modificar una categoría. */
+export async function saveCategory(
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const rawTarget = String(formData.get("target") ?? "");
+  const target = rawTarget === "" ? null : Number(rawTarget);
+  const order = Number(String(formData.get("sortOrder") ?? "0") || "0");
+  if (
+    (target !== null && !Number.isInteger(target)) ||
+    !Number.isInteger(order) ||
+    order < 0 ||
+    order > 999
+  )
+    return { ok: false, error: "Datos no válidos." };
+  const supabase = await db();
+  const { error } = await supabase.rpc("admin_save_category", {
+    // La función acepta null (categoría nueva), aunque el tipo generado no lo refleje.
+    target: target as number,
+    new_slug: String(formData.get("slug") ?? "").trim(),
+    new_name_es: String(formData.get("nameEs") ?? ""),
+    new_name_en: String(formData.get("nameEn") ?? ""),
+    new_icon: String(formData.get("icon") ?? "").trim(),
+    new_sort_order: order,
+  });
+  if (error) return fail(error.message);
+  updateTag(CATALOG_TAG);
+  if (target === null) redirect("/admin/categorias?creada=1");
+  return { ok: true, message: "Guardado." };
+}
+
+export async function deleteCategory(formData: FormData): Promise<void> {
+  const target = Number(formData.get("target"));
+  if (!Number.isInteger(target)) return;
+  const supabase = await db();
+  const { error } = await supabase.rpc("admin_delete_category", { target });
+  if (error) redirect("/admin/categorias?error=con-artefactos");
+  updateTag(CATALOG_TAG);
+  redirect("/admin/categorias?borrada=1");
+}
+
+/**
+ * Reembolso total de un pedido pagado: la base de datos lo valida y lo anota,
+ * y Stripe devuelve el dinero. El pedido pasa a «Reembolsado» (y se retira el
+ * acceso) cuando llega la confirmación de Stripe al webhook.
+ */
+export async function refundOrder(
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const target = String(formData.get("target") ?? "");
+  const reason = String(formData.get("reason") ?? "").trim();
+  if (!isUuid(target)) return { ok: false, error: "Pedido no válido." };
+  const stripe = getStripe();
+  if (!stripe)
+    return {
+      ok: false,
+      error: "Los pagos están apagados: no hay nada que reembolsar en Stripe.",
+    };
+  const supabase = await db();
+  const { data, error } = await supabase.rpc("admin_refund_order", {
+    target,
+    reason,
+  });
+  if (error) return fail(error.message);
+  const order = data[0];
+  if (!order) return { ok: false, error: "Pedido no encontrado." };
+  try {
+    await stripeRefund(stripe, {
+      orderId: target,
+      paymentIntentId: order.payment_intent,
+      amountCents: order.amount_cents,
+      reason,
+    });
+  } catch (err) {
+    await reportError(err, "stripe-refund", { order_id: target });
+    return {
+      ok: false,
+      error:
+        "Stripe no ha aceptado el reembolso. Revisa el pago en el panel de Stripe (ver el runbook de reembolso manual).",
+    };
+  }
+  return {
+    ok: true,
+    message:
+      "Reembolso enviado a Stripe. El pedido pasará a «Reembolsado» en cuanto Stripe lo confirme.",
   };
 }
 

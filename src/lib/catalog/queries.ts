@@ -33,7 +33,9 @@ export type ArtifactSummary = {
 
 export type Category = {
   slug: string;
+  /** Nombre en español. */
   name: string;
+  nameEn: string;
   icon: string | null;
 };
 
@@ -177,11 +179,16 @@ export async function getCategories(): Promise<Category[]> {
   if (!supabase) return [];
   const { data, error } = await supabase
     .from("categories")
-    .select("slug, name_es, icon")
+    .select("slug, name_es, name_en, icon")
     .order("sort_order");
   if (error)
     throw new Error(`No se pudieron leer las categorías: ${error.message}`);
-  return data.map((c) => ({ slug: c.slug, name: c.name_es, icon: c.icon }));
+  return data.map((c) => ({
+    slug: c.slug,
+    name: c.name_es,
+    nameEn: c.name_en,
+    icon: c.icon,
+  }));
 }
 
 export async function getFeaturedCreators(): Promise<CreatorSummary[]> {

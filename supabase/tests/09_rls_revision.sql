@@ -79,7 +79,9 @@ do $$ begin
 exception when insufficient_privilege then null; end $$;
 update public.artifact_media set alt = 'cambiado' where path = 'publicado/portada.png';
 delete from public.artifact_media where path = 'publicado/portada.png';
-update public.categories set name_es = 'Hackeada';
+do $$ begin
+  update public.categories set name_es = 'Hackeada';
+exception when insufficient_privilege then null; end $$;
 do $$ begin
   update public.platform_settings set default_fee_bps = 0;
 exception when insufficient_privilege then null; end $$;

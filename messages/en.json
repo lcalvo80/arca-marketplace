@@ -54,18 +54,6 @@
     "description": "It may be a one-off. Try again in a few seconds.",
     "retry": "Try again"
   },
-  "categories": {
-    "productividad": "Productivity",
-    "educacion": "Education",
-    "negocio": "Business & finance",
-    "marketing": "Marketing & content",
-    "datos": "Data & charts",
-    "diseno": "Design",
-    "desarrollo": "Development",
-    "juegos": "Games",
-    "salud": "Health & wellbeing",
-    "utilidades": "Utilities"
-  },
   "common": {
     "free": "Free",
     "by": "by {name}",
@@ -263,7 +251,7 @@
   },
   "login": {
     "metaTitle": "Sign in",
-    "metaDescription": "Sign in to Arca with a magic link, Google or GitHub.",
+    "metaDescription": "Sign in to Arca with a magic link sent to your email.",
     "errorCallback": "The link is invalid or has expired. Request a new one.",
     "errorProvider": "We could not connect to that provider. Try with your email.",
     "errorConfig": "Sign-in is not available in this environment yet.",

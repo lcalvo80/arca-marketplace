@@ -818,6 +818,24 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      admin_delete_category: { Args: { target: number }; Returns: undefined };
+      admin_list_orders: {
+        Args: { max_count?: number; search?: string };
+        Returns: {
+          amount_cents: number;
+          artifact_slug: string;
+          artifact_title: string;
+          buyer_email: string;
+          buyer_username: string;
+          created_at: string;
+          currency: Database["public"]["Enums"]["currency_code"];
+          has_payment: boolean;
+          id: string;
+          platform_fee_cents: number;
+          status: Database["public"]["Enums"]["order_status"];
+          tax_cents: number;
+        }[];
+      };
       admin_list_users: {
         Args: { max_count?: number; search?: string };
         Returns: {
@@ -834,12 +852,31 @@ export type Database = {
           username: string;
         }[];
       };
+      admin_refund_order: {
+        Args: { reason: string; target: string };
+        Returns: {
+          amount_cents: number;
+          currency: Database["public"]["Enums"]["currency_code"];
+          payment_intent: string;
+        }[];
+      };
       admin_resolve_report: {
         Args: {
           new_status: Database["public"]["Enums"]["report_status"];
           target: string;
         };
         Returns: undefined;
+      };
+      admin_save_category: {
+        Args: {
+          new_icon: string;
+          new_name_en: string;
+          new_name_es: string;
+          new_slug: string;
+          new_sort_order: number;
+          target: number;
+        };
+        Returns: number;
       };
       admin_review_artifact: {
         Args: { approve: boolean; reason?: string; target: string };

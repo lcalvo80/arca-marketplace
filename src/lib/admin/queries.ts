@@ -346,3 +346,41 @@ export async function getPublished(): Promise<PublishedRow[]> {
     salesCount: a.sales_count,
   }));
 }
+
+export type AdminCategory = {
+  id: number;
+  slug: string;
+  name_es: string;
+  name_en: string;
+  icon: string | null;
+  sort_order: number;
+  artifact_count: number;
+};
+
+/** Categorías con cuántos artefactos tiene cada una (cualquier estado). */
+export async function listCategories(): Promise<AdminCategory[]> {
+  const supabase = await client();
+  const { data, error } = await supabase
+    .from("categories")
+    .select("id, slug, name_es, name_en, icon, sort_order, artifacts(count)")
+    .order("sort_order")
+    .order("id");
+  if (error) throw new Error(error.message);
+  return data.map(({ artifacts, ...c }) => ({
+    ...c,
+    artifact_count: artifacts[0]?.count ?? 0,
+  }));
+}
+
+export type AdminOrder =
+  Database["public"]["Functions"]["admin_list_orders"]["Returns"][number];
+
+export async function listOrders(search: string): Promise<AdminOrder[]> {
+  const supabase = await client();
+  const { data, error } = await supabase.rpc("admin_list_orders", {
+    search: search || undefined,
+    max_count: 200,
+  });
+  if (error) throw new Error(error.message);
+  return data;
+}

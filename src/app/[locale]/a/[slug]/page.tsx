@@ -22,6 +22,7 @@ import { categoryLabel } from "@/lib/i18n/category";
 import { localizedAlternates } from "@/lib/i18n/metadata";
 import {
   getArtifact,
+  getCategories,
   getRelated,
   getReviews,
   type ArtifactDetail,
@@ -156,7 +157,8 @@ async function ArtifactContent({
   const date = (iso: string) =>
     format.dateTime(new Date(iso), { dateStyle: "long" });
   const categoryName = categoryLabel(
-    await getTranslations("categories"),
+    await getCategories(),
+    toLocale(await getLocale()),
     a.categorySlug,
     a.categoryName,
   );

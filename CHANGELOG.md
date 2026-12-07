@@ -6,6 +6,11 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Administración (Fase 9):
+  - `/admin/categorias`: crear, renombrar (español e inglés), elegir icono, ordenar y borrar categorías vacías. Los nombres del catálogo salen ya de la base de datos.
+  - `/admin/pedidos`: buscar pedidos y reembolsarlos con motivo. Devuelve el pago completo, recupera del creador su parte y queda en la auditoría; el acceso se retira cuando Stripe lo confirma.
+  - El login solo muestra los botones de Google y GitHub si están activados en Supabase.
+
 - Revisión del plan: [docs/pendientes.md](docs/pendientes.md) con lo que falta (código, claves y decisiones, ajustes) y la Fase 9 en la especificación.
 
 - Fase 8 (observabilidad), ver [runbook](docs/runbooks/activar-observabilidad.md):
