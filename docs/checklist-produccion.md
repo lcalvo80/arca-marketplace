@@ -19,6 +19,8 @@ Leyenda: ✅ hecho · 🟡 hecho en parte o pendiente de una decisión o clave �
 
 ## Además, antes de producción
 
+La lista completa de lo que falta (código, claves, decisiones y ajustes) está en [pendientes.md](pendientes.md).
+
 - Crear el proyecto Supabase `arca-prod` y sus secretos en GitHub (`db-migrate.yml`).
 - Dominio propio: hoy no hay; las cabeceras HSTS y la vista previa aislada en dominio separado ([ADR 0004](decisiones/0004-vista-previa-aislada.md)) lo esperan.
 - Ajustes de GitHub pendientes: rama por defecto `dev`, borrado automático de ramas, entorno `development`.

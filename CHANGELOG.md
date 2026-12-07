@@ -6,6 +6,8 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Revisión del plan: [docs/pendientes.md](docs/pendientes.md) con lo que falta (código, claves y decisiones, ajustes) y la Fase 9 en la especificación.
+
 - Fase 8 (observabilidad), ver [runbook](docs/runbooks/activar-observabilidad.md):
   - Sentry registra los errores del servidor y del navegador, sin datos personales (ni IP, ni cookies, ni formularios). Los fallos del webhook y del pago de Stripe llevan su etiqueta para poder avisar.
   - PostHog mide páginas vistas solo si se aceptan las cookies de medición; sin grabación de sesiones. Si se retira el consentimiento, deja de medir.

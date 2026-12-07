@@ -208,7 +208,7 @@ Tipos de TypeScript generados desde el esquema. Seed (10 categorías, 3 creadore
 
 ## 11. Fase 8 — Calidad, seguridad y salida a producción
 
-Checklist antes del primer `dev → main`:
+Checklist antes del primer `dev → main` (estado actual en [checklist-produccion.md](checklist-produccion.md); lo que falta, en [pendientes.md](pendientes.md)):
 
 - [ ] Flujos E2E en verde (comprador, creador, admin, compra, reembolso, descarga).
 - [ ] Lighthouse ≥ 90/95/95/95 y Core Web Vitals en verde en móvil.
@@ -234,6 +234,7 @@ Checklist antes del primer `dev → main`:
 7. Fase 6 — Biblioteca, descargas y licencias.
 8. Fase 7 — Valoraciones, emails, i18n, crecimiento y legal.
 9. Fase 8 — Endurecimiento, checklist y PR `dev → main` (solo con aprobación).
+10. Fase 9 — Cerrar los huecos encontrados al revisar el plan: [docs/pendientes.md](pendientes.md) (código, claves y decisiones del responsable, ajustes de cuentas).
 
 ---
 

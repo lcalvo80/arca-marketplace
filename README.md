@@ -8,6 +8,7 @@
 - Entornos, ramas y despliegues: [docs/entornos.md](docs/entornos.md)
 - Decisiones de arquitectura (ADR): [docs/decisiones/](docs/decisiones/) — incluida la de [costes mínimos](docs/decisiones/0003-costes-minimos.md)
 - Runbooks de operación: [docs/runbooks/](docs/runbooks/)
+- Pendientes del proyecto: [docs/pendientes.md](docs/pendientes.md)
 - Cómo contribuir: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Arrancar en local en 5 pasos
