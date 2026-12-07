@@ -1,0 +1,46 @@
+// Configuración de Stripe. Mientras falte alguna clave, los pagos quedan
+// apagados: la web funciona, lo gratis se puede conseguir y el botón de compra
+// explica que las compras llegan pronto. Ver docs/guias/activar-stripe.md.
+
+export type StripeConfig = {
+  secretKey: string;
+  /** Secretos de firma del webhook: el de la cuenta y, si existe, el de Connect. */
+  webhookSecrets: string[];
+  /** Stripe Tax calcula el IVA (requiere activarlo y registrarse en Stripe). */
+  automaticTax: boolean;
+};
+
+type Env = Record<string, string | undefined>;
+
+function serverEnv(): Env {
+  return {
+    STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
+    STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
+    STRIPE_CONNECT_WEBHOOK_SECRET: process.env.STRIPE_CONNECT_WEBHOOK_SECRET,
+    STRIPE_AUTOMATIC_TAX: process.env.STRIPE_AUTOMATIC_TAX,
+    SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
+  };
+}
+
+/** Lee la configuración. Devuelve null si falta algo imprescindible. */
+export function readStripeConfig(env: Env = serverEnv()): StripeConfig | null {
+  const secretKey = env.STRIPE_SECRET_KEY?.trim();
+  const webhookSecret = env.STRIPE_WEBHOOK_SECRET?.trim();
+  const supabaseSecret = env.SUPABASE_SECRET_KEY?.trim();
+  if (!secretKey || !webhookSecret || !supabaseSecret) return null;
+  if (!/^(sk|rk)_(test|live)_/.test(secretKey)) return null;
+  if (!webhookSecret.startsWith("whsec_")) return null;
+  const connectSecret = env.STRIPE_CONNECT_WEBHOOK_SECRET?.trim();
+  return {
+    secretKey,
+    webhookSecrets: connectSecret?.startsWith("whsec_")
+      ? [webhookSecret, connectSecret]
+      : [webhookSecret],
+    automaticTax: env.STRIPE_AUTOMATIC_TAX?.trim() === "1",
+  };
+}
+
+/** ¿Están los pagos encendidos? */
+export function paymentsEnabled(env?: Env): boolean {
+  return readStripeConfig(env) !== null;
+}

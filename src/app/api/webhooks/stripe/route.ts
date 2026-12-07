@@ -1,0 +1,44 @@
+import { readStripeConfig } from "@/lib/stripe/config";
+import { getStripe } from "@/lib/stripe/client";
+import { handleStripeEvent, verifyStripeEvent } from "@/lib/stripe/webhook";
+import { webhookDeps } from "@/lib/stripe/webhook-deps";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+/**
+ * Webhook de Stripe. Comprueba la firma, ignora eventos ya procesados y
+ * actualiza pedidos, accesos y cuentas de cobro. Con los pagos apagados
+ * responde 503 sin hacer nada.
+ */
+export async function POST(request: Request) {
+  const config = readStripeConfig();
+  const stripe = getStripe();
+  const db = createAdminClient();
+  if (!config || !stripe || !db) {
+    return Response.json({ error: "Pagos no configurados" }, { status: 503 });
+  }
+
+  const payload = await request.text();
+  const event = verifyStripeEvent(
+    stripe,
+    payload,
+    request.headers.get("stripe-signature"),
+    config.webhookSecrets,
+  );
+  if (!event) {
+    return Response.json({ error: "Firma no válida" }, { status: 400 });
+  }
+
+  try {
+    const outcome = await handleStripeEvent(event, webhookDeps(db, stripe));
+    return Response.json(outcome);
+  } catch (error) {
+    // Sin datos personales en el registro: solo el evento y el motivo.
+    console.error(
+      "Webhook de Stripe",
+      event.id,
+      event.type,
+      error instanceof Error ? error.message : error,
+    );
+    return Response.json({ error: "No se pudo procesar" }, { status: 500 });
+  }
+}

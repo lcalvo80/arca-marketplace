@@ -9,6 +9,8 @@ const RULES: readonly Rule[] = [
   { prefix: "/admin", roles: ["admin"] },
   { prefix: "/dashboard", roles: ["creator", "admin"] },
   { prefix: "/library", roles: ["buyer", "creator", "admin"] },
+  { prefix: "/pedidos", roles: ["buyer", "creator", "admin"] },
+  { prefix: "/comprar", roles: ["buyer", "creator", "admin"] },
   { prefix: "/onboarding", roles: ["buyer", "creator", "admin"] },
 ];
 

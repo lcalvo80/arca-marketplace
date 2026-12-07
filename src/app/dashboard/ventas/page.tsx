@@ -139,7 +139,7 @@ async function Sales({
         {[
           ["Ventas", String(summary.count)],
           [
-            "Importe bruto",
+            "Cobrado (IVA incl.)",
             formatPrice(summary.grossCents, "EUR", "es-ES", "0 €"),
           ],
           [
@@ -157,6 +157,13 @@ async function Sales({
           </div>
         ))}
       </div>
+      {summary.taxCents > 0 ? (
+        <p className="text-muted-foreground -mt-4 text-sm">
+          Del importe cobrado,{" "}
+          {formatPrice(summary.taxCents, "EUR", "es-ES", "0 €")} son IVA: lo
+          declara e ingresa Arca. Tus ingresos netos ya lo descuentan.
+        </p>
+      ) : null}
 
       {summary.count > 0 ? (
         <Chart buckets={summary.buckets} period={period} />

@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import {
   getMyArtifacts,
   getMyOrders,
+  getPayoutStatus,
   isBlocked,
   type CreatorArtifact,
 } from "@/lib/creator/queries";
@@ -50,12 +51,30 @@ export default function DashboardPage({
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="bg-card rounded-2xl border p-5">
+function Stat({
+  label,
+  value,
+  href,
+}: {
+  label: string;
+  value: string;
+  href?: string;
+}) {
+  const body = (
+    <>
       <p className="text-muted-foreground text-sm">{label}</p>
       <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
-    </div>
+    </>
+  );
+  return href ? (
+    <Link
+      href={href}
+      className="bg-card hover:border-primary/40 block rounded-2xl border p-5"
+    >
+      {body}
+    </Link>
+  ) : (
+    <div className="bg-card rounded-2xl border p-5">{body}</div>
   );
 }
 
@@ -123,10 +142,11 @@ async function Dashboard({
   if (user.role === "creator" && !user.creatorAgreementAccepted)
     redirect("/onboarding/creador");
   const params = await searchParams;
-  const [artifacts, orders, blocked] = await Promise.all([
+  const [artifacts, orders, blocked, payout] = await Promise.all([
     getMyArtifacts(),
     getMyOrders(new Date(0)),
     isBlocked(),
+    getPayoutStatus(),
   ]);
 
   const paid = orders.filter((o) => o.status === "paid");
@@ -200,12 +220,18 @@ async function Dashboard({
           label="Ingresos netos"
           value={formatPrice(netTotal, "EUR", "es-ES", "0 €")}
         />
-        <Stat label="Cobros" value="Pendiente" />
+        <Stat
+          label="Cobros"
+          value={
+            payout?.chargesEnabled
+              ? "Activos"
+              : payout?.hasAccount
+                ? "A medias"
+                : "Sin configurar"
+          }
+          href="/dashboard/cobros"
+        />
       </div>
-      <p className="text-muted-foreground -mt-6 text-sm">
-        Los cobros con Stripe se activarán más adelante. Hasta entonces no hay
-        ventas reales.
-      </p>
 
       <section className="space-y-4">
         <h2 className="text-2xl font-semibold">Mis artefactos</h2>

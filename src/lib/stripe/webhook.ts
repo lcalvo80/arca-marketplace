@@ -1,0 +1,150 @@
+import type Stripe from "stripe";
+
+/*
+ * Lógica del webhook de Stripe, separada de Next y de las claves para poder
+ * probarla con eventos simulados. Cada efecto pasa por `deps`.
+ *
+ * Idempotencia: el evento se registra como procesado solo al terminar bien. Si
+ * algo falla, se responde con error y Stripe lo reintenta; todas las
+ * operaciones toleran repetirse (la base de datos ignora lo ya hecho y el
+ * ajuste de la transferencia mira cuánto se ha recuperado ya).
+ */
+
+export type WebhookDeps = {
+  alreadyProcessed(eventId: string): Promise<boolean>;
+  markProcessed(eventId: string, type: string): Promise<void>;
+  checkoutCompleted(input: {
+    orderId: string;
+    sessionId: string;
+    paymentIntentId: string;
+    amountTotal: number | null;
+    taxCents: number;
+  }): Promise<{ transferReversalCents: number }>;
+  checkoutExpired(orderId: string): Promise<void>;
+  chargeRefunded(paymentIntentId: string, fully: boolean): Promise<void>;
+  accountUpdated(
+    accountId: string,
+    charges: boolean,
+    payouts: boolean,
+  ): Promise<void>;
+  payoutFailed(
+    accountId: string,
+    payoutId: string,
+    reason: string,
+  ): Promise<void>;
+  /** Recupera `amountCents` de la transferencia al creador de ese pago (sin pasarse de lo ya recuperado). */
+  reverseTransfer(
+    paymentIntentId: string,
+    amountCents: number,
+    orderId: string,
+  ): Promise<void>;
+};
+
+export type WebhookOutcome =
+  | { status: "processed"; type: string }
+  | { status: "duplicate" }
+  | { status: "ignored"; type: string };
+
+function idOf(
+  value: string | { id: string } | null | undefined,
+): string | null {
+  if (!value) return null;
+  return typeof value === "string" ? value : value.id;
+}
+
+async function completeSession(
+  session: Stripe.Checkout.Session,
+  deps: WebhookDeps,
+) {
+  const orderId = session.metadata?.order_id ?? session.client_reference_id;
+  const paymentIntentId = idOf(session.payment_intent);
+  if (!orderId || !paymentIntentId) {
+    throw new Error("Sesión de pago sin pedido o sin pago asociado");
+  }
+  const { transferReversalCents } = await deps.checkoutCompleted({
+    orderId,
+    sessionId: session.id,
+    paymentIntentId,
+    amountTotal: session.amount_total,
+    taxCents: session.total_details?.amount_tax ?? 0,
+  });
+  if (transferReversalCents > 0) {
+    await deps.reverseTransfer(paymentIntentId, transferReversalCents, orderId);
+  }
+}
+
+export async function handleStripeEvent(
+  event: Stripe.Event,
+  deps: WebhookDeps,
+): Promise<WebhookOutcome> {
+  if (await deps.alreadyProcessed(event.id)) return { status: "duplicate" };
+
+  switch (event.type) {
+    case "checkout.session.completed":
+    case "checkout.session.async_payment_succeeded": {
+      const session = event.data.object;
+      // Con métodos de pago diferidos, el dinero llega después: se espera a async_payment_succeeded.
+      if (session.payment_status === "unpaid") {
+        return { status: "ignored", type: event.type };
+      }
+      await completeSession(session, deps);
+      break;
+    }
+    case "checkout.session.expired":
+    case "checkout.session.async_payment_failed": {
+      const session = event.data.object;
+      const orderId = session.metadata?.order_id ?? session.client_reference_id;
+      if (orderId) await deps.checkoutExpired(orderId);
+      break;
+    }
+    case "charge.refunded": {
+      const charge = event.data.object;
+      const paymentIntentId = idOf(charge.payment_intent);
+      if (!paymentIntentId) return { status: "ignored", type: event.type };
+      await deps.chargeRefunded(paymentIntentId, charge.refunded);
+      break;
+    }
+    case "account.updated": {
+      const account = event.data.object;
+      await deps.accountUpdated(
+        account.id,
+        account.charges_enabled === true,
+        account.payouts_enabled === true,
+      );
+      break;
+    }
+    case "payout.failed": {
+      const payout = event.data.object;
+      if (!event.account) return { status: "ignored", type: event.type };
+      await deps.payoutFailed(
+        event.account,
+        payout.id,
+        payout.failure_code ?? payout.failure_message ?? "desconocido",
+      );
+      break;
+    }
+    default:
+      return { status: "ignored", type: event.type };
+  }
+
+  await deps.markProcessed(event.id, event.type);
+  return { status: "processed", type: event.type };
+}
+
+/** Verifica la firma con cada secreto configurado (cuenta y Connect). */
+export function verifyStripeEvent(
+  stripe: Pick<Stripe, "webhooks">,
+  payload: string,
+  signature: string | null,
+  secrets: readonly string[],
+): Stripe.Event | null {
+  if (!signature) return null;
+  for (const secret of secrets) {
+    try {
+      return stripe.webhooks.constructEvent(payload, signature, secret);
+    } catch {
+      // Se prueba con el siguiente secreto.
+    }
+  }
+  return null;
+}

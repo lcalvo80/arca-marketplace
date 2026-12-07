@@ -161,6 +161,7 @@ export type CreatorOrder = {
   artifactId: string;
   artifactTitle: string;
   amountCents: number;
+  taxCents: number;
   feeCents: number;
   netCents: number;
   currency: "EUR" | "USD";
@@ -175,7 +176,7 @@ export async function getMyOrders(since: Date): Promise<CreatorOrder[]> {
   const { data, error } = await session.supabase
     .from("orders")
     .select(
-      "id, artifact_id, amount_cents, platform_fee_cents, currency, status, created_at, artifact:artifacts!inner (title, creator_id)",
+      "id, artifact_id, amount_cents, tax_cents, platform_fee_cents, currency, status, created_at, artifact:artifacts!inner (title, creator_id)",
     )
     .eq("artifact.creator_id", session.id)
     .gte("created_at", since.toISOString())
@@ -188,8 +189,9 @@ export async function getMyOrders(since: Date): Promise<CreatorOrder[]> {
     artifactId: o.artifact_id,
     artifactTitle: o.artifact?.title ?? "",
     amountCents: o.amount_cents,
+    taxCents: o.tax_cents,
     feeCents: o.platform_fee_cents,
-    netCents: o.amount_cents - o.platform_fee_cents,
+    netCents: o.amount_cents - o.tax_cents - o.platform_fee_cents,
     currency: o.currency,
     status: o.status,
     createdAt: o.created_at,
@@ -201,4 +203,25 @@ export async function isBlocked(): Promise<boolean> {
   if (!supabase) return false;
   const { data } = await supabase.rpc("is_blocked");
   return data === true;
+}
+
+export type PayoutStatus = {
+  hasAccount: boolean;
+  chargesEnabled: boolean;
+  payoutsEnabled: boolean;
+  feeBps: number;
+};
+
+/** Estado de cobros del creador con sesión (sin datos de Stripe). */
+export async function getPayoutStatus(): Promise<PayoutStatus | null> {
+  const supabase = await createClient();
+  if (!supabase) return null;
+  const { data } = await supabase.rpc("my_payout_status").maybeSingle();
+  if (!data) return null;
+  return {
+    hasAccount: data.has_account,
+    chargesEnabled: data.charges_enabled,
+    payoutsEnabled: data.payouts_enabled,
+    feeBps: data.fee_bps,
+  };
 }

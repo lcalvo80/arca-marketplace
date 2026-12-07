@@ -69,3 +69,27 @@ describe("summarizeSales", () => {
     expect(s.buckets[11]).toMatchObject({ key: "2026-12", count: 1 });
   });
 });
+
+describe("summarizeSales con IVA", () => {
+  it("el neto del creador descuenta el IVA y la comisión", () => {
+    const s = summarizeSales(
+      [
+        {
+          createdAt: "2026-12-07T09:00:00Z",
+          amountCents: 900,
+          taxCents: 156,
+          feeCents: 111,
+          status: "paid",
+        },
+      ],
+      "30d",
+      now,
+    );
+    expect(s).toMatchObject({
+      grossCents: 900,
+      taxCents: 156,
+      feeCents: 111,
+      netCents: 633,
+    });
+  });
+});

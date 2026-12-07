@@ -2,6 +2,8 @@
 
 export type SaleLike = {
   amountCents: number;
+  /** IVA incluido en el importe: lo ingresa Arca, no es del creador. */
+  taxCents?: number;
   feeCents: number;
   status: "pending" | "paid" | "refunded" | "failed";
   createdAt: string;
@@ -18,6 +20,7 @@ export type Bucket = {
 
 export type SalesSummary = {
   grossCents: number;
+  taxCents: number;
   feeCents: number;
   netCents: number;
   count: number;
@@ -89,6 +92,7 @@ export function summarizeSales(
   const index = new Map(buckets.map((b, i) => [b.key, i]));
   const summary: SalesSummary = {
     grossCents: 0,
+    taxCents: 0,
     feeCents: 0,
     netCents: 0,
     count: 0,
@@ -102,10 +106,12 @@ export function summarizeSales(
       period === "30d" ? o.createdAt.slice(0, 10) : o.createdAt.slice(0, 7);
     const i = index.get(key);
     if (i === undefined) continue;
-    const net = o.amountCents - o.feeCents;
+    const tax = o.taxCents ?? 0;
+    const net = o.amountCents - tax - o.feeCents;
     buckets[i].netCents += net;
     buckets[i].count += 1;
     summary.grossCents += o.amountCents;
+    summary.taxCents += tax;
     summary.feeCents += o.feeCents;
     summary.netCents += net;
     summary.count += 1;
