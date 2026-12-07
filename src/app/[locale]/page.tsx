@@ -79,7 +79,6 @@ export default async function Home() {
   const locale = toLocale(await getLocale());
   const t = await getTranslations("home");
   const site = await getTranslations("site");
-  const categoryNames = await getTranslations("categories");
   const [sections, categories, creators] = await Promise.all([
     getHomeSections(),
     getCategories(),
@@ -147,7 +146,7 @@ export default async function Home() {
                   >
                     <CategoryIcon name={c.icon} className="text-link size-6" />
                     <span className="font-medium">
-                      {categoryLabel(categoryNames, c.slug, c.name)}
+                      {categoryLabel(categories, locale, c.slug, c.name)}
                     </span>
                   </Link>
                 </li>

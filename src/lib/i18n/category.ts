@@ -1,17 +1,18 @@
-import type messages from "../../../messages/es.json";
+import type { Category } from "@/lib/catalog/queries";
+import type { Locale } from "./locale";
 
-type CategoryKey = keyof (typeof messages)["categories"];
-type CategoryTranslator = {
-  (key: CategoryKey): string;
-  has: (key: CategoryKey) => boolean;
-};
-
-/** Nombre de una categoría en el idioma activo; si no hay traducción, el de la base de datos. */
+/**
+ * Nombre de una categoría en el idioma activo. Los nombres viven en la base de
+ * datos (el admin los edita en /admin/categorias); si la categoría no está en
+ * la lista, se usa el nombre que traiga la consulta.
+ */
 export function categoryLabel(
-  t: CategoryTranslator,
+  categories: Pick<Category, "slug" | "name" | "nameEn">[],
+  locale: Locale,
   slug: string | null | undefined,
   fallback: string | null | undefined,
 ): string | null {
-  if (slug && t.has(slug as CategoryKey)) return t(slug as CategoryKey);
+  const found = slug ? categories.find((c) => c.slug === slug) : undefined;
+  if (found) return locale === "en" ? found.nameEn : found.name;
   return fallback ?? null;
 }

@@ -6,6 +6,11 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Administración (Fase 9):
+  - `/admin/categorias`: crear, renombrar (español e inglés), elegir icono, ordenar y borrar categorías vacías. Los nombres del catálogo salen ya de la base de datos.
+  - `/admin/pedidos`: buscar pedidos y reembolsarlos con motivo. Devuelve el pago completo, recupera del creador su parte y queda en la auditoría; el acceso se retira cuando Stripe lo confirma.
+  - El login solo muestra los botones de Google y GitHub si están activados en Supabase.
+
 - Crecimiento (Fase 9):
   - Eventos de PostHog del Anexo B.6. En el navegador, solo con consentimiento: `share_clicked` y `waitlist_joined`. Desde el servidor, recuentos anónimos sin datos de nadie: `creator_onboarded`, `artifact_published`, `checkout_started` y `purchase_completed`.
   - Feed de novedades para herramientas de publicación: `/api/feed/new-artifacts.json` (JSON Feed) y `/api/feed/rss.xml` (RSS), con UTM `utm_source=feed`.

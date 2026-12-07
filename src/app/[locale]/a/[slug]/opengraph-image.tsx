@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { siteConfig } from "@/config/site";
-import { getArtifact } from "@/lib/catalog/queries";
+import { getArtifact, getCategories } from "@/lib/catalog/queries";
 import { formatPrice } from "@/lib/format";
 import { categoryLabel } from "@/lib/i18n/category";
 import { intlLocale, toLocale } from "@/lib/i18n/locale";
@@ -30,10 +30,7 @@ export default async function Image({
     locale: toLocale(locale),
     namespace: "common",
   });
-  const categories = await getTranslations({
-    locale: toLocale(locale),
-    namespace: "categories",
-  });
+  const categories = await getCategories();
   const artifact = await getArtifact(slug);
   if (!artifact) return brandImage({ format: "og" });
   const price = formatPrice(
@@ -44,6 +41,7 @@ export default async function Image({
   );
   const category = categoryLabel(
     categories,
+    toLocale(locale),
     artifact.categorySlug,
     artifact.categoryName,
   );

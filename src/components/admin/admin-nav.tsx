@@ -8,6 +8,8 @@ const LINKS = [
   { href: "/admin", label: "Revisión" },
   { href: "/admin/reportes", label: "Reportes" },
   { href: "/admin/usuarios", label: "Usuarios" },
+  { href: "/admin/pedidos", label: "Pedidos" },
+  { href: "/admin/categorias", label: "Categorías" },
   { href: "/admin/destacados", label: "Destacados" },
   { href: "/admin/ajustes", label: "Comisiones" },
   { href: "/admin/auditoria", label: "Auditoría" },

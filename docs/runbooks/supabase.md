@@ -50,7 +50,7 @@ El **enlace mágico por email** funciona sin más pasos. El servidor de correo d
 
 ## 5. Login con Google y GitHub (opcional ahora)
 
-Se puede dejar para más tarde; el botón avisará si el proveedor no está activo.
+Se puede dejar para más tarde: el botón de cada proveedor solo aparece en `/login` cuando está activado en Supabase (la web lo comprueba cada pocos minutos).
 
 - **GitHub:** GitHub → Settings → Developer settings → **OAuth Apps → New**. _Homepage URL_: la Site URL. _Authorization callback URL_: `https://<project-id>.supabase.co/auth/v1/callback`. Copia _Client ID_ y _Client secret_ en Supabase → Authentication → **Sign In / Providers → GitHub**.
 - **Google:** Google Cloud Console → **APIs y servicios → Credenciales → ID de cliente OAuth** (aplicación web), con el mismo callback de Supabase como URI de redirección. Copia ID y secreto en Supabase → Providers → Google.

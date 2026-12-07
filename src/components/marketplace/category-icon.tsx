@@ -27,6 +27,9 @@ const ICONS: Record<string, LucideIcon> = {
   wrench: WrenchIcon,
 };
 
+/** Nombres de icono que acepta una categoría (el admin elige entre estos). */
+export const CATEGORY_ICON_NAMES = Object.keys(ICONS);
+
 export function CategoryIcon({
   name,
   className,

@@ -1,6 +1,7 @@
-import { useTranslations } from "next-intl";
-import type { ArtifactSummary } from "@/lib/catalog/queries";
+import { getLocale, getTranslations } from "next-intl/server";
+import { getCategories, type ArtifactSummary } from "@/lib/catalog/queries";
 import { categoryLabel } from "@/lib/i18n/category";
+import { toLocale } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 import { ArtifactCard, type ArtifactCardData } from "./artifact-card";
 
@@ -29,18 +30,22 @@ export function toCardData(
 }
 
 /** Rejilla de tarjetas. Como lista para que los lectores de pantalla anuncien cuántas hay. */
-export function ArtifactGrid({
+export async function ArtifactGrid({
   items,
   className,
 }: {
   items: ArtifactSummary[];
   className?: string;
 }) {
-  const t = useTranslations("common");
-  const categories = useTranslations("categories");
+  const [t, locale, categories] = await Promise.all([
+    getTranslations("common"),
+    getLocale(),
+    getCategories(),
+  ]);
   const labels: Labels = {
     category: (slug, name) =>
-      categoryLabel(categories, slug, name) ?? t("uncategorized"),
+      categoryLabel(categories, toLocale(locale), slug, name) ??
+      t("uncategorized"),
     coverAlt: (title) => t("coverOf", { title }),
   };
   return (

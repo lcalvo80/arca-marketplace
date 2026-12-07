@@ -2,6 +2,7 @@ import { toLocale } from "@/lib/i18n/locale";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { enabledOAuthProviders } from "@/lib/supabase/providers";
 import { Logo } from "@/components/brand/logo";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -73,6 +74,7 @@ async function LoginOptions({
   const errorKey = typeof params.error === "string" ? params.error : null;
   const configured = readSupabaseConfig() !== null;
   const t = await getTranslations("login");
+  const providers = configured ? await enabledOAuthProviders() : [];
   const error = !configured
     ? t(ERRORS.config)
     : isErrorKey(errorKey)
@@ -90,20 +92,30 @@ async function LoginOptions({
         </p>
       ) : null}
       <EmailLoginForm next={next} />
-      <div className="flex items-center gap-3" aria-hidden>
-        <Separator className="flex-1" />
-        <span className="text-muted-foreground text-xs">{t("or")}</span>
-        <Separator className="flex-1" />
-      </div>
-      <form action={signInWithProvider} className="grid gap-2">
-        <input type="hidden" name="next" value={next} />
-        <Button type="submit" name="provider" value="google" variant="outline">
-          {t("google")}
-        </Button>
-        <Button type="submit" name="provider" value="github" variant="outline">
-          {t("github")}
-        </Button>
-      </form>
+      {/* Solo los proveedores activados en Supabase: un botón que no funciona confunde. */}
+      {providers.length > 0 ? (
+        <>
+          <div className="flex items-center gap-3" aria-hidden>
+            <Separator className="flex-1" />
+            <span className="text-muted-foreground text-xs">{t("or")}</span>
+            <Separator className="flex-1" />
+          </div>
+          <form action={signInWithProvider} className="grid gap-2">
+            <input type="hidden" name="next" value={next} />
+            {providers.map((p) => (
+              <Button
+                key={p}
+                type="submit"
+                name="provider"
+                value={p}
+                variant="outline"
+              >
+                {t(p)}
+              </Button>
+            ))}
+          </form>
+        </>
+      ) : null}
     </div>
   );
 }
