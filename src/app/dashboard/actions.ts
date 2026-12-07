@@ -268,7 +268,7 @@ export async function finalizeUpload(input: {
   const wasPublic = a.status === "approved";
   if (input.purpose === "package") {
     const sha256 = createHash("sha256").update(bytes).digest("hex");
-    let version = "1.0.0";
+    let version: string;
     let changelogMd: string | null = "Primera versión.";
     let instructionsMd: string | null = null;
     if (input.version) {

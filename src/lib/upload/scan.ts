@@ -36,7 +36,8 @@ const SUSPICIOUS_HOST_PATTERNS = [
   // Código en crudo servido desde pastebins.
   /https?:\/\/(?:pastebin\.com\/raw|paste\.ee\/r|hastebin\.com\/raw)\//i,
   // Canales típicos de exfiltración.
-  /https?:\/\/(?:discord(?:app)?\.com\/api\/webhooks|api\.telegram\.org\/bot)/i,
+  /https?:\/\/(?:discord|discordapp)\.com\/api\/webhooks\//i,
+  /https?:\/\/api\.telegram\.org\/bot\d/i,
   /https?:\/\/[^/\s"'`]*(?:ngrok\.io|ngrok-free\.app|requestbin|webhook\.site|pipedream\.net)\b/i,
 ];
 
