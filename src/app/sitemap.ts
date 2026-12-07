@@ -28,6 +28,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.6,
     })),
+    { url: url("/creators"), changeFrequency: "monthly", priority: 0.6 },
+    { url: url("/waitlist"), changeFrequency: "monthly", priority: 0.4 },
     { url: url("/press"), changeFrequency: "monthly", priority: 0.3 },
   ];
 }

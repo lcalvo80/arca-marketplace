@@ -533,6 +533,7 @@ export type Database = {
           id: string;
           is_founding_creator: boolean;
           payouts_enabled: boolean;
+          referred_by: string | null;
           role: Database["public"]["Enums"]["user_role"];
           social_links: NonNullable<Json>;
           stripe_account_id: string | null;
@@ -555,6 +556,7 @@ export type Database = {
           id: string;
           is_founding_creator?: boolean;
           payouts_enabled?: boolean;
+          referred_by?: string | null;
           role?: Database["public"]["Enums"]["user_role"];
           social_links?: NonNullable<Json>;
           stripe_account_id?: string | null;
@@ -576,6 +578,7 @@ export type Database = {
           id?: string;
           is_founding_creator?: boolean;
           payouts_enabled?: boolean;
+          referred_by?: string | null;
           role?: Database["public"]["Enums"]["user_role"];
           social_links?: NonNullable<Json>;
           stripe_account_id?: string | null;
@@ -583,7 +586,15 @@ export type Database = {
           username?: string;
           website?: string | null;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "profiles_referred_by_fkey";
+            columns: ["referred_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       reports: {
         Row: {
@@ -792,6 +803,7 @@ export type Database = {
           id: string;
           is_founding_creator: boolean;
           payouts_enabled: boolean;
+          referred_by: string | null;
           role: Database["public"]["Enums"]["user_role"];
           social_links: NonNullable<Json>;
           stripe_account_id: string | null;
@@ -927,6 +939,7 @@ export type Database = {
           id: string;
           is_founding_creator: boolean;
           payouts_enabled: boolean;
+          referred_by: string | null;
           role: Database["public"]["Enums"]["user_role"];
           social_links: NonNullable<Json>;
           stripe_account_id: string | null;
@@ -1035,6 +1048,13 @@ export type Database = {
           payouts_enabled: boolean;
         }[];
       };
+      my_referrals: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          signups: number;
+          waitlist: number;
+        }[];
+      };
       order_transfer_reversal: {
         Args: {
           o: Omit<
@@ -1093,6 +1113,10 @@ export type Database = {
           total_count: number;
         }[];
       };
+      set_referrer: {
+        Args: { ref_username: string; target: string };
+        Returns: boolean;
+      };
       set_stripe_account: {
         Args: { account: string; creator: string };
         Returns: undefined;
@@ -1134,6 +1158,7 @@ export type Database = {
           email: string;
         }[];
       };
+      waitlist_count: { Args: Record<PropertyKey, never>; Returns: number };
       weekly_creator_summaries: {
         Args: { since: string };
         Returns: {

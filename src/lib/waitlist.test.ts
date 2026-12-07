@@ -21,3 +21,13 @@ describe("waitlistSchema", () => {
     ).toBe(false);
   });
 });
+
+describe("waitlistSource", () => {
+  it("solo acepta páginas conocidas", async () => {
+    const { waitlistSource } = await import("./waitlist");
+    expect(waitlistSource("creators")).toBe("creators");
+    expect(waitlistSource("waitlist")).toBe("waitlist");
+    expect(waitlistSource("otra")).toBe("home");
+    expect(waitlistSource(null)).toBe("home");
+  });
+});

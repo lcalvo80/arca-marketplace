@@ -1,0 +1,228 @@
+/*
+ * Textos legales de Arca. TODOS son borradores: deben revisarlos un abogado
+ * antes del lanzamiento público (SPEC §10). Los datos de la empresa que aún no
+ * existen van como [PENDIENTE: …]; no se inventan.
+ */
+
+export type LegalDoc = {
+  slug: string;
+  title: string;
+  /** Una frase para el índice y la descripción de la página. */
+  summary: string;
+  /** Fecha de la última versión del borrador (AAAA-MM-DD). */
+  updated: string;
+  body: string;
+};
+
+const TITULAR = `- **Titular:** [PENDIENTE: razón social]
+- **NIF:** [PENDIENTE: NIF]
+- **Domicilio:** [PENDIENTE: domicilio]
+- **Contacto:** [PENDIENTE: correo de contacto]`;
+
+export const LEGAL_DOCS: readonly LegalDoc[] = [
+  {
+    slug: "terminos",
+    title: "Términos de uso",
+    summary: "Las normas para usar Arca, comprar y vender artefactos.",
+    updated: "2026-12-07",
+    body: `## 1. Qué es Arca
+
+Arca es un mercado en línea donde creadores independientes publican y venden artefactos digitales hechos con ayuda de IA (aplicaciones, paneles, plantillas y herramientas) y donde cualquier persona puede probarlos, conseguirlos gratis o comprarlos.
+
+Arca no está afiliada ni respaldada por Anthropic. Claude es una marca de Anthropic.
+
+## 2. Quién presta el servicio
+
+${TITULAR}
+
+## 3. Cuenta
+
+- Para conseguir o comprar artefactos necesitas una cuenta. Entras con un enlace a tu correo o con tu cuenta de Google o GitHub.
+- Eres responsable de lo que se haga con tu cuenta. Avísanos si crees que alguien la usa sin permiso.
+- Podemos suspender cuentas que incumplan estos términos, siempre explicando el motivo.
+
+## 4. Comprar
+
+- El precio que ves incluye el IVA aplicable. El pago lo procesa Stripe; Arca no guarda los datos de tu tarjeta.
+- Cada artefacto se entrega como contenido digital descargable desde tu biblioteca, con la licencia que indica su ficha (uso personal o comercial).
+- Al comprar aceptas expresamente recibir el contenido de inmediato y, por eso, pierdes el derecho de desistimiento de 14 días (artículo 103.m de la Ley General para la Defensa de los Consumidores y Usuarios). Consulta la [política de reembolsos](/legal/reembolsos) para los casos de fallo técnico.
+
+## 5. Vender
+
+Para vender tienes que aceptar el [acuerdo de creador](/legal/acuerdo-creador). Cada artefacto y cada versión pasan una revisión antes de publicarse.
+
+## 6. Uso aceptable
+
+No está permitido:
+
+- Subir código dañino (que robe datos, mine criptomonedas, engañe a quien lo usa o ataque a terceros).
+- Publicar contenido que no sea tuyo o que no tengas derecho a vender.
+- Usar Arca para fraudes, spam o actividades ilegales.
+- Intentar saltarse las medidas de seguridad de la plataforma.
+
+## 7. Contenido de los creadores
+
+Los artefactos son obra de sus creadores. Arca los revisa antes de publicarlos, pero no garantiza que funcionen para un fin concreto. La vista previa se muestra aislada del resto de la web por seguridad.
+
+## 8. Responsabilidad
+
+Arca responde de prestar el servicio con diligencia. No responde de los daños causados por un uso de los artefactos distinto del descrito en su ficha. Nada de estos términos limita los derechos que te da la ley como consumidor.
+
+## 9. Cambios
+
+Si cambiamos estos términos, te lo avisaremos con antelación razonable. Los cambios no afectan a las compras ya hechas.
+
+## 10. Ley aplicable
+
+[PENDIENTE: ley aplicable y tribunales competentes, a revisar con el abogado].`,
+  },
+  {
+    slug: "privacidad",
+    title: "Política de privacidad",
+    summary: "Qué datos tratamos, para qué y cuáles son tus derechos (RGPD).",
+    updated: "2026-12-07",
+    body: `## 1. Responsable
+
+${TITULAR}
+
+## 2. Qué datos tratamos y para qué
+
+- **Correo, nombre de usuario y nombre visible:** para crear y mantener tu cuenta. Base legal: contrato.
+- **Compras, descargas y licencias:** para entregarte lo que compras y atender reclamaciones. Base legal: contrato y obligación legal (facturación).
+- **Datos de cobro de los creadores:** para pagarles sus ventas (los gestiona Stripe). Base legal: contrato.
+- **Valoraciones, respuestas y favoritos:** para mostrar opiniones y guardar tus preferencias. Base legal: contrato.
+- **Correo en la lista de espera:** para avisarte cuando abramos. Base legal: consentimiento.
+- **Correos automáticos (venta, revisión, resumen semanal):** para informarte de lo que pasa con tu cuenta. Base legal: contrato e interés legítimo; puedes desactivar el resumen semanal en tu panel.
+
+No vendemos tus datos ni los usamos para publicidad de terceros.
+
+## 3. Con quién los compartimos
+
+Solo con los proveedores que necesitamos para prestar el servicio, con contrato de encargado del tratamiento:
+
+- **Supabase** (base de datos, cuentas y archivos). Región: [PENDIENTE: región del proyecto de producción].
+- **Vercel** (alojamiento de la web).
+- **Stripe** (pagos y cobros de creadores).
+- **Resend** (envío de correos).
+
+Algunos de estos proveedores pueden tratar datos fuera del Espacio Económico Europeo con las garantías previstas en el RGPD (cláusulas contractuales tipo o marco de privacidad UE–EE. UU.).
+
+## 4. Cuánto tiempo
+
+Mientras tengas cuenta. Los datos de compras se conservan el tiempo que exige la normativa fiscal y mercantil [PENDIENTE: plazos exactos].
+
+## 5. Tus derechos
+
+Puedes pedir acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a [PENDIENTE: correo de privacidad]. Si no te atendemos bien, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).
+
+## 6. Cookies
+
+Ver la [política de cookies](/legal/cookies).`,
+  },
+  {
+    slug: "cookies",
+    title: "Política de cookies",
+    summary: "Qué cookies usa Arca y cómo cambiar tu elección.",
+    updated: "2026-12-07",
+    body: `## Qué cookies usamos
+
+**Necesarias** (siempre activas, no requieren consentimiento):
+
+- \`sb-…-auth-token\`: mantiene tu sesión iniciada. Dura hasta que cierras sesión.
+- \`arca_consent\`: recuerda tu elección sobre cookies. Dura 6 meses.
+
+Además, el navegador guarda en su almacenamiento local (\`theme\`) si prefieres el modo claro u oscuro. No sale de tu dispositivo.
+
+**Medición** (solo si las aceptas): hoy Arca **no usa ninguna**. Si en el futuro añadimos una herramienta de estadísticas, solo se cargará si la aceptas y la listaremos aquí.
+
+## Cambiar tu elección
+
+Puedes cambiarla cuando quieras con el botón de abajo o desde el enlace «Cookies» del pie de página. Aceptar o rechazar es igual de fácil.`,
+  },
+  {
+    slug: "acuerdo-creador",
+    title: "Acuerdo del creador",
+    summary: "Las condiciones para vender artefactos en Arca.",
+    updated: "2026-12-07",
+    body: `## 1. Lo que publicas
+
+- Publicas solo lo que has creado tú o tienes derecho a vender, incluidos los recursos que uses (fuentes, imágenes, librerías) y las condiciones de la herramienta de IA con la que lo hiciste.
+- No subes código dañino: nada que robe datos, mine criptomonedas o engañe a quien lo usa.
+- Describes con honestidad qué hace tu artefacto, qué necesita para funcionar y qué licencia das.
+
+## 2. Revisión
+
+Arca revisa cada artefacto y cada versión antes de publicarlos. Puede rechazarlos o retirarlos si incumplen este acuerdo, siempre indicando el motivo. Quien ya compró un artefacto retirado lo conserva.
+
+## 3. Precio, comisión e IVA
+
+- Tú pones el precio (o lo ofreces gratis). El precio que ve el comprador incluye el IVA.
+- Arca cobra una comisión sobre el importe sin IVA de cada venta. La comisión vigente se muestra al hacerte creador y en tu panel de cobros.
+- Arca liquida el IVA de las ventas a consumidores de la UE como plataforma [PENDIENTE: confirmar el régimen con el asesor fiscal].
+
+## 4. Cobros
+
+Cobras a través de Stripe Connect. Tienes que completar la verificación de Stripe para recibir pagos. Stripe te ingresa el dinero según tu calendario de pagos.
+
+## 5. Reembolsos
+
+Si Arca reembolsa una compra por un fallo técnico de tu artefacto (ver la [política de reembolsos](/legal/reembolsos)), la venta se descuenta de tus ingresos.
+
+## 6. Licencia a Arca
+
+Nos das permiso para alojar, mostrar en vista previa y distribuir tu artefacto a quienes lo consigan, y para usar su título, portada y capturas para promocionarlo en Arca y sus redes.
+
+## 7. Baja
+
+Puedes retirar tus artefactos cuando quieras. Quien ya los compró los conserva.`,
+  },
+  {
+    slug: "reembolsos",
+    title: "Política de reembolsos",
+    summary: "Cuándo devolvemos el dinero de una compra.",
+    updated: "2026-12-07",
+    body: `## Desistimiento
+
+Al comprar pides el acceso inmediato al contenido digital y aceptas que pierdes el derecho de desistimiento de 14 días. Por eso, en general, no hay devolución por cambiar de opinión.
+
+## Cuándo sí devolvemos el dinero
+
+- El archivo no se puede descargar o llega dañado y no se soluciona.
+- El artefacto no hace lo que dice su ficha de forma clara y comprobable.
+- Se te ha cobrado dos veces por error.
+
+## Cómo pedirlo
+
+Escribe a [PENDIENTE: correo de soporte] en los 14 días siguientes a la compra, con el número de pedido (lo tienes en «Mis pedidos») y qué ha fallado. Respondemos en [PENDIENTE: plazo de respuesta].
+
+## Qué pasa después
+
+Si se aprueba, devolvemos el importe completo por el mismo medio de pago y el artefacto deja de estar en tu biblioteca.`,
+  },
+  {
+    slug: "aviso-legal",
+    title: "Aviso legal",
+    summary: "Datos del titular de Arca (LSSI-CE).",
+    updated: "2026-12-07",
+    body: `## Titular del sitio
+
+${TITULAR}
+- **Registro:** [PENDIENTE: datos registrales, si aplica]
+
+## Marcas
+
+Arca no está afiliada ni respaldada por Anthropic. Claude es una marca de Anthropic. Las demás marcas citadas pertenecen a sus titulares.
+
+## Propiedad intelectual
+
+El diseño y el código de Arca son de su titular. Los artefactos son de sus creadores, que los publican bajo la licencia indicada en cada ficha.
+
+## Contenido de terceros
+
+Arca revisa los artefactos antes de publicarlos y retira con rapidez el contenido ilícito del que tenga conocimiento. Para avisarnos, escribe a [PENDIENTE: correo de contacto].`,
+  },
+];
+
+export function getLegalDoc(slug: string): LegalDoc | undefined {
+  return LEGAL_DOCS.find((d) => d.slug === slug);
+}

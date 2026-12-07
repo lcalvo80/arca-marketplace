@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { startCheckout, type CheckoutState } from "@/app/_actions/purchase";
 import { Button } from "@/components/ui/button";
@@ -37,6 +38,17 @@ export function CheckoutForm({
           {state.error}
         </p>
       ) : null}
+      <p className="text-muted-foreground text-xs">
+        Al comprar aceptas los{" "}
+        <Link href="/legal/terminos" className="text-link underline">
+          términos de uso
+        </Link>{" "}
+        y la{" "}
+        <Link href="/legal/reembolsos" className="text-link underline">
+          política de reembolsos
+        </Link>
+        .
+      </p>
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
         {pending ? "Abriendo el pago…" : "Ir al pago seguro"}
       </Button>
