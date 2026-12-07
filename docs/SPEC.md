@@ -106,7 +106,7 @@ Configurar: Production Branch = `main`; variables por entorno (y por rama para `
 ### 3.5 GitHub Actions
 
 1. **`ci.yml`**: pnpm con caché → lint → format:check → typecheck → test (cobertura ≥ 70 % en `lib/`) → build; gitleaks y auditoría de dependencias.
-2. **`e2e.yml`**: tras el despliegue de Vercel, Playwright (registro, explorar, compra test, descarga, subida) + axe + Lighthouse CI (rendimiento ≥ 90, accesibilidad ≥ 95, SEO ≥ 95, buenas prácticas ≥ 95). Capturas y vídeos como artefactos si falla.
+2. **`e2e.yml`** _(sustituido: las pruebas de navegador y Lighthouse corren en `ci.yml` sobre la app compilada, trabajos `e2e` y `e2e-sesiones`, con Supabase local; ver [pendientes](pendientes.md), C1 y C3)_: tras el despliegue de Vercel, Playwright (registro, explorar, compra test, descarga, subida) + axe + Lighthouse CI (rendimiento ≥ 90, accesibilidad ≥ 95, SEO ≥ 95, buenas prácticas ≥ 95). Capturas y vídeos como artefactos si falla.
 3. **`db-migrate.yml`**: `dev` → `arca-dev`; `main` → `arca-prod` con entorno `production` y aprobación manual. Migraciones SQL versionadas en `supabase/migrations/`.
 4. **`release.yml`**: al fusionar en `main`, etiqueta y GitHub Release con notas de los commits.
 

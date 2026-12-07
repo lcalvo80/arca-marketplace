@@ -404,7 +404,7 @@
   },
   "cookies": {
     "label": "Cookies",
-    "text": "We use cookies that are necessary for the site to work. With your permission, we could also use measurement cookies to improve it (we use none today).",
+    "text": "We use cookies that are necessary for the site to work. With your permission, we also use measurement cookies (PostHog) to understand how the site is used and improve it.",
     "more": "More about cookies",
     "reject": "Reject",
     "accept": "Accept",
