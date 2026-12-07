@@ -916,6 +916,42 @@ export type Database = {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_blocked: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_creator: { Args: Record<PropertyKey, never>; Returns: boolean };
+      my_library: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          artifact_id: string;
+          changelog_md: string;
+          claude_share_url: string;
+          cover_path: string;
+          creator_name: string;
+          current_version: string;
+          current_version_at: string;
+          file_size: number;
+          granted_at: string;
+          instructions_md: string;
+          last_downloaded_at: string;
+          last_downloaded_version: string;
+          license: Database["public"]["Enums"]["license_type"];
+          order_id: string;
+          slug: string;
+          status: Database["public"]["Enums"]["artifact_status"];
+          tagline: string;
+          title: string;
+        }[];
+      };
+      my_license: {
+        Args: { target: string };
+        Returns: {
+          buyer_email: string;
+          buyer_name: string;
+          creator_name: string;
+          granted_at: string;
+          license: Database["public"]["Enums"]["license_type"];
+          order_id: string;
+          slug: string;
+          title: string;
+        }[];
+      };
       my_payout_status: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -936,6 +972,15 @@ export type Database = {
       };
       owns_artifact: { Args: { target: string }; Returns: boolean };
       promote_latest_version: { Args: { target: string }; Returns: undefined };
+      request_download: {
+        Args: { target: string };
+        Returns: {
+          file_path: string;
+          file_size: number;
+          slug: string;
+          version: string;
+        }[];
+      };
       require_admin: { Args: Record<PropertyKey, never>; Returns: string };
       search_artifacts: {
         Args: {
@@ -973,6 +1018,10 @@ export type Database = {
       set_stripe_account: {
         Args: { account: string; creator: string };
         Returns: undefined;
+      };
+      storage_download_allowed: {
+        Args: { object_name: string };
+        Returns: boolean;
       };
       storage_owner_folder: { Args: { object_name: string }; Returns: boolean };
       stripe_account_updated: {
