@@ -1,5 +1,9 @@
 import "server-only";
 import type Stripe from "stripe";
+import { siteConfig } from "@/config/site";
+import { readEmailConfig } from "@/lib/email/config";
+import { purchaseEmail } from "@/lib/email/purchase";
+import { sendEmail } from "@/lib/email/send";
 import type { AdminClient } from "@/lib/supabase/admin";
 import type { WebhookDeps } from "./webhook";
 
@@ -39,7 +43,33 @@ export function webhookDeps(db: AdminClient, stripe: Stripe): WebhookDeps {
         })
         .single();
       fail("Confirmar pago", error);
-      return { transferReversalCents: data?.transfer_reversal_cents ?? 0 };
+      return {
+        newlyPaid: data?.newly_paid ?? false,
+        transferReversalCents: data?.transfer_reversal_cents ?? 0,
+      };
+    },
+    async purchaseConfirmed(orderId, email) {
+      const config = readEmailConfig();
+      if (!config) return;
+      const { data, error } = await db
+        .from("orders")
+        .select("amount_cents, currency, artifact:artifacts (title)")
+        .eq("id", orderId)
+        .single();
+      fail("Leer pedido", error);
+      if (!data?.artifact) return;
+      await sendEmail(
+        config,
+        email,
+        purchaseEmail({
+          title: data.artifact.title,
+          amountCents: data.amount_cents,
+          currency: data.currency,
+          orderId,
+          siteUrl: siteConfig.url,
+        }),
+        { idempotencyKey: `compra-${orderId}` },
+      );
     },
     async checkoutExpired(orderId) {
       const { error } = await db.rpc("stripe_checkout_expired", {

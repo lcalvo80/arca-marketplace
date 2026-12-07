@@ -30,6 +30,7 @@ export default defineConfig({
         "src/lib/supabase/admin.ts",
         "src/lib/stripe/{client,connect,webhook-deps}.ts",
         "src/lib/purchase/{state,orders}.ts",
+        "src/lib/library/queries.ts",
         // Ayuda de los tests para construir zips.
         "src/lib/upload/test-zip.ts",
       ],

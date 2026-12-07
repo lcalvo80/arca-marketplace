@@ -19,7 +19,9 @@ export type WebhookDeps = {
     paymentIntentId: string;
     amountTotal: number | null;
     taxCents: number;
-  }): Promise<{ transferReversalCents: number }>;
+  }): Promise<{ newlyPaid: boolean; transferReversalCents: number }>;
+  /** Avisa al comprador («Gracias por tu compra»). Un fallo aquí no frena el webhook. */
+  purchaseConfirmed(orderId: string, email: string): Promise<void>;
   checkoutExpired(orderId: string): Promise<void>;
   chargeRefunded(paymentIntentId: string, fully: boolean): Promise<void>;
   accountUpdated(
@@ -61,7 +63,7 @@ async function completeSession(
   if (!orderId || !paymentIntentId) {
     throw new Error("Sesión de pago sin pedido o sin pago asociado");
   }
-  const { transferReversalCents } = await deps.checkoutCompleted({
+  const { newlyPaid, transferReversalCents } = await deps.checkoutCompleted({
     orderId,
     sessionId: session.id,
     paymentIntentId,
@@ -70,6 +72,19 @@ async function completeSession(
   });
   if (transferReversalCents > 0) {
     await deps.reverseTransfer(paymentIntentId, transferReversalCents, orderId);
+  }
+  const email = session.customer_details?.email ?? session.customer_email;
+  if (newlyPaid && email) {
+    try {
+      await deps.purchaseConfirmed(orderId, email);
+    } catch (error) {
+      // El correo es un extra: el pago y el acceso ya están confirmados.
+      console.error(
+        "Correo de compra",
+        orderId,
+        error instanceof Error ? error.message : error,
+      );
+    }
   }
 }
 

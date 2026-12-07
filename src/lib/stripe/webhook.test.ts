@@ -30,7 +30,11 @@ function fakeDeps(overrides: Partial<WebhookDeps> = {}) {
     markProcessed: vi.fn(async (id: string) => {
       processed.add(id);
     }),
-    checkoutCompleted: vi.fn(async () => ({ transferReversalCents: 132 })),
+    checkoutCompleted: vi.fn(async () => ({
+      newlyPaid: true,
+      transferReversalCents: 132,
+    })),
+    purchaseConfirmed: vi.fn(async () => {}),
     checkoutExpired: vi.fn(async () => {}),
     chargeRefunded: vi.fn(async () => {}),
     accountUpdated: vi.fn(async () => {}),
@@ -48,6 +52,7 @@ const session = {
   payment_intent: "pi_test_1",
   amount_total: 900,
   total_details: { amount_tax: 156 },
+  customer_details: { email: "ana@example.com" },
   metadata: { order_id: "pedido-1" },
   client_reference_id: "pedido-1",
 };
@@ -82,6 +87,37 @@ describe("handleStripeEvent", () => {
     );
   });
 
+  it("envía «Gracias por tu compra» solo la primera vez que se paga", async () => {
+    await handleStripeEvent(event("checkout.session.completed", session), deps);
+    expect(deps.purchaseConfirmed).toHaveBeenCalledWith(
+      "pedido-1",
+      "ana@example.com",
+    );
+    deps = fakeDeps({
+      checkoutCompleted: vi.fn(async () => ({
+        newlyPaid: false,
+        transferReversalCents: 0,
+      })),
+    });
+    await handleStripeEvent(event("checkout.session.completed", session), deps);
+    expect(deps.purchaseConfirmed).not.toHaveBeenCalled();
+  });
+
+  it("si el correo falla, el pago queda confirmado igual", async () => {
+    deps = fakeDeps({
+      purchaseConfirmed: vi.fn(async () => {
+        throw new Error("Resend caído");
+      }),
+    });
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const e = event("checkout.session.completed", session);
+    await expect(handleStripeEvent(e, deps)).resolves.toMatchObject({
+      status: "processed",
+    });
+    expect(deps.markProcessed).toHaveBeenCalled();
+    spy.mockRestore();
+  });
+
   it("el mismo evento dos veces solo se procesa una", async () => {
     const e = event("checkout.session.completed", session);
     await handleStripeEvent(e, deps);
@@ -93,7 +129,10 @@ describe("handleStripeEvent", () => {
 
   it("sin ajuste pendiente no toca la transferencia", async () => {
     deps = fakeDeps({
-      checkoutCompleted: vi.fn(async () => ({ transferReversalCents: 0 })),
+      checkoutCompleted: vi.fn(async () => ({
+        newlyPaid: true,
+        transferReversalCents: 0,
+      })),
     });
     await handleStripeEvent(event("checkout.session.completed", session), deps);
     expect(deps.reverseTransfer).not.toHaveBeenCalled();

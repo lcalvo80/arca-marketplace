@@ -4,6 +4,7 @@ import {
   LayoutDashboardIcon,
   LibraryIcon,
   LogOutIcon,
+  ReceiptIcon,
   ShieldIcon,
   SparklesIcon,
 } from "lucide-react";
@@ -52,6 +53,11 @@ export function UserMenuDropdown({ name, username, avatarUrl, role }: Props) {
         <DropdownMenuItem asChild>
           <Link href="/library">
             <LibraryIcon strokeWidth={1.5} /> Mi biblioteca
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/pedidos">
+            <ReceiptIcon strokeWidth={1.5} /> Mis pedidos
           </Link>
         </DropdownMenuItem>
         {role === "buyer" ? (

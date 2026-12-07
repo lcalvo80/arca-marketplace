@@ -6,6 +6,14 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Fase 6 (biblioteca y entrega):
+  - `/library`: lo que tienes, con descarga, versión actual, tamaño, instrucciones del creador, enlace a la versión publicada por el creador, pedido y licencia. Aviso de **versión nueva** (con sus novedades) si descargaste una anterior. Lo comprado se conserva aunque el creador lo retire de la venta.
+  - Descarga segura: la base de datos comprueba que lo tienes y el límite de 20 descargas por hora, registra la descarga y abre durante 5 minutos el permiso para firmar la URL de ese paquete (la URL caduca en 5 minutos). El archivo se llama `<artefacto>-v<versión>`.
+  - Certificado de licencia en PDF (`/library/licencia/<id>`) con titular, artefacto, creador, fecha, tipo de licencia y resumen de lo que permite (orientativo, pendiente de revisión legal).
+  - Correo «Gracias por tu compra» al confirmarse el pago, con Resend. Apagado hasta configurar la clave y un dominio ([guía](docs/runbooks/activar-correos.md)).
+  - «Mis pedidos» en el menú de usuario.
+  - Migración `biblioteca` con pruebas en `supabase/tests/05_biblioteca.sql`.
+
 - Fase 5 (pagos con Stripe Connect). El código está completo y los pagos quedan apagados hasta configurar las claves ([guía](docs/runbooks/activar-stripe.md)):
   - «Conseguir gratis» funciona: añade el artefacto a tu cuenta (pide entrar si no hay sesión). La caja de compra muestra «Ya es tuyo» si ya lo tienes y «Es tuyo» al creador.
   - Compra en `/comprar/<artefacto>`: casilla obligatoria de acceso inmediato y renuncia al desistimiento (se guarda con fecha en el pedido) y pago en Stripe Checkout (tarjeta, Apple Pay, Google Pay, Link), con IVA incluido y NIF de empresa opcional cuando se active Stripe Tax.
