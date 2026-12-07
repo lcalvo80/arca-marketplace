@@ -6,6 +6,14 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Fase 4 (base de datos): migración `creador_moderacion`.
+  - Acuerdo de creador obligatorio para publicar (`accept_creator_agreement`), con resumen en «Hazte creador».
+  - Cada versión del paquete se revisa. Solo una versión aprobada puede ser la actual, y la elige el sistema (la de número más alto), no el creador.
+  - Cambiar el contenido o los medios de un artefacto publicado lo devuelve a revisión. El precio y la licencia se cambian sin revisión.
+  - Bloqueo de usuarios y comisión propia por creador.
+  - Acciones del admin con auditoría: aprobar o rechazar artefactos y versiones, destacar, comisiones, reportes y listado de usuarios.
+  - Tipos de TypeScript regenerados desde el esquema real.
+
 - Fase 3 (catálogo público):
   - Portada con buscador, categorías, Destacados, Nuevos, Más vendidos, creadores destacados, llamada a creadores y lista de espera.
   - `/explore` con búsqueda de texto, filtros (categoría, precio, valoración, licencia), orden y paginación en la URL. En el móvil los filtros se abren en un panel lateral.

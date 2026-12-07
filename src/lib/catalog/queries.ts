@@ -106,14 +106,15 @@ async function runSearch(
   const supabase = createPublicClient();
   if (!supabase) return { items: [], total: 0 };
   const { data, error } = await supabase.rpc("search_artifacts", {
-    q: args.q || null,
-    category: args.category ?? null,
+    // Los parámetros omitidos usan el valor por defecto de la función (null).
+    q: args.q || undefined,
+    category: args.category ?? undefined,
     price: args.price ?? "all",
-    min_rating: args.minRating ?? null,
-    license: args.license ?? null,
+    min_rating: args.minRating ?? undefined,
+    license: args.license ?? undefined,
     sort: args.sort ?? "relevance",
     featured_only: args.featuredOnly ?? false,
-    creator: args.creator ?? null,
+    creator: args.creator ?? undefined,
     page_size: args.limit ?? PAGE_SIZE,
     page_offset: args.offset ?? 0,
   });

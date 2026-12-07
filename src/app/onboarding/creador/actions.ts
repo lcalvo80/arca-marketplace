@@ -3,11 +3,16 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export async function becomeCreator(): Promise<void> {
+export async function acceptCreatorAgreement(
+  formData: FormData,
+): Promise<void> {
+  if (formData.get("agreement") !== "on") {
+    redirect("/onboarding/creador?error=agreement");
+  }
   const supabase = await createClient();
   if (!supabase) redirect("/login?error=config");
 
-  const { error } = await supabase.rpc("become_creator");
+  const { error } = await supabase.rpc("accept_creator_agreement");
   if (error) redirect("/onboarding/creador?error=1");
   redirect("/dashboard");
 }
