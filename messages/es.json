@@ -395,7 +395,7 @@
   },
   "cookies": {
     "label": "Cookies",
-    "text": "Usamos cookies necesarias para que la web funcione. Con tu permiso, podríamos usar también cookies de medición para mejorarla (hoy no usamos ninguna).",
+    "text": "Usamos cookies necesarias para que la web funcione. Con tu permiso, usamos también cookies de medición (PostHog) para saber cómo se usa la web y mejorarla.",
     "more": "Más sobre las cookies",
     "reject": "Rechazar",
     "accept": "Aceptar",

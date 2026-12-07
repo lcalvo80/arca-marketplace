@@ -58,11 +58,71 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm build
       - run: pnpm test:e2e
+      # Rendimiento, accesibilidad, SEO y buenas prácticas sobre la app
+      # compilada (umbrales en lighthouserc.json).
+      - name: Lighthouse CI
+        run: pnpm exec lhci autorun
+      - name: Subir informes de Lighthouse
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: .lighthouseci/informes/
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Subir informe y capturas si falla
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report-ci
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+  # Pruebas de navegador con sesión iniciada (comprador, creador y admin)
+  # contra un Supabase local con las migraciones y el seed del repositorio.
+  # Las claves son las de prueba que genera la CLI de Supabase, no secretos.
+  e2e-sesiones:
+    name: e2e-sesiones
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Arrancar Supabase local
+        run: >-
+          supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta,realtime,mailpit
+      - name: Pasar las claves locales al resto de pasos
+        run: |
+          supabase status -o env > "$RUNNER_TEMP/supabase.env"
+          set -a; . "$RUNNER_TEMP/supabase.env"; set +a
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$PUBLISHABLE_KEY"
+            echo "SUPABASE_SECRET_KEY=$SECRET_KEY"
+            echo "E2E_SUPABASE_URL=$API_URL"
+            echo "E2E_SUPABASE_PUBLISHABLE_KEY=$PUBLISHABLE_KEY"
+            echo "E2E_SUPABASE_SECRET_KEY=$SECRET_KEY"
+          } >> "$GITHUB_ENV"
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm build
+      - run: pnpm exec playwright test e2e/sesiones.spec.ts --trace off
+      - name: Subir informe y capturas si falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-sesiones
           path: |
             playwright-report/
             test-results/
