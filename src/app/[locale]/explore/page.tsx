@@ -1,6 +1,6 @@
 import { toLocale } from "@/lib/i18n/locale";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Suspense } from "react";
 import { PageShell } from "@/components/layout/page-shell";
@@ -64,10 +64,10 @@ async function Results({ filters }: { filters: CatalogFilters }) {
     getCategories(),
   ]);
   const t = await getTranslations("explore");
-  const names = await getTranslations("categories");
+  const locale = toLocale(await getLocale());
   const localized = categories.map((c) => ({
     ...c,
-    name: categoryLabel(names, c.slug, c.name) ?? c.name,
+    name: categoryLabel(categories, locale, c.slug, c.name) ?? c.name,
   }));
   const last = totalPages(total);
   const categoryName = localized.find((c) => c.slug === filters.category)?.name;

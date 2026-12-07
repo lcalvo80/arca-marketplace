@@ -2,6 +2,12 @@
 
 Úsalo cuando hay que devolver el dinero de una compra (error, artefacto que no funciona, reclamación aceptada). La política está en `/legal/reembolsos`.
 
+## 0. Lo normal: desde el admin
+
+En **`/admin/pedidos`**, busca el pedido (número, correo, usuario o artefacto) → **Reembolsar…** → escribe el motivo → confirma. Arca pide a Stripe el reembolso completo, recupera del creador lo que le quede de esa venta (la comisión la asume Arca) y anota el motivo en la auditoría (`order.refund_requested`). El resto (pasar a «Reembolsado» y retirar el acceso) llega con el webhook, como en el paso 3.
+
+Usa los pasos de abajo solo si el botón falla o Stripe rechaza el reembolso.
+
 ## 1. Comprobar el pedido
 
 1. Pide al comprador el número de pedido (está en `/pedidos`) o su email.
