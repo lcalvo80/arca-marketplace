@@ -399,3 +399,25 @@ test.describe("idiomas", () => {
     await expect(page.locator("article")).toHaveAttribute("lang", "es");
   });
 });
+
+test.describe("seguridad", () => {
+  test("las páginas llevan las cabeceras de seguridad", async ({ request }) => {
+    const res = await request.get("/es");
+    const h = res.headers();
+    expect(h["content-security-policy"]).toContain("frame-ancestors 'none'");
+    expect(h["content-security-policy"]).not.toContain("unsafe-eval");
+    expect(h["strict-transport-security"]).toContain("max-age=");
+    expect(h["x-frame-options"]).toBe("DENY");
+    expect(h["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+    expect(h["permissions-policy"]).toContain("camera=()");
+    expect(h["x-powered-by"]).toBeUndefined();
+  });
+
+  test("la vista previa conserva su política aislada", async ({ request }) => {
+    const res = await request.get("/preview/no-existe");
+    const csp = res.headers()["content-security-policy"];
+    expect(csp).toContain("sandbox");
+    expect(csp).toContain("frame-ancestors 'self'");
+    expect(res.headers()["x-frame-options"]).toBeUndefined();
+  });
+});

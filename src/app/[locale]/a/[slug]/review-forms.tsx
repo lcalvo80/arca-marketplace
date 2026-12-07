@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { REVIEW_MAX } from "@/lib/community/schemas";
+import { REVIEW_MAX } from "@/lib/community/limits";
 import { cn } from "@/lib/utils";
 
 function Feedback({ state }: { state: FormState }) {

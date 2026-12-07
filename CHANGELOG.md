@@ -6,6 +6,13 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Fase 8 (calidad y documentación):
+  - Pruebas de navegador en cada PR (nuevo trabajo `e2e` en CI), con comprobación de las cabeceras de seguridad.
+  - Pruebas de RLS para las tablas que no tenían (`supabase/tests/09_rls_revision.sql`).
+  - Rendimiento: el validador (Zod) ya no se descarga en el navegador en Explorar ni en la ficha; el fondo del hero se precarga; el pie ya no salta al cargar (CLS). Zod sin `eval`, acorde con la CSP.
+  - Accesibilidad: el título de los estados vacíos es `h2`; el enlace del aviso de cookies dice a dónde lleva.
+  - Documentación: [arquitectura](docs/arquitectura.md), [operaciones](docs/operaciones.md), [checklist de producción](docs/checklist-produccion.md) y runbooks de webhook caído, reembolso manual, incidente de seguridad y copias de seguridad.
+
 - Fase 8 (seguridad), ver [ADR 0007](docs/decisiones/0007-cabeceras-y-limites.md):
   - Cabeceras de seguridad en toda la web: CSP, HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy, nosniff y COOP. Se quita `X-Powered-By`.
   - Límite de peticiones en el login, las subidas, las descargas, el pago, el webhook de Stripe, la lista de espera y las valoraciones. Usa Upstash Redis si está configurado; si no, memoria.

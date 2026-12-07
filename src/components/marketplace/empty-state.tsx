@@ -31,7 +31,8 @@ export function EmptyState({
         />
       </svg>
       <div className="max-w-sm space-y-1">
-        <h3 className="text-lg font-semibold">{title}</h3>
+        {/* h2: puede ir justo bajo el h1 de la página sin saltar niveles. */}
+        <h2 className="text-lg font-semibold">{title}</h2>
         {description ? (
           <p className="text-muted-foreground text-sm">{description}</p>
         ) : null}

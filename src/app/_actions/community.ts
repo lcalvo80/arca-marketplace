@@ -3,7 +3,7 @@
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import type { z } from "zod";
+import type { z } from "@/lib/zod";
 import { loginPath } from "@/lib/auth/access";
 import { CATALOG_TAG } from "@/lib/catalog/queries";
 import { REVIEW_MAX, replySchema, reviewSchema } from "@/lib/community/schemas";

@@ -1,6 +1,8 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
-export const REVIEW_MAX = 2000;
+import { REVIEW_MAX } from "./limits";
+
+export { REVIEW_MAX };
 
 /** Valoración: estrellas obligatorias (1–5) y comentario opcional. */
 export const reviewSchema = z.object({
