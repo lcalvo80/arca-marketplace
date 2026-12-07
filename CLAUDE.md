@@ -10,4 +10,4 @@
 - Antes de dar algo por terminado: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
 - Next.js 16 con `cacheComponents`: lee `node_modules/next/dist/docs/` antes de escribir código de Next (p. ej. `middleware` ahora es `proxy`).
 - Importes siempre en céntimos (enteros). Comisiones en puntos básicos (`src/lib/fees.ts`).
-- El HTML de los creadores es código no confiable: solo se muestra desde un dominio separado y en `<iframe sandbox="allow-scripts">`.
+- El HTML de los creadores es código no confiable: solo se muestra desde un dominio separado y en `<iframe sandbox="allow-scripts">`. Mientras no haya dominio, se aplica la solución provisional de `docs/decisiones/0004-vista-previa-aislada.md`.

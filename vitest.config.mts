@@ -18,6 +18,10 @@ export default defineConfig({
         // Adaptadores finos sobre Supabase y Next (cookies, red): se prueban con E2E.
         "src/lib/supabase/{server,session,proxy}.ts",
         "src/lib/supabase/database.types.ts",
+        // Consultas del catálogo: solo traducen a llamadas de Supabase; se
+        // prueban contra la base real (supabase/tests) y con E2E.
+        "src/lib/supabase/public.ts",
+        "src/lib/catalog/queries.ts",
       ],
       thresholds: { lines: 70, functions: 70, branches: 70, statements: 70 },
     },

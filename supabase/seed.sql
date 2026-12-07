@@ -60,3 +60,16 @@ from (values
   (20, 'divisor-de-gastos', 'Divisor de gastos', 'Reparte gastos de grupo y calcula quién debe a quién.', 'utilidades', array['viajes', 'gastos'], 0, 'personal')
 ) as d (n, slug, title, tagline, category, tags, price_cents, license)
 on conflict (slug) do nothing;
+
+-- Destacados y ventas ficticias para que la portada tenga orden (solo desarrollo).
+update public.artifacts
+   set featured = slug in ('panel-de-ventas', 'tablero-kanban', 'generador-de-paletas', 'plan-de-negocio', 'temporizador-pomodoro', 'probador-de-regex'),
+       sales_count = case slug
+         when 'planificador-semanal' then 42 when 'panel-de-ventas' then 31 when 'formateador-json' then 27
+         when 'tablero-kanban' then 19 when 'calculadora-de-precios' then 12 when 'generador-de-paletas' then 9
+         else sales_count end
+ where creator_id in (
+   '00000000-0000-4000-a000-000000000001',
+   '00000000-0000-4000-a000-000000000002',
+   '00000000-0000-4000-a000-000000000003'
+ );
