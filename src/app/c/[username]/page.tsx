@@ -1,3 +1,6 @@
+import { JsonLd } from "@/components/seo/json-ld";
+import { siteConfig } from "@/config/site";
+import { profileJsonLd } from "@/lib/seo/json-ld";
 import { GlobeIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -21,7 +24,8 @@ export async function generateMetadata({
 }: PageProps<"/c/[username]">): Promise<Metadata> {
   const { username } = await params;
   const creator = await getCreator(username);
-  if (!creator) return { title: "Creador no encontrado" };
+  if (!creator)
+    return { title: "Creador no encontrado", robots: { index: false } };
   return {
     title: `${creator.name} (@${creator.username})`,
     description:
@@ -30,6 +34,8 @@ export async function generateMetadata({
     openGraph: {
       type: "profile",
       title: creator.name,
+      username: creator.username,
+      url: `/c/${creator.username}`,
       description: creator.bio ?? undefined,
     },
   };
@@ -58,6 +64,7 @@ async function CreatorContent({
 
   return (
     <div className="space-y-12">
+      <JsonLd data={profileJsonLd(siteConfig.url, c)} />
       <header className="flex flex-col gap-6 sm:flex-row sm:items-center">
         <Avatar className="size-24 text-2xl">
           {c.avatarUrl ? <AvatarImage src={c.avatarUrl} alt="" /> : null}

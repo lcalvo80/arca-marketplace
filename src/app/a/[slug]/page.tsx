@@ -1,3 +1,6 @@
+import { JsonLd } from "@/components/seo/json-ld";
+import { siteConfig } from "@/config/site";
+import { productJsonLd } from "@/lib/seo/json-ld";
 import { ChevronRightIcon, ExternalLinkIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -23,7 +26,8 @@ export async function generateMetadata({
 }: PageProps<"/a/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const artifact = await getArtifact(slug);
-  if (!artifact) return { title: "Artefacto no encontrado" };
+  if (!artifact)
+    return { title: "Artefacto no encontrado", robots: { index: false } };
   return {
     title: artifact.title,
     description:
@@ -33,6 +37,7 @@ export async function generateMetadata({
       type: "website",
       title: artifact.title,
       description: artifact.tagline,
+      url: `/a/${artifact.slug}`,
     },
   };
 }
@@ -108,6 +113,7 @@ async function ArtifactContent({
 
   return (
     <>
+      <JsonLd data={productJsonLd(siteConfig.url, a)} />
       <nav
         aria-label="Migas de pan"
         className="text-muted-foreground mb-6 text-sm"
