@@ -10,6 +10,8 @@ export type CurrentUser = {
   displayName: string | null;
   avatarUrl: string | null;
   role: Role;
+  /** Ha aceptado el acuerdo de creador (necesario para publicar). */
+  creatorAgreementAccepted: boolean;
 };
 
 /** Usuario actual con su perfil público, o null. Lee cookies: úsalo dentro de <Suspense>. */
@@ -23,7 +25,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("username, display_name, avatar_url, role")
+    .select("username, display_name, avatar_url, role, creator_agreement_at")
     .eq("id", claims.sub)
     .maybeSingle();
   if (!profile) return null;
@@ -35,6 +37,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     displayName: profile.display_name,
     avatarUrl: profile.avatar_url,
     role: isRole(profile.role) ? profile.role : "buyer",
+    creatorAgreementAccepted: profile.creator_agreement_at !== null,
   };
 }
 

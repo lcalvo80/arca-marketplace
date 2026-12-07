@@ -1,6 +1,5 @@
-// Tipos de la base de datos (esquema public).
-// Generado a partir de supabase/migrations. Cuando exista el proyecto en Supabase,
-// regenerar con `pnpm db:types` y revisar el diff.
+// Tipos de la base de datos (esquema public), generados desde Supabase.
+// Regenerar con `pnpm db:types` tras cada migración y revisar el diff.
 
 export type Json =
   | string
@@ -11,32 +10,38 @@ export type Json =
   | Json[];
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1";
+  };
   public: {
     Tables: {
       artifact_media: {
         Row: {
-          id: string;
-          artifact_id: string;
-          type: Database["public"]["Enums"]["media_type"];
-          path: string;
           alt: string;
-          sort_order: number;
-        };
-        Insert: {
-          id?: string;
           artifact_id: string;
-          type?: Database["public"]["Enums"]["media_type"];
+          id: string;
           path: string;
+          sort_order: number;
+          type: Database["public"]["Enums"]["media_type"];
+        };
+        ComputedFields: never;
+        Insert: {
           alt?: string;
+          artifact_id: string;
+          id?: string;
+          path: string;
           sort_order?: number;
+          type?: Database["public"]["Enums"]["media_type"];
         };
         Update: {
-          id?: string;
-          artifact_id?: string;
-          type?: Database["public"]["Enums"]["media_type"];
-          path?: string;
           alt?: string;
+          artifact_id?: string;
+          id?: string;
+          path?: string;
           sort_order?: number;
+          type?: Database["public"]["Enums"]["media_type"];
         };
         Relationships: [
           {
@@ -50,40 +55,50 @@ export type Database = {
       };
       artifact_versions: {
         Row: {
-          id: string;
           artifact_id: string;
-          version: string;
+          changelog_md: string | null;
+          created_at: string;
           file_path: string;
           file_size: number;
-          sha256: string;
-          changelog_md: string | null;
+          id: string;
           instructions_md: string | null;
           is_current: boolean;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          artifact_id: string;
+          rejection_reason: string | null;
+          review_status: Database["public"]["Enums"]["review_status"];
+          reviewed_at: string | null;
+          sha256: string;
           version: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          artifact_id: string;
+          changelog_md?: string | null;
+          created_at?: string;
           file_path: string;
           file_size: number;
-          sha256: string;
-          changelog_md?: string | null;
+          id?: string;
           instructions_md?: string | null;
           is_current?: boolean;
-          created_at?: string;
+          rejection_reason?: string | null;
+          review_status?: Database["public"]["Enums"]["review_status"];
+          reviewed_at?: string | null;
+          sha256: string;
+          version: string;
         };
         Update: {
-          id?: string;
           artifact_id?: string;
-          version?: string;
+          changelog_md?: string | null;
+          created_at?: string;
           file_path?: string;
           file_size?: number;
-          sha256?: string;
-          changelog_md?: string | null;
+          id?: string;
           instructions_md?: string | null;
           is_current?: boolean;
-          created_at?: string;
+          rejection_reason?: string | null;
+          review_status?: Database["public"]["Enums"]["review_status"];
+          reviewed_at?: string | null;
+          sha256?: string;
+          version?: string;
         };
         Relationships: [
           {
@@ -97,84 +112,85 @@ export type Database = {
       };
       artifacts: {
         Row: {
-          id: string;
-          creator_id: string;
-          slug: string;
-          title: string;
-          tagline: string | null;
-          description_md: string | null;
           category_id: number | null;
-          tags: string[];
-          price_cents: number;
-          currency: Database["public"]["Enums"]["currency_code"];
-          license_type: Database["public"]["Enums"]["license_type"];
-          requirements_md: string | null;
-          status: Database["public"]["Enums"]["artifact_status"];
-          rejection_reason: string | null;
-          cover_path: string | null;
-          demo_path: string | null;
-          featured: boolean;
           claude_share_url: string | null;
-          search_vector: unknown | null;
+          cover_path: string | null;
+          created_at: string;
+          creator_id: string;
+          currency: Database["public"]["Enums"]["currency_code"];
+          demo_path: string | null;
+          description_md: string | null;
+          featured: boolean;
+          id: string;
+          license_type: Database["public"]["Enums"]["license_type"];
+          price_cents: number;
+          published_at: string | null;
           rating_avg: number;
           rating_count: number;
+          rejection_reason: string | null;
+          requirements_md: string | null;
           sales_count: number;
-          published_at: string | null;
-          created_at: string;
+          search_vector: unknown;
+          slug: string;
+          status: Database["public"]["Enums"]["artifact_status"];
+          tagline: string | null;
+          tags: string[];
+          title: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
-          id?: string;
-          creator_id: string;
-          slug: string;
-          title: string;
-          tagline?: string | null;
-          description_md?: string | null;
           category_id?: number | null;
-          tags?: string[];
-          price_cents?: number;
-          currency?: Database["public"]["Enums"]["currency_code"];
-          license_type?: Database["public"]["Enums"]["license_type"];
-          requirements_md?: string | null;
-          status?: Database["public"]["Enums"]["artifact_status"];
-          rejection_reason?: string | null;
-          cover_path?: string | null;
-          demo_path?: string | null;
-          featured?: boolean;
           claude_share_url?: string | null;
-          search_vector?: unknown | null;
+          cover_path?: string | null;
+          created_at?: string;
+          creator_id: string;
+          currency?: Database["public"]["Enums"]["currency_code"];
+          demo_path?: string | null;
+          description_md?: string | null;
+          featured?: boolean;
+          id?: string;
+          license_type?: Database["public"]["Enums"]["license_type"];
+          price_cents?: number;
+          published_at?: string | null;
           rating_avg?: number;
           rating_count?: number;
+          rejection_reason?: string | null;
+          requirements_md?: string | null;
           sales_count?: number;
-          published_at?: string | null;
-          created_at?: string;
+          search_vector?: unknown;
+          slug: string;
+          status?: Database["public"]["Enums"]["artifact_status"];
+          tagline?: string | null;
+          tags?: string[];
+          title: string;
           updated_at?: string;
         };
         Update: {
-          id?: string;
-          creator_id?: string;
-          slug?: string;
-          title?: string;
-          tagline?: string | null;
-          description_md?: string | null;
           category_id?: number | null;
-          tags?: string[];
-          price_cents?: number;
-          currency?: Database["public"]["Enums"]["currency_code"];
-          license_type?: Database["public"]["Enums"]["license_type"];
-          requirements_md?: string | null;
-          status?: Database["public"]["Enums"]["artifact_status"];
-          rejection_reason?: string | null;
-          cover_path?: string | null;
-          demo_path?: string | null;
-          featured?: boolean;
           claude_share_url?: string | null;
-          search_vector?: unknown | null;
+          cover_path?: string | null;
+          created_at?: string;
+          creator_id?: string;
+          currency?: Database["public"]["Enums"]["currency_code"];
+          demo_path?: string | null;
+          description_md?: string | null;
+          featured?: boolean;
+          id?: string;
+          license_type?: Database["public"]["Enums"]["license_type"];
+          price_cents?: number;
+          published_at?: string | null;
           rating_avg?: number;
           rating_count?: number;
+          rejection_reason?: string | null;
+          requirements_md?: string | null;
           sales_count?: number;
-          published_at?: string | null;
-          created_at?: string;
+          search_vector?: unknown;
+          slug?: string;
+          status?: Database["public"]["Enums"]["artifact_status"];
+          tagline?: string | null;
+          tags?: string[];
+          title?: string;
           updated_at?: string;
         };
         Relationships: [
@@ -196,31 +212,32 @@ export type Database = {
       };
       audit_log: {
         Row: {
-          id: number;
-          actor_id: string | null;
           action: string;
+          actor_id: string | null;
+          created_at: string;
           entity: string;
           entity_id: string | null;
-          metadata: Json;
-          created_at: string;
+          id: number;
+          metadata: NonNullable<Json>;
         };
+        ComputedFields: never;
         Insert: {
-          id?: number;
-          actor_id?: string | null;
           action: string;
+          actor_id?: string | null;
+          created_at?: string;
           entity: string;
           entity_id?: string | null;
-          metadata?: Json;
-          created_at?: string;
+          id?: never;
+          metadata?: NonNullable<Json>;
         };
         Update: {
-          id?: number;
-          actor_id?: string | null;
           action?: string;
+          actor_id?: string | null;
+          created_at?: string;
           entity?: string;
           entity_id?: string | null;
-          metadata?: Json;
-          created_at?: string;
+          id?: never;
+          metadata?: NonNullable<Json>;
         };
         Relationships: [
           {
@@ -234,49 +251,51 @@ export type Database = {
       };
       categories: {
         Row: {
-          id: number;
-          slug: string;
-          name_es: string;
-          name_en: string;
           icon: string | null;
+          id: number;
+          name_en: string;
+          name_es: string;
+          slug: string;
           sort_order: number;
         };
+        ComputedFields: never;
         Insert: {
-          id?: number;
-          slug: string;
-          name_es: string;
-          name_en: string;
           icon?: string | null;
+          id?: never;
+          name_en: string;
+          name_es: string;
+          slug: string;
           sort_order?: number;
         };
         Update: {
-          id?: number;
-          slug?: string;
-          name_es?: string;
-          name_en?: string;
           icon?: string | null;
+          id?: never;
+          name_en?: string;
+          name_es?: string;
+          slug?: string;
           sort_order?: number;
         };
         Relationships: [];
       };
       downloads: {
         Row: {
-          id: string;
-          user_id: string;
           artifact_version_id: string;
           created_at: string;
-        };
-        Insert: {
-          id?: string;
+          id: string;
           user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
           artifact_version_id: string;
           created_at?: string;
+          id?: string;
+          user_id: string;
         };
         Update: {
-          id?: string;
-          user_id?: string;
           artifact_version_id?: string;
           created_at?: string;
+          id?: string;
+          user_id?: string;
         };
         Relationships: [
           {
@@ -297,22 +316,23 @@ export type Database = {
       };
       entitlements: {
         Row: {
-          buyer_id: string;
           artifact_id: string;
-          order_id: string | null;
+          buyer_id: string;
           granted_at: string;
+          order_id: string | null;
         };
+        ComputedFields: never;
         Insert: {
-          buyer_id: string;
           artifact_id: string;
-          order_id?: string | null;
+          buyer_id: string;
           granted_at?: string;
+          order_id?: string | null;
         };
         Update: {
-          buyer_id?: string;
           artifact_id?: string;
-          order_id?: string | null;
+          buyer_id?: string;
           granted_at?: string;
+          order_id?: string | null;
         };
         Relationships: [
           {
@@ -340,19 +360,20 @@ export type Database = {
       };
       favorites: {
         Row: {
-          user_id: string;
           artifact_id: string;
           created_at: string;
-        };
-        Insert: {
           user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
           artifact_id: string;
           created_at?: string;
+          user_id: string;
         };
         Update: {
-          user_id?: string;
           artifact_id?: string;
           created_at?: string;
+          user_id?: string;
         };
         Relationships: [
           {
@@ -373,46 +394,47 @@ export type Database = {
       };
       orders: {
         Row: {
-          id: string;
-          buyer_id: string;
-          artifact_id: string;
           amount_cents: number;
-          platform_fee_cents: number;
-          tax_cents: number;
+          artifact_id: string;
+          buyer_id: string;
+          created_at: string;
           currency: Database["public"]["Enums"]["currency_code"];
+          id: string;
+          platform_fee_cents: number;
+          status: Database["public"]["Enums"]["order_status"];
           stripe_checkout_session_id: string | null;
           stripe_payment_intent_id: string | null;
-          status: Database["public"]["Enums"]["order_status"];
+          tax_cents: number;
           withdrawal_waiver_accepted_at: string | null;
-          created_at: string;
         };
+        ComputedFields: never;
         Insert: {
-          id?: string;
-          buyer_id: string;
-          artifact_id: string;
           amount_cents: number;
-          platform_fee_cents?: number;
-          tax_cents?: number;
+          artifact_id: string;
+          buyer_id: string;
+          created_at?: string;
           currency?: Database["public"]["Enums"]["currency_code"];
+          id?: string;
+          platform_fee_cents?: number;
+          status?: Database["public"]["Enums"]["order_status"];
           stripe_checkout_session_id?: string | null;
           stripe_payment_intent_id?: string | null;
-          status?: Database["public"]["Enums"]["order_status"];
+          tax_cents?: number;
           withdrawal_waiver_accepted_at?: string | null;
-          created_at?: string;
         };
         Update: {
-          id?: string;
-          buyer_id?: string;
-          artifact_id?: string;
           amount_cents?: number;
-          platform_fee_cents?: number;
-          tax_cents?: number;
+          artifact_id?: string;
+          buyer_id?: string;
+          created_at?: string;
           currency?: Database["public"]["Enums"]["currency_code"];
+          id?: string;
+          platform_fee_cents?: number;
+          status?: Database["public"]["Enums"]["order_status"];
           stripe_checkout_session_id?: string | null;
           stripe_payment_intent_id?: string | null;
-          status?: Database["public"]["Enums"]["order_status"];
+          tax_cents?: number;
           withdrawal_waiver_accepted_at?: string | null;
-          created_at?: string;
         };
         Relationships: [
           {
@@ -433,124 +455,133 @@ export type Database = {
       };
       platform_settings: {
         Row: {
-          id: boolean;
           default_fee_bps: number;
-          founding_fee_bps: number;
           founding_creator_limit: number;
+          founding_fee_bps: number;
           founding_period_days: number;
           founding_until: string | null;
+          id: boolean;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
-          id?: boolean;
           default_fee_bps?: number;
-          founding_fee_bps?: number;
           founding_creator_limit?: number;
+          founding_fee_bps?: number;
           founding_period_days?: number;
           founding_until?: string | null;
+          id?: boolean;
           updated_at?: string;
         };
         Update: {
-          id?: boolean;
           default_fee_bps?: number;
-          founding_fee_bps?: number;
           founding_creator_limit?: number;
+          founding_fee_bps?: number;
           founding_period_days?: number;
           founding_until?: string | null;
+          id?: boolean;
           updated_at?: string;
         };
         Relationships: [];
       };
       profiles: {
         Row: {
-          id: string;
-          username: string;
-          display_name: string | null;
           avatar_url: string | null;
           bio: string | null;
-          website: string | null;
-          social_links: Json;
-          role: Database["public"]["Enums"]["user_role"];
-          country: string | null;
-          stripe_account_id: string | null;
-          payouts_enabled: boolean;
+          blocked_at: string | null;
           charges_enabled: boolean;
-          custom_fee_bps: number | null;
-          is_founding_creator: boolean;
-          creator_since: string | null;
+          country: string | null;
           created_at: string;
-          updated_at: string;
-        };
-        Insert: {
+          creator_agreement_at: string | null;
+          creator_since: string | null;
+          custom_fee_bps: number | null;
+          display_name: string | null;
           id: string;
+          is_founding_creator: boolean;
+          payouts_enabled: boolean;
+          role: Database["public"]["Enums"]["user_role"];
+          social_links: NonNullable<Json>;
+          stripe_account_id: string | null;
+          updated_at: string;
           username: string;
-          display_name?: string | null;
+          website: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
           avatar_url?: string | null;
           bio?: string | null;
-          website?: string | null;
-          social_links?: Json;
-          role?: Database["public"]["Enums"]["user_role"];
-          country?: string | null;
-          stripe_account_id?: string | null;
-          payouts_enabled?: boolean;
+          blocked_at?: string | null;
           charges_enabled?: boolean;
-          custom_fee_bps?: number | null;
-          is_founding_creator?: boolean;
-          creator_since?: string | null;
+          country?: string | null;
           created_at?: string;
+          creator_agreement_at?: string | null;
+          creator_since?: string | null;
+          custom_fee_bps?: number | null;
+          display_name?: string | null;
+          id: string;
+          is_founding_creator?: boolean;
+          payouts_enabled?: boolean;
+          role?: Database["public"]["Enums"]["user_role"];
+          social_links?: NonNullable<Json>;
+          stripe_account_id?: string | null;
           updated_at?: string;
+          username: string;
+          website?: string | null;
         };
         Update: {
-          id?: string;
-          username?: string;
-          display_name?: string | null;
           avatar_url?: string | null;
           bio?: string | null;
-          website?: string | null;
-          social_links?: Json;
-          role?: Database["public"]["Enums"]["user_role"];
-          country?: string | null;
-          stripe_account_id?: string | null;
-          payouts_enabled?: boolean;
+          blocked_at?: string | null;
           charges_enabled?: boolean;
-          custom_fee_bps?: number | null;
-          is_founding_creator?: boolean;
-          creator_since?: string | null;
+          country?: string | null;
           created_at?: string;
+          creator_agreement_at?: string | null;
+          creator_since?: string | null;
+          custom_fee_bps?: number | null;
+          display_name?: string | null;
+          id?: string;
+          is_founding_creator?: boolean;
+          payouts_enabled?: boolean;
+          role?: Database["public"]["Enums"]["user_role"];
+          social_links?: NonNullable<Json>;
+          stripe_account_id?: string | null;
           updated_at?: string;
+          username?: string;
+          website?: string | null;
         };
         Relationships: [];
       };
       reports: {
         Row: {
-          id: string;
-          reporter_id: string | null;
           artifact_id: string;
-          reason: string;
-          details: string | null;
-          status: Database["public"]["Enums"]["report_status"];
-          resolved_by: string | null;
           created_at: string;
-        };
-        Insert: {
-          id?: string;
-          reporter_id?: string | null;
-          artifact_id: string;
+          details: string | null;
+          id: string;
           reason: string;
-          details?: string | null;
-          status?: Database["public"]["Enums"]["report_status"];
-          resolved_by?: string | null;
+          reporter_id: string | null;
+          resolved_by: string | null;
+          status: Database["public"]["Enums"]["report_status"];
+        };
+        ComputedFields: never;
+        Insert: {
+          artifact_id: string;
           created_at?: string;
+          details?: string | null;
+          id?: string;
+          reason: string;
+          reporter_id?: string | null;
+          resolved_by?: string | null;
+          status?: Database["public"]["Enums"]["report_status"];
         };
         Update: {
-          id?: string;
-          reporter_id?: string | null;
           artifact_id?: string;
-          reason?: string;
-          details?: string | null;
-          status?: Database["public"]["Enums"]["report_status"];
-          resolved_by?: string | null;
           created_at?: string;
+          details?: string | null;
+          id?: string;
+          reason?: string;
+          reporter_id?: string | null;
+          resolved_by?: string | null;
+          status?: Database["public"]["Enums"]["report_status"];
         };
         Relationships: [
           {
@@ -578,28 +609,29 @@ export type Database = {
       };
       reviews: {
         Row: {
-          id: string;
           artifact_id: string;
-          buyer_id: string;
-          rating: number;
           body: string | null;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          artifact_id: string;
           buyer_id: string;
+          created_at: string;
+          id: string;
           rating: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          artifact_id: string;
           body?: string | null;
+          buyer_id: string;
           created_at?: string;
+          id?: string;
+          rating: number;
         };
         Update: {
-          id?: string;
           artifact_id?: string;
-          buyer_id?: string;
-          rating?: number;
           body?: string | null;
+          buyer_id?: string;
           created_at?: string;
+          id?: string;
+          rating?: number;
         };
         Relationships: [
           {
@@ -620,25 +652,26 @@ export type Database = {
       };
       waitlist: {
         Row: {
+          created_at: string;
           email: string;
           role_interest: string | null;
           source: string | null;
-          utm: Json;
-          created_at: string;
+          utm: NonNullable<Json>;
         };
+        ComputedFields: never;
         Insert: {
+          created_at?: string;
           email: string;
           role_interest?: string | null;
           source?: string | null;
-          utm?: Json;
-          created_at?: string;
+          utm?: NonNullable<Json>;
         };
         Update: {
+          created_at?: string;
           email?: string;
           role_interest?: string | null;
           source?: string | null;
-          utm?: Json;
-          created_at?: string;
+          utm?: NonNullable<Json>;
         };
         Relationships: [];
       };
@@ -647,65 +680,241 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      accept_creator_agreement: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          avatar_url: string | null;
+          bio: string | null;
+          blocked_at: string | null;
+          charges_enabled: boolean;
+          country: string | null;
+          created_at: string;
+          creator_agreement_at: string | null;
+          creator_since: string | null;
+          custom_fee_bps: number | null;
+          display_name: string | null;
+          id: string;
+          is_founding_creator: boolean;
+          payouts_enabled: boolean;
+          role: Database["public"]["Enums"]["user_role"];
+          social_links: NonNullable<Json>;
+          stripe_account_id: string | null;
+          updated_at: string;
+          username: string;
+          website: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "profiles";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_list_users: {
+        Args: { max_count?: number; search?: string };
+        Returns: {
+          artifact_count: number;
+          blocked_at: string;
+          created_at: string;
+          creator_agreement_at: string;
+          creator_since: string;
+          custom_fee_bps: number;
+          display_name: string;
+          id: string;
+          is_founding_creator: boolean;
+          role: Database["public"]["Enums"]["user_role"];
+          username: string;
+        }[];
+      };
+      admin_resolve_report: {
+        Args: {
+          new_status: Database["public"]["Enums"]["report_status"];
+          target: string;
+        };
+        Returns: undefined;
+      };
+      admin_review_artifact: {
+        Args: { approve: boolean; reason?: string; target: string };
+        Returns: {
+          category_id: number | null;
+          claude_share_url: string | null;
+          cover_path: string | null;
+          created_at: string;
+          creator_id: string;
+          currency: Database["public"]["Enums"]["currency_code"];
+          demo_path: string | null;
+          description_md: string | null;
+          featured: boolean;
+          id: string;
+          license_type: Database["public"]["Enums"]["license_type"];
+          price_cents: number;
+          published_at: string | null;
+          rating_avg: number;
+          rating_count: number;
+          rejection_reason: string | null;
+          requirements_md: string | null;
+          sales_count: number;
+          search_vector: unknown;
+          slug: string;
+          status: Database["public"]["Enums"]["artifact_status"];
+          tagline: string | null;
+          tags: string[];
+          title: string;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "artifacts";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_review_version: {
+        Args: { approve: boolean; reason?: string; target: string };
+        Returns: {
+          artifact_id: string;
+          changelog_md: string | null;
+          created_at: string;
+          file_path: string;
+          file_size: number;
+          id: string;
+          instructions_md: string | null;
+          is_current: boolean;
+          rejection_reason: string | null;
+          review_status: Database["public"]["Enums"]["review_status"];
+          reviewed_at: string | null;
+          sha256: string;
+          version: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "artifact_versions";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_set_featured: {
+        Args: { target: string; value: boolean };
+        Returns: undefined;
+      };
+      admin_update_settings: {
+        Args: { default_fee: number; founding_fee: number };
+        Returns: undefined;
+      };
+      admin_update_user: {
+        Args: { blocked: boolean; fee_bps: number; target: string };
+        Returns: undefined;
+      };
+      audit: {
+        Args: {
+          action: string;
+          entity: string;
+          entity_id: string;
+          metadata?: Json;
+        };
+        Returns: undefined;
+      };
       become_creator: {
         Args: Record<PropertyKey, never>;
-        Returns: Database["public"]["Tables"]["profiles"]["Row"];
+        Returns: {
+          avatar_url: string | null;
+          bio: string | null;
+          blocked_at: string | null;
+          charges_enabled: boolean;
+          country: string | null;
+          created_at: string;
+          creator_agreement_at: string | null;
+          creator_since: string | null;
+          custom_fee_bps: number | null;
+          display_name: string | null;
+          id: string;
+          is_founding_creator: boolean;
+          payouts_enabled: boolean;
+          role: Database["public"]["Enums"]["user_role"];
+          social_links: NonNullable<Json>;
+          stripe_account_id: string | null;
+          updated_at: string;
+          username: string;
+          website: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "profiles";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
+      can_publish: { Args: Record<PropertyKey, never>; Returns: boolean };
       can_view_artifact: { Args: { target: string }; Returns: boolean };
+      catalog_tsquery: { Args: { raw: string }; Returns: unknown };
       claim_free_artifact: {
         Args: { target: string };
-        Returns: Database["public"]["Tables"]["entitlements"]["Row"];
+        Returns: {
+          artifact_id: string;
+          buyer_id: string;
+          granted_at: string;
+          order_id: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "entitlements";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
-      has_entitlement: { Args: { target: string }; Returns: boolean };
-      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
-      is_creator: { Args: Record<PropertyKey, never>; Returns: boolean };
-      owns_artifact: { Args: { target: string }; Returns: boolean };
-      catalog_tsquery: { Args: { raw: string }; Returns: unknown };
       featured_creators: {
         Args: { max_count?: number };
         Returns: {
-          username: string;
-          display_name: string;
-          avatar_url: string | null;
-          bio: string | null;
-          is_founding_creator: boolean;
           artifact_count: number;
+          avatar_url: string;
+          bio: string;
+          display_name: string;
+          is_founding_creator: boolean;
           sales_total: number;
+          username: string;
         }[];
       };
+      has_entitlement: { Args: { target: string }; Returns: boolean };
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      is_blocked: { Args: Record<PropertyKey, never>; Returns: boolean };
+      is_creator: { Args: Record<PropertyKey, never>; Returns: boolean };
+      owns_artifact: { Args: { target: string }; Returns: boolean };
+      promote_latest_version: { Args: { target: string }; Returns: undefined };
+      require_admin: { Args: Record<PropertyKey, never>; Returns: string };
       search_artifacts: {
         Args: {
-          q?: string | null;
-          category?: string | null;
-          price?: string;
-          min_rating?: number | null;
-          license?: Database["public"]["Enums"]["license_type"] | null;
-          sort?: string;
+          category?: string;
+          creator?: string;
           featured_only?: boolean;
-          creator?: string | null;
-          page_size?: number;
+          license?: Database["public"]["Enums"]["license_type"];
+          min_rating?: number;
           page_offset?: number;
+          page_size?: number;
+          price?: string;
+          q?: string;
+          sort?: string;
         };
         Returns: {
-          id: string;
-          slug: string;
-          title: string;
-          tagline: string | null;
-          price_cents: number;
+          category_name: string;
+          category_slug: string;
+          cover_path: string;
+          creator_name: string;
+          creator_username: string;
           currency: Database["public"]["Enums"]["currency_code"];
+          id: string;
           license_type: Database["public"]["Enums"]["license_type"];
-          cover_path: string | null;
+          price_cents: number;
+          published_at: string;
           rating_avg: number;
           rating_count: number;
           sales_count: number;
-          published_at: string | null;
-          category_slug: string | null;
-          category_name: string | null;
-          creator_username: string;
-          creator_name: string;
+          slug: string;
+          tagline: string;
+          title: string;
           total_count: number;
         }[];
       };
+      storage_owner_folder: { Args: { object_name: string }; Returns: boolean };
     };
     Enums: {
       artifact_status:
@@ -715,6 +924,7 @@ export type Database = {
       media_type: "image" | "video";
       order_status: "pending" | "paid" | "refunded" | "failed";
       report_status: "open" | "reviewing" | "resolved" | "dismissed";
+      review_status: "pending" | "approved" | "rejected";
       user_role: "buyer" | "creator" | "admin";
     };
     CompositeTypes: {
@@ -723,13 +933,140 @@ export type Database = {
   };
 };
 
-type PublicSchema = Database["public"];
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
 
-export type Tables<T extends keyof PublicSchema["Tables"]> =
-  PublicSchema["Tables"][T]["Row"];
-export type TablesInsert<T extends keyof PublicSchema["Tables"]> =
-  PublicSchema["Tables"][T]["Insert"];
-export type TablesUpdate<T extends keyof PublicSchema["Tables"]> =
-  PublicSchema["Tables"][T]["Update"];
-export type Enums<T extends keyof PublicSchema["Enums"]> =
-  PublicSchema["Enums"][T];
+type DefaultSchema = DatabaseWithoutInternals[Extract<
+  keyof Database,
+  "public"
+>];
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R;
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
+      }
+      ? R
+      : never
+    : never;
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I;
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I;
+      }
+      ? I
+      : never
+    : never;
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U;
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U;
+      }
+      ? U
+      : never
+    : never;
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never;
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never;
+
+export const Constants = {
+  public: {
+    Enums: {
+      artifact_status: [
+        "draft",
+        "pending_review",
+        "approved",
+        "rejected",
+        "archived",
+      ],
+      currency_code: ["EUR", "USD"],
+      license_type: ["personal", "commercial"],
+      media_type: ["image", "video"],
+      order_status: ["pending", "paid", "refunded", "failed"],
+      report_status: ["open", "reviewing", "resolved", "dismissed"],
+      review_status: ["pending", "approved", "rejected"],
+      user_role: ["buyer", "creator", "admin"],
+    },
+  },
+} as const;

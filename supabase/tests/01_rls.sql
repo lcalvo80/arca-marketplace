@@ -127,6 +127,12 @@ do $$ begin
   update public.artifacts set status = 'approved' where slug = 'borrador-privado';
   raise exception 'FALLO: la creadora no puede aprobarse a sí misma';
 exception when insufficient_privilege then null; end $$;
+do $$ begin
+  update public.artifacts set status = 'pending_review' where slug = 'borrador-privado';
+  raise exception 'FALLO: no se envía a revisión sin paquete';
+exception when check_violation then null; end $$;
+insert into public.artifact_versions (artifact_id, version, file_path, file_size, sha256)
+values ('20000000-0000-4000-a000-000000000001', '1.0.0', '00000000-0000-4000-a000-000000000001/x/a.html', 10, repeat('a', 64));
 update public.artifacts set status = 'pending_review' where slug = 'borrador-privado';
 do $$ begin
   update public.artifacts set sales_count = 999 where slug = 'borrador-privado';

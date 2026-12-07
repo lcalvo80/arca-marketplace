@@ -16,6 +16,7 @@ update public.profiles
    set role = 'creator',
        creator_since = coalesce(creator_since, now()),
        is_founding_creator = true,
+       creator_agreement_at = coalesce(creator_agreement_at, now()),
        bio = coalesce(bio, 'Cuenta de demostración para desarrollo.')
  where id in (
    '00000000-0000-4000-a000-000000000001',
