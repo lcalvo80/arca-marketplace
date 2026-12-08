@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { paymentsEnabled, readStripeConfig } from "./config";
+import { checkoutEnabled, paymentsEnabled, readStripeConfig } from "./config";
 
 const full = {
   STRIPE_SECRET_KEY: "sk_test_abc",
@@ -47,5 +47,20 @@ describe("readStripeConfig", () => {
       webhookSecrets: ["whsec_abc", "whsec_connect"],
       automaticTax: true,
     });
+  });
+});
+
+describe("checkoutEnabled", () => {
+  it("con claves pero sin interruptor, la compra sigue cerrada", () => {
+    expect(checkoutEnabled(full)).toBe(false);
+    expect(checkoutEnabled({ ...full, CHECKOUT_ENABLED: "0" })).toBe(false);
+  });
+
+  it("el interruptor solo no basta: hacen falta las claves", () => {
+    expect(checkoutEnabled({ CHECKOUT_ENABLED: "1" })).toBe(false);
+  });
+
+  it("claves e interruptor abren la compra", () => {
+    expect(checkoutEnabled({ ...full, CHECKOUT_ENABLED: "1" })).toBe(true);
   });
 });

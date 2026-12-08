@@ -19,7 +19,7 @@ export const siteConfig = {
   taglineEn: "Ready-made AI artifacts.",
   creatorTagline: "Construye una vez. Vende para siempre.",
   description:
-    "El marketplace de artefactos de IA: apps, dashboards, herramientas y plantillas listas para usar. Pruébalos antes de comprar.",
+    "Herramientas descargables para resolver tareas reales con tu cuenta de Claude: código, instrucciones y licencia. Marketplace independiente.",
   disclaimer:
     "Arca no está afiliada ni respaldada por Anthropic. Claude es una marca de Anthropic.",
 } as const;

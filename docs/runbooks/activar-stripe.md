@@ -35,6 +35,9 @@ Vercel → proyecto → **Settings → Environment Variables**, solo en **Previe
 | `STRIPE_CONNECT_WEBHOOK_SECRET` | El `whsec_…` de los eventos de Connect                 |
 | `SUPABASE_SECRET_KEY`           | Supabase → Project Settings → API Keys → `sb_secret_…` |
 | `STRIPE_AUTOMATIC_TAX`          | Déjalo vacío hasta activar Stripe Tax (paso 5)         |
+| `CHECKOUT_ENABLED`              | `1` para abrir las compras (ver nota)                  |
+
+> **Nota.** Con las claves puestas pero sin `CHECKOUT_ENABLED=1`, los webhooks y los reembolsos funcionan, pero no se pueden iniciar compras nuevas. En **Preview** puedes ponerlo a `1` para probar. En **Production** solo se activa cuando el abogado y el asesor fiscal den el visto bueno (V2.0: POR-06, PAY-06, GATE-06; [ADR 0008](../decisiones/0008-especificacion-v2.md)).
 
 Vuelve a desplegar `dev` para que se apliquen.
 

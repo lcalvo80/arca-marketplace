@@ -10,5 +10,5 @@
 - Antes de dar algo por terminado: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
 - Next.js 16 con `cacheComponents`: lee `node_modules/next/dist/docs/` antes de escribir código de Next (p. ej. `middleware` ahora es `proxy`).
 - Importes siempre en céntimos (enteros). Comisiones en puntos básicos (`src/lib/fees.ts`).
-- El HTML de los creadores es código no confiable. La ficha no lo ejecuta (SEC-02): solo imágenes y vídeo. La vista previa aislada del ADR 0004 queda apagada salvo `NEXT_PUBLIC_LIVE_PREVIEW=1` tras un análisis de amenazas aprobado.
+- El HTML de los creadores es código no confiable. La ficha no lo ejecuta (SEC-02): solo imágenes y vídeo. La vista previa aislada del ADR 0004 queda apagada salvo `LIVE_PREVIEW_ENABLED=1` tras un análisis de amenazas aprobado.
 - Las decisiones D01–D07 de la V2.0 son del responsable: no se programan como resueltas; van detrás de interruptores.

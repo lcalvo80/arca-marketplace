@@ -9,7 +9,7 @@ import { isUuid } from "@/lib/creator/paths";
 import { toLocale } from "@/lib/i18n/locale";
 import { checkoutSessionParams } from "@/lib/stripe/checkout";
 import { getStripe } from "@/lib/stripe/client";
-import { readStripeConfig } from "@/lib/stripe/config";
+import { checkoutEnabled, readStripeConfig } from "@/lib/stripe/config";
 import { EVENTS } from "@/lib/observability/events";
 import { reportError } from "@/lib/observability/report";
 import { trackServer } from "@/lib/observability/server-events";
@@ -81,7 +81,7 @@ export async function startCheckout(
   const config = readStripeConfig();
   const stripe = getStripe();
   const db = createAdminClient();
-  if (!config || !stripe || !db) {
+  if (!config || !checkoutEnabled() || !stripe || !db) {
     return { error: t("errClosed") };
   }
 

@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { paymentsEnabled } from "@/lib/stripe/config";
+import { checkoutEnabled } from "@/lib/stripe/config";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/supabase/session";
 
@@ -30,7 +30,7 @@ export const getBuyState = cache(
       if (owned) return "owned";
     }
     if (priceCents === 0) return "free";
-    if (!paymentsEnabled() || !supabase) return "soon";
+    if (!checkoutEnabled() || !supabase) return "soon";
     const { data: purchasable } = await supabase.rpc("artifact_purchasable", {
       target: artifactId,
     });

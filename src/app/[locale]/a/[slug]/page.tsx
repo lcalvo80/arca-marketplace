@@ -13,6 +13,8 @@ import { PageShell, PageSkeleton } from "@/components/layout/page-shell";
 import { ArtifactGrid } from "@/components/marketplace/artifact-grid";
 import { CreatorCard } from "@/components/marketplace/creator-card";
 import { LivePreview } from "@/components/marketplace/live-preview";
+import { ProductFacts } from "@/components/marketplace/product-facts";
+import { ProductGallery } from "@/components/marketplace/product-gallery";
 import { CreatorMarkdown } from "@/components/marketplace/markdown";
 import { RatingStars } from "@/components/marketplace/rating-stars";
 import { ShareButton } from "@/components/marketplace/share-button";
@@ -150,7 +152,8 @@ async function ArtifactContent({
   const { slug } = await params;
   const a = await getArtifact(slug);
   if (!a) notFound();
-  const images = a.media.filter((m) => m.type === "image");
+  // La portada ya se muestra arriba: la galería enseña el resto (CAT-04).
+  const gallery = a.media;
   const t = await getTranslations("artifact");
   const licenses = await getTranslations("licenses");
   const format = await getFormatter();
@@ -261,29 +264,7 @@ async function ArtifactContent({
             </div>
           )}
 
-          {images.length > 0 ? (
-            <section aria-labelledby="galeria-title" className="space-y-4">
-              <h2 id="galeria-title" className="text-2xl font-semibold">
-                {t("screenshots")}
-              </h2>
-              <ul className="grid gap-3 sm:grid-cols-2">
-                {images.map((m) => (
-                  <li
-                    key={m.id}
-                    className="bg-muted relative aspect-[16/10] overflow-hidden rounded-xl border"
-                  >
-                    <Image
-                      src={m.url}
-                      alt={m.alt || t("screenshotOf", { title: a.title })}
-                      fill
-                      sizes="(min-width: 640px) 33vw, 100vw"
-                      className="object-cover"
-                    />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
+          <ProductGallery media={gallery} title={a.title} />
 
           <section aria-labelledby="descripcion-title" className="space-y-4">
             <h2 id="descripcion-title" className="text-2xl font-semibold">
@@ -367,6 +348,7 @@ async function ArtifactContent({
           <div className="hidden lg:block">
             <BuyBox artifact={a} />
           </div>
+          <ProductFacts artifact={a} />
           <CreatorCard creator={a.creator} />
         </aside>
       </div>

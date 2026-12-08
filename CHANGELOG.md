@@ -6,6 +6,12 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Alineación con la V2.0, primera parte (Fase 10):
+  - Siete categorías de PRO-04 (productividad, negocios, automatización, educación, diseño, desarrollo y utilidades). Los productos de las retiradas pasan a la más cercana y los enlaces antiguos redirigen.
+  - Ficha (CAT-04, SEC-02): galería de capturas y vídeo y un recuadro con versión, licencia, entrega, soporte y devoluciones. La demo en vivo queda apagada salvo `LIVE_PREVIEW_ENABLED=1`.
+  - Interruptor `CHECKOUT_ENABLED` (POR-06, PAY-06, GATE-06): sin él no se inician compras nuevas; lo gratuito, los webhooks y los reembolsos siguen funcionando.
+  - Textos con el mensaje central de la estrategia: «Herramientas descargables para resolver tareas reales con tu cuenta de Claude».
+
 - Especificación de lanzamiento V2.0 (Fase 10):
   - Tres documentos de producto en `docs/producto/`: especificación V2.0 (documento de desarrollo), diseño de cinco artefactos demo y estrategia de marketing y comercial.
   - ADR 0008: la V2.0 manda sobre `SPEC.md`, la ficha deja de ejecutar demos, la compra queda tras un interruptor hasta el visto bueno legal y fiscal, y se mantienen las rutas actuales.

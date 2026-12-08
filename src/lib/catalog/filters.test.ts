@@ -68,7 +68,7 @@ describe("filtersToSearch y exploreHref", () => {
     const filters = {
       ...DEFAULT_FILTERS,
       q: "gráficos de ventas",
-      category: "datos",
+      category: "utilidades",
       price: "free" as const,
       minRating: 3,
       license: "personal" as const,
@@ -77,6 +77,17 @@ describe("filtersToSearch y exploreHref", () => {
     };
     const search = filtersToSearch(filters);
     expect(parseFilters(Object.fromEntries(search))).toEqual(filters);
+  });
+});
+
+describe("categorías retiradas (V2.0, PRO-04)", () => {
+  it("los enlaces antiguos llevan a la categoría nueva", () => {
+    expect(parseFilters({ category: "negocio" }).category).toBe("negocios");
+    expect(parseFilters({ category: "datos" }).category).toBe("utilidades");
+    expect(parseFilters({ category: "juegos" }).category).toBe("educacion");
+    expect(parseFilters({ category: "automatizacion" }).category).toBe(
+      "automatizacion",
+    );
   });
 });
 
