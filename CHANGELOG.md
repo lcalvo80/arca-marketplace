@@ -6,6 +6,11 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Especificación de lanzamiento V2.0 (Fase 10):
+  - Tres documentos de producto en `docs/producto/`: especificación V2.0 (documento de desarrollo), diseño de cinco artefactos demo y estrategia de marketing y comercial.
+  - ADR 0008: la V2.0 manda sobre `SPEC.md`, la ficha deja de ejecutar demos, la compra queda tras un interruptor hasta el visto bueno legal y fiscal, y se mantienen las rutas actuales.
+  - `pendientes.md` con la comparación por requisito y el plan V1–V14.
+
 - Administración (Fase 9):
   - `/admin/categorias`: crear, renombrar (español e inglés), elegir icono, ordenar y borrar categorías vacías. Los nombres del catálogo salen ya de la base de datos.
   - `/admin/pedidos`: buscar pedidos y reembolsarlos con motivo. Devuelve el pago completo, recupera del creador su parte y queda en la auditoría; el acceso se retira cuando Stripe lo confirma.

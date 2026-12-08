@@ -4,6 +4,49 @@ Revisión de la [especificación](SPEC.md) frente a lo construido (fases 0–8, 
 
 Leyenda de prioridad: **P1** antes de publicar en producción · **P2** antes del lanzamiento público · **P3** mejora, cuando haya tiempo.
 
+## 0. Alineación con la especificación V2.0 (manda desde el 8/12/2026)
+
+La [especificación de lanzamiento V2.0](producto/especificacion-lanzamiento-v2.md) sustituye a `SPEC.md` como documento de desarrollo ([ADR 0008](decisiones/0008-especificacion-v2.md)). Esta tabla compara lo construido con sus requisitos y ordena el trabajo. Los bloques 1–3 de abajo siguen vigentes donde no choquen con este.
+
+Leyenda: ✅ ya cumple · ◐ cumple en parte · ✗ falta · 🔒 depende de una decisión del responsable (D01–D07).
+
+### Lo que ya está alineado
+
+| Requisito      | Qué hay hoy                                                                                               |
+| -------------- | --------------------------------------------------------------------------------------------------------- |
+| PKG-03, MOD-02 | ◐ Subida de ZIP con análisis sin extraer: zip slip, enlaces, cifrado, ejecutables, bombas zip y secretos. |
+| PKG-04         | ◐ Versiones SemVer con hash SHA-256 y una versión vigente; faltan los estados intermedios (cuarentena…).  |
+| LIB-02         | ✅ Descarga por URL firmada de 5 minutos, solo con derecho de acceso, y registro de descargas.            |
+| ORD-01         | ◐ Renuncia al desistimiento registrada con fecha; falta la cotización con caducidad de 15 minutos.        |
+| ORD-03, NEG-03 | ✅ Webhook firmado e idempotente (`stripe_events`): un evento repetido no duplica pedido ni acceso.       |
+| PAY-01, PRO-03 | ◐ Comisión en puntos básicos y céntimos, congelada por pedido; falta el libro contable (ledger).          |
+| CAT-02, CAT-03 | ✅ Catálogo con búsqueda sin acentos, filtros de categoría, precio y orden.                               |
+| CAT-05, CAT-06 | ✅ Perfil público del creador sin datos privados; favoritos por usuario con RLS.                          |
+| MOD-04, MOD-05 | ◐ Revisión manual y denuncias; faltan motivos de propiedad intelectual y retirada formal.                 |
+| IAM-01, IAM-03 | ✅ Registro, sesión, RLS por usuario y E2E de acceso cruzado.                                             |
+| SEC-03, TEC-04 | ✅ Cabeceras de seguridad, límites por IP, Sentry y PostHog con consentimiento.                           |
+
+### Trabajo pendiente, por orden
+
+| #   | Bloque                       | Requisitos                        | Qué hay que hacer                                                                                                                                                         | Estado     |
+| --- | ---------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| V1  | Catálogo y ficha             | PRO-04, CAT-01, CAT-04, SEC-02    | Categorías V2; navegación con Categorías, Cómo funciona y Ayuda; ficha con galería y vídeo, sin demo ejecutable; versión, requisitos y soporte visibles antes de comprar. | ✗          |
+| V2  | Interruptor de compra        | POR-06, PAY-06, GATE-06           | `CHECKOUT_ENABLED` apagado por defecto: el pago se desactiva y la ficha dice «Próximamente»; lo gratuito sigue funcionando.                                               | ✗          |
+| V3  | Paquete y manifiesto         | PKG-01, PKG-02, PKG-05, PKG-06    | Validar `manifest.json` v1 y los archivos obligatorios (`artifact.html`, `INSTALL.md`, `PROMPT.md`, `LICENSE.md`, `TESTS.md`); plantilla de autor descargable.            | ✗          |
+| V4  | Límites y estados de versión | PKG-03, PKG-04, MOD-01, MOD-04    | ZIP ≤ 25 MB y ≤ 200 archivos; estados borrador → subido → análisis → revisión → aprobado → publicado, más rechazado, cuarentena, retirado y sustituido.                   | ✗          |
+| V5  | Matriz de compatibilidad     | POR-02, POR-03, MOD-03            | Tabla por versión × cliente de Claude × plan (probado, falla, sin probar, caducado); la ficha solo muestra «compatible» con evidencia.                                    | ✗          |
+| V6  | Biblioteca e instalación     | LIB-01, LIB-03–LIB-06             | Guía de instalación con prompt copiable; hash visible en la descarga; botones «Instalado correctamente / Necesito ayuda».                                                 | ✗          |
+| V7  | Cuenta                       | IAM-02, IAM-06                    | `/account/settings`: datos, idioma, correos, exportar datos y cerrar cuenta; suspensión desde el admin.                                                                   | ◐          |
+| V8  | Ayuda y soporte              | SUP-02, SUP-03, VEN-06            | Centro de ayuda `/help` y tickets comprador ↔ creador ↔ soporte con estados.                                                                                              | ✗          |
+| V9  | Roles internos y MFA         | PRO-05, IAM-04                    | Roles moderador, soporte y finanzas; MFA obligatoria para ellos; un moderador no aprueba su propio producto.                                                              | ✗          |
+| V10 | Cotización y consentimiento  | ORD-01, ORD-02, ORD-04            | Cotización con precio congelado 15 minutos, consentimiento explícito y estados de pedido V2.                                                                              | 🔒 D03/D04 |
+| V11 | Libro contable               | PAY-03, PAY-04, FIN-01            | Asientos inmutables (venta, comisión, reembolso, disputa) separados del pago al creador.                                                                                  | 🔒 D03     |
+| V12 | Devoluciones y conformidad   | SUP-04, SUP-05                    | Política aprobada, reversión en el ledger y revocación de acceso futuro.                                                                                                  | 🔒 D03/D04 |
+| V13 | Catálogo piloto              | Doc. demos D01–D05, E01–E10       | Fichas y ZIP de los cinco productos cuando existan; escenarios E2E E01–E10.                                                                                               | 🔒 D02/D07 |
+| V14 | Marketing                    | GTM-01–06; MKT-01–03 (estrategia) | Landing de dos entradas (comprador/creador), enlaces compartibles del creador con UTM, kit de marketing del creador.                                                      | ◐          |
+
+**Decisiones del responsable que bloquean partes de la V2.0** (sección 20 de la especificación): D01 marca y entidad · D02 compatibilidad (prueba de 10 muestras) · D03 fiscalidad y pagos · D04 oferta, licencias y comisión (la V2.0 propone 20 %) · D05 territorio y presupuesto · D06 seguridad y operaciones · D07 demanda.
+
 ## 1. Código (lo hace el agente, rama y PR a `dev`)
 
 | #   | Tarea                                           | Prio | De dónde sale          | Qué falta hoy                                                                                                                                                                                                                                        |
