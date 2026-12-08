@@ -1,6 +1,6 @@
 "use server";
 
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { CATALOG_TAG } from "@/lib/catalog/queries";
@@ -21,6 +21,7 @@ import {
   versionSchema,
 } from "@/lib/creator/schemas";
 import { readUploaded } from "@/lib/creator/storage-read";
+import { assemblePackage } from "@/lib/package/assemble";
 import { hasBlocking, type Finding } from "@/lib/upload/findings";
 import {
   DEMO_MAX_BYTES,
@@ -28,6 +29,7 @@ import {
   MAX_SCREENSHOTS,
   PACKAGE_EXTENSIONS,
   PACKAGE_MAX_BYTES,
+  PACKAGE_TEMPLATE_URL,
 } from "@/lib/upload/limits";
 import {
   validateDemo,
@@ -63,7 +65,7 @@ async function ownArtifact(s: Session, artifactId: string) {
   const { data } = await s.supabase
     .from("artifacts")
     .select(
-      "id, status, slug, title, tagline, description_md, category_id, cover_path, demo_path",
+      "id, status, slug, title, tagline, description_md, category_id, cover_path, demo_path, license_type",
     )
     .eq("id", artifactId)
     .eq("creator_id", s.userId)
@@ -198,7 +200,10 @@ export async function prepareUpload(input: {
     input.purpose === "package" &&
     !PACKAGE_EXTENSIONS.some((e) => lower.endsWith(e))
   ) {
-    return { ok: false, error: "Sube un .html, .jsx, .tsx o .zip." };
+    return {
+      ok: false,
+      error: `Sube un .zip con la estructura de la plantilla (${PACKAGE_TEMPLATE_URL}).`,
+    };
   }
   if (input.purpose === "demo" && !/\.html?$/.test(lower)) {
     return { ok: false, error: "La demo tiene que ser un archivo .html." };
@@ -273,9 +278,17 @@ export async function finalizeUpload(input: {
     };
   }
 
+  if (input.purpose === "package" && result.kind !== "zip") {
+    await discard();
+    return {
+      ok: false,
+      error: `Desde la V2.0 el paquete es un .zip con la estructura de la plantilla (${PACKAGE_TEMPLATE_URL}).`,
+    };
+  }
+
   const wasPublic = a.status === "approved";
+  let findings: Finding[] = result.findings;
   if (input.purpose === "package") {
-    const sha256 = createHash("sha256").update(bytes).digest("hex");
     let version: string;
     let changelogMd: string | null = "Primera versión.";
     let instructionsMd: string | null = null;
@@ -316,12 +329,36 @@ export async function finalizeUpload(input: {
           .map((v) => v.version),
       );
     }
+    // PKG-02: Arca genera el manifiesto definitivo y el ZIP exacto que
+    // recibirá el comprador; ese ZIP sustituye al subido.
+    const assembled = assemblePackage({
+      bytes,
+      productId: input.artifactId,
+      version,
+      license: a.license_type,
+    });
+    findings = [...result.findings, ...assembled.findings];
+    if (!assembled.ok) {
+      await discard();
+      return { ok: false, error: "El paquete no se puede aceptar.", findings };
+    }
+    const { error: uploadError } = await s.supabase.storage
+      .from(bucket)
+      .upload(input.path, assembled.zip, {
+        upsert: true,
+        contentType: "application/zip",
+      });
+    if (uploadError) {
+      await discard();
+      return { ok: false, error: dbError(uploadError.message) };
+    }
     const { error } = await s.supabase.from("artifact_versions").insert({
       artifact_id: input.artifactId,
       version,
       file_path: input.path,
-      file_size: bytes.byteLength,
-      sha256,
+      file_size: assembled.zip.byteLength,
+      sha256: assembled.sha256,
+      manifest_json: assembled.manifest,
       changelog_md: changelogMd,
       instructions_md: instructionsMd,
     });
@@ -371,7 +408,7 @@ export async function finalizeUpload(input: {
     }
   }
   refreshCatalogIf(wasPublic && input.purpose !== "package");
-  return { ok: true, findings: result.findings };
+  return { ok: true, findings };
 }
 
 export async function removeMedia(

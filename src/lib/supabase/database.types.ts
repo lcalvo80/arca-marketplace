@@ -63,6 +63,7 @@ export type Database = {
           id: string;
           instructions_md: string | null;
           is_current: boolean;
+          manifest_json: Json | null;
           rejection_reason: string | null;
           review_status: Database["public"]["Enums"]["review_status"];
           reviewed_at: string | null;
@@ -79,6 +80,7 @@ export type Database = {
           id?: string;
           instructions_md?: string | null;
           is_current?: boolean;
+          manifest_json?: Json | null;
           rejection_reason?: string | null;
           review_status?: Database["public"]["Enums"]["review_status"];
           reviewed_at?: string | null;
@@ -94,6 +96,7 @@ export type Database = {
           id?: string;
           instructions_md?: string | null;
           is_current?: boolean;
+          manifest_json?: Json | null;
           rejection_reason?: string | null;
           review_status?: Database["public"]["Enums"]["review_status"];
           reviewed_at?: string | null;
@@ -925,6 +928,7 @@ export type Database = {
           id: string;
           instructions_md: string | null;
           is_current: boolean;
+          manifest_json: Json | null;
           rejection_reason: string | null;
           review_status: Database["public"]["Enums"]["review_status"];
           reviewed_at: string | null;

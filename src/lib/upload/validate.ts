@@ -31,7 +31,12 @@ export function validatePackage(
   if (bytes.byteLength > PACKAGE_MAX_BYTES) {
     return {
       ok: false,
-      findings: [block("too-large", "El paquete supera los 20 MB.")],
+      findings: [
+        block(
+          "too-large",
+          `El paquete supera los ${PACKAGE_MAX_BYTES / 1048576} MB.`,
+        ),
+      ],
     };
   }
   const ext = extension(name);

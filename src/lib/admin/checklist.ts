@@ -14,6 +14,11 @@ export type ChecklistInput = {
   /** null si no se ha podido leer el paquete. */
   findings: Finding[] | null;
   hashMatches: boolean | null;
+  /**
+   * PKG-02: ¿el ZIP guardado es exactamente el que Arca monta con su manifiesto?
+   * null en paquetes anteriores a la V2.0, que no llevan manifiesto.
+   */
+  manifestOk?: boolean | null;
   hasCover: boolean;
   hasDemo: boolean;
   descriptionLength: number;
@@ -27,6 +32,30 @@ export const MANUAL_CHECKS = [
   "Las capturas corresponden al artefacto.",
   "El precio y la licencia son razonables para lo que ofrece.",
 ] as const;
+
+/** PKG-02: solo aparece cuando se ha podido analizar el paquete. */
+function manifestCheck(manifestOk: boolean | null | undefined): Check[] {
+  if (manifestOk === undefined) return [];
+  const label = "Manifiesto v1 coherente con el paquete";
+  if (manifestOk === null)
+    return [
+      {
+        label,
+        state: "warn",
+        detail: "Paquete anterior a la V2.0: no lleva manifiesto.",
+      },
+    ];
+  return manifestOk
+    ? [{ label, state: "ok" }]
+    : [
+        {
+          label,
+          state: "fail",
+          detail:
+            "El manifiesto no describe los archivos del paquete o no lo generó Arca.",
+        },
+      ];
+}
 
 export function reviewChecklist(input: ChecklistInput): Check[] {
   const blocking = input.findings?.filter((f) => f.severity === "block") ?? [];
@@ -66,6 +95,7 @@ export function reviewChecklist(input: ChecklistInput): Check[] {
             ? undefined
             : "La huella (SHA-256) no coincide con la registrada.",
     },
+    ...manifestCheck(input.manifestOk),
     { label: "Portada", state: input.hasCover ? "ok" : "fail" },
     {
       label: "Demo para probarlo",

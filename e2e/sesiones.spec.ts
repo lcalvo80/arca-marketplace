@@ -106,6 +106,99 @@ test.describe("creador", () => {
   });
 });
 
+test.describe("paquete V2.0 (PKG-01, PKG-02)", () => {
+  test("el creador sube la plantilla y Arca guarda el ZIP final con su manifiesto", async ({
+    page,
+    context,
+    request,
+  }, info) => {
+    const email = uniqueEmail("creador-zip", info.project.name);
+    const creator = await ensureUser(email, "creator");
+    const { data: artifact, error } = await admin()
+      .from("artifacts")
+      .insert({
+        creator_id: creator,
+        slug: `paquete-${info.project.name}-${Date.now()}`,
+        title: `Paquete ${info.project.name}`,
+        tagline: "Para la prueba del paquete",
+      })
+      .select("id")
+      .single();
+    if (error) throw new Error(error.message);
+    await signIn(context, email, BASE);
+
+    const template = await request.get(`${BASE}/plantilla-paquete.zip`);
+    await page.goto(`/es/dashboard/artefactos/${artifact.id}?paso=archivos`);
+    // El campo solo responde cuando React ha hidratado la página.
+    await page.waitForLoadState("networkidle");
+    await page.getByLabel("Sube el paquete").setInputFiles({
+      name: "mi-herramienta.zip",
+      mimeType: "application/zip",
+      buffer: await template.body(),
+    });
+    await expect(page.getByText("mi-herramienta.zip subido.")).toBeVisible({
+      timeout: 20_000,
+    });
+
+    const { data: version } = await admin()
+      .from("artifact_versions")
+      .select("version, file_path, file_size, sha256, manifest_json")
+      .eq("artifact_id", artifact.id)
+      .single();
+    const manifest = version?.manifest_json as {
+      productId: string;
+      version: string;
+      files: { path: string; sha256: string }[];
+    } | null;
+    expect(manifest?.productId).toBe(artifact.id);
+    expect(manifest?.version).toBe(version?.version);
+    expect(manifest?.files.map((f) => f.path)).toContain("artifact.html");
+
+    // Lo guardado es el ZIP final (con manifest.json), no el subido.
+    const { data: file } = await admin()
+      .storage.from("artifact-files")
+      .download(version!.file_path);
+    const bytes = new Uint8Array(await file!.arrayBuffer());
+    expect(bytes.byteLength).toBe(version?.file_size);
+    const { createHash } = await import("node:crypto");
+    expect(createHash("sha256").update(bytes).digest("hex")).toBe(
+      version?.sha256,
+    );
+    expect(Buffer.from(bytes).includes("manifest.json")).toBe(true);
+  });
+
+  test("un .html suelto ya no se acepta como paquete", async ({
+    page,
+    context,
+  }, info) => {
+    const email = uniqueEmail("creador-html", info.project.name);
+    const creator = await ensureUser(email, "creator");
+    const { data: artifact, error } = await admin()
+      .from("artifacts")
+      .insert({
+        creator_id: creator,
+        slug: `html-${info.project.name}-${Date.now()}`,
+        title: `HTML ${info.project.name}`,
+        tagline: "Para la prueba del paquete",
+      })
+      .select("id")
+      .single();
+    if (error) throw new Error(error.message);
+    await signIn(context, email, BASE);
+    await page.goto(`/es/dashboard/artefactos/${artifact.id}?paso=archivos`);
+    // El campo solo responde cuando React ha hidratado la página.
+    await page.waitForLoadState("networkidle");
+    await page.getByLabel("Sube el paquete").setInputFiles({
+      name: "suelto.html",
+      mimeType: "text/html",
+      buffer: Buffer.from("<!doctype html><p>hola</p>"),
+    });
+    await expect(
+      page.getByText(/^Sube un .zip con la estructura de la plantilla/),
+    ).toBeVisible();
+  });
+});
+
 test.describe("admin", () => {
   test("rechaza con motivo un artefacto pendiente", async ({
     page,

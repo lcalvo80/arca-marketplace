@@ -82,10 +82,10 @@ export function VersionForm({
         label="Sube el paquete de la versión nueva"
         hint={
           parsed.success
-            ? ".html, .jsx, .tsx o .zip · máximo 20 MB"
+            ? ".zip con la estructura de la plantilla · máximo 25 MB"
             : "Rellena antes la versión y qué cambia"
         }
-        accept=".html,.htm,.jsx,.tsx,.zip"
+        accept=".zip"
         disabled={!parsed.success}
         version={
           parsed.success

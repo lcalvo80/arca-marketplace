@@ -79,7 +79,7 @@ export function readZipEntries(bytes: Uint8Array): ZipEntry[] | null {
   const total = dv.getUint16(eocd + 10, true);
   const cdSize = dv.getUint32(eocd + 12, true);
   const cdOffset = dv.getUint32(eocd + 16, true);
-  // ZIP64 (valores al máximo): no hace falta para paquetes de 20 MB.
+  // ZIP64 (valores al máximo): no hace falta para paquetes de 25 MB.
   if (
     total === 0xffff ||
     cdOffset === 0xffffffff ||
