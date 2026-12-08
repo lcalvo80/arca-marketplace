@@ -31,7 +31,7 @@ select pg_temp.check((select count(*) from public.search_artifacts(q => 'zzzzine
 -- Filtros.
 select pg_temp.check((select bool_and(price_cents = 0) from public.search_artifacts(price => 'free')), 'filtro gratis');
 select pg_temp.check((select bool_and(price_cents > 0) from public.search_artifacts(price => 'paid')), 'filtro de pago');
-select pg_temp.check((select count(*) from public.search_artifacts(category => 'datos')) = 2, 'filtro por categoría');
+select pg_temp.check((select count(*) from public.search_artifacts(category => 'utilidades')) = 4, 'filtro por categoría');
 select pg_temp.check((select bool_and(license_type = 'commercial') from public.search_artifacts(license => 'commercial')), 'filtro por licencia');
 select pg_temp.check((select count(*) from public.search_artifacts(featured_only => true)) = 6, 'solo destacados');
 select pg_temp.check((select bool_and(creator_username = 'marco_demo') from public.search_artifacts(creator => 'marco_demo')), 'filtro por creador');
