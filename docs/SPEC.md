@@ -1,5 +1,7 @@
 # Especificación de Arca — marketplace de artefactos de IA
 
+> **Histórico.** Desde el 8 de diciembre de 2026 el documento de desarrollo es la [especificación de lanzamiento V2.0](producto/especificacion-lanzamiento-v2.md) ([ADR 0008](decisiones/0008-especificacion-v2.md)). Este documento explica cómo se construyeron las fases 0–8; si no coincide con la V2.0, manda la V2.0.
+
 > Documento de referencia del producto. Se trabaja fase a fase según el plan de la sección 12. El nombre «Arca» es provisional hasta comprobar dominio y marca (Anexo A.1).
 
 ---
