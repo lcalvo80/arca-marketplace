@@ -50,6 +50,10 @@ for (const colorScheme of ["dark", "light"] as const) {
       "/explore?q=zzzz",
       "/a/no-existe",
       "/creators",
+      "/categories",
+      "/categories/productividad",
+      "/how-it-works",
+      "/help",
       "/waitlist",
       "/legal/terminos",
       "/legal/cookies",
@@ -456,5 +460,39 @@ test.describe("navegación móvil", () => {
     const res = await request.get("/api/og/categoria/productividad?lang=en");
     expect(res.status()).toBe(200);
     expect(res.headers()["content-type"]).toContain("image/png");
+  });
+});
+
+test.describe("navegación V2.0 (CAT-01)", () => {
+  test("el menú de escritorio lleva a Categorías, Cómo funciona y Ayuda", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "En móvil el menú es la barra inferior");
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    const nav = page.getByRole("navigation", { name: "Menú" });
+    await nav.getByRole("link", { name: "Categorías" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Categorías",
+    );
+    // Sin base de datos (CI de humo) la lista puede estar vacía: aquí solo se prueba el menú.
+    await nav.getByRole("link", { name: "Ayuda" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Centro de ayuda",
+    );
+    await nav.getByRole("link", { name: "Cómo funciona" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Cómo funciona",
+    );
+  });
+
+  test("una categoría retirada redirige a la nueva y una inexistente muestra «no encontrado»", async ({
+    page,
+  }) => {
+    await page.goto("/categories/datos");
+    await expect(page).toHaveURL(/\/categories\/utilidades$/);
+    await page.goto("/categories/no-existe");
+    await expect(page.getByText("Aquí no hay nada")).toBeVisible();
   });
 });

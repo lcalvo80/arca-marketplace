@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
 import { getCategories, getSitemapEntries } from "@/lib/catalog/queries";
-import { exploreHref } from "@/lib/catalog/filters";
 import { localizedEntries } from "@/lib/i18n/sitemap";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -16,8 +15,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...entries("/", { changeFrequency: "daily", priority: 1 }),
     ...entries("/explore", { changeFrequency: "daily", priority: 0.9 }),
+    ...entries("/categories", { changeFrequency: "weekly", priority: 0.7 }),
     ...categories.flatMap((c) =>
-      entries(exploreHref({ category: c.slug }), {
+      entries(`/categories/${c.slug}`, {
         changeFrequency: "daily",
         priority: 0.7,
       }),
@@ -32,6 +32,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...creators.flatMap((username) =>
       entries(`/c/${username}`, { changeFrequency: "weekly", priority: 0.6 }),
     ),
+    ...entries("/how-it-works", { changeFrequency: "monthly", priority: 0.5 }),
+    ...entries("/help", { changeFrequency: "monthly", priority: 0.5 }),
     ...entries("/creators", { changeFrequency: "monthly", priority: 0.6 }),
     ...entries("/waitlist", { changeFrequency: "monthly", priority: 0.4 }),
     ...entries("/press", { changeFrequency: "monthly", priority: 0.3 }),

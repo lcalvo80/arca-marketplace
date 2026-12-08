@@ -86,6 +86,21 @@ export function profileJsonLd(base: string, c: CreatorProfile): Thing {
  * Serializa para un <script type="application/ld+json">. Escapa «<» (y los
  * separadores de línea) para que un texto del creador no pueda cerrar el script.
  */
+/** Preguntas frecuentes del centro de ayuda (SUP-02), para buscadores y asistentes. */
+export function faqJsonLd(
+  items: { question: string; answer: string }[],
+): Thing {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((i) => ({
+      "@type": "Question",
+      name: i.question,
+      acceptedAnswer: { "@type": "Answer", text: i.answer },
+    })),
+  };
+}
+
 export function serializeJsonLd(data: Thing): string {
   return JSON.stringify(data)
     .replace(/</g, "\\u003c")

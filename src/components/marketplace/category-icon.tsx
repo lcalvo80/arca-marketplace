@@ -10,6 +10,7 @@ import {
   MegaphoneIcon,
   PaletteIcon,
   SparklesIcon,
+  WorkflowIcon,
   WrenchIcon,
 } from "lucide-react";
 
@@ -25,6 +26,7 @@ const ICONS: Record<string, LucideIcon> = {
   "gamepad-2": Gamepad2Icon,
   "heart-pulse": HeartPulseIcon,
   wrench: WrenchIcon,
+  workflow: WorkflowIcon,
 };
 
 /** Nombres de icono que acepta una categoría (el admin elige entre estos). */

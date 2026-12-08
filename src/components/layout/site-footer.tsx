@@ -4,6 +4,9 @@ import { Link } from "@/i18n/navigation";
 import { MobileNav, MobileNavSpacer } from "./mobile-nav";
 
 const LINKS = [
+  { href: "/categories", label: "categories" },
+  { href: "/how-it-works", label: "howItWorks" },
+  { href: "/help", label: "help" },
   { href: "/creators", label: "sell" },
   { href: "/waitlist", label: "waitlist" },
   { href: "/press", label: "press" },

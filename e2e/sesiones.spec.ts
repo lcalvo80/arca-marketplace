@@ -17,6 +17,32 @@ test.skip(!sessionsEnabled, "Sin Supabase de pruebas (E2E_SUPABASE_URL)");
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 
+test.describe("catálogo con datos (V2.0)", () => {
+  test("cada categoría tiene su página con sus herramientas (CAT-01)", async ({
+    page,
+  }) => {
+    await page.goto("/es/categories");
+    await page.getByRole("link", { name: "Productividad" }).click();
+    await expect(page).toHaveURL(/\/categories\/productividad$/);
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Productividad" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /Planificador semanal/ }).first(),
+    ).toBeVisible();
+  });
+
+  test("la ficha no ejecuta la demo y muestra su ficha técnica (SEC-02, CAT-04)", async ({
+    page,
+  }) => {
+    await page.goto("/es/a/planificador-semanal");
+    await expect(
+      page.getByRole("heading", { name: "Ficha del producto" }),
+    ).toBeVisible();
+    await expect(page.locator("iframe")).toHaveCount(0);
+  });
+});
+
 test.describe("comprador", () => {
   test("consigue un artefacto gratis y lo ve en su biblioteca", async ({
     page,
