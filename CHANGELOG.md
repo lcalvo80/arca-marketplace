@@ -6,6 +6,12 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Alineación con la V2.0, navegación y ayuda (Fase 10):
+  - Menú de escritorio de CAT-01: Explorar, Categorías, Cómo funciona, Vender y Ayuda; también en el pie.
+  - `/categories` y `/categories/<slug>`: página propia por categoría, con su imagen para compartir y en el sitemap. Las categorías retiradas redirigen.
+  - `/how-it-works`: qué se compra, cómo se reconstruye en Claude y cómo se vende; qué no hace Arca.
+  - `/help` (SUP-02): preguntas frecuentes por tema, con datos estructurados FAQPage.
+
 - Alineación con la V2.0, primera parte (Fase 10):
   - Siete categorías de PRO-04 (productividad, negocios, automatización, educación, diseño, desarrollo y utilidades). Los productos de las retiradas pasan a la más cercana y los enlaces antiguos redirigen.
   - Ficha (CAT-04, SEC-02): galería de capturas y vídeo y un recuadro con versión, licencia, entrega, soporte y devoluciones. La demo en vivo queda apagada salvo `LIVE_PREVIEW_ENABLED=1`.

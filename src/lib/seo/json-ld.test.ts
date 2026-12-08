@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ArtifactDetail, CreatorProfile } from "@/lib/catalog/queries";
 import {
+  faqJsonLd,
   centsToPrice,
   personJsonLd,
   productJsonLd,
@@ -108,6 +109,22 @@ describe("personJsonLd y profileJsonLd", () => {
       dateCreated: "2026-11-01",
       mainEntity: { "@type": "Person", name: "Ana" },
     });
+  });
+});
+
+describe("faqJsonLd", () => {
+  it("convierte preguntas y respuestas en FAQPage", () => {
+    const data = faqJsonLd([
+      { question: "¿Qué recibo?", answer: "Un paquete." },
+    ]);
+    expect(data["@type"]).toBe("FAQPage");
+    expect(data.mainEntity).toEqual([
+      {
+        "@type": "Question",
+        name: "¿Qué recibo?",
+        acceptedAnswer: { "@type": "Answer", text: "Un paquete." },
+      },
+    ]);
   });
 });
 
