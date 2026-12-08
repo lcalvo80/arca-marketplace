@@ -19,6 +19,7 @@ function serverEnv(): Env {
     STRIPE_CONNECT_WEBHOOK_SECRET: process.env.STRIPE_CONNECT_WEBHOOK_SECRET,
     STRIPE_AUTOMATIC_TAX: process.env.STRIPE_AUTOMATIC_TAX,
     SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
+    CHECKOUT_ENABLED: process.env.CHECKOUT_ENABLED,
   };
 }
 
@@ -43,4 +44,14 @@ export function readStripeConfig(env: Env = serverEnv()): StripeConfig | null {
 /** ¿Están los pagos encendidos? */
 export function paymentsEnabled(env?: Env): boolean {
   return readStripeConfig(env) !== null;
+}
+
+/**
+ * ¿Se pueden iniciar compras nuevas? Además de las claves de Stripe hace falta
+ * `CHECKOUT_ENABLED=1`, que solo se activa con el visto bueno legal y fiscal
+ * (V2.0: POR-06, PAY-06, GATE-06; ADR 0008). Los webhooks y los reembolsos
+ * dependen solo de `paymentsEnabled`, para cerrar lo que ya esté en curso.
+ */
+export function checkoutEnabled(env: Env = serverEnv()): boolean {
+  return paymentsEnabled(env) && env.CHECKOUT_ENABLED?.trim() === "1";
 }

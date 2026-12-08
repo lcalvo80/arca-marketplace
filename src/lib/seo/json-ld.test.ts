@@ -31,7 +31,7 @@ const artifact: ArtifactDetail = {
   ratingCount: 8,
   salesCount: 3,
   publishedAt: "2026-12-01T00:00:00Z",
-  categorySlug: "datos",
+  categorySlug: "utilidades",
   categoryName: "Datos y gráficos",
   creatorUsername: "ana_demo",
   creatorName: "Ana",

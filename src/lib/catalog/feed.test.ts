@@ -16,7 +16,7 @@ const item: ArtifactSummary = {
   ratingCount: 2,
   salesCount: 3,
   publishedAt: "2026-12-01T10:00:00Z",
-  categorySlug: "negocio",
+  categorySlug: "negocios",
   categoryName: "Negocio y finanzas",
   creatorUsername: "lucia",
   creatorName: "Lucía",
@@ -37,7 +37,7 @@ describe("feed de novedades", () => {
       id: "a1",
       title: item.title,
       image: item.coverUrl,
-      _arca: { price_cents: 900, category: "negocio" },
+      _arca: { price_cents: 900, category: "negocios" },
     });
   });
 

@@ -169,6 +169,8 @@ test.describe("catálogo", () => {
     // En el móvil los filtros viven en un panel lateral: se abre primero.
     const mobileTrigger = page.getByRole("button", { name: /^Filtros/ });
     let filters = page.getByRole("complementary", { name: "Filtros" });
+    // Los resultados llegan en streaming: esperar a que aparezca uno de los dos.
+    await expect(mobileTrigger.or(filters).first()).toBeVisible();
     if (await mobileTrigger.isVisible()) {
       await expect(mobileTrigger).toHaveText("Filtros (2)");
       filters = page.getByRole("dialog", { name: "Filtros" });

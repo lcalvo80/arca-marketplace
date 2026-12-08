@@ -1,4 +1,5 @@
 import "server-only";
+import { livePreviewEnabled } from "@/lib/flags";
 import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { Currency } from "@/lib/format";
@@ -270,7 +271,10 @@ export async function getArtifact(
     descriptionMd: a.description_md ?? "",
     requirementsMd: a.requirements_md ?? "",
     tags: a.tags,
-    demoUrl: storageUrl("artifact-demos", a.demo_path),
+    // SEC-02: sin demo en vivo, la URL del HTML ni siquiera llega a la página.
+    demoUrl: livePreviewEnabled()
+      ? storageUrl("artifact-demos", a.demo_path)
+      : undefined,
     claudeShareUrl: a.claude_share_url,
     updatedAt: a.updated_at,
     creator: {

@@ -43,7 +43,7 @@ select pg_temp.check(
 -- ---------- Visitante anónimo ----------
 select pg_temp.as_anon();
 select pg_temp.check((select count(*) from public.artifacts) = 20, 'anon ve solo los 20 artefactos aprobados');
-select pg_temp.check((select count(*) from public.categories) = 10, 'anon ve las 10 categorías');
+select pg_temp.check((select count(*) from public.categories) = 7, 'anon ve las 7 categorías (V2.0, PRO-04)');
 do $$ begin
   perform stripe_account_id from public.profiles limit 1;
   raise exception 'FALLO: anon no debe leer stripe_account_id';

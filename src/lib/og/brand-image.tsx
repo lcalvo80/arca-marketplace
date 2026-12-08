@@ -43,7 +43,7 @@ type BrandImageOptions = {
 export function brandImage({
   format = "og",
   title = siteConfig.tagline,
-  subtitle = "Pruébalos antes de comprar.",
+  subtitle = "Herramientas descargables para Claude.",
   eyebrow = "arca",
 }: BrandImageOptions = {}) {
   const { width, height } = socialFormats[format];

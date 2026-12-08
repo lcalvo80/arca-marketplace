@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 const points = [
-  "Sube tus artefactos con versiones, instrucciones y vista previa en vivo.",
+  "Sube tus herramientas como paquete, con versiones, instrucciones, capturas y vídeo.",
   "Tú pones el precio, o lo ofreces gratis.",
   "Cada artefacto pasa una revisión antes de publicarse.",
 ];

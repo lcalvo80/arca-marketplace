@@ -41,6 +41,18 @@ function lenient<T extends z.ZodType>(schema: T, fallback: z.infer<T>) {
   return z.preprocess(first, schema).catch(fallback);
 }
 
+/**
+ * Categorías retiradas con la V2.0 (PRO-04) y la que las sustituye: los
+ * enlaces ya compartidos siguen llevando a productos parecidos.
+ */
+export const LEGACY_CATEGORIES: Readonly<Record<string, string>> = {
+  negocio: "negocios",
+  marketing: "negocios",
+  datos: "utilidades",
+  juegos: "educacion",
+  salud: "productividad",
+};
+
 const filtersSchema = z.object({
   q: lenient(
     z
@@ -53,6 +65,7 @@ const filtersSchema = z.object({
     z
       .string()
       .regex(/^[a-z0-9-]{2,40}$/)
+      .transform((slug) => LEGACY_CATEGORIES[slug] ?? slug)
       .nullable()
       .default(null),
     null,
