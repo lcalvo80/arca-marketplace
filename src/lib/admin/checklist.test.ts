@@ -57,4 +57,13 @@ describe("reviewChecklist", () => {
   it("gratis es un precio válido", () => {
     expect(state({ ...base, priceCents: 0 }, "Precio")).toBe("ok");
   });
+
+  it("el manifiesto v1 solo aparece en paquetes que lo llevan (PKG-02)", () => {
+    expect(state(base, "Manifiesto")).toBeUndefined();
+    expect(state({ ...base, manifestOk: true }, "Manifiesto")).toBe("ok");
+    expect(state({ ...base, manifestOk: null }, "Manifiesto")).toBe("warn");
+    const broken = { ...base, manifestOk: false };
+    expect(state(broken, "Manifiesto")).toBe("fail");
+    expect(canApprove(reviewChecklist(broken))).toBe(false);
+  });
 });

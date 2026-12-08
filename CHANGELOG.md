@@ -6,6 +6,13 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Paquete y manifiesto de la V2.0 (V3; PKG-01, PKG-02, PKG-03, PKG-05, PKG-06):
+  - El paquete es siempre un .zip con `artifact.html`, `INSTALL.md`, `PROMPT.md`, `LICENSE.md` y `TESTS.md` en la raíz; `assets/`, `examples/`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md` y `README.md` son opcionales.
+  - Arca comprueba el `manifest.json` del autor (si lo trae), rechaza campos sensibles y huellas que no cuadran, y genera el manifiesto v1 definitivo con la huella SHA-256 de cada archivo. El comprador recibe ese ZIP final, idéntico cada vez que se monta.
+  - Límites nuevos: 25 MB comprimido y 200 archivos.
+  - Plantilla descargable en `/plantilla-paquete.zip`, enlazada desde el panel del creador.
+  - La revisión del admin comprueba que el ZIP guardado coincide con su manifiesto.
+
 - Alineación con la V2.0, navegación y ayuda (Fase 10):
   - Menú de escritorio de CAT-01: Explorar, Categorías, Cómo funciona, Vender y Ayuda; también en el pie.
   - `/categories` y `/categories/<slug>`: página propia por categoría, con su imagen para compartir y en el sitemap. Las categorías retiradas redirigen.

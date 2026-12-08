@@ -33,7 +33,7 @@ Modelo de negocio: **comisión por venta** (por defecto 15 %, configurable globa
 
 ### Qué es un «artefacto» (el paquete que sube el creador)
 
-- **Archivo(s)**: `.html` autocontenido, `.jsx`/`.tsx` (componente React) o `.zip` con varios archivos. Máx. 20 MB.
+- **Archivo(s)**: `.html` autocontenido, `.jsx`/`.tsx` (componente React) o `.zip` con varios archivos. Máx. 20 MB. _(Sustituido por la V2.0, PKG-01–PKG-03: un .zip con la estructura de la plantilla, máx. 25 MB y 200 archivos.)_
 - **Enlace opcional al artefacto publicado en Claude** (compartir/remix).
 - **Prompt o instrucciones** de uso y personalización (Markdown).
 - **Versión demo opcional** para la vista previa pública.

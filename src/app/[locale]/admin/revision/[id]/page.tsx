@@ -119,7 +119,7 @@ async function Review({
   const inspected = pending ?? current ?? item.versions[0];
   const [scan, downloadUrl] = inspected
     ? await Promise.all([
-        rescanVersion(inspected),
+        rescanVersion(inspected, { id: item.id, license: item.license }),
         packageDownloadUrl(inspected.filePath),
       ])
     : [null, null];
@@ -127,6 +127,7 @@ async function Review({
     hasPackage: Boolean(inspected),
     findings: scan?.findings ?? null,
     hashMatches: scan?.hashMatches ?? null,
+    manifestOk: scan ? scan.manifestOk : undefined,
     hasCover: Boolean(item.coverPath),
     hasDemo: Boolean(item.demoPath),
     descriptionLength: item.descriptionMd?.trim().length ?? 0,

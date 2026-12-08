@@ -30,6 +30,20 @@ test("el manifiesto PWA y los iconos están disponibles", async ({
   }
 });
 
+test("la plantilla del paquete se descarga como .zip (PKG-06)", async ({
+  request,
+}) => {
+  const res = await request.get("/plantilla-paquete.zip");
+  expect(res.ok()).toBeTruthy();
+  expect(res.headers()["content-type"]).toBe("application/zip");
+  expect(res.headers()["content-disposition"]).toContain(
+    "arca-plantilla-paquete.zip",
+  );
+  const body = await res.body();
+  // Firma local de un ZIP: «PK\x03\x04».
+  expect([...body.subarray(0, 4)]).toEqual([0x50, 0x4b, 0x03, 0x04]);
+});
+
 test("las plantillas de redes devuelven PNG", async ({ request }) => {
   const res = await request.get("/brand/social/square?title=Hola");
   expect(res.ok()).toBeTruthy();

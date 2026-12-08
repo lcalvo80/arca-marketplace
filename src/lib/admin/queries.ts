@@ -4,7 +4,10 @@ import { readUploaded } from "@/lib/creator/storage-read";
 import type { Database } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 import type { Finding } from "@/lib/upload/findings";
+import { assemblePackage } from "@/lib/package/assemble";
+import { MANIFEST_FILE } from "@/lib/package/manifest";
 import { PACKAGE_MAX_BYTES } from "@/lib/upload/limits";
+import { readZipEntries } from "@/lib/upload/zip";
 import { validatePackage } from "@/lib/upload/validate";
 
 /**
@@ -195,11 +198,16 @@ export async function getReviewItem(id: string): Promise<ReviewItem | null> {
 export type Rescan = {
   findings: Finding[] | null;
   hashMatches: boolean | null;
+  /** null si el paquete no lleva manifiesto (anterior a la V2.0). */
+  manifestOk: boolean | null;
   kind: string | null;
 };
 
 /** Vuelve a analizar el paquete tal y como está guardado (la revisión del admin es la que cuenta). */
-export async function rescanVersion(version: ReviewVersion): Promise<Rescan> {
+export async function rescanVersion(
+  version: ReviewVersion,
+  artifact: { id: string; license: Enums["license_type"] },
+): Promise<Rescan> {
   const supabase = await client();
   const bytes = await readUploaded(
     supabase,
@@ -207,12 +215,30 @@ export async function rescanVersion(version: ReviewVersion): Promise<Rescan> {
     version.filePath,
     PACKAGE_MAX_BYTES,
   );
-  if (!bytes) return { findings: null, hashMatches: null, kind: null };
+  if (!bytes)
+    return { findings: null, hashMatches: null, manifestOk: null, kind: null };
   const result = validatePackage(version.fileName, bytes);
   const sha = createHash("sha256").update(bytes).digest("hex");
+  // PKG-02: volver a montarlo debe dar exactamente el mismo ZIP.
+  const hasManifest =
+    result.ok &&
+    result.kind === "zip" &&
+    (readZipEntries(bytes)?.some((e) => e.name === MANIFEST_FILE) ?? false);
+  const manifestOk = hasManifest
+    ? (() => {
+        const again = assemblePackage({
+          bytes,
+          productId: artifact.id,
+          version: version.version,
+          license: artifact.license,
+        });
+        return again.ok && again.sha256 === sha;
+      })()
+    : null;
   return {
     findings: result.findings,
     hashMatches: sha === version.sha256,
+    manifestOk,
     kind: result.ok ? result.kind : null,
   };
 }

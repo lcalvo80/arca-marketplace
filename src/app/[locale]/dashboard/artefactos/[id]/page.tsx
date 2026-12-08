@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { storageUrl } from "@/lib/catalog/storage";
 import { getMyArtifact, type CreatorArtifact } from "@/lib/creator/queries";
 import { missingForReview } from "@/lib/creator/schemas";
-import { MAX_SCREENSHOTS } from "@/lib/upload/limits";
+import { MAX_SCREENSHOTS, PACKAGE_TEMPLATE_URL } from "@/lib/upload/limits";
 import { requireUser } from "@/lib/supabase/session";
 import { createPublicClient } from "@/lib/supabase/public";
 import { cn } from "@/lib/utils";
@@ -222,8 +222,18 @@ function FilesStep({ artifact }: { artifact: CreatorArtifact }) {
     <div className="space-y-12">
       <Section
         title="Paquete"
-        description="Lo que recibe quien lo compra: un .html autocontenido, un componente .jsx o .tsx, o un .zip con varios archivos. Hasta 20 MB."
+        description="Lo que recibe quien lo compra: un .zip con artifact.html, INSTALL.md, PROMPT.md, LICENSE.md y TESTS.md en la raíz. Hasta 25 MB y 200 archivos. Arca añade el manifiesto con la huella de cada archivo."
       >
+        <p className="text-sm">
+          <a
+            href={PACKAGE_TEMPLATE_URL}
+            download
+            className="font-medium underline underline-offset-4"
+          >
+            Descarga la plantilla del paquete
+          </a>{" "}
+          y sustituye los ejemplos por los tuyos.
+        </p>
         {pkg ? (
           <p className="text-sm">
             Archivo actual: <strong>{pkg.fileName}</strong> (
@@ -241,8 +251,8 @@ function FilesStep({ artifact }: { artifact: CreatorArtifact }) {
             artifactId={artifact.id}
             purpose="package"
             label={pkg ? "Sustituir el paquete" : "Sube el paquete"}
-            hint=".html, .jsx, .tsx o .zip · máximo 20 MB"
-            accept=".html,.htm,.jsx,.tsx,.zip"
+            hint=".zip con la estructura de la plantilla · máximo 25 MB"
+            accept=".zip"
           />
         )}
       </Section>
