@@ -3,6 +3,7 @@
 import { randomBytes } from "node:crypto";
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { CATALOG_TAG } from "@/lib/catalog/queries";
 import {
   BUCKET_FOR,
@@ -20,6 +21,7 @@ import {
   slugify,
   versionSchema,
 } from "@/lib/creator/schemas";
+import { creatorErrorText } from "@/lib/creator/error-text";
 import { readUploaded } from "@/lib/creator/storage-read";
 import { assemblePackage } from "@/lib/package/assemble";
 import { wasPublished } from "@/lib/versions/status";
@@ -79,12 +81,14 @@ function refreshCatalogIf(wasPublic: boolean) {
   if (wasPublic) updateTag(CATALOG_TAG);
 }
 
-function dbError(message: string | undefined): string {
-  if (!message) return "No se pudo guardar. Inténtalo de nuevo.";
-  if (/permission|row-level|42501/i.test(message)) {
-    return "No tienes permiso para hacer esto. ¿Has aceptado el acuerdo de creador?";
-  }
-  return "No se pudo guardar. Inténtalo de nuevo.";
+/** Textos de error del panel en el idioma de quien lo usa (C9). */
+const errorTexts = () => getTranslations("dashboardErrors");
+type ErrorTexts = Awaited<ReturnType<typeof errorTexts>>;
+
+function dbError(t: ErrorTexts, message: string | undefined): string {
+  if (message && /permission|row-level|42501/i.test(message))
+    return t("permission");
+  return t("save");
 }
 
 // ---------------------------------------------------------------------------
@@ -176,16 +180,12 @@ export async function prepareUpload(input: {
   version?: string;
 }): Promise<PrepareResult> {
   const s = await session();
+  const t = await errorTexts();
   if (!(await limitByUser(RATE_LIMITS.upload, s.userId)))
-    return {
-      ok: false,
-      error:
-        "Has subido muchos archivos seguidos. Espera un rato y vuelve a probar.",
-    };
+    return { ok: false, error: t("rateLimit") };
   const a = await ownArtifact(s, input.artifactId);
-  if (!a) return { ok: false, error: "Artefacto no encontrado." };
-  if (!(input.purpose in BUCKET_FOR))
-    return { ok: false, error: "Tipo de archivo no válido." };
+  if (!a) return { ok: false, error: t("notFound") };
+  if (!(input.purpose in BUCKET_FOR)) return { ok: false, error: t("badType") };
   if (
     !Number.isFinite(input.size) ||
     input.size <= 0 ||
@@ -193,7 +193,9 @@ export async function prepareUpload(input: {
   ) {
     return {
       ok: false,
-      error: `El archivo supera el máximo de ${Math.round(MAX_BYTES[input.purpose] / 1048576)} MB.`,
+      error: t("tooBig", {
+        mb: Math.round(MAX_BYTES[input.purpose] / 1048576),
+      }),
     };
   }
   const lower = input.fileName.toLowerCase();
@@ -203,18 +205,18 @@ export async function prepareUpload(input: {
   ) {
     return {
       ok: false,
-      error: `Sube un .zip con la estructura de la plantilla (${PACKAGE_TEMPLATE_URL}).`,
+      error: t("packageZip", { url: PACKAGE_TEMPLATE_URL }),
     };
   }
   if (input.purpose === "demo" && !/\.html?$/.test(lower)) {
-    return { ok: false, error: "La demo tiene que ser un archivo .html." };
+    return { ok: false, error: t("demoHtml") };
   }
   if (
     input.purpose === "package" &&
     input.version &&
     !versionSchema.shape.version.safeParse(input.version).success
   ) {
-    return { ok: false, error: "Versión no válida." };
+    return { ok: false, error: t("badVersion") };
   }
   const path = uploadPath({
     userId: s.userId,
@@ -225,7 +227,7 @@ export async function prepareUpload(input: {
   const { data, error } = await s.supabase.storage
     .from(BUCKET_FOR[input.purpose])
     .createSignedUploadUrl(path);
-  if (error || !data) return { ok: false, error: dbError(error?.message) };
+  if (error || !data) return { ok: false, error: dbError(t, error?.message) };
   return { ok: true, signedUrl: data.signedUrl, path: data.path };
 }
 
@@ -242,9 +244,10 @@ export async function finalizeUpload(input: {
   version?: { version: string; changelogMd: string; instructionsMd?: string };
 }): Promise<FinalizeResult> {
   const s = await session();
+  const t = await errorTexts();
   const a = await ownArtifact(s, input.artifactId);
   if (!a || !isOwnPath(input.path, s.userId, input.artifactId, input.purpose)) {
-    return { ok: false, error: "Archivo no válido." };
+    return { ok: false, error: t("badFile") };
   }
   const bucket = BUCKET_FOR[input.purpose];
   const discard = async () => {
@@ -260,7 +263,7 @@ export async function finalizeUpload(input: {
     await discard();
     return {
       ok: false,
-      error: "No hemos podido leer el archivo. Vuelve a subirlo.",
+      error: t("unreadable"),
     };
   }
 
@@ -274,7 +277,7 @@ export async function finalizeUpload(input: {
     await discard();
     return {
       ok: false,
-      error: "El archivo no se puede aceptar.",
+      error: t("rejected"),
       findings: result.findings,
     };
   }
@@ -283,7 +286,7 @@ export async function finalizeUpload(input: {
     await discard();
     return {
       ok: false,
-      error: `Desde la V2.0 el paquete es un .zip con la estructura de la plantilla (${PACKAGE_TEMPLATE_URL}).`,
+      error: t("packageV2", { url: PACKAGE_TEMPLATE_URL }),
     };
   }
 
@@ -291,15 +294,18 @@ export async function finalizeUpload(input: {
   let findings: Finding[] = result.findings;
   if (input.purpose === "package") {
     let version: string;
-    let changelogMd: string | null = "Primera versión.";
+    let changelogMd: string | null = t("firstVersion");
     let instructionsMd: string | null = null;
     if (input.version) {
       const parsed = versionSchema.safeParse(input.version);
       if (!parsed.success) {
         await discard();
+        const code = parsed.error.issues[0]?.message;
         return {
           ok: false,
-          error: parsed.error.issues[0]?.message ?? "Versión no válida.",
+          error: code
+            ? creatorErrorText(await getTranslations("creatorErrors"), code)
+            : t("badVersion"),
         };
       }
       ({ version, changelogMd, instructionsMd } = parsed.data);
@@ -313,8 +319,7 @@ export async function finalizeUpload(input: {
         await discard();
         return {
           ok: false,
-          error:
-            "Este artefacto ya tiene versiones publicadas: sube una versión nueva.",
+          error: t("alreadyPublished"),
         };
       }
       for (const v of existing ?? []) {
@@ -342,7 +347,7 @@ export async function finalizeUpload(input: {
     findings = [...result.findings, ...assembled.findings];
     if (!assembled.ok) {
       await discard();
-      return { ok: false, error: "El paquete no se puede aceptar.", findings };
+      return { ok: false, error: t("packageRejected"), findings };
     }
     const { error: uploadError } = await s.supabase.storage
       .from(bucket)
@@ -352,7 +357,7 @@ export async function finalizeUpload(input: {
       });
     if (uploadError) {
       await discard();
-      return { ok: false, error: dbError(uploadError.message) };
+      return { ok: false, error: dbError(t, uploadError.message) };
     }
     const { error } = await s.supabase.from("artifact_versions").insert({
       artifact_id: input.artifactId,
@@ -371,8 +376,8 @@ export async function finalizeUpload(input: {
       return {
         ok: false,
         error: /mayor que/.test(error.message)
-          ? error.message
-          : dbError(error.message),
+          ? t("versionNotHigher", { version })
+          : dbError(t, error.message),
       };
     }
   } else if (input.purpose === "demo" || input.purpose === "cover") {
@@ -387,7 +392,7 @@ export async function finalizeUpload(input: {
       .eq("id", input.artifactId);
     if (error) {
       await discard();
-      return { ok: false, error: dbError(error.message) };
+      return { ok: false, error: dbError(t, error.message) };
     }
     if (previous && previous !== input.path)
       await s.supabase.storage.from(bucket).remove([previous]);
@@ -398,7 +403,10 @@ export async function finalizeUpload(input: {
       .eq("artifact_id", input.artifactId);
     if ((count ?? 0) >= MAX_SCREENSHOTS) {
       await discard();
-      return { ok: false, error: `Como mucho ${MAX_SCREENSHOTS} capturas.` };
+      return {
+        ok: false,
+        error: t("maxScreenshots", { max: MAX_SCREENSHOTS }),
+      };
     }
     const { error } = await s.supabase.from("artifact_media").insert({
       artifact_id: input.artifactId,
@@ -408,7 +416,7 @@ export async function finalizeUpload(input: {
     });
     if (error) {
       await discard();
-      return { ok: false, error: dbError(error.message) };
+      return { ok: false, error: dbError(t, error.message) };
     }
   }
   refreshCatalogIf(wasPublic && input.purpose !== "package");
@@ -473,8 +481,9 @@ export async function saveDetails(
   input: Record<string, string>,
 ): Promise<SaveResult> {
   const s = await session();
+  const t = await errorTexts();
   const a = await ownArtifact(s, artifactId);
-  if (!a) return { ok: false, error: "Artefacto no encontrado." };
+  if (!a) return { ok: false, error: t("notFound") };
   const parsed = detailsSchema.safeParse(input);
   if (!parsed.success)
     return { ok: false, fieldErrors: fieldErrors(parsed.error.issues) };
@@ -493,7 +502,7 @@ export async function saveDetails(
     .eq("id", artifactId)
     .select("status, updated_at")
     .single();
-  if (error || !data) return { ok: false, error: dbError(error?.message) };
+  if (error || !data) return { ok: false, error: dbError(t, error?.message) };
   // Las instrucciones viven en la versión pendiente (la que se va a revisar).
   await s.supabase
     .from("artifact_versions")
@@ -509,8 +518,9 @@ export async function savePricing(
   input: Record<string, string>,
 ): Promise<SaveResult> {
   const s = await session();
+  const t = await errorTexts();
   const a = await ownArtifact(s, artifactId);
-  if (!a) return { ok: false, error: "Artefacto no encontrado." };
+  if (!a) return { ok: false, error: t("notFound") };
   const parsed = pricingSchema.safeParse(input);
   if (!parsed.success)
     return { ok: false, fieldErrors: fieldErrors(parsed.error.issues) };
@@ -524,7 +534,7 @@ export async function savePricing(
     .eq("id", artifactId)
     .select("status, updated_at")
     .single();
-  if (error || !data) return { ok: false, error: dbError(error?.message) };
+  if (error || !data) return { ok: false, error: dbError(t, error?.message) };
   refreshCatalogIf(a.status === "approved");
   return { ok: true, savedAt: data.updated_at, status: data.status };
 }
@@ -567,12 +577,15 @@ export async function submitForReview(
       redirect("/dashboard?enviado=1");
     }
     if (error.code !== "23505")
-      return { ok: false, missing: [dbError(error.message)] };
+      return {
+        ok: false,
+        missing: [dbError(await errorTexts(), error.message)],
+      };
     slug = `${base}-${n}`;
   }
   return {
     ok: false,
-    missing: ["No hemos podido reservar la dirección del artefacto."],
+    missing: [(await errorTexts())("slug")],
   };
 }
 

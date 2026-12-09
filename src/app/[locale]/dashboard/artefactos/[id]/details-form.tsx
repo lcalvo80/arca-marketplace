@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { saveDetails } from "@/app/[locale]/dashboard/actions";
 import { AutosaveForm, FieldError } from "@/components/dashboard/autosave-form";
 import { Input } from "@/components/ui/input";
@@ -34,20 +35,21 @@ export function DetailsForm({
   hasPendingVersion,
   initial,
 }: Props) {
+  const t = useTranslations("dashboardDetails");
   const err = (e: Record<string, string>, k: string) =>
     e[k] ? { "aria-invalid": true, "aria-describedby": `${k}-error` } : {};
   return (
     <AutosaveForm
       save={(v) => saveDetails(artifactId, v)}
       autosave={autosave}
-      submitLabel={autosave ? "Guardar ahora" : "Guardar y enviar a revisión"}
-      warning="Al guardar, el artefacto deja de verse en el catálogo hasta que lo aprobemos de nuevo."
+      submitLabel={autosave ? t("saveNow") : t("saveAndSubmit")}
+      warning={t("warning")}
       className="space-y-6"
     >
       {(e) => (
         <>
           <div className="space-y-1.5">
-            <Label htmlFor="title">Título</Label>
+            <Label htmlFor="title">{t("title")}</Label>
             <Input
               id="title"
               name="title"
@@ -56,25 +58,25 @@ export function DetailsForm({
               defaultValue={
                 initial.title === PLACEHOLDER_TITLE ? "" : initial.title
               }
-              placeholder="Panel de ventas"
+              placeholder={t("titlePh")}
               {...err(e, "title")}
             />
             <FieldError id="title-error" message={e.title} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="tagline">Frase corta</Label>
+            <Label htmlFor="tagline">{t("tagline")}</Label>
             <Input
               id="tagline"
               name="tagline"
               maxLength={140}
               defaultValue={initial.tagline ?? ""}
-              placeholder="Sube un CSV y obtén gráficos de ventas al momento."
+              placeholder={t("taglinePh")}
               {...err(e, "tagline")}
             />
             <FieldError id="tagline-error" message={e.tagline} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="descriptionMd">Descripción</Label>
+            <Label htmlFor="descriptionMd">{t("description")}</Label>
             <Textarea
               id="descriptionMd"
               name="descriptionMd"
@@ -82,26 +84,26 @@ export function DetailsForm({
               maxLength={20000}
               defaultValue={initial.descriptionMd ?? ""}
               aria-describedby="descriptionMd-hint"
-              placeholder="Qué hace, para quién es y qué incluye."
+              placeholder={t("descriptionPh")}
             />
             <p
               id="descriptionMd-hint"
               className="text-muted-foreground text-xs"
             >
-              Admite Markdown: **negrita**, listas y enlaces.
+              {t("descriptionHint")}
             </p>
             <FieldError id="descriptionMd-error" message={e.descriptionMd} />
           </div>
           <div className="grid gap-6 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="categoryId">Categoría</Label>
+              <Label htmlFor="categoryId">{t("category")}</Label>
               <select
                 id="categoryId"
                 name="categoryId"
                 defaultValue={initial.categoryId ?? ""}
                 className={selectClass}
               >
-                <option value="">Elige una</option>
+                <option value="">{t("categoryPick")}</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -110,34 +112,32 @@ export function DetailsForm({
               </select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="tags">Etiquetas</Label>
+              <Label htmlFor="tags">{t("tags")}</Label>
               <Input
                 id="tags"
                 name="tags"
                 defaultValue={initial.tags.join(", ")}
-                placeholder="ventas, csv, gráficos"
+                placeholder={t("tagsPh")}
                 aria-describedby="tags-hint"
               />
               <p id="tags-hint" className="text-muted-foreground text-xs">
-                Separadas por comas. Como mucho 10.
+                {t("tagsHint")}
               </p>
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="requirementsMd">Requisitos</Label>
+            <Label htmlFor="requirementsMd">{t("requirements")}</Label>
             <Textarea
               id="requirementsMd"
               name="requirementsMd"
               rows={3}
               maxLength={5000}
               defaultValue={initial.requirementsMd ?? ""}
-              placeholder="Por ejemplo: requiere el plan Pro de Claude."
+              placeholder={t("requirementsPh")}
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="claudeShareUrl">
-              Enlace al artefacto publicado en Claude (opcional)
-            </Label>
+            <Label htmlFor="claudeShareUrl">{t("share")}</Label>
             <Input
               id="claudeShareUrl"
               name="claudeShareUrl"
@@ -150,9 +150,7 @@ export function DetailsForm({
             <FieldError id="claudeShareUrl-error" message={e.claudeShareUrl} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="instructionsMd">
-              Instrucciones de uso y personalización
-            </Label>
+            <Label htmlFor="instructionsMd">{t("instructions")}</Label>
             <Textarea
               id="instructionsMd"
               name="instructionsMd"
@@ -161,15 +159,15 @@ export function DetailsForm({
               disabled={!hasPendingVersion}
               defaultValue={initial.instructionsMd ?? ""}
               aria-describedby="instructionsMd-hint"
-              placeholder="Cómo abrirlo, el prompt que usaste y cómo adaptarlo."
+              placeholder={t("instructionsPh")}
             />
             <p
               id="instructionsMd-hint"
               className="text-muted-foreground text-xs"
             >
               {hasPendingVersion
-                ? "Las recibe quien lo compre, junto con el paquete."
-                : "Se guardan con el paquete: sube primero el archivo en el paso «Archivos»."}
+                ? t("instructionsHint")
+                : t("instructionsLocked")}
             </p>
           </div>
         </>

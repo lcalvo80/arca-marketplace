@@ -33,7 +33,7 @@ export function validatePackage(
       ok: false,
       findings: [
         block(
-          "too-large",
+          "package-too-large",
           `El paquete supera los ${PACKAGE_MAX_BYTES / 1048576} MB.`,
         ),
       ],
@@ -44,7 +44,7 @@ export function validatePackage(
     if (!isZip(bytes))
       return {
         ok: false,
-        findings: [block("mime", "El archivo no es un .zip de verdad.")],
+        findings: [block("not-zip", "El archivo no es un .zip de verdad.")],
       };
     const findings = inspectZip(bytes);
     return findings.some((f) => f.severity === "block")
@@ -69,13 +69,15 @@ export function validatePackage(
   if (text === null) {
     return {
       ok: false,
-      findings: [block("mime", "El archivo no es texto: no parece código.")],
+      findings: [
+        block("not-text", "El archivo no es texto: no parece código."),
+      ],
     };
   }
   if (kind === "html" && !/<[a-z!]/i.test(text)) {
     return {
       ok: false,
-      findings: [block("mime", "El archivo no parece HTML.")],
+      findings: [block("not-html", "El archivo no parece HTML.")],
     };
   }
   return { ok: true, kind, findings: scanText(text) };
@@ -83,18 +85,23 @@ export function validatePackage(
 
 export function validateDemo(bytes: Uint8Array): ValidationResult<"html"> {
   if (bytes.byteLength === 0)
-    return { ok: false, findings: [block("empty", "La demo está vacía.")] };
+    return {
+      ok: false,
+      findings: [block("demo-empty", "La demo está vacía.")],
+    };
   if (bytes.byteLength > DEMO_MAX_BYTES) {
     return {
       ok: false,
-      findings: [block("too-large", "La demo supera los 5 MB.")],
+      findings: [block("demo-too-large", "La demo supera los 5 MB.")],
     };
   }
   const text = decodeText(bytes);
   if (text === null || !/<[a-z!]/i.test(text)) {
     return {
       ok: false,
-      findings: [block("mime", "La demo tiene que ser un archivo .html.")],
+      findings: [
+        block("demo-not-html", "La demo tiene que ser un archivo .html."),
+      ],
     };
   }
   return { ok: true, kind: "html", findings: scanText(text) };
@@ -136,7 +143,9 @@ export function validateMedia(
   if (bytes.byteLength > IMAGE_MAX_BYTES) {
     return {
       ok: false,
-      findings: [block("too-large", "La imagen o el vídeo supera los 10 MB.")],
+      findings: [
+        block("media-too-large", "La imagen o el vídeo supera los 10 MB."),
+      ],
     };
   }
   const kind = sniffMedia(bytes);
@@ -145,7 +154,7 @@ export function validateMedia(
       ok: false,
       findings: [
         block(
-          "mime",
+          allowVideo ? "media-type-video" : "media-type",
           allowVideo
             ? "Sube una imagen (PNG, JPG, WebP, GIF, AVIF) o un vídeo (MP4, WebM)."
             : "Sube una imagen PNG, JPG, WebP, GIF o AVIF.",

@@ -101,6 +101,8 @@ export function profileTexts(input: {
   siteUrl: string;
   username: string;
   published: number;
+  /** Idioma del texto (C9). Por defecto, español. */
+  locale?: "es" | "en";
 }): { x: string; linkedin: string } {
   const target = { kind: "profile", username: input.username } as const;
   const x = creatorLink({ siteUrl: input.siteUrl, target, channel: "x" });
@@ -109,6 +111,24 @@ export function profileTexts(input: {
     target,
     channel: "linkedin",
   });
+  if (input.locale === "en") {
+    const items =
+      input.published === 1
+        ? "my artifact"
+        : input.published > 1
+          ? `my ${input.published} artifacts`
+          : "my artifacts";
+    return {
+      x: `You can now find ${items} made with AI on my Arca profile 👇\n${x}`,
+      linkedin: [
+        `I've opened my creator profile on Arca, a marketplace for ready-to-use artifacts made with AI.`,
+        ``,
+        `You'll find ${items} there, with screenshots, requirements and a clear license before you get them.`,
+        ``,
+        linkedin,
+      ].join("\n"),
+    };
+  }
   const what =
     input.published === 1
       ? "mi artefacto"

@@ -1,15 +1,8 @@
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import type { Database } from "@/lib/supabase/database.types";
 
 type Status = Database["public"]["Enums"]["artifact_status"];
-
-export const STATUS_LABELS: Record<Status, string> = {
-  draft: "Borrador",
-  pending_review: "En revisión",
-  approved: "Publicado",
-  rejected: "Rechazado",
-  archived: "Archivado",
-};
 
 const VARIANT: Record<
   Status,
@@ -23,5 +16,6 @@ const VARIANT: Record<
 };
 
 export function StatusBadge({ status }: { status: Status }) {
-  return <Badge variant={VARIANT[status]}>{STATUS_LABELS[status]}</Badge>;
+  const t = useTranslations("dashboard.status");
+  return <Badge variant={VARIANT[status]}>{t(status)}</Badge>;
 }

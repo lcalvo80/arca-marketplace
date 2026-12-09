@@ -11,6 +11,8 @@ export type Finding = {
   message: string;
   /** Archivo dentro del zip, si aplica. */
   file?: string;
+  /** Datos del mensaje para traducirlo por su código (C9). */
+  params?: Record<string, string | number>;
 };
 
 export function hasBlocking(findings: readonly Finding[]): boolean {
