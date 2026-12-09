@@ -335,6 +335,92 @@ export type Database = {
         };
         Relationships: [];
       };
+      compatibility_targets: {
+        Row: {
+          active: boolean;
+          client: string;
+          created_at: string;
+          id: number;
+          import_mode: string;
+          plan: string;
+          sort_order: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          client?: string;
+          created_at?: string;
+          id?: number;
+          import_mode?: string;
+          plan?: string;
+          sort_order?: number;
+        };
+        Update: {
+          active?: boolean;
+          client?: string;
+          created_at?: string;
+          id?: number;
+          import_mode?: string;
+          plan?: string;
+          sort_order?: number;
+        };
+        Relationships: [];
+      };
+      compatibility_tests: {
+        Row: {
+          evidence_url: string | null;
+          id: number;
+          minutes: number | null;
+          notes: string | null;
+          result: Database["public"]["Enums"]["compat_result"];
+          target_id: number;
+          tested_at: string;
+          tester_id: string | null;
+          version_id: string;
+          zip_sha256: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          evidence_url?: string | null;
+          id?: number;
+          minutes?: number | null;
+          notes?: string | null;
+          result?: Database["public"]["Enums"]["compat_result"];
+          target_id?: number;
+          tested_at?: string;
+          tester_id?: string | null;
+          version_id?: string;
+          zip_sha256?: string;
+        };
+        Update: {
+          evidence_url?: string | null;
+          id?: number;
+          minutes?: number | null;
+          notes?: string | null;
+          result?: Database["public"]["Enums"]["compat_result"];
+          target_id?: number;
+          tested_at?: string;
+          tester_id?: string | null;
+          version_id?: string;
+          zip_sha256?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "compatibility_tests_version_id_fkey";
+            columns: ["version_id"];
+            isOneToOne: false;
+            referencedRelation: "artifact_versions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "compatibility_tests_target_id_fkey";
+            columns: ["target_id"];
+            isOneToOne: false;
+            referencedRelation: "compatibility_targets";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       downloads: {
         Row: {
           artifact_version_id: string;
@@ -547,6 +633,8 @@ export type Database = {
       };
       platform_settings: {
         Row: {
+          compat_max_age_days: number;
+          compat_required_for_sale: boolean;
           default_fee_bps: number;
           founding_creator_limit: number;
           founding_fee_bps: number;
@@ -557,6 +645,8 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          compat_max_age_days?: number;
+          compat_required_for_sale?: boolean;
           default_fee_bps?: number;
           founding_creator_limit?: number;
           founding_fee_bps?: number;
@@ -566,6 +656,8 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          compat_max_age_days?: number;
+          compat_required_for_sale?: boolean;
           default_fee_bps?: number;
           founding_creator_limit?: number;
           founding_fee_bps?: number;
@@ -1017,6 +1109,45 @@ export type Database = {
         Args: { blocked: boolean; fee_bps: number; target: string };
         Returns: undefined;
       };
+      version_compatibility: {
+        Args: { target: string };
+        Returns: {
+          client: string;
+          import_mode: string;
+          notes: string | null;
+          plan: string;
+          state: string;
+          target_id: number;
+          tested_at: string | null;
+        }[];
+      };
+      admin_save_compat_target: {
+        Args: {
+          active: boolean;
+          client: string;
+          import_mode: string;
+          plan: string;
+          sort_order: number;
+          target: number | null;
+        };
+        Returns: Database["public"]["Tables"]["compatibility_targets"]["Row"];
+      };
+      admin_record_compat_test: {
+        Args: {
+          evidence_url?: string;
+          minutes?: number;
+          notes?: string;
+          result: Database["public"]["Enums"]["compat_result"];
+          target: string;
+          target_combo: number;
+        };
+        Returns: Database["public"]["Tables"]["compatibility_tests"]["Row"];
+      };
+      admin_update_compat_settings: {
+        Args: { max_age_days: number; required_for_sale: boolean };
+        Returns: undefined;
+      };
+      artifact_has_valid_compat: { Args: { target: string }; Returns: boolean };
       artifact_purchasable: { Args: { target: string }; Returns: boolean };
       audit: {
         Args: {
@@ -1278,6 +1409,7 @@ export type Database = {
     Enums: {
       artifact_status:
         "draft" | "pending_review" | "approved" | "rejected" | "archived";
+      compat_result: "tested" | "failed";
       currency_code: "EUR" | "USD";
       license_type: "personal" | "commercial";
       media_type: "image" | "video";
@@ -1425,6 +1557,7 @@ export const Constants = {
         "rejected",
         "archived",
       ],
+      compat_result: ["tested", "failed"],
       currency_code: ["EUR", "USD"],
       license_type: ["personal", "commercial"],
       media_type: ["image", "video"],

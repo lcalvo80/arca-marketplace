@@ -6,6 +6,14 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Matriz de compatibilidad de la V2.0 (V5; POR-02, MOD-03):
+  - El admin define en `/admin/compatibilidad` las combinaciones a probar (cliente de Claude × plan × modo de importación). No viene ninguna de serie: la lista es la decisión D02.
+  - En la revisión de cada versión se registra una prueba (funciona o falla, notas, evidencia y minutos). Queda guardada con la huella del paquete probado y no se puede editar.
+  - La ficha del producto solo dice «Probado en…» cuando hay una prueba válida; marca los fallos, lo pendiente y lo caducado (más de 30 días, configurable).
+  - Interruptor `compat_required_for_sale` (apagado por defecto, D02): si se enciende, no se vende nada sin al menos una prueba válida.
+  - Nadie puede aprobar, rechazar ni probar su propio producto (MOD-03), tampoco un admin.
+  - La lista de comprobación de la revisión incluye la prueba funcional.
+
 - Estados de versión de la V2.0 (V4; PKG-04, PKG-05, MOD-04):
   - Una versión pasa por «en revisión», «aprobada» y «publicada»; la anterior queda «sustituida». También puede estar «rechazada», «en cuarentena» o «retirada».
   - La base de datos solo permite los cambios de estado previstos, también al admin, y nunca deja cambiar el paquete de una versión revisada.

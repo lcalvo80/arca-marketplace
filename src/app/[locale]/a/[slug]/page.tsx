@@ -13,6 +13,7 @@ import { PageShell, PageSkeleton } from "@/components/layout/page-shell";
 import { ArtifactGrid } from "@/components/marketplace/artifact-grid";
 import { CreatorCard } from "@/components/marketplace/creator-card";
 import { LivePreview } from "@/components/marketplace/live-preview";
+import { ProductCompatibility } from "@/components/marketplace/product-compatibility";
 import { ProductFacts } from "@/components/marketplace/product-facts";
 import { ProductGallery } from "@/components/marketplace/product-gallery";
 import { CreatorMarkdown } from "@/components/marketplace/markdown";
@@ -349,6 +350,7 @@ async function ArtifactContent({
             <BuyBox artifact={a} />
           </div>
           <ProductFacts artifact={a} />
+          <ProductCompatibility entries={a.compatibility} />
           <CreatorCard creator={a.creator} />
         </aside>
       </div>

@@ -315,3 +315,101 @@ export async function resolveReport(formData: FormData): Promise<void> {
   });
   redirect(`/admin/reportes${error ? "?error=1" : ""}`);
 }
+
+// ---------------------------------------------------------------------------
+// Compatibilidad (POR-02, MOD-03)
+// ---------------------------------------------------------------------------
+
+/** Alta o edición de una combinación cliente × plan × modo de importación. */
+export async function saveCompatTarget(
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const raw = String(formData.get("target") ?? "");
+  const target = raw === "" ? null : Number(raw);
+  const order = Number(String(formData.get("sortOrder") ?? "0") || "0");
+  const client = String(formData.get("client") ?? "").trim();
+  const plan = String(formData.get("plan") ?? "").trim();
+  if (
+    (target !== null && !Number.isInteger(target)) ||
+    !Number.isInteger(order) ||
+    order < 0 ||
+    order > 999 ||
+    client.length < 2 ||
+    plan.length < 2
+  )
+    return { ok: false, error: "Rellena cliente y plan (2 caracteres o más)." };
+  const supabase = await db();
+  const { error } = await supabase.rpc("admin_save_compat_target", {
+    target,
+    client,
+    plan,
+    import_mode: String(formData.get("importMode") ?? "").trim(),
+    active: formData.get("active") === "on",
+    sort_order: order,
+  });
+  if (error)
+    return fail(
+      /duplicate|unique/i.test(error.message)
+        ? "Esa combinación ya existe."
+        : error.message,
+    );
+  updateTag(CATALOG_TAG);
+  if (target === null) redirect("/admin/compatibilidad?creada=1");
+  return { ok: true, message: "Guardado." };
+}
+
+export async function updateCompatSettings(
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const days = Number(formData.get("maxAgeDays"));
+  if (!Number.isInteger(days) || days < 1 || days > 365)
+    return { ok: false, error: "Indica entre 1 y 365 días." };
+  const supabase = await db();
+  const { error } = await supabase.rpc("admin_update_compat_settings", {
+    max_age_days: days,
+    required_for_sale: formData.get("requiredForSale") === "on",
+  });
+  if (error) return fail(error.message);
+  updateTag(CATALOG_TAG);
+  return { ok: true, message: "Guardado." };
+}
+
+/** Registra el resultado de probar una versión en una combinación. */
+export async function recordCompatTest(
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const target = String(formData.get("target") ?? "");
+  const combo = Number(formData.get("combo"));
+  const result = formData.get("result");
+  const minutesRaw = String(formData.get("minutes") ?? "").trim();
+  const minutes = minutesRaw === "" ? undefined : Number(minutesRaw);
+  const evidence = String(formData.get("evidenceUrl") ?? "").trim();
+  if (
+    !isUuid(target) ||
+    !Number.isInteger(combo) ||
+    (result !== "tested" && result !== "failed") ||
+    (minutes !== undefined &&
+      (!Number.isInteger(minutes) || minutes < 0 || minutes > 600))
+  )
+    return { ok: false, error: "Datos no válidos." };
+  if (evidence && !evidence.startsWith("https://"))
+    return {
+      ok: false,
+      error: "La evidencia tiene que ser un enlace https://.",
+    };
+  const supabase = await db();
+  const { error } = await supabase.rpc("admin_record_compat_test", {
+    target,
+    target_combo: combo,
+    result,
+    notes: String(formData.get("notes") ?? "").trim() || undefined,
+    evidence_url: evidence || undefined,
+    minutes,
+  });
+  if (error) return fail(error.message);
+  updateTag(CATALOG_TAG);
+  return { ok: true, message: "Prueba registrada." };
+}

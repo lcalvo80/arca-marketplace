@@ -447,3 +447,54 @@ export async function listOrders(search: string): Promise<AdminOrder[]> {
   if (error) throw new Error(error.message);
   return data;
 }
+
+export type CompatTarget =
+  Database["public"]["Tables"]["compatibility_targets"]["Row"];
+
+export async function listCompatTargets(): Promise<CompatTarget[]> {
+  const supabase = await client();
+  const { data, error } = await supabase
+    .from("compatibility_targets")
+    .select("*")
+    .order("sort_order")
+    .order("client")
+    .order("plan");
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function getCompatSettings() {
+  const supabase = await client();
+  const { data, error } = await supabase
+    .from("platform_settings")
+    .select("compat_max_age_days, compat_required_for_sale")
+    .single();
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export type VersionCompat = {
+  targetId: number;
+  name: string;
+  state: "tested" | "failed" | "untested" | "stale";
+  testedAt: string | null;
+  notes: string | null;
+};
+
+/** Matriz de una versión, para la revisión (POR-02, MOD-03). */
+export async function getVersionCompat(
+  versionId: string,
+): Promise<VersionCompat[]> {
+  const supabase = await client();
+  const { data, error } = await supabase.rpc("version_compatibility", {
+    target: versionId,
+  });
+  if (error) throw new Error(error.message);
+  return data.map((c) => ({
+    targetId: c.target_id,
+    name: [c.client, c.plan, c.import_mode].filter(Boolean).join(" · "),
+    state: c.state as VersionCompat["state"],
+    testedAt: c.tested_at,
+    notes: c.notes,
+  }));
+}
