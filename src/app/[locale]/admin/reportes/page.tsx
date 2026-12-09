@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/marketplace/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getReports } from "@/lib/admin/queries";
-import { requireUser } from "@/lib/supabase/session";
+import { requireStaff } from "@/lib/supabase/session";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -37,7 +37,7 @@ export default function ReportsPage({
 async function Reports({
   searchParams,
 }: Pick<PageProps<"/[locale]/admin/reportes">, "searchParams">) {
-  await requireUser("/admin/reportes", ["admin"]);
+  await requireStaff("/admin/reportes", "moderator");
   const { ver, error } = await searchParams;
   const filter = ver === "todos" ? "all" : "open";
   const reports = await getReports(filter);

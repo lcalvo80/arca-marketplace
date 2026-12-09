@@ -16,8 +16,9 @@ describe("requiredRoles", () => {
   });
 
   it("protege /admin, /dashboard, /library y /onboarding con sus subrutas", () => {
-    expect(requiredRoles("/admin")).toEqual(["admin"]);
-    expect(requiredRoles("/admin/reportes")).toEqual(["admin"]);
+    // La administración pide sesión; los roles internos los comprueba la página.
+    expect(requiredRoles("/admin")).toContain("buyer");
+    expect(requiredRoles("/admin/reportes")).toContain("creator");
     expect(requiredRoles("/dashboard/ventas")).toEqual(["creator", "admin"]);
     expect(requiredRoles("/library")).toContain("buyer");
     expect(requiredRoles("/onboarding/creador")).toContain("buyer");
@@ -44,10 +45,7 @@ describe("decideAccess", () => {
     expect(decideAccess("/library", "buyer")).toEqual({ type: "allow" });
     expect(decideAccess("/dashboard", "creator")).toEqual({ type: "allow" });
     expect(decideAccess("/admin", "admin")).toEqual({ type: "allow" });
-    expect(decideAccess("/admin", "creator")).toEqual({
-      type: "forbidden",
-      redirectTo: "/",
-    });
+    expect(decideAccess("/admin", null)).toEqual({ type: "login" });
   });
 
   it("manda a un comprador del panel de creador a «Hazte creador»", () => {

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AdminPage, dateTime } from "@/components/admin/admin-page";
 import { EmptyState } from "@/components/marketplace/empty-state";
 import { getAuditLog } from "@/lib/admin/queries";
-import { requireUser } from "@/lib/supabase/session";
+import { requireStaff } from "@/lib/supabase/session";
 
 export const metadata: Metadata = {
   title: "Auditoría",
@@ -21,7 +21,7 @@ export default function AuditPage() {
 }
 
 async function Audit() {
-  await requireUser("/admin/auditoria", ["admin"]);
+  await requireStaff("/admin/auditoria", "admin");
   const rows = await getAuditLog(100);
   if (rows.length === 0)
     return (

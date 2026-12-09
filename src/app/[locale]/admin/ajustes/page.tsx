@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { AdminPage } from "@/components/admin/admin-page";
 import { getSettings } from "@/lib/admin/queries";
-import { requireUser } from "@/lib/supabase/session";
+import { requireStaff } from "@/lib/supabase/session";
+import { Link } from "@/i18n/navigation";
+import { StaffMfaForm } from "./mfa-form";
 import { SettingsForm } from "./settings-form";
 import { UpdatesForm } from "./updates-form";
 
@@ -14,7 +16,7 @@ export default function SettingsPage() {
   return (
     <AdminPage
       title="Ajustes"
-      description="Comisiones y actualizaciones incluidas. Los cambios valen para las ventas nuevas, no para las ya hechas."
+      description="Comisiones, actualizaciones incluidas y seguridad del equipo. Los cambios valen para las ventas nuevas, no para las ya hechas."
     >
       <Settings />
     </AdminPage>
@@ -22,7 +24,7 @@ export default function SettingsPage() {
 }
 
 async function Settings() {
-  await requireUser("/admin/ajustes", ["admin"]);
+  await requireStaff("/admin/ajustes", "admin");
   const s = await getSettings();
   return (
     <div className="space-y-10">
@@ -44,6 +46,24 @@ async function Settings() {
       <section className="space-y-4">
         <h2 className="text-lg font-semibold">Actualizaciones incluidas</h2>
         <UpdatesForm windowDays={s.updates_window_days} />
+      </section>
+      <section className="space-y-4">
+        <h2 className="text-lg font-semibold">
+          Verificación en dos pasos del equipo
+        </h2>
+        <p className="text-muted-foreground text-sm">
+          Antes de exigirla, actívala en tu cuenta (
+          <Link href="/account/seguridad" className="text-link underline">
+            Seguridad
+          </Link>
+          ) y entra con ella: si no, no te deja activarla, para que no te quedes
+          fuera. Con ella exigida, quien no la tenga no entra en la
+          administración.
+        </p>
+        <StaffMfaForm
+          key={String(s.staff_mfa_required)}
+          required={s.staff_mfa_required}
+        />
       </section>
     </div>
   );

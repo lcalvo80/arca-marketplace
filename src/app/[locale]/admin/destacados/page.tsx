@@ -5,7 +5,7 @@ import { AdminPage, Notice } from "@/components/admin/admin-page";
 import { EmptyState } from "@/components/marketplace/empty-state";
 import { Button } from "@/components/ui/button";
 import { getPublished } from "@/lib/admin/queries";
-import { requireUser } from "@/lib/supabase/session";
+import { requireStaff } from "@/lib/supabase/session";
 
 export const metadata: Metadata = {
   title: "Destacados",
@@ -28,7 +28,7 @@ export default function FeaturedPage({
 async function Featured({
   searchParams,
 }: Pick<PageProps<"/[locale]/admin/destacados">, "searchParams">) {
-  await requireUser("/admin/destacados", ["admin"]);
+  await requireStaff("/admin/destacados", "admin");
   const { error } = await searchParams;
   const items = await getPublished();
   return (

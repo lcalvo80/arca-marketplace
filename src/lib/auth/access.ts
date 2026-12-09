@@ -6,7 +6,8 @@ type Rule = { prefix: string; roles: readonly Role[] };
 
 // Orden: de más específica a más general.
 const RULES: readonly Rule[] = [
-  { prefix: "/admin", roles: ["admin"] },
+  // La administración la decide la página según los roles internos (PRO-05).
+  { prefix: "/admin", roles: ["buyer", "creator", "admin"] },
   { prefix: "/dashboard", roles: ["creator", "admin"] },
   { prefix: "/library", roles: ["buyer", "creator", "admin"] },
   { prefix: "/pedidos", roles: ["buyer", "creator", "admin"] },

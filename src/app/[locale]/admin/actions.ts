@@ -459,3 +459,64 @@ export async function recordCompatTest(
   updateTag(CATALOG_TAG);
   return { ok: true, message: "Prueba registrada." };
 }
+
+const STAFF_ROLES = ["moderator", "support", "finance"] as const;
+type StaffRoleValue = (typeof STAFF_ROLES)[number];
+function staffRole(value: FormDataEntryValue | null): StaffRoleValue | null {
+  return STAFF_ROLES.find((r) => r === value) ?? null;
+}
+
+/** Concede un rol interno a una cuenta (PRO-05). Nunca a uno mismo. */
+export async function grantStaff(
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const target = String(formData.get("target") ?? "").trim();
+  const role = staffRole(formData.get("role"));
+  const until = String(formData.get("expires") ?? "").trim();
+  if (!target || !role)
+    return { ok: false, error: "Indica la cuenta y el rol." };
+  const expires = until ? new Date(`${until}T23:59:59Z`) : null;
+  if (expires && Number.isNaN(expires.getTime()))
+    return { ok: false, error: "La fecha de caducidad no es válida." };
+  const supabase = await db();
+  const { error } = await supabase.rpc("admin_grant_staff", {
+    target,
+    wanted: role,
+    expires: expires?.toISOString() ?? null,
+  });
+  if (error) return fail(error.message);
+  refresh();
+  return { ok: true, message: "Rol concedido." };
+}
+
+export async function revokeStaff(formData: FormData): Promise<void> {
+  const target = String(formData.get("target") ?? "");
+  const role = staffRole(formData.get("role"));
+  if (!isUuid(target) || !role) return;
+  const supabase = await db();
+  const { error } = await supabase.rpc("admin_revoke_staff", {
+    target,
+    wanted: role,
+  });
+  if (error) throw new Error(error.message);
+  refresh();
+}
+
+/** Exige (o no) la verificación en dos pasos al equipo interno (IAM-04). */
+export async function setStaffMfa(
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const required = formData.get("required") === "on";
+  const supabase = await db();
+  const { error } = await supabase.rpc("admin_set_staff_mfa", { required });
+  if (error) return fail(error.message);
+  refresh();
+  return {
+    ok: true,
+    message: required
+      ? "Exigida: el equipo necesita la verificación en dos pasos."
+      : "Ya no se exige.",
+  };
+}

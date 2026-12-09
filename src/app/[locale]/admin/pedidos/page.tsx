@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { listOrders } from "@/lib/admin/queries";
 import { formatPrice } from "@/lib/format";
 import { paymentsEnabled } from "@/lib/stripe/config";
-import { requireUser } from "@/lib/supabase/session";
+import { requireStaff } from "@/lib/supabase/session";
 import { RefundForm } from "./refund-form";
 
 export const metadata: Metadata = {
@@ -39,7 +39,7 @@ export default function OrdersPage({
 async function Orders({
   searchParams,
 }: Pick<PageProps<"/[locale]/admin/pedidos">, "searchParams">) {
-  await requireUser("/admin/pedidos", ["admin"]);
+  await requireStaff("/admin/pedidos", "finance");
   const { q } = await searchParams;
   const search = typeof q === "string" ? q.trim().slice(0, 80) : "";
   const orders = await listOrders(search);

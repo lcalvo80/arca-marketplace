@@ -21,6 +21,7 @@ export async function UserMenu() {
       username={user.username}
       avatarUrl={user.avatarUrl}
       role={user.role}
+      staff={user.staff}
     />
   );
 }

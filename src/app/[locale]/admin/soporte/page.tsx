@@ -5,7 +5,7 @@ import { TicketStatusBadge } from "@/components/support/ticket-status";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { requireUser } from "@/lib/supabase/session";
+import { requireStaff } from "@/lib/supabase/session";
 import {
   PRIORITY_LABEL,
   TICKET_STATUSES,
@@ -45,7 +45,7 @@ export default function SupportInboxPage({
 async function Inbox({
   searchParams,
 }: Pick<PageProps<"/[locale]/admin/soporte">, "searchParams">) {
-  await requireUser("/admin/soporte", ["admin"]);
+  await requireStaff("/admin/soporte", "support");
   const sp = await searchParams;
   const raw = Array.isArray(sp.estado) ? sp.estado[0] : sp.estado;
   const status = TICKET_STATUSES.find((s) => s === raw) ?? null;

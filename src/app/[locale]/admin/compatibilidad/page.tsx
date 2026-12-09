@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AdminPage, Notice } from "@/components/admin/admin-page";
 import { getCompatSettings, listCompatTargets } from "@/lib/admin/queries";
-import { requireUser } from "@/lib/supabase/session";
+import { requireStaff } from "@/lib/supabase/session";
 import { CompatSettingsForm, TargetForm } from "./forms";
 
 export const metadata: Metadata = {
@@ -25,7 +25,7 @@ export default function CompatibilityPage({
 async function Compatibility({
   searchParams,
 }: Pick<PageProps<"/[locale]/admin/compatibilidad">, "searchParams">) {
-  await requireUser("/admin/compatibilidad", ["admin"]);
+  await requireStaff("/admin/compatibilidad", "moderator");
   const [targets, settings, params] = await Promise.all([
     listCompatTargets(),
     getCompatSettings(),

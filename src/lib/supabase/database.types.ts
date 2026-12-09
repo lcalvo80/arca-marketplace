@@ -676,6 +676,7 @@ export type Database = {
       };
       platform_settings: {
         Row: {
+          staff_mfa_required: boolean;
           compat_max_age_days: number;
           compat_required_for_sale: boolean;
           default_fee_bps: number;
@@ -689,6 +690,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          staff_mfa_required?: boolean;
           compat_max_age_days?: number;
           compat_required_for_sale?: boolean;
           default_fee_bps?: number;
@@ -701,6 +703,7 @@ export type Database = {
           updates_window_days?: number | null;
         };
         Update: {
+          staff_mfa_required?: boolean;
           compat_max_age_days?: number;
           compat_required_for_sale?: boolean;
           default_fee_bps?: number;
@@ -1429,6 +1432,51 @@ export type Database = {
           creator_email: string | null;
         }[];
       };
+      my_staff_access: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          is_admin: boolean;
+          roles: Database["public"]["Enums"]["staff_role"][];
+          mfa_required: boolean;
+          mfa_ok: boolean;
+        }[];
+      };
+      has_staff: {
+        Args: { wanted: Database["public"]["Enums"]["staff_role"] };
+        Returns: boolean;
+      };
+      admin_list_staff: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          user_id: string;
+          username: string;
+          display_name: string | null;
+          email: string | null;
+          role: Database["public"]["Enums"]["staff_role"];
+          granted_at: string;
+          expires_at: string | null;
+          granted_by_name: string | null;
+        }[];
+      };
+      admin_grant_staff: {
+        Args: {
+          target: string;
+          wanted: Database["public"]["Enums"]["staff_role"];
+          expires?: string | null;
+        };
+        Returns: string;
+      };
+      admin_revoke_staff: {
+        Args: {
+          target: string;
+          wanted: Database["public"]["Enums"]["staff_role"];
+        };
+        Returns: undefined;
+      };
+      admin_set_staff_mfa: {
+        Args: { required: boolean };
+        Returns: undefined;
+      };
       close_my_account: {
         Args: Record<PropertyKey, never>;
         Returns: undefined;
@@ -1676,6 +1724,7 @@ export type Database = {
         | "withdrawn"
         | "superseded";
       user_role: "buyer" | "creator" | "admin";
+      staff_role: "moderator" | "support" | "finance";
       ticket_author: "requester" | "creator" | "support" | "system";
       ticket_category:
         | "purchase"
@@ -1838,6 +1887,7 @@ export const Constants = {
         "superseded",
       ],
       user_role: ["buyer", "creator", "admin"],
+      staff_role: ["moderator", "support", "finance"],
       ticket_author: ["requester", "creator", "support", "system"],
       ticket_category: [
         "purchase",

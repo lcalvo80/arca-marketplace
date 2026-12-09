@@ -6,7 +6,7 @@ import {
 } from "@/components/marketplace/category-icon";
 import { Button } from "@/components/ui/button";
 import { listCategories } from "@/lib/admin/queries";
-import { requireUser } from "@/lib/supabase/session";
+import { requireStaff } from "@/lib/supabase/session";
 import { deleteCategory } from "../actions";
 import { CategoryForm } from "./category-form";
 
@@ -31,7 +31,7 @@ export default function CategoriesPage({
 async function Categories({
   searchParams,
 }: Pick<PageProps<"/[locale]/admin/categorias">, "searchParams">) {
-  await requireUser("/admin/categorias", ["admin"]);
+  await requireStaff("/admin/categorias", "admin");
   const [categories, params] = await Promise.all([
     listCategories(),
     searchParams,

@@ -131,6 +131,11 @@ async function Settings() {
         <EmailForm recent={recent} />
       </Section>
 
+      <Section id="security" title={t("securityLink")}>
+        <Button asChild variant="outline">
+          <Link href="/account/seguridad">{t("securityLink")}</Link>
+        </Button>
+      </Section>
       <Section id="emails" title={t("prefsTitle")}>
         <EmailPrefsForm
           isCreator={account.role !== "buyer"}
