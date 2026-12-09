@@ -153,7 +153,7 @@ async function Payouts({
             </Button>
           </form>
         ) : null}
-        {status?.hasAccount ? (
+        {status?.chargesEnabled ? (
           <form action={openStripeDashboard}>
             <Button type="submit" size="lg" variant="outline">
               Abrir mi panel de Stripe

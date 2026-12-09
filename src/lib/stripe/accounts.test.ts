@@ -16,6 +16,7 @@ describe("recipientAccountParams (VEN-01)", () => {
     });
     expect(p).toEqual({
       contact_email: "ana@example.com",
+      identity: { country: "es" },
       display_name: "Ana",
       dashboard: "express",
       defaults: {
@@ -35,6 +36,14 @@ describe("recipientAccountParams (VEN-01)", () => {
     });
     // Nada de tipos antiguos ni de cobros directos con tarjeta.
     expect(JSON.stringify(p)).not.toMatch(/"type"|card_payments|merchant/);
+  });
+
+  it("envía el país del creador (España por defecto, D05)", () => {
+    const base = { profileId: "u1", email: "a@x.es", displayName: null };
+    expect(recipientAccountParams(base).identity).toEqual({ country: "es" });
+    expect(recipientAccountParams({ ...base, country: "PT" }).identity).toEqual(
+      { country: "pt" },
+    );
   });
 
   it("sin nombre no envía display_name, y sin correo no crea la cuenta", () => {

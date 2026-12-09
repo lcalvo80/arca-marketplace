@@ -4,6 +4,11 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Stripe: país del creador y botón del panel (VEN-01)
+
+- El alta de cobros envía el país del creador (`identity.country`, España por defecto según D05): Stripe lo exige antes de la configuración _recipient_.
+- «Abrir mi panel de Stripe» solo aparece cuando el creador ha terminado el alta; antes Stripe rechaza el enlace.
+
 ### Stripe: Accounts v2, eventos v2 y facturas (VEN-01, PAY-06)
 
 - Las cuentas de cobro de los creadores se crean con **Accounts v2**: solo reciben transferencias, panel Express y Arca asume comisiones y saldos negativos. El estado «puede cobrar» sale de la capacidad `stripe_transfers`, también para cuentas antiguas.
