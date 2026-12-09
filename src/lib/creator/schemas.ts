@@ -124,7 +124,8 @@ export const pricingSchema = z.object({
       "El precio mínimo es 1 €, o 0 para ofrecerlo gratis.",
     )
     .refine((c) => c <= MAX_PRICE_CENTS, "El precio es demasiado alto."),
-  currency: z.enum(["EUR", "USD"]).catch("EUR"),
+  // D05: en el lanzamiento solo se vende en euros.
+  currency: z.literal("EUR").catch("EUR"),
   license: z.enum(["personal", "commercial"]).catch("personal"),
 });
 export type Pricing = z.output<typeof pricingSchema>;

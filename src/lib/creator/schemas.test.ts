@@ -120,7 +120,8 @@ describe("pricingSchema", () => {
       }),
     ).toEqual({
       price: 999,
-      currency: "USD",
+      // D05: solo euros; cualquier otra moneda se guarda como EUR.
+      currency: "EUR",
       license: "commercial",
     });
     expect(

@@ -825,21 +825,24 @@ test.describe("publicar de principio a fin (C1)", () => {
     expect(sent?.status).toBe("pending_review");
     expect(sent?.slug).not.toMatch(/^borrador-/);
 
-    // 5. El admin revisa y aprueba. Otra prueba puede crear un momento una
-    // combinación de compatibilidad (MOD-03) que bloquea la aprobación; por
-    // eso se recarga hasta que el botón se puede pulsar.
+    // 5. El admin revisa: registra una prueba de compatibilidad superada
+    // (MOD-03, combinaciones de D02), marca las comprobaciones y aprueba.
     await context.clearCookies();
     await signIn(context, adminEmail, BASE);
+    await page.goto(`/es/admin/revision/${id}`);
+    await page
+      .getByLabel("Combinación")
+      .selectOption({ label: "Claude.ai web · Pro" });
+    await page.getByRole("button", { name: "Registrar prueba" }).click();
+    await expect(page.getByText("Prueba registrada.")).toBeVisible();
+    await page.reload();
+    for (const box of await page
+      .getByRole("group", { name: "Comprobaciones a mano" })
+      .getByRole("checkbox")
+      .all())
+      await box.check();
     const approve = page.getByRole("button", { name: "Aprobar y publicar" });
-    await expect(async () => {
-      await page.goto(`/es/admin/revision/${id}`);
-      for (const box of await page
-        .getByRole("group", { name: "Comprobaciones a mano" })
-        .getByRole("checkbox")
-        .all())
-        await box.check();
-      await expect(approve).toBeEnabled({ timeout: 2_000 });
-    }).toPass({ timeout: 45_000 });
+    await expect(approve).toBeEnabled();
     await approve.click();
     await expect(page).toHaveURL(/revisado=aprobado/);
 

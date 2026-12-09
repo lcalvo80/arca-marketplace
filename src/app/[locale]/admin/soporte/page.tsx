@@ -27,7 +27,7 @@ const FILTERS: { value: TicketStatus | null; label: string }[] = [
 
 /**
  * Bandeja de soporte (SUP-03, VEN-06). Por defecto, todos los casos con lo que hay que atender delante:
- * primero lo vencido y lo urgente. Los plazos son una propuesta (D06).
+ * primero lo vencido y lo urgente. Los plazos son los de la decisión D06 (ADR 0009).
  */
 export default function SupportInboxPage({
   searchParams,
@@ -35,7 +35,7 @@ export default function SupportInboxPage({
   return (
     <AdminPage
       title="Soporte"
-      description="Casos de compradores y visitantes. Plazos de primera respuesta propuestos (pendientes de D06): urgente 4 h, alta 24 h, normal 48 h, baja 5 días. Un caso compartido con el creador vuelve aquí si no responde en 72 h."
+      description="Casos de compradores y visitantes. Plazos de primera respuesta (D06): urgente 24 h, alta 48 h, normal 72 h, baja 5 días. Un caso compartido con el creador vuelve aquí si no responde en 72 h."
     >
       <Inbox searchParams={searchParams} />
     </AdminPage>

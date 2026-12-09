@@ -11,4 +11,4 @@
 - Next.js 16 con `cacheComponents`: lee `node_modules/next/dist/docs/` antes de escribir código de Next (p. ej. `middleware` ahora es `proxy`).
 - Importes siempre en céntimos (enteros). Comisiones en puntos básicos (`src/lib/fees.ts`).
 - El HTML de los creadores es código no confiable. La ficha no lo ejecuta (SEC-02): solo imágenes y vídeo. La vista previa aislada del ADR 0004 queda apagada salvo `LIVE_PREVIEW_ENABLED=1` tras un análisis de amenazas aprobado.
-- Las decisiones D01–D07 de la V2.0 son del responsable: no se programan como resueltas; van detrás de interruptores.
+- Las decisiones D01–D07 de la V2.0 son del responsable. Las ya tomadas están en `docs/decisiones/0009-decisiones-responsable.md`; las que siguen abiertas no se programan como resueltas y van detrás de interruptores.
