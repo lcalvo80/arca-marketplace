@@ -39,6 +39,11 @@ export const ADMIN_AREAS: readonly {
   { href: "/admin/soporte", label: "Soporte", permission: "support" },
   { href: "/admin/usuarios", label: "Usuarios", permission: "admin" },
   { href: "/admin/pedidos", label: "Pedidos", permission: "finance" },
+  {
+    href: "/admin/contabilidad",
+    label: "Contabilidad",
+    permission: "finance",
+  },
   { href: "/admin/categorias", label: "Categorías", permission: "admin" },
   { href: "/admin/destacados", label: "Destacados", permission: "admin" },
   {

@@ -638,6 +638,109 @@ export type Database = {
           },
         ];
       };
+      ledger_adjustments: {
+        Row: {
+          id: string;
+          creator_id: string;
+          amount_cents: number;
+          reason: string;
+          order_id: string | null;
+          requested_by: string;
+          requested_at: string;
+          decided_by: string | null;
+          decided_at: string | null;
+          approved: boolean | null;
+        };
+        Insert: {
+          id?: string;
+          creator_id: string;
+          amount_cents: number;
+          reason: string;
+          order_id?: string | null;
+          requested_by: string;
+          requested_at?: string;
+          decided_by?: string | null;
+          decided_at?: string | null;
+          approved?: boolean | null;
+        };
+        Update: {
+          id?: string;
+          creator_id?: string;
+          amount_cents?: number;
+          reason?: string;
+          order_id?: string | null;
+          requested_by?: string;
+          requested_at?: string;
+          decided_by?: string | null;
+          decided_at?: string | null;
+          approved?: boolean | null;
+        };
+        Relationships: [];
+      };
+      ledger_entries: {
+        Row: {
+          id: number;
+          event_key: string;
+          kind: Database["public"]["Enums"]["ledger_kind"];
+          order_id: string | null;
+          creator_id: string | null;
+          currency: Database["public"]["Enums"]["currency_code"];
+          memo: string;
+          provider_ref: string | null;
+          created_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          event_key: string;
+          kind: Database["public"]["Enums"]["ledger_kind"];
+          order_id?: string | null;
+          creator_id?: string | null;
+          currency?: Database["public"]["Enums"]["currency_code"];
+          memo?: string;
+          provider_ref?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: number;
+          event_key?: string;
+          kind?: Database["public"]["Enums"]["ledger_kind"];
+          order_id?: string | null;
+          creator_id?: string | null;
+          currency?: Database["public"]["Enums"]["currency_code"];
+          memo?: string;
+          provider_ref?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      ledger_lines: {
+        Row: {
+          id: number;
+          entry_id: number;
+          account: Database["public"]["Enums"]["ledger_account"];
+          creator_id: string | null;
+          debit_cents: number;
+          credit_cents: number;
+        };
+        Insert: {
+          entry_id: number;
+          account: Database["public"]["Enums"]["ledger_account"];
+          creator_id?: string | null;
+          debit_cents?: number;
+          credit_cents?: number;
+        };
+        Update: {
+          id?: number;
+          entry_id?: number;
+          account?: Database["public"]["Enums"]["ledger_account"];
+          creator_id?: string | null;
+          debit_cents?: number;
+          credit_cents?: number;
+        };
+        Relationships: [];
+      };
       orders: {
         Row: {
           amount_cents: number;
@@ -1452,6 +1555,78 @@ export type Database = {
         };
       };
       claim_welcome_email: { Args: { target: string }; Returns: boolean };
+      admin_decide_adjustment: {
+        Args: { target: string; approve: boolean };
+        Returns: undefined;
+      };
+      admin_ledger_balances: {
+        Args: never;
+        Returns: {
+          account: Database["public"]["Enums"]["ledger_account"];
+          currency: Database["public"]["Enums"]["currency_code"];
+          balance_cents: number;
+        }[];
+      };
+      admin_ledger_entries: {
+        Args: { max_count?: number };
+        Returns: {
+          id: number;
+          created_at: string;
+          kind: Database["public"]["Enums"]["ledger_kind"];
+          event_key: string;
+          memo: string;
+          order_id: string | null;
+          creator_username: string | null;
+          currency: Database["public"]["Enums"]["currency_code"];
+          amount_cents: number;
+        }[];
+      };
+      admin_list_adjustments: {
+        Args: never;
+        Returns: {
+          id: string;
+          creator_username: string;
+          amount_cents: number;
+          reason: string;
+          requested_by: string;
+          requested_at: string;
+          decided_by: string | null;
+          approved: boolean | null;
+          mine: boolean;
+        }[];
+      };
+      admin_request_adjustment: {
+        Args: {
+          creator: string;
+          amount: number;
+          reason: string;
+          target_order?: string;
+        };
+        Returns: string;
+      };
+      ledger_transfer_reversed: {
+        Args: { target: string; cents: number; ref: string };
+        Returns: boolean;
+      };
+      my_ledger_summary: {
+        Args: never;
+        Returns: {
+          sales_net_cents: number;
+          transferred_cents: number;
+          recovered_cents: number;
+          refunded_cents: number;
+          adjustments_cents: number;
+          balance_cents: number;
+        }[];
+      };
+      stripe_dispute_closed: {
+        Args: { payment_intent: string; dispute: string; won: boolean };
+        Returns: boolean;
+      };
+      stripe_dispute_opened: {
+        Args: { payment_intent: string; dispute: string; amount: number };
+        Returns: boolean;
+      };
       attach_checkout_session: {
         Args: {
           target: string;
@@ -1922,6 +2097,22 @@ export type Database = {
       install_result: "installed" | "needs_help";
       license_type: "personal" | "commercial";
       media_type: "image" | "video";
+      ledger_account:
+        | "stripe_balance"
+        | "vat_payable"
+        | "fee_revenue"
+        | "creator_payable"
+        | "dispute_hold"
+        | "adjustments";
+      ledger_kind:
+        | "sale"
+        | "transfer"
+        | "refund"
+        | "transfer_reversal"
+        | "dispute_opened"
+        | "dispute_won"
+        | "dispute_lost"
+        | "adjustment";
       order_status:
         | "pending"
         | "paid"
@@ -2094,6 +2285,24 @@ export const Constants = {
       install_result: ["installed", "needs_help"],
       license_type: ["personal", "commercial"],
       media_type: ["image", "video"],
+      ledger_account: [
+        "stripe_balance",
+        "vat_payable",
+        "fee_revenue",
+        "creator_payable",
+        "dispute_hold",
+        "adjustments",
+      ],
+      ledger_kind: [
+        "sale",
+        "transfer",
+        "refund",
+        "transfer_reversal",
+        "dispute_opened",
+        "dispute_won",
+        "dispute_lost",
+        "adjustment",
+      ],
       order_status: [
         "pending",
         "paid",

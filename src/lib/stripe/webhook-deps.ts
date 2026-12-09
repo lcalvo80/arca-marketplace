@@ -106,6 +106,22 @@ export function webhookDeps(db: AdminClient, stripe: Stripe): WebhookDeps {
       });
       fail("Registrar reembolso", error);
     },
+    async disputeOpened(paymentIntentId, disputeId, amountCents) {
+      const { error } = await db.rpc("stripe_dispute_opened", {
+        payment_intent: paymentIntentId,
+        dispute: disputeId,
+        amount: amountCents,
+      });
+      fail("Abrir disputa", error);
+    },
+    async disputeClosed(paymentIntentId, disputeId, won) {
+      const { error } = await db.rpc("stripe_dispute_closed", {
+        payment_intent: paymentIntentId,
+        dispute: disputeId,
+        won,
+      });
+      fail("Cerrar disputa", error);
+    },
     async accountUpdated(accountId, charges, payouts) {
       const { error } = await db.rpc("stripe_account_updated", {
         account: accountId,

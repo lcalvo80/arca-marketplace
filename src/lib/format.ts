@@ -39,3 +39,23 @@ export function formatRating(rating: number, locale = "es-ES"): string {
     maximumFractionDigits: 1,
   }).format(rating);
 }
+
+/** Importe con signo (saldos que pueden ser negativos): «−6,61 €». */
+export function formatSignedPrice(
+  amountCents: number,
+  currency: Currency = "EUR",
+  locale = "es-ES",
+): string {
+  if (!Number.isInteger(amountCents)) {
+    throw new RangeError("amountCents debe ser un entero");
+  }
+  if (amountCents === 0) {
+    return new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 0,
+    }).format(0);
+  }
+  const abs = formatPrice(Math.abs(amountCents), currency, locale);
+  return amountCents < 0 ? `−${abs}` : abs;
+}

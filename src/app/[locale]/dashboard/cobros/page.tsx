@@ -4,8 +4,9 @@ import { Link } from "@/i18n/navigation";
 import { Suspense } from "react";
 import { PageShell, PageSkeleton } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
-import { getPayoutStatus } from "@/lib/creator/queries";
+import { getLedgerSummary, getPayoutStatus } from "@/lib/creator/queries";
 import { formatBps } from "@/lib/fees";
+import { formatSignedPrice } from "@/lib/format";
 import { getStripe } from "@/lib/stripe/client";
 import { readStripeAccountId, syncStripeAccount } from "@/lib/stripe/connect";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -60,7 +61,10 @@ async function Payouts({
       console.error("Sincronizar cobros", e instanceof Error ? e.message : e);
     }
   }
-  const status = await getPayoutStatus();
+  const [status, ledger] = await Promise.all([
+    getPayoutStatus(),
+    getLedgerSummary(),
+  ]);
   const fee = status ? formatBps(status.feeBps) : null;
 
   if (!stripe || !db) {
@@ -112,6 +116,8 @@ async function Payouts({
         </p>
       ) : null}
 
+      {ledger && ledger.salesNetCents > 0 ? <Balance ledger={ledger} /> : null}
+
       <ol className="bg-card divide-y rounded-2xl border">
         {steps.map((s) => (
           <li key={s.text} className="flex items-center gap-3 p-4">
@@ -162,5 +168,51 @@ async function Payouts({
         ) : null}
       </div>
     </div>
+  );
+}
+
+/**
+ * Saldo según el libro contable (PAY-04): lo que te corresponde de tus ventas,
+ * lo transferido y lo devuelto. Las fechas de llegada al banco las fija Stripe
+ * y se consultan en tu panel de Stripe: aquí no se prometen.
+ */
+function Balance({
+  ledger,
+}: {
+  ledger: NonNullable<Awaited<ReturnType<typeof getLedgerSummary>>>;
+}) {
+  const rows = [
+    { label: "Tu parte de las ventas", cents: ledger.salesNetCents },
+    {
+      label: "Transferido a tu cuenta de Stripe",
+      cents: -ledger.transferredCents,
+    },
+    { label: "Devoluciones y contracargos", cents: -ledger.refundedCents },
+    { label: "Recuperado de transferencias", cents: ledger.recoveredCents },
+    { label: "Ajustes", cents: ledger.adjustmentsCents },
+  ].filter((r) => r.cents !== 0);
+  return (
+    <section className="bg-card space-y-3 rounded-2xl border p-5">
+      <h2 className="text-xl font-semibold">Saldo de tus ventas</h2>
+      <dl className="divide-y text-sm">
+        {rows.map((r) => (
+          <div key={r.label} className="flex justify-between gap-4 py-2">
+            <dt className="text-muted-foreground">{r.label}</dt>
+            <dd className="font-mono">{formatSignedPrice(r.cents)}</dd>
+          </div>
+        ))}
+        <div className="flex justify-between gap-4 py-2 font-medium">
+          <dt>Pendiente</dt>
+          <dd className="font-mono">
+            {formatSignedPrice(ledger.balanceCents)}
+          </dd>
+        </div>
+      </dl>
+      <p className="text-muted-foreground text-sm">
+        {ledger.balanceCents < 0
+          ? "Tienes un saldo negativo por una devolución o un contracargo de una venta ya transferida. Si tienes dudas, abre un caso de soporte."
+          : "Cada venta se transfiere a tu cuenta de Stripe al cobrarse. Cuándo llega a tu banco lo decide Stripe: consúltalo en tu panel de Stripe."}
+      </p>
+    </section>
   );
 }

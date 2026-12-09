@@ -18,6 +18,7 @@ import { trackServer } from "@/lib/observability/server-events";
 import { reportError } from "@/lib/observability/report";
 import { getStripe } from "@/lib/stripe/client";
 import { refundOrder as stripeRefund } from "@/lib/stripe/refund";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 /*
@@ -310,12 +311,29 @@ export async function refundOrder(
   const order = data[0];
   if (!order) return { ok: false, error: "Pedido no encontrado." };
   try {
-    await stripeRefund(stripe, {
+    const result = await stripeRefund(stripe, {
       orderId: target,
       paymentIntentId: order.payment_intent,
       amountCents: order.amount_cents,
       reason,
     });
+    // Libro contable (PAY-03): lo recuperado del creador. Si falla, el
+    // reembolso ya está hecho: se avisa para anotarlo a mano.
+    if (result.reversedCents > 0) {
+      const { error: ledgerError } = (await createAdminClient()?.rpc(
+        "ledger_transfer_reversed",
+        {
+          target,
+          cents: result.reversedCents,
+          ref: result.refundId,
+        },
+      )) ?? { error: new Error("Falta la clave de servidor") };
+      if (ledgerError) {
+        await reportError(ledgerError, "ledger-transfer-reversal", {
+          order_id: target,
+        });
+      }
+    }
   } catch (err) {
     await reportError(err, "stripe-refund", { order_id: target });
     return {
@@ -558,4 +576,59 @@ export async function setStaffMfa(
       ? "Exigida: el equipo necesita la verificación en dos pasos."
       : "Ya no se exige.",
   };
+}
+
+/** Propone un ajuste manual del saldo de un creador (PAY-04): lo aprueba otra persona. */
+export async function requestAdjustment(
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const username = String(formData.get("username") ?? "")
+    .trim()
+    .replace(/^@/, "");
+  const euros = Number(String(formData.get("amount") ?? "").replace(",", "."));
+  const reason = String(formData.get("reason") ?? "").trim();
+  const cents = Math.round(euros * 100);
+  if (!username || !Number.isFinite(euros) || cents === 0) {
+    return {
+      ok: false,
+      error: "Indica el creador y un importe distinto de 0.",
+    };
+  }
+  if (reason.length < 10) {
+    return { ok: false, error: "Explica el motivo (al menos 10 caracteres)." };
+  }
+  const supabase = await db();
+  const { data: creator } = await supabase
+    .from("profiles")
+    .select("id")
+    .eq("username", username)
+    .maybeSingle();
+  if (!creator) return { ok: false, error: "No existe ese usuario." };
+  const { error } = await supabase.rpc("admin_request_adjustment", {
+    creator: creator.id,
+    amount: cents,
+    reason,
+  });
+  if (error) return fail(error.message);
+  refresh();
+  return {
+    ok: true,
+    message: "Ajuste propuesto. Ahora lo tiene que aprobar otra persona.",
+  };
+}
+
+/** Aprueba o rechaza un ajuste propuesto por otra persona (doble aprobación). */
+export async function decideAdjustment(formData: FormData): Promise<void> {
+  const target = String(formData.get("target") ?? "");
+  const approve = formData.get("decision") === "approve";
+  if (!isUuid(target)) redirect("/admin/contabilidad");
+  const supabase = await db();
+  const { error } = await supabase.rpc("admin_decide_adjustment", {
+    target,
+    approve,
+  });
+  redirect(
+    `/admin/contabilidad?${error ? "error=ajuste" : approve ? "aprobado=1" : "rechazado=1"}`,
+  );
 }

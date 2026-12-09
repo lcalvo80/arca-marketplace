@@ -29,6 +29,18 @@ export type WebhookDeps = {
   /** El pago diferido falló (ORD-04). */
   checkoutFailed(orderId: string): Promise<void>;
   chargeRefunded(paymentIntentId: string, fully: boolean): Promise<void>;
+  /** Contracargo abierto: Stripe retiene el importe (PAY-03, FIN-01). */
+  disputeOpened(
+    paymentIntentId: string,
+    disputeId: string,
+    amountCents: number,
+  ): Promise<void>;
+  /** Contracargo cerrado: ganado (vuelve el dinero) o perdido. */
+  disputeClosed(
+    paymentIntentId: string,
+    disputeId: string,
+    won: boolean,
+  ): Promise<void>;
   accountUpdated(
     accountId: string,
     charges: boolean,
@@ -132,6 +144,23 @@ export async function handleStripeEvent(
       const paymentIntentId = idOf(charge.payment_intent);
       if (!paymentIntentId) return { status: "ignored", type: event.type };
       await deps.chargeRefunded(paymentIntentId, charge.refunded);
+      break;
+    }
+    case "charge.dispute.created": {
+      const dispute = event.data.object;
+      const paymentIntentId = idOf(dispute.payment_intent);
+      if (!paymentIntentId) return { status: "ignored", type: event.type };
+      await deps.disputeOpened(paymentIntentId, dispute.id, dispute.amount);
+      break;
+    }
+    case "charge.dispute.closed": {
+      const dispute = event.data.object;
+      const paymentIntentId = idOf(dispute.payment_intent);
+      if (!paymentIntentId) return { status: "ignored", type: event.type };
+      // «warning_closed»: era solo una consulta y el dinero no se retiró.
+      const won =
+        dispute.status === "won" || dispute.status === "warning_closed";
+      await deps.disputeClosed(paymentIntentId, dispute.id, won);
       break;
     }
     case "account.updated": {
