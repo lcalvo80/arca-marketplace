@@ -35,6 +35,8 @@ describe("readStripeConfig", () => {
       secretKey: "sk_test_abc",
       webhookSecrets: ["whsec_abc"],
       automaticTax: false,
+      invoices: false,
+      v2WebhookSecret: null,
     });
     expect(
       readStripeConfig({
@@ -46,7 +48,23 @@ describe("readStripeConfig", () => {
       secretKey: "sk_test_abc",
       webhookSecrets: ["whsec_abc", "whsec_connect"],
       automaticTax: true,
+      invoices: false,
+      v2WebhookSecret: null,
     });
+  });
+
+  it("facturas y eventos v2 van por interruptor y secreto propios (PAY-06, VEN-01)", () => {
+    const c = readStripeConfig({
+      ...full,
+      STRIPE_INVOICE_CREATION: "1",
+      STRIPE_V2_WEBHOOK_SECRET: " whsec_v2 ",
+    });
+    expect(c?.invoices).toBe(true);
+    expect(c?.v2WebhookSecret).toBe("whsec_v2");
+    expect(
+      readStripeConfig({ ...full, STRIPE_V2_WEBHOOK_SECRET: "abc" })
+        ?.v2WebhookSecret,
+    ).toBeNull();
   });
 });
 

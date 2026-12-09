@@ -4,6 +4,15 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Stripe: Accounts v2, eventos v2 y facturas (VEN-01, PAY-06)
+
+- Las cuentas de cobro de los creadores se crean con **Accounts v2**: solo reciben transferencias, panel Express y Arca asume comisiones y saldos negativos. El estado «puede cobrar» sale de la capacidad `stripe_transfers`, también para cuentas antiguas.
+- Nuevo destino de eventos v2 (`/api/webhooks/stripe-v2`, secreto `STRIPE_V2_WEBHOOK_SECRET`) que vuelve a leer la cuenta cuando Stripe avisa de un cambio.
+- El panel Express del creador se abre con un enlace de cuenta v2.
+- Interruptor `STRIPE_INVOICE_CREATION` para que Checkout emita factura en PDF (apagado hasta D03).
+- Todas las sesiones de pago llevan la etiqueta `integration_identifier`.
+- Guía de activación de Stripe al día: clave restringida, Connect como marketplace, destino v2 y aviso de que Stripe Tax sin registros cobra 0 €.
+
 ### Añadido
 
 - Equipo interno y verificación en dos pasos de la V2.0 (V9; PRO-05, IAM-04):

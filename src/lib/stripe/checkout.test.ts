@@ -100,6 +100,29 @@ describe("checkoutSessionParams", () => {
     expect(on.customer_creation).toBe("always");
   });
 
+  it("facturas solo con su interruptor, y etiqueta del flujo siempre (PAY-06)", () => {
+    const off = checkoutSessionParams(order, {
+      siteUrl: "https://arca.test",
+      automaticTax: false,
+      now,
+    });
+    expect(off.invoice_creation).toBeUndefined();
+    expect(off.customer_creation).toBe("if_required");
+    expect(off.integration_identifier).toMatch(/-[a-z]{8}$/);
+    expect(off).not.toHaveProperty("payment_method_types");
+    const on = checkoutSessionParams(order, {
+      siteUrl: "https://arca.test",
+      automaticTax: false,
+      invoices: true,
+      now,
+    });
+    expect(on.invoice_creation).toEqual({
+      enabled: true,
+      invoice_data: { metadata: on.metadata },
+    });
+    expect(on.customer_creation).toBe("always");
+  });
+
   it("sin comisión (Creador Fundador) no envía application_fee_amount", () => {
     const p = checkoutSessionParams(
       { ...order, feeCents: 0 },
