@@ -5,9 +5,12 @@ import { EmptyState } from "@/components/marketplace/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { getSettings, listUsers } from "@/lib/admin/queries";
+import { getSettings, listStaff, listUsers } from "@/lib/admin/queries";
+import { revokeStaff } from "@/app/[locale]/admin/actions";
+import { STAFF_ROLE_LABEL } from "@/lib/auth/staff";
 import { formatBps } from "@/lib/fees";
-import { requireUser } from "@/lib/supabase/session";
+import { requireStaff } from "@/lib/supabase/session";
+import { GrantStaffForm } from "./staff-form";
 import { SuspensionForm, UserForm } from "./user-form";
 
 export const metadata: Metadata = {
@@ -27,7 +30,7 @@ export default function UsersPage({
   return (
     <AdminPage
       title="Usuarios"
-      description="Comisión propia por creador y bloqueo. Un usuario bloqueado no puede publicar, editar, reseñar ni reportar. Lo que ya tenga publicado sigue a la venta."
+      description="Equipo interno, comisión propia por creador y bloqueo. Un usuario bloqueado no puede publicar, editar, reseñar ni reportar. Lo que ya tenga publicado sigue a la venta."
     >
       <Users searchParams={searchParams} />
     </AdminPage>
@@ -37,15 +40,70 @@ export default function UsersPage({
 async function Users({
   searchParams,
 }: Pick<PageProps<"/[locale]/admin/usuarios">, "searchParams">) {
-  const me = await requireUser("/admin/usuarios", ["admin"]);
+  const me = await requireStaff("/admin/usuarios", "admin");
   const { q } = await searchParams;
   const search = typeof q === "string" ? q.trim().slice(0, 60) : "";
-  const [users, settings] = await Promise.all([
+  const [users, settings, staff] = await Promise.all([
     listUsers(search),
     getSettings(),
+    listStaff(),
   ]);
   return (
     <div className="space-y-6">
+      <section
+        aria-labelledby="equipo"
+        className="bg-card space-y-4 rounded-2xl border p-6"
+      >
+        <div className="space-y-1">
+          <h2 id="equipo" className="text-lg font-semibold">
+            Equipo interno
+          </h2>
+          <p className="text-muted-foreground text-sm">
+            Moderación revisa productos y reportes; soporte atiende casos;
+            finanzas ve pedidos y reembolsos. Cada rol solo entra en su área y
+            nadie revisa sus propios productos. No puedes cambiarte tus propios
+            roles.
+          </p>
+        </div>
+        {staff.length > 0 ? (
+          <ul className="divide-y rounded-xl border">
+            {staff.map((m) => (
+              <li
+                key={`${m.user_id}-${m.role}`}
+                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm"
+              >
+                <span>
+                  <span className="font-medium">@{m.username}</span>
+                  {m.email ? (
+                    <span className="text-muted-foreground"> · {m.email}</span>
+                  ) : null}{" "}
+                  <Badge variant="outline">{STAFF_ROLE_LABEL[m.role]}</Badge>
+                  <span className="text-muted-foreground">
+                    {" "}
+                    ·{" "}
+                    {m.expires_at
+                      ? `caduca el ${dateTime.format(new Date(m.expires_at))}`
+                      : "sin caducidad"}
+                    {m.granted_by_name
+                      ? ` · concedido por ${m.granted_by_name}`
+                      : ""}
+                  </span>
+                </span>
+                {m.user_id !== me.id ? (
+                  <form action={revokeStaff}>
+                    <input type="hidden" name="target" value={m.user_id} />
+                    <input type="hidden" name="role" value={m.role} />
+                    <Button type="submit" variant="outline" size="sm">
+                      Quitar
+                    </Button>
+                  </form>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <GrantStaffForm />
+      </section>
       <form role="search" className="flex max-w-md gap-2">
         <label htmlFor="q" className="sr-only">
           Buscar por usuario o nombre

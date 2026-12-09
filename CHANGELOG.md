@@ -6,6 +6,13 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Equipo interno y verificación en dos pasos de la V2.0 (V9; PRO-05, IAM-04):
+  - Roles moderación, soporte y finanzas, que se suman a comprador o creador. Los concede el admin en Usuarios → Equipo interno, con caducidad opcional; nadie se cambia sus propios roles y todo queda en la auditoría.
+  - Cada rol solo entra en su área de la administración (moderación: revisión, reportes y compatibilidad; soporte: casos; finanzas: pedidos y reembolsos) y solo ve esos enlaces. La base de datos lo comprueba en cada acción.
+  - Nadie revisa ni aprueba un producto propio, tampoco el admin.
+  - Página «Seguridad» en la cuenta para activar la verificación en dos pasos con una app de autenticación.
+  - Interruptor en Ajustes para exigirla al equipo; solo se activa desde una sesión ya verificada para no quedarse fuera. Con ella exigida, quien no la tiene no entra en la administración.
+
 - Ayuda y soporte de la V2.0 (V8; SUP-02, SUP-03, VEN-06):
   - La ayuda (`/help`) tiene un formulario de contacto: sin cuenta pide el correo y da un número de caso; con cuenta lleva a «Mis casos de soporte». Explica cómo avisar de un problema de seguridad (entra con prioridad alta).
   - `/account/tickets`: los casos de la persona con su hilo de mensajes. Se pueden abrir con contexto desde la guía de instalación («Necesito ayuda») y desde cada pedido. Solo se enlazan productos y pedidos propios.

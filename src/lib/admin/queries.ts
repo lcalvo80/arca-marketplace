@@ -340,12 +340,20 @@ export async function listUsers(search: string): Promise<AdminUser[]> {
   return data;
 }
 
+/** Equipo interno con sus roles (PRO-05). */
+export async function listStaff() {
+  const supabase = await client();
+  const { data, error } = await supabase.rpc("admin_list_staff");
+  if (error) throw new Error(error.message);
+  return data;
+}
+
 export async function getSettings() {
   const supabase = await client();
   const { data, error } = await supabase
     .from("platform_settings")
     .select(
-      "default_fee_bps, founding_fee_bps, founding_creator_limit, founding_until, updates_window_days",
+      "default_fee_bps, founding_fee_bps, founding_creator_limit, founding_until, updates_window_days, staff_mfa_required",
     )
     .single();
   if (error) throw new Error(error.message);

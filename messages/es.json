@@ -647,7 +647,8 @@
     "suspendedTitle": "Tu cuenta está suspendida",
     "suspendedReason": "Motivo: {reason}",
     "suspendedRights": "No puedes vender ni publicar mientras dure. Conservas tus compras.",
-    "suspendedAppeal": "Si crees que es un error, escríbenos desde el centro de ayuda"
+    "suspendedAppeal": "Si crees que es un error, escríbenos desde el centro de ayuda",
+    "securityLink": "Seguridad (verificación en dos pasos)"
   },
   "support": {
     "title": "Mis casos de soporte",
@@ -713,5 +714,23 @@
     "creatorEmpty": "No hay casos compartidos contigo.",
     "creatorDue": "Responde antes del {date}",
     "creatorDueLabel": "Plazo"
+  },
+  "security": {
+    "title": "Seguridad de la cuenta",
+    "lead": "Con la verificación en dos pasos, además de entrar con tu correo, confirmas con un código de una app de autenticación (Google Authenticator, 1Password, Authy…).",
+    "staffRequired": "Para entrar en la administración necesitas la verificación en dos pasos.",
+    "off": "La verificación en dos pasos está desactivada.",
+    "enable": "Activar la verificación en dos pasos",
+    "step1": "Abre tu app de autenticación y escanea el código QR (o escribe la clave).",
+    "step2": "Escribe el código de 6 números que te muestra para confirmar.",
+    "qrAlt": "Código QR para la app de autenticación",
+    "secretLabel": "Clave:",
+    "code": "Código de la app",
+    "confirm": "Confirmar y activar",
+    "verify": "Verificar",
+    "on": "La verificación en dos pasos está activa en esta sesión.",
+    "disable": "Desactivar",
+    "disableHint": "Si formas parte del equipo de Arca y se exige, perderás el acceso a la administración hasta que la vuelvas a activar.",
+    "verifyLead": "Escribe el código de tu app de autenticación para verificar esta sesión."
   }
 }

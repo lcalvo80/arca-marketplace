@@ -4,7 +4,7 @@ import { AdminPage, Notice, dateTime } from "@/components/admin/admin-page";
 import { EmptyState } from "@/components/marketplace/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { getReviewQueue } from "@/lib/admin/queries";
-import { requireUser } from "@/lib/supabase/session";
+import { requireStaff } from "@/lib/supabase/session";
 
 export const metadata: Metadata = {
   title: "Revisión",
@@ -35,7 +35,7 @@ export default function ReviewQueuePage({
 async function Queue({
   searchParams,
 }: Pick<PageProps<"/[locale]/admin">, "searchParams">) {
-  await requireUser("/admin", ["admin"]);
+  await requireStaff("/admin", "moderator");
   const { revisado } = await searchParams;
   const queue = await getReviewQueue();
   return (

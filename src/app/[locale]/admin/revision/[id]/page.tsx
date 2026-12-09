@@ -28,7 +28,7 @@ import {
 } from "@/lib/admin/queries";
 import { storageUrl } from "@/lib/catalog/storage";
 import { formatPrice } from "@/lib/format";
-import { requireUser } from "@/lib/supabase/session";
+import { requireStaff } from "@/lib/supabase/session";
 import {
   hasReason,
   moderationMoves,
@@ -123,7 +123,7 @@ function Field({
 async function Review({
   params,
 }: Pick<PageProps<"/[locale]/admin/revision/[id]">, "params">) {
-  await requireUser("/admin", ["admin"]);
+  await requireStaff("/admin", "moderator");
   const { id } = await params;
   const item = await getReviewItem(id);
   if (!item) notFound();

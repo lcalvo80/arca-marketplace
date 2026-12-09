@@ -31,9 +31,17 @@ type Props = {
   username: string;
   avatarUrl: string | null;
   role: Role;
+  /** Admin o con rol interno: ve el acceso a la administración. */
+  staff: boolean;
 };
 
-export function UserMenuDropdown({ name, username, avatarUrl, role }: Props) {
+export function UserMenuDropdown({
+  name,
+  username,
+  avatarUrl,
+  role,
+  staff,
+}: Props) {
   const t = useTranslations("userMenu");
   return (
     <DropdownMenu>
@@ -83,7 +91,7 @@ export function UserMenuDropdown({ name, username, avatarUrl, role }: Props) {
             </Link>
           </DropdownMenuItem>
         )}
-        {role === "admin" ? (
+        {staff ? (
           <DropdownMenuItem asChild>
             <Link href="/admin">
               <ShieldIcon strokeWidth={1.5} /> {t("admin")}

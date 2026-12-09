@@ -1,6 +1,15 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { isRole, loginPath, type Role } from "@/lib/auth/access";
+import {
+  areasFor,
+  holds,
+  isStaff,
+  needsMfa,
+  NO_ACCESS,
+  type Permission,
+  type StaffAccess,
+} from "@/lib/auth/staff";
 import { createClient } from "./server";
 
 export type CurrentUser = {
@@ -12,6 +21,8 @@ export type CurrentUser = {
   role: Role;
   /** Ha aceptado el acuerdo de creador (necesario para publicar). */
   creatorAgreementAccepted: boolean;
+  /** Admin o con algún rol interno (moderación, soporte, finanzas). */
+  staff: boolean;
 };
 
 /** Usuario actual con su perfil público, o null. Lee cookies: úsalo dentro de <Suspense>. */
@@ -30,7 +41,10 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     .maybeSingle();
   if (!profile) return null;
   // Una cuenta cerrada no vuelve a entrar (IAM-06), aunque su token siga vivo.
-  const { data: closed } = await supabase.rpc("my_account").maybeSingle();
+  const [{ data: closed }, { data: access }] = await Promise.all([
+    supabase.rpc("my_account").maybeSingle(),
+    supabase.rpc("my_staff_access").maybeSingle(),
+  ]);
   if (closed?.closed_at) return null;
 
   return {
@@ -41,7 +55,40 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     avatarUrl: profile.avatar_url,
     role: isRole(profile.role) ? profile.role : "buyer",
     creatorAgreementAccepted: profile.creator_agreement_at !== null,
+    staff: Boolean(access && (access.is_admin || access.roles.length > 0)),
   };
+}
+
+/** Acceso interno de la persona con sesión (sin sesión, ninguno). */
+export async function getStaffAccess(): Promise<StaffAccess> {
+  const supabase = await createClient();
+  if (!supabase) return NO_ACCESS;
+  const { data } = await supabase.rpc("my_staff_access").maybeSingle();
+  if (!data) return NO_ACCESS;
+  return {
+    isAdmin: data.is_admin,
+    roles: data.roles,
+    mfaRequired: data.mfa_required,
+    mfaOk: data.mfa_ok,
+  };
+}
+
+/**
+ * Exige un permiso interno (PRO-05). Sin él, a la portada; si falta la
+ * verificación en dos pasos exigida al equipo (IAM-04), a la página de
+ * seguridad para completarla y volver.
+ */
+export async function requireStaff(
+  path: string,
+  permission: Permission,
+): Promise<CurrentUser> {
+  const user = await requireUser(path);
+  const access = await getStaffAccess();
+  if (!isStaff(access)) redirect("/");
+  if (!holds(access, permission)) redirect(areasFor(access)[0]?.href ?? "/");
+  if (needsMfa(access))
+    redirect(`/account/seguridad?next=${encodeURIComponent(path)}`);
+  return user;
 }
 
 /** Exige sesión (y rol). Redirige al login o a la portada si no se cumple. */

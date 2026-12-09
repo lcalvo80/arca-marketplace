@@ -4,29 +4,27 @@ import { Link } from "@/i18n/navigation";
 import { usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
-const LINKS = [
-  { href: "/admin", label: "Revisión" },
-  { href: "/admin/reportes", label: "Reportes" },
-  { href: "/admin/soporte", label: "Soporte" },
-  { href: "/admin/usuarios", label: "Usuarios" },
-  { href: "/admin/pedidos", label: "Pedidos" },
-  { href: "/admin/categorias", label: "Categorías" },
-  { href: "/admin/destacados", label: "Destacados" },
-  { href: "/admin/compatibilidad", label: "Compatibilidad" },
-  { href: "/admin/ajustes", label: "Ajustes" },
-  { href: "/admin/auditoria", label: "Auditoría" },
-] as const;
+type NavLink = { href: string; label: string };
 
-export function AdminNav() {
-  return <AdminNavLinks pathname={usePathname()} />;
+export function AdminNav({ links }: { links: readonly NavLink[] }) {
+  return <AdminNavLinks links={links} pathname={usePathname()} />;
 }
 
-/** Sin ruta (mientras carga) se muestran los enlaces sin marcar ninguno. */
-export function AdminNavLinks({ pathname }: { pathname: string | null }) {
+/**
+ * Sin ruta (mientras carga) se muestran los enlaces sin marcar ninguno. Cada
+ * persona ve solo las áreas de sus roles (PRO-05).
+ */
+export function AdminNavLinks({
+  links,
+  pathname,
+}: {
+  links: readonly NavLink[];
+  pathname: string | null;
+}) {
   return (
     <nav aria-label="Administración" className="-mx-1 overflow-x-auto">
       <ul className="flex gap-1 px-1 pb-1">
-        {LINKS.map((l) => {
+        {links.map((l) => {
           const active =
             pathname !== null &&
             (l.href === "/admin"

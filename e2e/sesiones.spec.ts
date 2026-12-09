@@ -6,6 +6,7 @@ import {
   signIn,
   uniqueEmail,
 } from "./support/supabase";
+import { totp } from "./support/totp";
 
 /*
  * Flujos con sesión real (checklist de producción, punto 1). Necesitan un
@@ -352,6 +353,73 @@ test.describe("soporte (SUP-02, SUP-03, VEN-06)", () => {
       creatorPage.locator("p").filter({ hasText: /^Responde antes del/ }),
     ).toBeVisible();
     await creator.close();
+  });
+});
+
+test.describe("equipo interno (PRO-05, IAM-04)", () => {
+  test("el admin concede moderación y la moderadora solo ve su área", async ({
+    page,
+    context,
+    browser,
+  }, info) => {
+    const adminEmail = uniqueEmail("admin-roles", info.project.name);
+    const modEmail = uniqueEmail("moderadora", info.project.name);
+    await ensureUser(adminEmail, "admin");
+    await ensureUser(modEmail);
+    await signIn(context, adminEmail, BASE);
+
+    await page.goto("/es/admin/usuarios");
+    await page.getByLabel("Usuario o correo").fill(modEmail);
+    await page.getByLabel("Rol", { exact: true }).selectOption("moderator");
+    await page.getByRole("button", { name: "Conceder" }).click();
+    await expect(page.getByText("Rol concedido.")).toBeVisible();
+    await expect(page.getByText(modEmail)).toBeVisible();
+
+    const mod = await browser.newContext();
+    await signIn(mod, modEmail, BASE);
+    const modPage = await mod.newPage();
+    await modPage.goto("/es/admin/usuarios");
+    await expect(modPage).toHaveURL(/\/es\/admin$/);
+    const nav = modPage.getByRole("navigation", { name: "Administración" });
+    await expect(nav.getByRole("link", { name: "Revisión" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Reportes" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Usuarios" })).toHaveCount(0);
+    await expect(nav.getByRole("link", { name: "Pedidos" })).toHaveCount(0);
+    await mod.close();
+  });
+
+  test("activa la verificación en dos pasos con una app de autenticación", async ({
+    page,
+    context,
+  }, info) => {
+    const email = uniqueEmail("mfa", info.project.name);
+    await ensureUser(email);
+    await signIn(context, email, BASE);
+
+    await page.goto("/es/account/settings");
+    await page
+      .getByRole("link", { name: "Seguridad (verificación en dos pasos)" })
+      .click();
+    await expect(
+      page.getByText("La verificación en dos pasos está desactivada."),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Activar la verificación en dos pasos" })
+      .click();
+    await expect(
+      page.getByRole("img", { name: "Código QR para la app de autenticación" }),
+    ).toBeVisible();
+    const secret = (await page.getByTestId("totp-secret").textContent())!;
+    await page.getByLabel("Código de la app").fill("000000");
+    await page.getByRole("button", { name: "Confirmar y activar" }).click();
+    await expect(page.getByText(/El código no es correcto/)).toBeVisible();
+    await page.getByLabel("Código de la app").fill(totp(secret.trim()));
+    await page.getByRole("button", { name: "Confirmar y activar" }).click();
+    await expect(
+      page.getByText(
+        "La verificación en dos pasos está activa en esta sesión.",
+      ),
+    ).toBeVisible();
   });
 });
 

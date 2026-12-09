@@ -647,7 +647,8 @@
     "suspendedTitle": "Your account is suspended",
     "suspendedReason": "Reason: {reason}",
     "suspendedRights": "You can't sell or publish while it lasts. You keep your purchases.",
-    "suspendedAppeal": "If you think this is a mistake, write to us from the help centre"
+    "suspendedAppeal": "If you think this is a mistake, write to us from the help centre",
+    "securityLink": "Security (two-step verification)"
   },
   "support": {
     "title": "My support cases",
@@ -713,5 +714,23 @@
     "creatorEmpty": "No cases have been shared with you.",
     "creatorDue": "Reply before {date}",
     "creatorDueLabel": "Deadline"
+  },
+  "security": {
+    "title": "Account security",
+    "lead": "With two-step verification, besides signing in with your email, you confirm with a code from an authenticator app (Google Authenticator, 1Password, Authy…).",
+    "staffRequired": "You need two-step verification to access administration.",
+    "off": "Two-step verification is off.",
+    "enable": "Turn on two-step verification",
+    "step1": "Open your authenticator app and scan the QR code (or type the key).",
+    "step2": "Enter the 6-digit code it shows to confirm.",
+    "qrAlt": "QR code for the authenticator app",
+    "secretLabel": "Key:",
+    "code": "App code",
+    "confirm": "Confirm and turn on",
+    "verify": "Verify",
+    "on": "Two-step verification is active in this session.",
+    "disable": "Turn off",
+    "disableHint": "If you are part of the Arca team and it is required, you will lose access to administration until you turn it on again.",
+    "verifyLead": "Enter the code from your authenticator app to verify this session."
   }
 }
