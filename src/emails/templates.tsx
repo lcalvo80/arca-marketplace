@@ -1,32 +1,38 @@
+import type { Locale } from "@/lib/i18n/locale";
+import { emailCopy } from "./copy";
 import { A, ButtonLink, EmailLayout, Heading, Quote, Text } from "./layout";
 
-/* Plantillas de correo de Arca. Solo reciben datos ya preparados (textos y URL). */
+/*
+ * Plantillas de correo de Arca. Solo reciben datos ya preparados (textos y URL)
+ * y el idioma de quien las recibe (C9).
+ */
 
 export function Welcome({
+  locale,
   name,
   exploreUrl,
   creatorUrl,
 }: {
+  locale: Locale;
   name: string;
   exploreUrl: string;
   creatorUrl: string;
 }) {
+  const c = emailCopy(locale).welcome;
   return (
-    <EmailLayout preview="Tu cuenta en Arca está lista.">
-      <Heading>¡Te damos la bienvenida a Arca, {name}!</Heading>
-      <Text>
-        Arca es el mercado de herramientas hechas con IA: plantillas, apps y
-        artefactos listos para usar.
-      </Text>
-      <ButtonLink href={exploreUrl}>Explorar artefactos</ButtonLink>
+    <EmailLayout locale={locale} preview={c.preview}>
+      <Heading>{c.heading(name)}</Heading>
+      <Text>{c.lead}</Text>
+      <ButtonLink href={exploreUrl}>{c.explore}</ButtonLink>
       <Text muted>
-        ¿Creas tus propios artefactos? Puedes venderlos en Arca:{" "}
-        <A href={creatorUrl}>hazte creador</A>.
+        {c.creatorBefore}
+        <A href={creatorUrl}>{c.creatorLink}</A>.
       </Text>
     </EmailLayout>
   );
 }
 
+/** Plantilla de Supabase Auth: una sola, en español. */
 export function SignInLink({
   url,
   firstTime,
@@ -54,57 +60,63 @@ export function SignInLink({
 }
 
 export function Purchase({
+  locale,
   title,
   price,
   libraryUrl,
   orderUrl,
 }: {
+  locale: Locale;
   title: string;
   price: string;
   libraryUrl: string;
   orderUrl: string;
 }) {
+  const c = emailCopy(locale).purchase;
   return (
-    <EmailLayout preview={`Ya tienes ${title} en tu biblioteca.`}>
-      <Heading>¡Gracias por tu compra!</Heading>
+    <EmailLayout locale={locale} preview={c.preview(title)}>
+      <Heading>{c.heading}</Heading>
       <Text>
         <strong>{title}</strong>
       </Text>
-      <Text muted>{price} (IVA incluido)</Text>
-      <ButtonLink href={libraryUrl}>Ir a mi biblioteca</ButtonLink>
+      <Text muted>{c.vat(price)}</Text>
+      <ButtonLink href={libraryUrl}>{c.library}</ButtonLink>
       <Text muted>
-        Detalles del pedido: <A href={orderUrl}>{orderUrl}</A>
+        {c.order} <A href={orderUrl}>{orderUrl}</A>
       </Text>
-      <Text muted>Stripe te envía el recibo en un correo aparte.</Text>
+      <Text muted>{c.receipt}</Text>
     </EmailLayout>
   );
 }
 
 export function Sale({
+  locale,
   title,
   net,
   salesUrl,
 }: {
+  locale: Locale;
   title: string;
   net: string;
   salesUrl: string;
 }) {
+  const c = emailCopy(locale).sale;
   return (
-    <EmailLayout preview={`Has vendido ${title}.`}>
-      <Heading>¡Has hecho una venta!</Heading>
+    <EmailLayout locale={locale} preview={c.preview(title)}>
+      <Heading>{c.heading}</Heading>
       <Text>
-        Alguien ha comprado <strong>{title}</strong>.
+        {c.leadBefore}
+        <strong>{title}</strong>.
       </Text>
-      <Text muted>Para ti, después de IVA y comisión: {net}</Text>
-      <ButtonLink href={salesUrl}>Ver mis ventas</ButtonLink>
-      <Text muted>
-        Stripe te ingresa el dinero según tu calendario de pagos.
-      </Text>
+      <Text muted>{c.net(net)}</Text>
+      <ButtonLink href={salesUrl}>{c.sales}</ButtonLink>
+      <Text muted>{c.payout}</Text>
     </EmailLayout>
   );
 }
 
 export function ReviewResult({
+  locale,
   title,
   version,
   approved,
@@ -112,6 +124,7 @@ export function ReviewResult({
   url,
   kitUrl,
 }: {
+  locale: Locale;
   title: string;
   /** Kit de lanzamiento (solo al aprobar un artefacto nuevo). */
   kitUrl?: string;
@@ -121,86 +134,83 @@ export function ReviewResult({
   reason?: string | null;
   url: string;
 }) {
-  const what = version ? `La versión ${version} de ${title}` : title;
+  const c = emailCopy(locale).review;
+  const what = c.what(title, version);
   return (
-    <EmailLayout
-      preview={
-        approved ? `${what} ya está publicado.` : `${what} necesita cambios.`
-      }
-    >
-      <Heading>{approved ? "¡Aprobado!" : "Necesita cambios"}</Heading>
-      <Text>
-        {approved
-          ? `${what} ha pasado la revisión y ya está publicado en Arca.`
-          : `${what} no se ha podido publicar todavía.`}
-      </Text>
+    <EmailLayout locale={locale} preview={c.preview(what, approved)}>
+      <Heading>{c.heading(approved)}</Heading>
+      <Text>{c.lead(what, approved)}</Text>
       {!approved && reason ? (
         <>
-          <Text muted>Motivo de la revisión:</Text>
+          <Text muted>{c.reason}</Text>
           <Quote>{reason}</Quote>
         </>
       ) : null}
-      <ButtonLink href={url}>
-        {approved ? "Ver la ficha" : "Revisar en mi panel"}
-      </ButtonLink>
+      <ButtonLink href={url}>{c.button(approved)}</ButtonLink>
       {approved ? (
         <Text muted>
           {kitUrl ? (
             <>
-              Para anunciarlo tienes imágenes y textos listos en tu{" "}
-              <A href={kitUrl}>kit de lanzamiento</A>.
+              {c.kitBefore}
+              <A href={kitUrl}>{c.kitLink}</A>.
             </>
           ) : (
-            "Compártelo: desde la ficha tienes el botón «Compartir»."
+            c.share
           )}
         </Text>
       ) : (
-        <Text muted>Cuando lo corrijas, vuelve a enviarlo a revisión.</Text>
+        <Text muted>{c.fix}</Text>
       )}
     </EmailLayout>
   );
 }
 
 export function NewVersion({
+  locale,
   title,
   version,
   changelog,
   libraryUrl,
   artifactUrl,
 }: {
+  locale: Locale;
   title: string;
   version: string;
   changelog: string | null;
   libraryUrl: string;
   artifactUrl: string;
 }) {
+  const c = emailCopy(locale).newVersion;
   return (
     <EmailLayout
-      preview={`${title} tiene una versión nueva (${version}).`}
+      locale={locale}
+      preview={c.preview(title, version)}
       footer={
         <>
-          Recibes este aviso porque lo pediste. Para dejar de recibirlo, pulsa
-          «Dejar de avisarme» en <A href={artifactUrl}>la ficha</A>.
+          {c.footerBefore}
+          <A href={artifactUrl}>{c.footerLink}</A>.
         </>
       }
     >
-      <Heading>Versión nueva de {title}</Heading>
-      <Text>Ya está disponible la versión {version}.</Text>
+      <Heading>{c.heading(title)}</Heading>
+      <Text>{c.available(version)}</Text>
       {changelog ? (
         <>
-          <Text muted>Novedades:</Text>
+          <Text muted>{c.changes}</Text>
           <Quote>{changelog}</Quote>
         </>
       ) : null}
-      <ButtonLink href={libraryUrl}>Ir a mi biblioteca</ButtonLink>
+      <ButtonLink href={libraryUrl}>{c.library}</ButtonLink>
       <Text muted>
-        Si aún no lo tienes, puedes verlo en <A href={artifactUrl}>su ficha</A>.
+        {c.notYetBefore}
+        <A href={artifactUrl}>{c.notYetLink}</A>.
       </Text>
     </EmailLayout>
   );
 }
 
 export function WeeklySummary({
+  locale,
   name,
   sales,
   net,
@@ -208,6 +218,7 @@ export function WeeklySummary({
   dashboardUrl,
   settingsUrl,
 }: {
+  locale: Locale;
   name: string;
   sales: number;
   /** Importes ya formateados, uno por moneda. */
@@ -216,29 +227,31 @@ export function WeeklySummary({
   dashboardUrl: string;
   settingsUrl: string;
 }) {
+  const c = emailCopy(locale).weekly;
   return (
     <EmailLayout
-      preview={`Tu semana en Arca: ${sales} ${sales === 1 ? "venta" : "ventas"}.`}
+      locale={locale}
+      preview={c.preview(sales)}
       footer={
         <>
-          ¿No quieres este resumen? Desactívalo en{" "}
-          <A href={settingsUrl}>tu panel</A>.
+          {c.footerBefore}
+          <A href={settingsUrl}>{c.footerLink}</A>.
         </>
       }
     >
-      <Heading>Tu semana en Arca, {name}</Heading>
+      <Heading>{c.heading(name)}</Heading>
       <Text>
-        Ventas: <strong>{sales}</strong>
+        {c.sales} <strong>{sales}</strong>
       </Text>
       {net.length > 0 ? (
         <Text>
-          Para ti, después de IVA y comisión: <strong>{net.join(" · ")}</strong>
+          {c.net} <strong>{net.join(" · ")}</strong>
         </Text>
       ) : null}
       <Text>
-        Valoraciones nuevas: <strong>{reviews}</strong>
+        {c.reviews} <strong>{reviews}</strong>
       </Text>
-      <ButtonLink href={dashboardUrl}>Abrir mi panel</ButtonLink>
+      <ButtonLink href={dashboardUrl}>{c.open}</ButtonLink>
     </EmailLayout>
   );
 }
@@ -248,31 +261,25 @@ export function WeeklySummary({
  * contenido del caso no viaja por correo.
  */
 export function TicketUpdate({
+  locale,
   number,
   kind,
   ticketUrl,
 }: {
+  locale: Locale;
   number: number;
   kind: "opened" | "reply" | "shared";
   ticketUrl: string | null;
 }) {
-  const lead =
-    kind === "opened"
-      ? "Hemos recibido tu caso. Te responderemos lo antes posible."
-      : kind === "shared"
-        ? "Soporte de Arca te pide ayuda con un caso sobre uno de tus artefactos."
-        : "Hay una respuesta nueva en tu caso.";
+  const c = emailCopy(locale).ticket;
   return (
-    <EmailLayout preview={`Caso #${number}`}>
-      <Heading>Caso #{number}</Heading>
-      <Text>{lead}</Text>
+    <EmailLayout locale={locale} preview={c.heading(number)}>
+      <Heading>{c.heading(number)}</Heading>
+      <Text>{c.lead(kind)}</Text>
       {ticketUrl ? (
-        <ButtonLink href={ticketUrl}>Ver el caso</ButtonLink>
+        <ButtonLink href={ticketUrl}>{c.view}</ButtonLink>
       ) : (
-        <Text muted>
-          Guarda este número: si nos escribes otra vez, indícalo para que
-          sepamos de qué caso se trata.
-        </Text>
+        <Text muted>{c.keep}</Text>
       )}
     </EmailLayout>
   );
@@ -284,6 +291,7 @@ export function TicketUpdate({
  * su producto; nunca dice quién denunció.
  */
 export function ReportUpdate({
+  locale,
   number,
   kind,
   artifactTitle,
@@ -295,6 +303,7 @@ export function ReportUpdate({
   policyUrl,
   appealUrl,
 }: {
+  locale: Locale;
   number: number;
   kind: "received" | "decided" | "creator";
   artifactTitle: string;
@@ -307,63 +316,52 @@ export function ReportUpdate({
   /** Página del recurso (MOD-05): seis meses para recurrir. */
   appealUrl: string;
 }) {
-  const heading =
-    kind === "creator"
-      ? `Aviso sobre «${artifactTitle}»`
-      : `Denuncia #${number}`;
+  const c = emailCopy(locale).report;
+  const heading = c.heading(number, kind, artifactTitle);
   return (
-    <EmailLayout preview={heading}>
+    <EmailLayout locale={locale} preview={heading}>
       <Heading>{heading}</Heading>
       {kind === "received" ? (
         <>
-          <Text>
-            Hemos recibido tu denuncia sobre «{artifactTitle}» (motivo: {reason}
-            ). La revisará una persona del equipo de moderación y te
-            escribiremos con la decisión.
-          </Text>
-          <Text muted>
-            Guarda este número. No compartimos tus datos con el creador del
-            producto.
-          </Text>
+          <Text>{c.received(artifactTitle, reason)}</Text>
+          <Text muted>{c.keep}</Text>
         </>
       ) : kind === "decided" ? (
         <>
           <Text>
             {outcome === "resolved"
-              ? `Hemos revisado tu denuncia sobre «${artifactTitle}» y hemos actuado.`
-              : `Hemos revisado tu denuncia sobre «${artifactTitle}» y no hemos encontrado un incumplimiento.`}
-            {suspended ? " El producto ya no está a la venta." : ""}
+              ? c.acted(artifactTitle)
+              : c.notFound(artifactTitle)}
+            {suspended ? c.offSale : ""}
           </Text>
           {decision ? <Quote>{decision}</Quote> : null}
         </>
       ) : (
         <>
           <Text>
-            Hemos revisado una denuncia sobre tu producto «{artifactTitle}»
-            (motivo: {reason}).
-            {suspended
-              ? " Lo hemos suspendido: no aparece en el catálogo ni se puede comprar mientras lo revisamos. Quien ya lo compró lo conserva."
-              : ""}
+            {c.creator(artifactTitle, reason)}
+            {suspended ? c.creatorSuspended : ""}
           </Text>
           {decision ? <Quote>{decision}</Quote> : null}
           <Text muted>
-            Repasa la <A href={policyUrl}>política de contenido</A>.
+            {c.policyBefore}
+            <A href={policyUrl}>{c.policyLink}</A>.
           </Text>
         </>
       )}
       {kind === "creator" ? (
         <Text muted>
-          Si no estás de acuerdo, puedes <A href={appealUrl}>recurrir</A>{" "}
-          durante seis meses. Lo revisará otra persona del equipo y te
-          responderemos en un máximo de 72 horas.
+          {c.creatorAppealBefore}
+          <A href={appealUrl}>{c.appealLink}</A>
+          {c.creatorAppealAfter}
         </Text>
       ) : kind === "decided" && outcome === "dismissed" ? (
         <Text muted>
-          Si no estás de acuerdo, puedes <A href={appealUrl}>recurrir</A>{" "}
-          durante seis meses con la cuenta con la que denunciaste. Si
-          denunciaste sin cuenta, escríbenos desde la{" "}
-          <A href={helpUrl}>ayuda</A> indicando el número #{number}. Lo revisará
-          otra persona del equipo.
+          {c.reporterAppealBefore}
+          <A href={appealUrl}>{c.appealLink}</A>
+          {c.reporterAppealMiddle}
+          <A href={helpUrl}>{c.helpLink}</A>
+          {c.reporterAppealAfter(number)}
         </Text>
       ) : null}
     </EmailLayout>
@@ -375,6 +373,7 @@ export function ReportUpdate({
  * el plazo de respuesta. «decided»: resultado motivado.
  */
 export function AppealUpdate({
+  locale,
   number,
   kind,
   artifactTitle,
@@ -382,6 +381,7 @@ export function AppealUpdate({
   decision,
   appealUrl,
 }: {
+  locale: Locale;
   number: number;
   kind: "received" | "decided";
   artifactTitle: string;
@@ -389,62 +389,49 @@ export function AppealUpdate({
   decision: string | null;
   appealUrl: string;
 }) {
+  const c = emailCopy(locale).appeal;
   return (
-    <EmailLayout preview={`Recurso sobre la denuncia #${number}`}>
-      <Heading>Recurso sobre la denuncia #{number}</Heading>
+    <EmailLayout locale={locale} preview={c.heading(number)}>
+      <Heading>{c.heading(number)}</Heading>
       {kind === "received" ? (
-        <Text>
-          Hemos recibido tu recurso sobre «{artifactTitle}». Lo revisará una
-          persona del equipo distinta de la que decidió, y te responderemos en
-          un máximo de 72 horas.
-        </Text>
+        <Text>{c.received(artifactTitle)}</Text>
       ) : (
         <>
           <Text>
-            {overturned
-              ? `Hemos revisado tu recurso sobre «${artifactTitle}» y te damos la razón: cambiamos la decisión.`
-              : `Hemos revisado tu recurso sobre «${artifactTitle}» y mantenemos la decisión.`}
+            {overturned ? c.overturned(artifactTitle) : c.upheld(artifactTitle)}
           </Text>
           {decision ? <Quote>{decision}</Quote> : null}
         </>
       )}
-      <ButtonLink href={appealUrl}>Ver el recurso</ButtonLink>
+      <ButtonLink href={appealUrl}>{c.view}</ButtonLink>
     </EmailLayout>
   );
 }
 
 /**
- * Aviso a quien compró un producto que se ha suspendido por una denuncia
+ * Aviso a quien tiene un producto que se ha suspendido por una denuncia
  * (MOD-05). No dice quién denunció.
  */
 export function SuspendedForBuyer({
+  locale,
   artifactTitle,
   urgent,
   ordersUrl,
 }: {
+  locale: Locale;
   artifactTitle: string;
   /** Motivos de seguridad (malware, datos personales, ilegal). */
   urgent: boolean;
   ordersUrl: string;
 }) {
+  const c = emailCopy(locale).suspended;
   return (
-    <EmailLayout preview={`Aviso sobre «${artifactTitle}»`}>
-      <Heading>Aviso sobre «{artifactTitle}»</Heading>
-      <Text>
-        Hemos suspendido «{artifactTitle}», que tienes en tu biblioteca, tras
-        revisar una denuncia: ya no aparece en el catálogo ni se puede comprar.
-      </Text>
-      {urgent ? (
-        <Text>
-          El motivo afecta a la seguridad o a datos personales: te recomendamos
-          dejar de usarlo.
-        </Text>
-      ) : null}
-      <Text muted>
-        Si lo compraste y te afecta, puedes pedir una devolución desde el
-        pedido.
-      </Text>
-      <ButtonLink href={ordersUrl}>Ver mis pedidos</ButtonLink>
+    <EmailLayout locale={locale} preview={c.subject(artifactTitle)}>
+      <Heading>{c.subject(artifactTitle)}</Heading>
+      <Text>{c.lead(artifactTitle)}</Text>
+      {urgent ? <Text>{c.urgent}</Text> : null}
+      <Text muted>{c.refund}</Text>
+      <ButtonLink href={ordersUrl}>{c.orders}</ButtonLink>
     </EmailLayout>
   );
 }

@@ -41,6 +41,7 @@ describe("purchaseEmail", async () => {
     currency: "EUR",
     orderId: "pedido-1",
     siteUrl: "https://arca.test/",
+    locale: "es" as const,
   });
 
   it("enlaza a la biblioteca y al pedido", () => {
@@ -68,9 +69,42 @@ describe("purchaseEmail", async () => {
 
 const site = "https://arca.test";
 
+describe("correos en inglés (C9)", () => {
+  it("compra: asunto, enlaces con /en, precio y aviso en inglés", async () => {
+    const e = await purchaseEmail({
+      title: "Panel",
+      amountCents: 900,
+      currency: "EUR",
+      orderId: "pedido-1",
+      siteUrl: site,
+      locale: "en",
+    });
+    expect(e.subject).toBe("Thanks for your purchase: Panel");
+    expect(e.html).toContain('lang="en"');
+    expect(e.html).toContain(`href="${site}/en/library"`);
+    expect(e.text).toContain(`${site}/en/pedidos/pedido-1`);
+    expect(e.text).toContain("not affiliated with or endorsed by Anthropic");
+    expect(e.text).not.toContain("IVA");
+  });
+
+  it("bienvenida y venta en inglés", async () => {
+    const w = await welcomeEmail({ name: "Ann", siteUrl: site, locale: "en" });
+    expect(w.subject).toBe("Welcome to Arca");
+    expect(w.html).toContain(`href="${site}/en/explore"`);
+    const s = await saleEmail({
+      title: "Panel",
+      netCents: 363,
+      currency: "EUR",
+      siteUrl: site,
+      locale: "en",
+    });
+    expect(s.subject).toBe("You sold Panel");
+  });
+});
+
 describe("resto de correos", () => {
   it("bienvenida con enlaces a explorar y a hacerse creador", async () => {
-    const e = await welcomeEmail({ name: "Ana", siteUrl: site });
+    const e = await welcomeEmail({ name: "Ana", siteUrl: site, locale: "es" });
     expect(e.subject).toBe("Te damos la bienvenida a Arca");
     expect(e.text).toContain("Ana");
     expect(e.html).toContain(`href="${site}/explore"`);
@@ -83,6 +117,7 @@ describe("resto de correos", () => {
       netCents: 363,
       currency: "EUR",
       siteUrl: site,
+      locale: "es" as const,
     });
     expect(e.subject).toBe("Has vendido Panel");
     expect(e.text).toMatch(/3,63\s€/);
@@ -96,6 +131,7 @@ describe("resto de correos", () => {
       artifactId: "a1",
       approved: true,
       siteUrl: site,
+      locale: "es" as const,
     });
     expect(ok.subject).toBe("Publicado: Panel");
     expect(ok.html).toContain(`href="${site}/a/panel"`);
@@ -108,6 +144,7 @@ describe("resto de correos", () => {
       approved: false,
       reason: "Falta <b>la</b> licencia",
       siteUrl: site,
+      locale: "es" as const,
     });
     expect(no.subject).toBe("Necesita cambios: La versión 1.2.0 de Panel");
     expect(no.html).toContain(`href="${site}/dashboard/artefactos/a1"`);
@@ -123,6 +160,7 @@ describe("resto de correos", () => {
       version: "2.0.0",
       changelog: "Modo oscuro",
       siteUrl: site,
+      locale: "es" as const,
     });
     expect(e.subject).toBe("Versión nueva de Panel (2.0.0)");
     expect(e.text).toContain("Modo oscuro");
@@ -136,6 +174,7 @@ describe("resto de correos", () => {
       net: [{ currency: "EUR", cents: 726 }],
       reviews: 1,
       siteUrl: site,
+      locale: "es" as const,
     });
     expect(e.text).toMatch(/7,26\s€/);
     expect(e.html).toContain(`href="${site}/dashboard#avisos"`);
@@ -147,6 +186,7 @@ describe("resto de correos", () => {
       kind: "reply",
       ticketId: "t-1",
       siteUrl: site,
+      locale: "es" as const,
     });
     expect(e.subject).toBe("Respuesta en tu caso #42");
     expect(e.html).toContain(`href="${site}/account/tickets/t-1"`);
@@ -155,6 +195,7 @@ describe("resto de correos", () => {
       kind: "opened",
       ticketId: null,
       siteUrl: site,
+      locale: "es" as const,
     });
     expect(anon.html).not.toContain("/account/tickets");
     expect(anon.text).toContain("Guarda este número");
@@ -169,6 +210,7 @@ describe("resto de correos", () => {
       decision: "La plantilla copia la obra original.",
       suspended: true,
       siteUrl: site,
+      locale: "es" as const,
     };
     const ack = await reportEmail({
       ...common,
@@ -214,6 +256,7 @@ describe("resto de correos", () => {
       number: 12,
       artifactTitle: "Panel",
       siteUrl: site,
+      locale: "es" as const,
     };
     const ack = await appealEmail({
       ...base,
@@ -237,6 +280,7 @@ describe("resto de correos", () => {
       artifactTitle: "Panel",
       reason: "malware",
       siteUrl: site,
+      locale: "es" as const,
     });
     expect(urgent.text).toContain("dejar de usarlo");
     expect(urgent.html).toContain(`href="${site}/pedidos"`);
@@ -244,12 +288,13 @@ describe("resto de correos", () => {
       artifactTitle: "Panel",
       reason: "copyright",
       siteUrl: site,
+      locale: "es" as const,
     });
     expect(mild.text).not.toContain("dejar de usarlo");
   });
 
   it("todos llevan el aviso sobre Anthropic", async () => {
-    const e = await welcomeEmail({ name: "Ana", siteUrl: site });
+    const e = await welcomeEmail({ name: "Ana", siteUrl: site, locale: "es" });
     expect(e.html).toContain("Claude es una marca de Anthropic");
   });
 });

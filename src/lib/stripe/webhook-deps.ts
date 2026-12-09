@@ -5,7 +5,7 @@ import type Stripe from "stripe";
 import { siteConfig } from "@/config/site";
 import { readEmailConfig } from "@/lib/email/config";
 import { purchaseEmail } from "@/lib/email/messages";
-import { notifySale } from "@/lib/email/notify";
+import { localesOf, notifySale } from "@/lib/email/notify";
 import { sendEmail } from "@/lib/email/send";
 import type { AdminClient } from "@/lib/supabase/admin";
 import type { WebhookDeps } from "./webhook";
@@ -76,6 +76,7 @@ export function webhookDeps(db: AdminClient, stripe: Stripe): WebhookDeps {
           currency: data.currency,
           orderId,
           siteUrl: siteConfig.url,
+          locale: (await localesOf(db, [email]))(email),
         }),
         { idempotencyKey: `compra-${orderId}` },
       );
