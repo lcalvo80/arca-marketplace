@@ -36,6 +36,8 @@ function fakeDeps(overrides: Partial<WebhookDeps> = {}) {
     })),
     purchaseConfirmed: vi.fn(async () => {}),
     checkoutExpired: vi.fn(async () => {}),
+    checkoutProcessing: vi.fn(async () => {}),
+    checkoutFailed: vi.fn(async () => {}),
     chargeRefunded: vi.fn(async () => {}),
     accountUpdated: vi.fn(async () => {}),
     payoutFailed: vi.fn(async () => {}),
@@ -149,15 +151,19 @@ describe("handleStripeEvent", () => {
     expect(deps.markProcessed).not.toHaveBeenCalled();
   });
 
-  it("pago diferido aún sin cobrar: espera", async () => {
+  it("pago diferido aún sin cobrar: queda en proceso (ORD-04)", async () => {
     const e = event("checkout.session.completed", {
       ...session,
       payment_status: "unpaid",
     });
     await expect(handleStripeEvent(e, deps)).resolves.toMatchObject({
-      status: "ignored",
+      status: "processed",
     });
     expect(deps.checkoutCompleted).not.toHaveBeenCalled();
+    expect(deps.checkoutProcessing).toHaveBeenCalledWith(
+      "pedido-1",
+      session.id,
+    );
     await handleStripeEvent(
       event("checkout.session.async_payment_succeeded", session),
       deps,
@@ -174,14 +180,16 @@ describe("handleStripeEvent", () => {
     await expect(handleStripeEvent(e, deps)).rejects.toThrow();
   });
 
-  it("sesión caducada o pago diferido fallido: pedido fallido", async () => {
+  it("sesión caducada: pedido caducado; pago diferido fallido: fallido", async () => {
     await handleStripeEvent(event("checkout.session.expired", session), deps);
     await handleStripeEvent(
       event("checkout.session.async_payment_failed", session),
       deps,
     );
-    expect(deps.checkoutExpired).toHaveBeenCalledTimes(2);
+    expect(deps.checkoutExpired).toHaveBeenCalledTimes(1);
     expect(deps.checkoutExpired).toHaveBeenCalledWith("pedido-1");
+    expect(deps.checkoutFailed).toHaveBeenCalledTimes(1);
+    expect(deps.checkoutFailed).toHaveBeenCalledWith("pedido-1");
   });
 
   it("reembolso total o parcial", async () => {

@@ -24,6 +24,10 @@ export type WebhookDeps = {
   /** Pago confirmado por primera vez: correos al comprador (si hay correo) y al creador. */
   purchaseConfirmed(orderId: string, email: string | null): Promise<void>;
   checkoutExpired(orderId: string): Promise<void>;
+  /** Pago diferido iniciado (p. ej., adeudo SEPA): aún sin dinero ni acceso (ORD-04). */
+  checkoutProcessing(orderId: string, sessionId: string): Promise<void>;
+  /** El pago diferido falló (ORD-04). */
+  checkoutFailed(orderId: string): Promise<void>;
   chargeRefunded(paymentIntentId: string, fully: boolean): Promise<void>;
   accountUpdated(
     accountId: string,
@@ -99,18 +103,28 @@ export async function handleStripeEvent(
     case "checkout.session.completed":
     case "checkout.session.async_payment_succeeded": {
       const session = event.data.object;
-      // Con métodos de pago diferidos, el dinero llega después: se espera a async_payment_succeeded.
+      // Con métodos de pago diferidos, el dinero llega después: el pedido queda
+      // «en proceso» hasta async_payment_succeeded o async_payment_failed.
       if (session.payment_status === "unpaid") {
-        return { status: "ignored", type: event.type };
+        const orderId =
+          session.metadata?.order_id ?? session.client_reference_id;
+        if (!orderId) return { status: "ignored", type: event.type };
+        await deps.checkoutProcessing(orderId, session.id);
+        break;
       }
       await completeSession(session, deps);
       break;
     }
-    case "checkout.session.expired":
-    case "checkout.session.async_payment_failed": {
+    case "checkout.session.expired": {
       const session = event.data.object;
       const orderId = session.metadata?.order_id ?? session.client_reference_id;
       if (orderId) await deps.checkoutExpired(orderId);
+      break;
+    }
+    case "checkout.session.async_payment_failed": {
+      const session = event.data.object;
+      const orderId = session.metadata?.order_id ?? session.client_reference_id;
+      if (orderId) await deps.checkoutFailed(orderId);
       break;
     }
     case "charge.refunded": {

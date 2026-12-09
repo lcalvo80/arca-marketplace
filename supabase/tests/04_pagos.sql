@@ -35,8 +35,16 @@ $$;
 -- ---------- Los usuarios no pueden llamar a las funciones de pago ----------
 select pg_temp.as_user('60000000-0000-4000-a000-000000000002');
 do $$ begin
-  perform public.create_checkout_order(auth.uid(), '70000000-0000-4000-a000-000000000001', true);
+  perform public.create_checkout_order(auth.uid(), gen_random_uuid(), true, 't', 'r');
   raise exception 'FALLO: un usuario no crea pedidos directamente';
+exception when insufficient_privilege then null; end $$;
+do $$ begin
+  perform public.create_checkout_quote(auth.uid(), '70000000-0000-4000-a000-000000000001');
+  raise exception 'FALLO: un usuario no cotiza directamente';
+exception when insufficient_privilege then null; end $$;
+do $$ begin
+  perform 1 from public.checkout_quotes;
+  raise exception 'FALLO: las cotizaciones no son visibles';
 exception when insufficient_privilege then null; end $$;
 do $$ begin
   perform * from public.stripe_checkout_completed(gen_random_uuid(), 'cs_x', 'pi_x', 900, 0);
@@ -83,9 +91,9 @@ do $$ begin
   raise exception 'FALLO: la cuenta no se cambia una vez creada';
 exception when invalid_parameter_value then null; end $$;
 do $$ begin
-  perform public.create_checkout_order('60000000-0000-4000-a000-000000000002', '70000000-0000-4000-a000-000000000001', true);
+  perform public.create_checkout_quote('60000000-0000-4000-a000-000000000002', '70000000-0000-4000-a000-000000000001');
   raise exception 'FALLO: sin cobros activos no se vende';
-exception when invalid_parameter_value then null; end $$;
+exception when no_data_found then null; end $$;
 select pg_temp.check(public.stripe_account_updated('acct_Vende1', true, true), 'Stripe activa los cobros');
 select pg_temp.check(not public.stripe_account_updated('acct_Desconocida', true, true), 'cuenta desconocida: nada');
 reset role;
@@ -96,29 +104,90 @@ reset role;
 select pg_temp.check(public.artifact_purchasable('70000000-0000-4000-a000-000000000001'), 'ya se puede comprar');
 select pg_temp.check(not public.artifact_purchasable('70000000-0000-4000-a000-000000000002'), 'lo gratis no se compra');
 
--- ---------- Crear pedido ----------
+-- ---------- Cotizar y crear pedido (ORD-01, ORD-02) ----------
 select pg_temp.as_server();
 do $$ begin
-  perform public.create_checkout_order('60000000-0000-4000-a000-000000000002', '70000000-0000-4000-a000-000000000001', false);
-  raise exception 'FALLO: sin aceptar el desistimiento no hay pedido';
-exception when invalid_parameter_value then null; end $$;
-do $$ begin
-  perform public.create_checkout_order('60000000-0000-4000-a000-000000000001', '70000000-0000-4000-a000-000000000001', true);
+  perform public.create_checkout_quote('60000000-0000-4000-a000-000000000001', '70000000-0000-4000-a000-000000000001');
   raise exception 'FALLO: nadie compra lo suyo';
 exception when invalid_parameter_value then null; end $$;
 do $$ begin
-  perform public.create_checkout_order('60000000-0000-4000-a000-000000000002', '70000000-0000-4000-a000-000000000002', true);
+  perform public.create_checkout_quote('60000000-0000-4000-a000-000000000002', '70000000-0000-4000-a000-000000000002');
   raise exception 'FALLO: lo gratis no pasa por caja';
+exception when no_data_found then null; end $$;
+create temp table cot on commit drop as
+  select * from public.create_checkout_quote('60000000-0000-4000-a000-000000000002', '70000000-0000-4000-a000-000000000001');
+grant select on cot to public;
+select pg_temp.check((select amount_cents = 900 and currency = 'EUR' and open_order_id is null
+                             and expires_at between now() + interval '14 minutes' and now() + interval '16 minutes' from cot),
+  'la cotización congela el precio 15 minutos');
+do $$ begin
+  perform public.create_checkout_order('60000000-0000-4000-a000-000000000002', (select quote_id from cot), false, 'terminos@1', 'reembolsos@1');
+  raise exception 'FALLO: sin aceptar el desistimiento no hay pedido';
 exception when invalid_parameter_value then null; end $$;
-create temp table pedido on commit drop as
-  select * from public.create_checkout_order('60000000-0000-4000-a000-000000000002', '70000000-0000-4000-a000-000000000001', true);
-grant select on pedido to public;
-select pg_temp.check((select amount_cents = 900 and fee_cents = 180 and destination = 'acct_Vende1' and slug = 'de-pago' from pedido),
-  'pedido con importe, comisión (20 % de 9 €) y destino');
-select pg_temp.check((select status = 'pending' and withdrawal_waiver_accepted_at is not null
-                        from public.orders where id = (select order_id from pedido)),
-  'el pedido queda pendiente y guarda la renuncia');
+do $$ begin
+  perform public.create_checkout_order('60000000-0000-4000-a000-000000000002', (select quote_id from cot), true, '', 'reembolsos@1');
+  raise exception 'FALLO: sin versión de los términos no hay pedido';
+exception when invalid_parameter_value then null; end $$;
+do $$ begin
+  perform public.create_checkout_order('60000000-0000-4000-a000-000000000003', (select quote_id from cot), true, 'terminos@1', 'reembolsos@1');
+  raise exception 'FALLO: la cotización de otra persona no sirve';
+exception when no_data_found then null; end $$;
 reset role;
+-- Cotización caducada y precio cambiado: hay que volver a confirmar.
+update public.checkout_quotes set created_at = now() - interval '20 minutes', expires_at = now() - interval '1 minute'
+ where id = (select quote_id from cot);
+select pg_temp.as_server();
+do $$ begin
+  perform public.create_checkout_order('60000000-0000-4000-a000-000000000002', (select quote_id from cot), true, 'terminos@1', 'reembolsos@1');
+  raise exception 'FALLO: una cotización caducada no crea pedido';
+exception when raise_exception then null; end $$;
+reset role;
+drop table cot;
+select pg_temp.as_server();
+create temp table cot on commit drop as
+  select * from public.create_checkout_quote('60000000-0000-4000-a000-000000000002', '70000000-0000-4000-a000-000000000001');
+grant select on cot to public;
+reset role;
+update public.artifacts set price_cents = 1200 where id = '70000000-0000-4000-a000-000000000001';
+select pg_temp.as_server();
+do $$ begin
+  perform public.create_checkout_order('60000000-0000-4000-a000-000000000002', (select quote_id from cot), true, 'terminos@1', 'reembolsos@1');
+  raise exception 'FALLO: con el precio cambiado no se cobra el antiguo';
+exception when raise_exception then null; end $$;
+reset role;
+update public.artifacts set price_cents = 900 where id = '70000000-0000-4000-a000-000000000001';
+drop table cot;
+select pg_temp.as_server();
+create temp table cot on commit drop as
+  select * from public.create_checkout_quote('60000000-0000-4000-a000-000000000002', '70000000-0000-4000-a000-000000000001');
+grant select on cot to public;
+create temp table pedido on commit drop as
+  select * from public.create_checkout_order('60000000-0000-4000-a000-000000000002', (select quote_id from cot), true, 'terminos@2026-12-07', 'reembolsos@2026-12-07');
+grant select on pedido to public;
+select pg_temp.check((select amount_cents = 900 and fee_cents = 180 and destination = 'acct_Vende1' and slug = 'de-pago'
+                             and checkout_url is null from pedido),
+  'pedido con importe, comisión (20 % de 9 €) y destino');
+select pg_temp.check((select status = 'pending' and withdrawal_waiver_accepted_at is not null and consented_at is not null
+                             and terms_version = 'terminos@2026-12-07' and refunds_version = 'reembolsos@2026-12-07'
+                             and quote_id = (select quote_id from cot)
+                        from public.orders where id = (select order_id from pedido)),
+  'el pedido queda pendiente y guarda la renuncia y las versiones aceptadas');
+-- Doble clic: misma cotización, mismo pedido y, una vez creada, la misma sesión.
+select public.attach_checkout_session((select order_id from pedido), 'cs_test_1', 'https://checkout.stripe.com/c/pay/cs_test_1', now() + interval '30 minutes');
+select pg_temp.check((select order_id = (select order_id from pedido) and checkout_url = 'https://checkout.stripe.com/c/pay/cs_test_1'
+                        from public.create_checkout_order('60000000-0000-4000-a000-000000000002', (select quote_id from cot), true, 'terminos@2026-12-07', 'reembolsos@2026-12-07')),
+  'el doble clic devuelve el mismo pedido y la misma sesión');
+-- Otra pestaña (otra cotización) continúa el pago en curso en vez de abrir otro.
+select pg_temp.check((select open_order_id = (select order_id from pedido)
+                        from public.create_checkout_quote('60000000-0000-4000-a000-000000000002', '70000000-0000-4000-a000-000000000001')),
+  'la cotización avisa del pago en curso');
+select pg_temp.check((select o.order_id = (select order_id from pedido)
+                        from public.create_checkout_quote('60000000-0000-4000-a000-000000000002', '70000000-0000-4000-a000-000000000001') q,
+                             lateral public.create_checkout_order('60000000-0000-4000-a000-000000000002', q.quote_id, true, 'terminos@2026-12-07', 'reembolsos@2026-12-07') o),
+  'otra pestaña continúa el mismo pedido');
+reset role;
+select pg_temp.check((select count(*) = 1 from public.orders where buyer_id = '60000000-0000-4000-a000-000000000002'),
+  'un solo pedido pese a los reintentos');
 
 -- El comprador ve su pedido; nadie más (salvo creador y admin).
 select pg_temp.as_user('60000000-0000-4000-a000-000000000002');
@@ -150,20 +219,48 @@ select pg_temp.check(public.has_entitlement('70000000-0000-4000-a000-00000000000
 reset role;
 select pg_temp.as_server();
 do $$ begin
-  perform public.create_checkout_order('60000000-0000-4000-a000-000000000002', '70000000-0000-4000-a000-000000000001', true);
+  perform public.create_checkout_quote('60000000-0000-4000-a000-000000000002', '70000000-0000-4000-a000-000000000001');
   raise exception 'FALLO: no se compra dos veces';
 exception when unique_violation then null; end $$;
 
--- ---------- Webhook: sesión caducada ----------
+-- ---------- Webhook: caducada, en proceso, fallida y pago tardío (ORD-04) ----------
 reset role;
-insert into public.orders (id, buyer_id, artifact_id, amount_cents)
-values ('80000000-0000-4000-a000-000000000001', '60000000-0000-4000-a000-000000000003', '70000000-0000-4000-a000-000000000001', 900);
+insert into public.orders (id, buyer_id, artifact_id, amount_cents) values
+  ('80000000-0000-4000-a000-000000000001', '60000000-0000-4000-a000-000000000003', '70000000-0000-4000-a000-000000000001', 900),
+  ('80000000-0000-4000-a000-000000000002', '60000000-0000-4000-a000-000000000003', '70000000-0000-4000-a000-000000000001', 900);
 select pg_temp.as_server();
 select pg_temp.check(public.stripe_checkout_expired('80000000-0000-4000-a000-000000000001'), 'pedido caducado');
 select pg_temp.check(not public.stripe_checkout_expired((select order_id from pedido)), 'un pedido pagado no caduca');
+select pg_temp.check(public.stripe_checkout_processing('80000000-0000-4000-a000-000000000002', 'cs_lento'), 'pago diferido en proceso');
+select pg_temp.check(not public.stripe_checkout_expired('80000000-0000-4000-a000-000000000002'), 'un pago en proceso no caduca');
 reset role;
-select pg_temp.check((select status = 'failed' from public.orders where id = '80000000-0000-4000-a000-000000000001'),
+select pg_temp.check((select status = 'expired' from public.orders where id = '80000000-0000-4000-a000-000000000001'),
+  'queda como caducado');
+select pg_temp.check((select status = 'processing' and stripe_checkout_session_id = 'cs_lento'
+                        from public.orders where id = '80000000-0000-4000-a000-000000000002'), 'queda en proceso');
+select pg_temp.as_user('60000000-0000-4000-a000-000000000003');
+select pg_temp.check(not public.has_entitlement('70000000-0000-4000-a000-000000000001'), 'en proceso no hay acceso');
+do $$ begin
+  perform public.close_my_account();
+  raise exception 'FALLO: con un pago en proceso no se cierra la cuenta';
+exception when object_not_in_prerequisite_state then null; end $$;
+reset role;
+select pg_temp.as_server();
+select pg_temp.check(public.stripe_checkout_failed('80000000-0000-4000-a000-000000000002'), 'el pago diferido falla');
+select pg_temp.check(not public.stripe_checkout_failed('80000000-0000-4000-a000-000000000002'), 'el fallo repetido no hace nada');
+reset role;
+select pg_temp.check((select status = 'failed' from public.orders where id = '80000000-0000-4000-a000-000000000002'),
   'queda como fallido');
+-- Pago tardío sobre una sesión que ya se dio por caducada: se respeta el pago.
+select pg_temp.as_server();
+select pg_temp.check((select newly_paid from public.stripe_checkout_completed('80000000-0000-4000-a000-000000000001', 'cs_tarde', 'pi_tarde', 900, 156)),
+  'el pago tardío cuenta');
+reset role;
+select pg_temp.check((select status = 'paid' and status_changed_at is not null from public.orders where id = '80000000-0000-4000-a000-000000000001'),
+  'el pedido caducado pasa a pagado');
+-- Se deja como estaba para el resto de comprobaciones.
+delete from public.entitlements where order_id = '80000000-0000-4000-a000-000000000001';
+update public.artifacts set sales_count = sales_count - 1 where id = '70000000-0000-4000-a000-000000000001';
 
 -- ---------- Webhook: reembolso ----------
 select pg_temp.as_server();
@@ -181,7 +278,7 @@ select pg_temp.check((select sales_count = 0 from public.artifacts where id = '7
   'la venta se descuenta');
 select pg_temp.check(not exists (select 1 from public.entitlements where buyer_id = '60000000-0000-4000-a000-000000000002'
                                    and artifact_id = '70000000-0000-4000-a000-000000000001'), 'se retira el acceso');
-select pg_temp.check((select count(*) = 4 from public.audit_log
+select pg_temp.check((select count(*) = 5 from public.audit_log
                        where action in ('order.paid', 'order.partial_refund', 'order.refunded', 'payout.failed')),
   'todo queda en la auditoría');
 

@@ -4,6 +4,14 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Cotización, resumen y estados del pedido (ORD-01, ORD-02, ORD-04)
+
+- La página de compra pide al servidor una cotización que mantiene el precio, la versión y la licencia 15 minutos. Lo que envía el navegador no cambia el precio; si caduca o cambia, se muestra el nuevo antes de cobrar.
+- Resumen antes de pagar: vendedor (Arca), versión, dónde está probado, total con IVA, entrega, garantía y plazos de soporte. El botón dice «Comprar y pagar {importe}».
+- El pedido guarda qué versión de los términos y de la política de reembolsos se aceptó, y cuándo.
+- Pulsar dos veces o pagar desde otra pestaña continúa el mismo pedido y la misma sesión de Stripe: no hay doble cargo.
+- Estados nuevos: en proceso (pago diferido), caducado, fallido, falta confirmar, cancelado, reembolso en trámite y en reclamación. Un pago que llega tarde sobre una sesión caducada se respeta. Desde el pedido se puede volver a intentar el pago.
+
 ### Errores legibles en Sentry (NFR-04)
 
 - Al construir en Vercel se suben a Sentry los mapas del código, así los errores muestran el archivo y la línea reales. Solo con `SENTRY_AUTH_TOKEN`; los mapas no se publican en la web.

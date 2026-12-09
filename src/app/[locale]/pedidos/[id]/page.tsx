@@ -8,7 +8,7 @@ import { PageShell, PageSkeleton } from "@/components/layout/page-shell";
 import { PriceTag } from "@/components/marketplace/price-tag";
 import { Button } from "@/components/ui/button";
 import { isUuid } from "@/lib/creator/paths";
-import { getMyOrder } from "@/lib/purchase/orders";
+import { canRetry, getMyOrder } from "@/lib/purchase/orders";
 import { requireUser } from "@/lib/supabase/session";
 
 export async function generateMetadata({
@@ -64,9 +64,19 @@ async function Order({
         </h1>
       </header>
 
-      {order.status === "pending" ? (
+      {order.status !== "paid" && order.status !== "refunded" ? (
         <p role="status" className="bg-muted rounded-xl border p-4 text-sm">
-          {justPaid ? t("confirming") : t("incomplete")}
+          {order.status === "processing"
+            ? t("processing")
+            : order.status === "refund_pending"
+              ? t("refundPending")
+              : order.status === "disputed"
+                ? t("disputed")
+                : (order.status === "pending" ||
+                      order.status === "requires_action") &&
+                    justPaid
+                  ? t("confirming")
+                  : t("incomplete")}
         </p>
       ) : null}
 
@@ -104,9 +114,25 @@ async function Order({
         </p>
       ) : null}
 
+      {order.termsVersion && order.refundsVersion ? (
+        <p className="text-muted-foreground text-sm">
+          {t("accepted", {
+            terms: order.termsVersion,
+            refunds: order.refundsVersion,
+          })}
+        </p>
+      ) : null}
+
       {order.status === "paid" ? (
         <Button asChild size="lg">
           <Link href="/library">{t("goLibrary")}</Link>
+        </Button>
+      ) : null}
+
+      {/* Reintentar crea un intento nuevo; si el anterior sigue abierto, se continúa ese (ORD-04). */}
+      {canRetry(order.status) && order.artifact && !justPaid ? (
+        <Button asChild size="lg">
+          <Link href={`/comprar/${order.artifact.slug}`}>{t("retry")}</Link>
         </Button>
       ) : null}
 
