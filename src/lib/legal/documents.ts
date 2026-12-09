@@ -248,7 +248,16 @@ Arca revisa los artefactos antes de publicarlos y retira con rapidez el contenid
 - **Engaño o fraude:** fichas que prometen lo que el artefacto no hace, imitaciones de otros productos o servicios, o artefactos que piden pagos o datos con pretextos falsos.
 - **Herramientas que piden credenciales de terceros:** artefactos que piden contraseñas, claves o tokens de otros servicios para usarlos por su cuenta.
 - **Contenido ilegal:** cualquier contenido o finalidad ilegal según la ley aplicable.
-- **Usos de alto riesgo sin evaluación:** herramientas para decisiones médicas, financieras, jurídicas o sobre personas (empleo, crédito, vivienda) no se publican sin una evaluación previa de Arca. [PENDIENTE: lista cerrada de categorías de alto riesgo, a decidir por el responsable].
+- **Usos de alto riesgo sin evaluación:** herramientas para decisiones médicas, financieras, jurídicas o sobre personas (empleo, crédito, vivienda) no se publican sin una evaluación previa de Arca.
+
+### Categorías de alto riesgo
+
+Estos artefactos se pueden publicar, pero pasan una **revisión reforzada** y su ficha y el propio artefacto deben avisar con claridad de sus límites:
+
+- **Salud y medicina:** síntomas, dosis, dietas terapéuticas o cualquier consejo médico. Aviso: «No sustituye a un profesional sanitario».
+- **Finanzas e inversión:** recomendaciones de inversión, trading o crédito. Aviso: «No es asesoramiento financiero».
+- **Legal:** contratos, reclamaciones o escritos. Aviso: «No es asesoramiento jurídico».
+- **Datos personales:** herramientas que recogen o tratan datos de otras personas. Deben explicar qué datos tratan, para qué y dónde se guardan.
 
 ## 2. Cómo lo aplicamos
 

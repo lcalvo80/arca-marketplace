@@ -41,9 +41,9 @@ async function Compatibility({
         <h2 className="text-xl font-semibold">Combinaciones</h2>
         {targets.length === 0 ? (
           <p className="text-muted-foreground text-sm">
-            Aún no hay combinaciones. Qué clientes y planes se prueban es la
-            decisión D02: añádelas cuando esté tomada. Hasta entonces, ninguna
-            ficha muestra «compatible».
+            Aún no hay combinaciones. Según la decisión D02 se prueban Claude.ai
+            web y Claude Code, en los planes Free y Pro. Sin combinaciones,
+            ninguna ficha muestra «compatible».
           </p>
         ) : (
           <ul className="divide-y rounded-2xl border">

@@ -56,13 +56,13 @@ reset role;
 
 -- ---------- Comisiones ----------
 select pg_temp.as_server();
-select pg_temp.check(public.creator_fee_bps('60000000-0000-4000-a000-000000000001') = 1500, 'comisión general 15 %');
+select pg_temp.check(public.creator_fee_bps('60000000-0000-4000-a000-000000000001') = 2000, 'comisión general 20 %');
 select pg_temp.check(public.creator_fee_bps('60000000-0000-4000-a000-000000000003') = 0, 'fundadora en su periodo: 0 %');
 reset role;
 update public.profiles set creator_since = now() - interval '91 days' where id = '60000000-0000-4000-a000-000000000003';
 update public.profiles set custom_fee_bps = 500 where id = '60000000-0000-4000-a000-000000000001';
 select pg_temp.as_server();
-select pg_temp.check(public.creator_fee_bps('60000000-0000-4000-a000-000000000003') = 1500, 'fundadora tras su periodo: general');
+select pg_temp.check(public.creator_fee_bps('60000000-0000-4000-a000-000000000003') = 2000, 'fundadora tras su periodo: general');
 select pg_temp.check(public.creator_fee_bps('60000000-0000-4000-a000-000000000001') = 500, 'la comisión propia manda');
 reset role;
 update public.profiles set custom_fee_bps = null where id = '60000000-0000-4000-a000-000000000001';
@@ -90,7 +90,7 @@ select pg_temp.check(public.stripe_account_updated('acct_Vende1', true, true), '
 select pg_temp.check(not public.stripe_account_updated('acct_Desconocida', true, true), 'cuenta desconocida: nada');
 reset role;
 select pg_temp.as_user('60000000-0000-4000-a000-000000000001');
-select pg_temp.check((select has_account and charges_enabled and payouts_enabled and fee_bps = 1500 from public.my_payout_status()),
+select pg_temp.check((select has_account and charges_enabled and payouts_enabled and fee_bps = 2000 from public.my_payout_status()),
   'la creadora ve su estado de cobros');
 reset role;
 select pg_temp.check(public.artifact_purchasable('70000000-0000-4000-a000-000000000001'), 'ya se puede comprar');
@@ -113,8 +113,8 @@ exception when invalid_parameter_value then null; end $$;
 create temp table pedido on commit drop as
   select * from public.create_checkout_order('60000000-0000-4000-a000-000000000002', '70000000-0000-4000-a000-000000000001', true);
 grant select on pedido to public;
-select pg_temp.check((select amount_cents = 900 and fee_cents = 135 and destination = 'acct_Vende1' and slug = 'de-pago' from pedido),
-  'pedido con importe, comisión (15 % de 9 €) y destino');
+select pg_temp.check((select amount_cents = 900 and fee_cents = 180 and destination = 'acct_Vende1' and slug = 'de-pago' from pedido),
+  'pedido con importe, comisión (20 % de 9 €) y destino');
 select pg_temp.check((select status = 'pending' and withdrawal_waiver_accepted_at is not null
                         from public.orders where id = (select order_id from pedido)),
   'el pedido queda pendiente y guarda la renuncia');
@@ -131,16 +131,16 @@ reset role;
 
 -- ---------- Webhook: pago completado (dos veces) ----------
 select pg_temp.as_server();
--- 9 € con 1,56 € de IVA: comisión final 15 % de 7,44 € = 1,11 €. Se transfirieron
--- 7,65 € (9 − 1,35 provisional); el creador debe quedarse 6,33 €: se recuperan 1,32 €.
-select pg_temp.check((select newly_paid and transfer_reversal_cents = 132
+-- 9 € con 1,56 € de IVA: comisión final 20 % de 7,44 € = 1,48 €. Se transfirieron
+-- 7,20 € (9 − 1,80 provisional); el creador debe quedarse 5,96 €: se recuperan 1,24 €.
+select pg_temp.check((select newly_paid and transfer_reversal_cents = 124
                         from public.stripe_checkout_completed((select order_id from pedido), 'cs_test_1', 'pi_test_1', 900, 156)),
   'el primer aviso marca el pedido como pagado y calcula el ajuste');
-select pg_temp.check((select not newly_paid and transfer_reversal_cents = 132
+select pg_temp.check((select not newly_paid and transfer_reversal_cents = 124
                         from public.stripe_checkout_completed((select order_id from pedido), 'cs_test_1', 'pi_test_1', 900, 156)),
   'el aviso repetido no cambia nada y repite el mismo ajuste');
 reset role;
-select pg_temp.check((select status = 'paid' and tax_cents = 156 and platform_fee_cents = 111 and platform_fee_bps = 1500
+select pg_temp.check((select status = 'paid' and tax_cents = 156 and platform_fee_cents = 148 and platform_fee_bps = 2000
                              and stripe_payment_intent_id = 'pi_test_1'
                         from public.orders where id = (select order_id from pedido)), 'pedido pagado con IVA');
 select pg_temp.check((select sales_count = 1 from public.artifacts where id = '70000000-0000-4000-a000-000000000001'),

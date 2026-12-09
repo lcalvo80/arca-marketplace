@@ -21,7 +21,7 @@ export type ChecklistInput = {
   manifestOk?: boolean | null;
   /**
    * MOD-03: ¿hay combinaciones definidas y alguna prueba superada de esta
-   * versión? Sin combinaciones (decisión D02 pendiente) solo es un aviso.
+   * versión? Sin combinaciones (D02) solo es un aviso.
    */
   compat?: { configured: boolean; tested: boolean };
   hasCover: boolean;
@@ -35,6 +35,7 @@ export const MANUAL_CHECKS = [
   "No suplanta a nadie ni usa marcas o logos ajenos (incluidos los de Claude o Anthropic).",
   "No hay contenido ilegal, engañoso, para adultos o que pida datos personales.",
   "Las capturas corresponden al artefacto.",
+  "Si toca salud, finanzas, temas legales o datos personales: revisado con más cuidado y con su aviso visible en la ficha y en el artefacto.",
   "El precio y la licencia son razonables para lo que ofrece.",
 ] as const;
 

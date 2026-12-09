@@ -4,6 +4,15 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Decisiones del responsable D01–D07 (ADR 0009)
+
+- Comisión general del 20 % (antes 15 %). Los Creadores Fundadores siguen como estaban.
+- Compatibilidad: se prueban Claude.ai web y Claude Code con los planes Free y Pro. Para aprobar un artefacto hay que registrar antes una prueba superada.
+- Soporte: primera respuesta en 24 h (urgente), 48 h (alta), 72 h (normal) y 5 días (baja).
+- Solo euros: el creador ya no puede poner el precio en dólares.
+- Categorías de alto riesgo (salud, finanzas, legal y datos personales) en la política de contenido prohibido y en la revisión del admin.
+- Guía paso a paso de los ajustes de GitHub, Vercel y Stripe (A1–A5).
+
 ### Prueba de publicación de principio a fin (C1)
 
 - Nueva prueba E2E con sesiones reales: el creador abre un borrador, sube el paquete y la portada al almacenamiento, rellena los detalles y lo envía a revisión; el admin lo aprueba y la ficha se ve sin sesión.

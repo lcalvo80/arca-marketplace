@@ -28,7 +28,7 @@ El problema: con un cargo con destino, la comisión se fija **al crear el pago**
    - El creador se queda 6,33 €; Arca, 2,67 € (1,56 € de IVA + 1,11 € de comisión).
 5. Los importes van siempre en céntimos enteros y los redondeos favorecen al creador (`floor`).
 6. La comisión se guarda en cada pedido (`orders.platform_fee_bps`), así que un cambio posterior de comisiones no altera pedidos ya hechos.
-7. Comisión aplicable: la propia del creador si el admin la ha fijado; si no, la de Creador Fundador mientras dure su periodo (0 % durante 90 días para los 50 primeros); si no, la general (15 %). Todo configurable en `/admin/ajustes` y `/admin/usuarios`.
+7. Comisión aplicable: la propia del creador si el admin la ha fijado; si no, la de Creador Fundador mientras dure su periodo (0 % durante 90 días para los 50 primeros); si no, la general (20 % desde la [ADR 0009](0009-decisiones-responsable.md); antes 15 %). Todo configurable en `/admin/ajustes` y `/admin/usuarios`.
 
 ## Alternativas descartadas
 

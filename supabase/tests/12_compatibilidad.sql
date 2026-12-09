@@ -33,6 +33,9 @@ insert into public.artifact_versions (id, artifact_id, version, file_path, file_
 values ('12c00000-0000-4000-a000-000000000001', '12b00000-0000-4000-a000-000000000001', '1.0.0',
         'x/1.zip', 10, repeat('a', 64), 'approved', true);
 
+-- Esta prueba define sus propias combinaciones: se quitan las de D02.
+delete from public.compatibility_targets;
+
 -- ---------- Combinaciones: solo el admin ----------
 select pg_temp.as_user('12a00000-0000-4000-a000-000000000001');
 do $$ begin

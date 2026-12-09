@@ -58,15 +58,19 @@ export function PricingForm({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="currency">Moneda</Label>
+              {/* D05: en el lanzamiento solo se vende en euros. */}
               <select
                 id="currency"
                 name="currency"
-                defaultValue={initial.currency}
+                defaultValue="EUR"
                 className={selectClass}
+                aria-describedby="currency-help"
               >
                 <option value="EUR">Euro (€)</option>
-                <option value="USD">Dólar ($)</option>
               </select>
+              <p id="currency-help" className="text-muted-foreground text-sm">
+                De momento Arca solo vende en euros y en España.
+              </p>
             </div>
           </div>
           <fieldset className="space-y-3">
