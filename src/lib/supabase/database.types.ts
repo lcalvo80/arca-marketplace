@@ -1635,6 +1635,10 @@ export type Database = {
         };
         Returns: string;
       };
+      email_locales: {
+        Args: { emails: string[] };
+        Returns: { email: string; locale: string }[];
+      };
       my_appeal: {
         Args: { target: string };
         Returns: {
