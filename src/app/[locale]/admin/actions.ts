@@ -669,6 +669,39 @@ export async function decideAdjustment(formData: FormData): Promise<void> {
   );
 }
 
+/** Quedarse una incidencia de conciliación para revisarla (PAY-05). */
+export async function assignReconciliation(formData: FormData): Promise<void> {
+  const target = String(formData.get("target") ?? "");
+  if (!isUuid(target)) redirect("/admin/contabilidad");
+  const supabase = await db();
+  const { error } = await supabase.rpc("admin_assign_reconciliation", {
+    target,
+  });
+  redirect(
+    `/admin/contabilidad?${error ? "error=conciliacion" : "asignada=1"}#conciliacion`,
+  );
+}
+
+/**
+ * Cerrar una incidencia con evidencia (PAY-05). No cambia saldos: si hay que
+ * corregir dinero, se propone un ajuste aparte.
+ */
+export async function closeReconciliation(formData: FormData): Promise<void> {
+  const target = String(formData.get("target") ?? "");
+  const evidence = String(formData.get("evidence") ?? "").trim();
+  if (!isUuid(target)) redirect("/admin/contabilidad");
+  if (evidence.length < 10)
+    redirect("/admin/contabilidad?error=evidencia#conciliacion");
+  const supabase = await db();
+  const { error } = await supabase.rpc("admin_close_reconciliation", {
+    target,
+    evidence: evidence.slice(0, 1000),
+  });
+  redirect(
+    `/admin/contabilidad?${error ? "error=conciliacion" : "cerrada=1"}#conciliacion`,
+  );
+}
+
 /**
  * Decidir una solicitud de devolución (SUP-05). Soporte puede corregir o
  * rechazar con motivo; las vías con dinero (rebaja, resolución, desistimiento)

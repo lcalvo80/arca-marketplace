@@ -1635,6 +1635,90 @@ export type Database = {
         };
         Returns: string;
       };
+      reconciliation_start: {
+        Args: { since: string };
+        Returns: string;
+      };
+      reconciliation_stuck_orders: {
+        Args: { max_count?: number };
+        Returns: {
+          id: string;
+          status: Database["public"]["Enums"]["order_status"];
+          session_id: string | null;
+          status_changed_at: string;
+        }[];
+      };
+      reconciliation_refs: {
+        Args: { since: string };
+        Returns: string[];
+      };
+      reconciliation_orders: {
+        Args: { refs: string[] };
+        Returns: {
+          order_id: string;
+          payment_intent: string;
+          status: Database["public"]["Enums"]["order_status"];
+          amount_cents: number;
+          currency: Database["public"]["Enums"]["currency_code"];
+          refunded_cents: number;
+          status_changed_at: string;
+          ledger_sale_cents: number;
+          ledger_refund_cents: number;
+          ledger_transfer_cents: number;
+          ledger_disputes: string[];
+        }[];
+      };
+      reconciliation_finish: {
+        Args: {
+          run: string;
+          findings: Json;
+          checked_refs: string[];
+          recovered_count?: number;
+          failure?: string;
+        };
+        Returns: number;
+      };
+      admin_reconciliation: {
+        Args: { only_active?: boolean };
+        Returns: {
+          id: string;
+          kind: string;
+          status: Database["public"]["Enums"]["reconciliation_status"];
+          order_id: string | null;
+          provider_ref: string;
+          expected_cents: number | null;
+          actual_cents: number | null;
+          detail: string;
+          first_seen_at: string;
+          last_seen_at: string;
+          assigned_to: string | null;
+          assigned_to_me: boolean;
+          resolved_at: string | null;
+          closed_by: string | null;
+          resolution: string | null;
+        }[];
+      };
+      admin_reconciliation_runs: {
+        Args: { max_count?: number };
+        Returns: {
+          id: string;
+          started_at: string;
+          finished_at: string | null;
+          window_start: string;
+          checked: number;
+          recovered: number;
+          found_count: number;
+          error: string | null;
+        }[];
+      };
+      admin_assign_reconciliation: {
+        Args: { target: string };
+        Returns: undefined;
+      };
+      admin_close_reconciliation: {
+        Args: { target: string; evidence: string };
+        Returns: undefined;
+      };
       email_locales: {
         Args: { emails: string[] };
         Returns: { email: string; locale: string }[];
@@ -2312,6 +2396,7 @@ export type Database = {
         | "termination"
         | "withdrawal"
         | "rejected";
+      reconciliation_status: "pending" | "open" | "resolved" | "closed";
       refund_request_status:
         "open" | "correcting" | "approved" | "refunded" | "rejected" | "failed";
       report_status: "open" | "reviewing" | "resolved" | "dismissed";
@@ -2520,6 +2605,7 @@ export const Constants = {
         "withdrawal",
         "rejected",
       ],
+      reconciliation_status: ["pending", "open", "resolved", "closed"],
       refund_request_status: [
         "open",
         "correcting",

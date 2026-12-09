@@ -13,6 +13,8 @@ export const ALERT_AREAS = {
   "stripe-refund": "Una devolución no se ha podido enviar a Stripe.",
   "ledger-transfer-reversal":
     "Se recuperó dinero de un creador, pero no se anotó en el libro.",
+  reconciliation:
+    "La conciliación diaria con Stripe encontró diferencias o no pudo terminar.",
   "alert-test": "Prueba de alertas desde Admin → Ajustes.",
 } as const;
 

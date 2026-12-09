@@ -1,0 +1,43 @@
+# Runbook — Conciliación diaria con Stripe (PAY-05)
+
+Cada día a las 5:13 (hora de Madrid), la tarea `/api/cron/conciliacion` compara Stripe con los pedidos y el libro contable. Úsalo cuando llegue la alerta `reconciliation` de Sentry o veas incidencias en **Admin → Contabilidad → Conciliación con Stripe**.
+
+## Qué hace
+
+1. **Recupera pagos atascados (ORD-04).** Busca los pedidos que llevan más de una hora con el pago a medias y pregunta a Stripe por su sesión de pago:
+   - Si Stripe lo cobró, confirma el pedido por el mismo camino que el aviso de Stripe: da el acceso, anota el libro y envía los correos. Queda una incidencia «Aviso de Stripe perdido (recuperado)», ya resuelta, como constancia.
+   - Si la sesión caducó, o el pedido nunca llegó a abrir el pago, lo marca como caducado.
+2. **Compara (PAY-05).** Mira los cargos de Stripe de los últimos 3 días, los pedidos cobrados en ese tiempo y los pagos con incidencias abiertas. De cada pago compara: importe, moneda, asiento de venta, devoluciones (Stripe, pedido y libro), lo que se quedó el creador (transferencia menos lo recuperado) y las disputas. También revisa si falló alguna transferencia de Stripe a tu banco.
+3. **Nunca corrige saldos.** Cada diferencia es una incidencia. Las que tienen menos de 24 horas quedan **en espera** (puede ser un aviso que aún no ha llegado). Si siguen al día siguiente, pasan a **abiertas**.
+
+Solo **lee** de Stripe: no cobra, no devuelve y no mueve dinero. Ejecutarla dos veces no duplica nada.
+
+## Qué hacer con cada incidencia
+
+| Incidencia                              | Qué suele pasar                                                      | Qué hacer                                                                                                                           |
+| --------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Cobrado en Stripe, pedido sin confirmar | Se perdió el aviso y la recuperación falló.                          | [Webhook caído](webhook-caido.md): reenvía el evento. Al día siguiente se resuelve sola.                                            |
+| Cobro sin pedido                        | Un cobro hecho fuera de Arca o un pedido borrado.                    | Búscalo en Stripe. Si no es de Arca, ciérrala explicándolo; si lo es, devuélvelo desde Stripe.                                      |
+| Pedido cobrado sin pago en Stripe       | El pedido figura como pagado sin cobro real.                         | Revisa el pedido en Admin → Pedidos. Si no se cobró, retira el acceso y anótalo con un ajuste.                                      |
+| Importe o moneda distinta               | El precio cambió entre la cotización y el pago.                      | Compara en Stripe. Corrige con un ajuste aprobado por dos personas si hace falta.                                                   |
+| Venta sin asiento en el libro           | Un pedido antiguo o un fallo al anotar.                              | Propón un ajuste con el importe y cierra la incidencia con su número.                                                               |
+| Devolución que no cuadra                | Una devolución hecha en el panel de Stripe sin pasar por Arca.       | Si el aviso `charge.refunded` no llegó, reenvíalo. Si no, ajuste.                                                                   |
+| Transferencia al creador que no cuadra  | Comisión distinta o una recuperación que no se hizo (o no se anotó). | Mira la transferencia en Stripe (Connect → la cuenta del creador). Si falta recuperar, hazlo en Stripe y anótalo; si sobra, ajuste. |
+| Disputa sin asiento en el libro         | No llegan los eventos de disputa.                                    | Añade `charge.dispute.created` y `charge.dispute.closed` al destino de avisos de Stripe y reenvía el evento.                        |
+| Transferencia a tu banco fallida        | Datos bancarios erróneos en Stripe.                                  | Corrige la cuenta bancaria en Stripe → Ajustes → Pagos.                                                                             |
+
+## Cerrar una incidencia
+
+- **Se resuelve sola** si al volver a conciliar la diferencia ya no está (por ejemplo, tras reenviar un aviso).
+- **Cerrar a mano:** pulsa «Me la quedo» para que quede asignada a ti y, cuando lo hayas comprobado, «Cerrar con evidencia». Escribe qué comprobaste y su referencia (número de ajuste, operación de Stripe…). El cierre queda en la auditoría.
+- Cerrar no cambia ningún saldo. Si había que mover dinero, primero va un **ajuste** (lo propone una persona y lo aprueba otra).
+
+## Informe para finanzas o el asesor
+
+En la misma sección: «Descargar informe (CSV)» (incidencias vivas) o «con las cerradas» (todas). Se abre en cualquier hoja de cálculo.
+
+## Si la tarea no se ejecuta
+
+- Vercel → proyecto → _Settings → Cron Jobs_ (o _Schedules_): debe aparecer `conciliacion`.
+- Necesita `CRON_SECRET`, las claves de Stripe y `SUPABASE_SECRET_KEY` en ese entorno. Con los pagos apagados responde `{"skipped": …}` sin hacer nada.
+- Para lanzarla a mano: `curl -H "Authorization: Bearer $CRON_SECRET" https://<dominio>/api/cron/conciliacion`.

@@ -1,4 +1,8 @@
 import "server-only";
+import type {
+  ReconciliationException,
+  ReconciliationRun,
+} from "./reconciliation";
 import { createHash } from "node:crypto";
 import { readUploaded } from "@/lib/creator/storage-read";
 import type { Database } from "@/lib/supabase/database.types";
@@ -562,6 +566,23 @@ export async function getLedger(): Promise<{
     entries: entries.data ?? [],
     adjustments: adjustments.data ?? [],
   };
+}
+
+/* ---------- Conciliación con Stripe (PAY-05) ---------- */
+
+/** Incidencias vivas (en espera y abiertas) y las últimas ejecuciones. */
+export async function getReconciliation(): Promise<{
+  exceptions: ReconciliationException[];
+  runs: ReconciliationRun[];
+}> {
+  const supabase = await client();
+  const [exceptions, runs] = await Promise.all([
+    supabase.rpc("admin_reconciliation", { only_active: true }),
+    supabase.rpc("admin_reconciliation_runs", { max_count: 5 }),
+  ]);
+  const error = exceptions.error ?? runs.error;
+  if (error) throw new Error(error.message);
+  return { exceptions: exceptions.data ?? [], runs: runs.data ?? [] };
 }
 
 /* ---------- Devoluciones (SUP-04, SUP-05) ---------- */

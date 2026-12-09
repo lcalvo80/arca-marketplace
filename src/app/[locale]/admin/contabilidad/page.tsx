@@ -1,10 +1,22 @@
 import type { Metadata } from "next";
-import { decideAdjustment } from "@/app/[locale]/admin/actions";
+import {
+  assignReconciliation,
+  closeReconciliation,
+  decideAdjustment,
+} from "@/app/[locale]/admin/actions";
 import { AdminPage, Notice, dateTime } from "@/components/admin/admin-page";
 import { EmptyState } from "@/components/marketplace/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { getLedger, type LedgerEntry } from "@/lib/admin/queries";
+import {
+  getLedger,
+  getReconciliation,
+  type LedgerEntry,
+} from "@/lib/admin/queries";
+import {
+  RECONCILIATION_LABELS,
+  RECONCILIATION_STATUS,
+} from "@/lib/admin/reconciliation";
 import { formatSignedPrice } from "@/lib/format";
 import type { Database } from "@/lib/supabase/database.types";
 import { requireStaff } from "@/lib/supabase/session";
@@ -56,17 +68,32 @@ async function Ledger({
 }: Pick<PageProps<"/[locale]/admin/contabilidad">, "searchParams">) {
   await requireStaff("/admin/contabilidad", "finance");
   const params = await searchParams;
-  const { balances, entries, adjustments } = await getLedger();
+  const [{ balances, entries, adjustments }, reconciliation] =
+    await Promise.all([getLedger(), getReconciliation()]);
   const total = balances.reduce((sum, b) => sum + b.balance_cents, 0);
   const pending = adjustments.filter((a) => a.approved === null);
   const decided = adjustments.filter((a) => a.approved !== null);
 
   return (
     <div className="space-y-10">
-      {params.error ? (
+      {params.error === "evidencia" ? (
+        <Notice>
+          Para cerrar una incidencia, explica la evidencia (al menos 10
+          caracteres).
+        </Notice>
+      ) : params.error === "conciliacion" ? (
+        <Notice>
+          No se ha podido actualizar la incidencia. Recarga e inténtalo de
+          nuevo.
+        </Notice>
+      ) : params.error ? (
         <Notice>
           No se ha podido decidir el ajuste. Recarga e inténtalo de nuevo.
         </Notice>
+      ) : null}
+      {params.asignada ? <Notice>Incidencia asignada a ti.</Notice> : null}
+      {params.cerrada ? (
+        <Notice>Incidencia cerrada con su evidencia.</Notice>
       ) : null}
       {params.aprobado ? <Notice>Ajuste aprobado y anotado.</Notice> : null}
       {params.rechazado ? <Notice>Ajuste rechazado.</Notice> : null}
@@ -107,6 +134,126 @@ async function Ledger({
             </p>
           </>
         )}
+      </section>
+
+      <section id="conciliacion" className="space-y-3">
+        <h2 className="text-xl font-semibold">Conciliación con Stripe</h2>
+        <p className="text-muted-foreground text-sm">
+          Cada día se comparan los cobros, devoluciones, transferencias y
+          disputas de Stripe con los pedidos y el libro. Las diferencias no se
+          corrigen solas: quedan aquí hasta que desaparecen al volver a
+          conciliar o las cierras con evidencia. Si hay que mover dinero, usa un
+          ajuste.
+        </p>
+        <LastRun run={reconciliation.runs[0]} />
+        {reconciliation.exceptions.length === 0 ? (
+          <p className="text-sm">
+            <Badge variant="secondary">Sin incidencias abiertas</Badge>
+          </p>
+        ) : (
+          <ul className="divide-y rounded-2xl border">
+            {reconciliation.exceptions.map((e) => (
+              <li key={e.id} className="space-y-2 p-4 text-sm">
+                <p className="flex flex-wrap items-center gap-2">
+                  <Badge
+                    variant={e.status === "open" ? "destructive" : "outline"}
+                  >
+                    {RECONCILIATION_STATUS[e.status]}
+                  </Badge>
+                  <span className="font-medium">
+                    {RECONCILIATION_LABELS[e.kind] ?? e.kind}
+                  </span>
+                  <span className="text-muted-foreground font-mono text-xs">
+                    {e.provider_ref}
+                    {e.order_id ? ` · pedido ${e.order_id.slice(0, 8)}` : ""}
+                  </span>
+                </p>
+                <p>
+                  {e.detail}
+                  {e.expected_cents !== null || e.actual_cents !== null ? (
+                    <span className="text-muted-foreground font-mono">
+                      {" "}
+                      (Stripe:{" "}
+                      {e.expected_cents === null
+                        ? "—"
+                        : formatSignedPrice(e.expected_cents)}
+                      ; Arca:{" "}
+                      {e.actual_cents === null
+                        ? "—"
+                        : formatSignedPrice(e.actual_cents)}
+                      )
+                    </span>
+                  ) : null}
+                </p>
+                <p className="text-muted-foreground text-xs">
+                  Vista el {dateTime.format(new Date(e.first_seen_at))}
+                  {e.status === "pending"
+                    ? " · reciente: puede ser un aviso que aún no ha llegado"
+                    : ""}
+                  {e.assigned_to ? ` · revisa @${e.assigned_to}` : ""}
+                </p>
+                <div className="flex flex-wrap items-start gap-2">
+                  {e.assigned_to_me ? null : (
+                    <form action={assignReconciliation}>
+                      <input type="hidden" name="target" value={e.id} />
+                      <Button type="submit" size="sm" variant="outline">
+                        Me la quedo
+                      </Button>
+                    </form>
+                  )}
+                  <details className="min-w-60 flex-1">
+                    <summary className="cursor-pointer text-sm">
+                      Cerrar con evidencia
+                    </summary>
+                    <form
+                      action={closeReconciliation}
+                      className="space-y-2 pt-2"
+                    >
+                      <input type="hidden" name="target" value={e.id} />
+                      <label
+                        htmlFor={`evidence-${e.id}`}
+                        className="text-muted-foreground block text-xs"
+                      >
+                        Qué has comprobado y por qué no hace falta más (por
+                        ejemplo, el identificador del ajuste o de la operación
+                        en Stripe).
+                      </label>
+                      <textarea
+                        id={`evidence-${e.id}`}
+                        name="evidence"
+                        required
+                        minLength={10}
+                        maxLength={1000}
+                        rows={2}
+                        className="w-full rounded-md border bg-transparent p-2 text-sm"
+                      />
+                      <Button type="submit" size="sm">
+                        Cerrar incidencia
+                      </Button>
+                    </form>
+                  </details>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="text-sm">
+          <a
+            className="underline"
+            href="/admin/contabilidad/conciliacion"
+            download
+          >
+            Descargar informe (CSV)
+          </a>{" "}
+          ·{" "}
+          <a
+            className="underline"
+            href="/admin/contabilidad/conciliacion?todas=1"
+            download
+          >
+            con las cerradas
+          </a>
+        </p>
       </section>
 
       <section className="space-y-3">
@@ -209,5 +356,28 @@ async function Ledger({
         )}
       </section>
     </div>
+  );
+}
+
+function LastRun({
+  run,
+}: {
+  run:
+    Awaited<ReturnType<typeof getReconciliation>>["runs"][number] | undefined;
+}) {
+  if (!run)
+    return (
+      <p className="text-muted-foreground text-sm">
+        Aún no se ha ejecutado. Se ejecuta cada día a las 5:13 (hora de Madrid).
+      </p>
+    );
+  return (
+    <p className="text-muted-foreground text-sm">
+      Última ejecución: {dateTime.format(new Date(run.started_at))} ·{" "}
+      {run.checked} pagos revisados · {run.recovered} pedidos recuperados ·{" "}
+      {run.found_count} diferencias
+      {run.finished_at ? "" : " · no terminó"}
+      {run.error ? ` · con fallos: ${run.error}` : ""}
+    </p>
   );
 }
