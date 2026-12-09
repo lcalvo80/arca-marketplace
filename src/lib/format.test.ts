@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formatPrice, formatRating, starFills } from "./format";
+import {
+  formatPrice,
+  formatRating,
+  formatSignedPrice,
+  starFills,
+} from "./format";
 
 // Intl usa espacios especiales (NBSP); los normalizamos para comparar.
 const clean = (s: string) => s.replace(/\s/g, " ");
@@ -45,5 +50,16 @@ describe("formatRating", () => {
   it("un decimal con coma en español", () => {
     expect(formatRating(4.25)).toBe("4,3");
     expect(formatRating(4, "en-US")).toBe("4.0");
+  });
+});
+
+describe("formatSignedPrice (PAY-04)", () => {
+  it("muestra el signo de los saldos negativos", () => {
+    expect(formatSignedPrice(-661)).toMatch(/^−6,61\s€$/);
+    expect(formatSignedPrice(1200)).toMatch(/^12\s€$/);
+    expect(formatSignedPrice(0)).toMatch(/^0\s€$/);
+  });
+  it("rechaza importes que no son enteros", () => {
+    expect(() => formatSignedPrice(1.5)).toThrow(RangeError);
   });
 });

@@ -39,6 +39,8 @@ function fakeDeps(overrides: Partial<WebhookDeps> = {}) {
     checkoutProcessing: vi.fn(async () => {}),
     checkoutFailed: vi.fn(async () => {}),
     chargeRefunded: vi.fn(async () => {}),
+    disputeOpened: vi.fn(async () => {}),
+    disputeClosed: vi.fn(async () => {}),
     accountUpdated: vi.fn(async () => {}),
     payoutFailed: vi.fn(async () => {}),
     reverseTransfer: vi.fn(async () => {}),
@@ -211,6 +213,48 @@ describe("handleStripeEvent", () => {
     );
     expect(deps.chargeRefunded).toHaveBeenNthCalledWith(1, "pi_test_1", true);
     expect(deps.chargeRefunded).toHaveBeenNthCalledWith(2, "pi_test_2", false);
+  });
+
+  it("disputa abierta y cerrada (PAY-03, FIN-01)", async () => {
+    await handleStripeEvent(
+      event("charge.dispute.created", {
+        id: "dp_1",
+        payment_intent: "pi_test_1",
+        amount: 900,
+        status: "needs_response",
+      }),
+      deps,
+    );
+    expect(deps.disputeOpened).toHaveBeenCalledWith("pi_test_1", "dp_1", 900);
+    for (const [id, status, won] of [
+      ["dp_1", "lost", false],
+      ["dp_2", "won", true],
+      ["dp_3", "warning_closed", true],
+    ] as const) {
+      await handleStripeEvent(
+        event("charge.dispute.closed", {
+          id,
+          payment_intent: { id: "pi_test_1" },
+          amount: 900,
+          status,
+        }),
+        deps,
+      );
+      expect(deps.disputeClosed).toHaveBeenLastCalledWith("pi_test_1", id, won);
+    }
+  });
+
+  it("disputa sin pago asociado: se ignora", async () => {
+    await expect(
+      handleStripeEvent(
+        event("charge.dispute.created", {
+          id: "dp_x",
+          payment_intent: null,
+          amount: 900,
+        }),
+        deps,
+      ),
+    ).resolves.toMatchObject({ status: "ignored" });
   });
 
   it("cuenta del creador actualizada", async () => {

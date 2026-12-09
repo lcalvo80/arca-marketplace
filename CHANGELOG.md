@@ -4,6 +4,14 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Libro contable (PAY-03, PAY-04, FIN-01)
+
+- Cada cobro, comisión, IVA, transferencia al creador, reembolso y disputa queda anotado en un libro de solo anotación: los asientos cuadran siempre y nada se edita ni se borra. Un aviso repetido de Stripe no duplica asientos.
+- Disputas (contracargos): el pedido pasa a «En reclamación»; si se pierde, se compensa la venta y se retira el acceso; si se gana, vuelve a «Pagado». Hay que añadir `charge.dispute.created` y `charge.dispute.closed` al webhook de Stripe.
+- `/admin/contabilidad` (finanzas): saldos por cuenta, aviso si el libro no cuadra, últimos asientos y ajustes manuales con doble aprobación (quien propone no aprueba).
+- En «Cobros», el creador ve el saldo de sus ventas: su parte, lo transferido, devoluciones, ajustes y lo pendiente. Sin prometer fechas de llegada al banco.
+- Los pedidos pagados o reembolsados anteriores se anotan al aplicar la migración.
+
 ### Cotización, resumen y estados del pedido (ORD-01, ORD-02, ORD-04)
 
 - La página de compra pide al servidor una cotización que mantiene el precio, la versión y la licencia 15 minutos. Lo que envía el navegador no cambia el precio; si caduca o cambia, se muestra el nuevo antes de cobrar.

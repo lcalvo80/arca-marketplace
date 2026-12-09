@@ -536,3 +536,30 @@ export async function getVersionCompat(
     notes: c.notes,
   }));
 }
+
+/* ---------- Libro contable (PAY-03, PAY-04) ---------- */
+
+type Fn = Database["public"]["Functions"];
+export type LedgerBalance = Fn["admin_ledger_balances"]["Returns"][number];
+export type LedgerEntry = Fn["admin_ledger_entries"]["Returns"][number];
+export type LedgerAdjustment = Fn["admin_list_adjustments"]["Returns"][number];
+
+export async function getLedger(): Promise<{
+  balances: LedgerBalance[];
+  entries: LedgerEntry[];
+  adjustments: LedgerAdjustment[];
+}> {
+  const supabase = await client();
+  const [balances, entries, adjustments] = await Promise.all([
+    supabase.rpc("admin_ledger_balances"),
+    supabase.rpc("admin_ledger_entries", { max_count: 100 }),
+    supabase.rpc("admin_list_adjustments"),
+  ]);
+  const error = balances.error ?? entries.error ?? adjustments.error;
+  if (error) throw new Error(error.message);
+  return {
+    balances: balances.data ?? [],
+    entries: entries.data ?? [],
+    adjustments: adjustments.data ?? [],
+  };
+}

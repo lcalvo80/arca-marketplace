@@ -236,3 +236,29 @@ export async function getPayoutStatus(): Promise<PayoutStatus | null> {
     feeBps: data.fee_bps,
   };
 }
+
+/** Saldo del creador según el libro contable (PAY-04). Importes en céntimos. */
+export type LedgerSummary = {
+  salesNetCents: number;
+  transferredCents: number;
+  recoveredCents: number;
+  refundedCents: number;
+  adjustmentsCents: number;
+  /** Positivo: Arca te debe; negativo: debes a Arca. */
+  balanceCents: number;
+};
+
+export async function getLedgerSummary(): Promise<LedgerSummary | null> {
+  const supabase = await createClient();
+  if (!supabase) return null;
+  const { data } = await supabase.rpc("my_ledger_summary").maybeSingle();
+  if (!data) return null;
+  return {
+    salesNetCents: data.sales_net_cents,
+    transferredCents: data.transferred_cents,
+    recoveredCents: data.recovered_cents,
+    refundedCents: data.refunded_cents,
+    adjustmentsCents: data.adjustments_cents,
+    balanceCents: data.balance_cents,
+  };
+}
