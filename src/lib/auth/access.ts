@@ -13,6 +13,7 @@ const RULES: readonly Rule[] = [
   { prefix: "/favoritos", roles: ["buyer", "creator", "admin"] },
   { prefix: "/comprar", roles: ["buyer", "creator", "admin"] },
   { prefix: "/onboarding", roles: ["buyer", "creator", "admin"] },
+  { prefix: "/account", roles: ["buyer", "creator", "admin"] },
 ];
 
 function matches(pathname: string, prefix: string): boolean {

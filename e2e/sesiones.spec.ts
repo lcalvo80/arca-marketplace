@@ -241,6 +241,120 @@ test.describe("cuenta (IAM-02, IAM-06)", () => {
   });
 });
 
+test.describe("soporte (SUP-02, SUP-03, VEN-06)", () => {
+  test("sin cuenta, la ayuda da un número de caso", async ({ page }) => {
+    await page.goto("/es/help");
+    await page.getByLabel("Tu correo").fill("visitante-e2e@example.com");
+    await page.getByLabel("Tema", { exact: true }).selectOption("other");
+    await page.getByLabel("Asunto").fill("Quiero vender en Arca");
+    await page
+      .getByLabel("Qué pasa")
+      .fill("¿Qué necesito para publicar mi primer artefacto?");
+    await page.getByRole("button", { name: "Enviar" }).click();
+    await expect(page.getByText(/Hemos recibido tu caso #\d+/)).toBeVisible();
+  });
+
+  test("el comprador abre un caso, soporte responde y lo comparte con el creador", async ({
+    page,
+    context,
+    browser,
+  }, info) => {
+    const buyerEmail = uniqueEmail("caso", info.project.name);
+    const adminEmail = uniqueEmail("admin-caso", info.project.name);
+    const creatorEmail = uniqueEmail("creador-caso", info.project.name);
+    const buyerId = await ensureUser(buyerEmail);
+    await ensureUser(adminEmail, "admin");
+    const creatorId = await ensureUser(creatorEmail, "creator");
+    const db = admin();
+    const slug = `soporte-${info.project.name}-${Date.now()}`.toLowerCase();
+    const subject = `No se descarga ${slug}`;
+    const { data: artifact, error } = await db
+      .from("artifacts")
+      .insert({
+        creator_id: creatorId,
+        slug,
+        title: "Artefacto con soporte",
+        status: "approved",
+        price_cents: 0,
+      })
+      .select("id")
+      .single();
+    expect(error).toBeNull();
+    await db
+      .from("entitlements")
+      .insert({ buyer_id: buyerId, artifact_id: artifact!.id });
+
+    await signIn(context, buyerEmail, BASE);
+    await page.goto(
+      `/es/account/tickets/nuevo?tema=download&artifact=${artifact!.id}`,
+    );
+    await expect(page.getByLabel("Tema", { exact: true })).toHaveValue(
+      "download",
+    );
+    await page.getByLabel("Asunto").fill(subject);
+    await page
+      .getByLabel("Qué pasa")
+      .fill("Al pulsar descargar aparece un error.");
+    await page.getByRole("button", { name: "Enviar" }).click();
+    await expect(page.getByText("Hemos recibido tu caso.")).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Artefacto con soporte" }),
+    ).toBeVisible();
+    const ticketUrl = new URL(page.url()).pathname;
+
+    const support = await browser.newContext();
+    await signIn(support, adminEmail, BASE);
+    const supportPage = await support.newPage();
+    await supportPage.goto("/es/admin/soporte");
+    await supportPage.getByRole("link", { name: new RegExp(subject) }).click();
+    await expect(supportPage.getByText(buyerEmail)).toBeVisible();
+    await supportPage
+      .getByLabel("Tu mensaje")
+      .fill("Nota: revisar el almacenamiento.");
+    await supportPage.getByLabel("Nota interna (solo soporte)").check();
+    await supportPage.getByRole("button", { name: "Responder" }).click();
+    await expect(
+      supportPage.getByText("Interna", { exact: true }),
+    ).toBeVisible();
+    await supportPage.getByLabel("Tu mensaje").fill("¿Puedes probar de nuevo?");
+    await supportPage.getByRole("button", { name: "Responder" }).click();
+    await expect(
+      supportPage.getByText("¿Puedes probar de nuevo?"),
+    ).toBeVisible();
+    await supportPage
+      .getByLabel("Compartir con el creador (72 h para responder)")
+      .check();
+    await supportPage.getByRole("button", { name: "Guardar" }).click();
+    await expect(
+      supportPage.getByText("Soporte ha pedido ayuda al creador del producto."),
+    ).toBeVisible();
+    await support.close();
+
+    await page.goto(ticketUrl);
+    await expect(page.getByText("¿Puedes probar de nuevo?")).toBeVisible();
+    await expect(page.getByText("Esperando tu respuesta")).toBeVisible();
+    await expect(page.getByText("revisar el almacenamiento")).toHaveCount(0);
+
+    const creator = await browser.newContext();
+    await signIn(creator, creatorEmail, BASE);
+    const creatorPage = await creator.newPage();
+    await creatorPage.goto("/es/dashboard/soporte");
+    await creatorPage.getByRole("link", { name: new RegExp(subject) }).click();
+    await expect(creatorPage).toHaveURL(/\/account\/tickets\/[0-9a-f-]{36}$/);
+    await expect(creatorPage.getByText(buyerEmail)).toHaveCount(0);
+    await expect(
+      creatorPage.getByText("revisar el almacenamiento"),
+    ).toHaveCount(0);
+    await expect(
+      creatorPage.getByRole("heading", { level: 1, name: subject }),
+    ).toBeVisible();
+    await expect(
+      creatorPage.locator("p").filter({ hasText: /^Responde antes del/ }),
+    ).toBeVisible();
+    await creator.close();
+  });
+});
+
 test.describe("creador", () => {
   test("acepta el acuerdo y llega a su panel", async ({
     page,

@@ -1,12 +1,17 @@
 import { ChevronDownIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 import { PageShell } from "@/components/layout/page-shell";
+import { ContactForm } from "@/components/support/ticket-forms";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Link } from "@/i18n/navigation";
 import { toLocale } from "@/lib/i18n/locale";
 import { localizedAlternates } from "@/lib/i18n/metadata";
 import { faqJsonLd } from "@/lib/seo/json-ld";
+import { getCurrentUser } from "@/lib/supabase/session";
 
 export async function generateMetadata({
   params,
@@ -49,7 +54,10 @@ const SECTIONS: readonly {
 
 /** Centro de ayuda (SUP-02): preguntas frecuentes por tema y a dónde acudir. */
 export default async function HelpPage() {
-  const t = await getTranslations("help");
+  const [t, ts] = await Promise.all([
+    getTranslations("help"),
+    getTranslations("support"),
+  ]);
   const qa = (n: Question) => ({ question: t(`q${n}`), answer: t(`a${n}`) });
   return (
     <PageShell>
@@ -117,7 +125,47 @@ export default async function HelpPage() {
             </Link>
           </p>
         </section>
+        <section
+          aria-labelledby="seguridad"
+          className="space-y-2 rounded-2xl border p-6"
+        >
+          <h2 id="seguridad" className="font-semibold">
+            {ts("securityTitle")}
+          </h2>
+          <p className="text-muted-foreground">{ts("securityText")}</p>
+        </section>
+        <section aria-labelledby="escribenos" className="space-y-4">
+          <h2 id="escribenos" className="text-2xl font-semibold">
+            {ts("contactTitle")}
+          </h2>
+          <p className="text-muted-foreground">{ts("contactLead")}</p>
+          <Suspense fallback={<Skeleton className="h-64 max-w-xl" />}>
+            <Contact />
+          </Suspense>
+        </section>
       </div>
     </PageShell>
+  );
+}
+
+/** Con sesión, el caso queda en su cuenta; sin sesión, formulario con correo (SUP-02). */
+async function Contact() {
+  const [t, user] = await Promise.all([
+    getTranslations("support"),
+    getCurrentUser(),
+  ]);
+  if (!user) return <ContactForm />;
+  return (
+    <div className="space-y-3">
+      <p className="text-muted-foreground">{t("contactSignedIn")}</p>
+      <div className="flex flex-wrap gap-3">
+        <Button asChild>
+          <Link href="/account/tickets/nuevo">{t("newTicket")}</Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link href="/account/tickets">{t("myTickets")}</Link>
+        </Button>
+      </div>
+    </div>
   );
 }

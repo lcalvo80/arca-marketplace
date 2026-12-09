@@ -6,6 +6,12 @@
       "timezone": "Europe/Madrid",
       "path": "/api/cron/resumen-semanal",
       "requestMethod": "GET"
+    },
+    "soporte-escalado": {
+      "schedule": "17 * * * *",
+      "timezone": "Europe/Madrid",
+      "path": "/api/cron/soporte",
+      "requestMethod": "GET"
     }
   }
 }

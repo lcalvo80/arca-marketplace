@@ -99,7 +99,13 @@ async function Guide({
       : null;
   const version = versions.find((v) => v.id === item.versionId) ?? null;
   const compat = version ? await getVersionCompatibility(version.id) : [];
-  const helpHref = item.orderId ? `/pedidos/${item.orderId}` : "/help";
+  // Caso de soporte con el artefacto, la versión y el pedido ya enlazados (SUP-03).
+  const helpHref = `/account/tickets/nuevo?${new URLSearchParams({
+    tema: "compatibility",
+    artifact: item.artifactId,
+    ...(item.versionId ? { version: item.versionId } : {}),
+    ...(item.orderId ? { order: item.orderId } : {}),
+  }).toString()}`;
 
   return (
     <article className="mx-auto max-w-3xl space-y-8">

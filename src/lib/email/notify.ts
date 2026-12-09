@@ -7,6 +7,7 @@ import {
   newVersionEmail,
   reviewResultEmail,
   saleEmail,
+  ticketEmail,
   weeklySummaryEmail,
   welcomeEmail,
 } from "./messages";
@@ -217,4 +218,45 @@ export async function sendWeeklySummaries(now = new Date()): Promise<number> {
     }
   }
   return sent;
+}
+
+/**
+ * Aviso de un caso de soporte (SUP-03): solo el número y el enlace. A quien
+ * escribió sin cuenta no se le manda enlace (no podría abrirlo). «shared» va
+ * al creador cuando soporte le comparte el caso.
+ */
+export function notifyTicket(
+  ticketId: string,
+  kind: "opened" | "reply" | "shared",
+  stamp: string,
+): Promise<void> {
+  return safely("caso de soporte", async ({ config, db }) => {
+    const { data, error } = await db
+      .rpc("ticket_notify_target", { target: ticketId })
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!data) return;
+    const email = kind === "shared" ? data.creator_email : data.email;
+    if (!email) return;
+    await sendEmail(
+      config,
+      email,
+      await ticketEmail({
+        number: Number(data.number),
+        kind,
+        ticketId: kind === "shared" || data.has_account ? ticketId : null,
+        siteUrl: siteConfig.url,
+      }),
+      { idempotencyKey: `caso-${ticketId}-${kind}-${stamp}` },
+    );
+  });
+}
+
+/** Devuelve a soporte los casos que el creador no respondió a tiempo (VEN-06). */
+export async function escalateOverdueTickets(): Promise<number> {
+  const db = createAdminClient();
+  if (!db) return 0;
+  const { data, error } = await db.rpc("escalate_overdue_tickets");
+  if (error) throw new Error(`Escalado de casos: ${error.message}`);
+  return data;
 }

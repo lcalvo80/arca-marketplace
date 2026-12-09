@@ -1311,6 +1311,124 @@ export type Database = {
           version: string;
         }[];
       };
+      open_ticket: {
+        Args: {
+          cat: Database["public"]["Enums"]["ticket_category"];
+          subj: string;
+          msg: string;
+          artifact?: string | null;
+          version?: string | null;
+          ord?: string | null;
+        };
+        Returns: { id: string; number: number }[];
+      };
+      open_contact_ticket: {
+        Args: {
+          email: string;
+          cat: Database["public"]["Enums"]["ticket_category"];
+          subj: string;
+          msg: string;
+        };
+        Returns: { id: string; number: number }[];
+      };
+      my_tickets: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          id: string;
+          number: number;
+          subject: string;
+          category: Database["public"]["Enums"]["ticket_category"];
+          status: Database["public"]["Enums"]["ticket_status"];
+          updated_at: string;
+          artifact_title: string | null;
+        }[];
+      };
+      creator_tickets: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          id: string;
+          number: number;
+          subject: string;
+          category: Database["public"]["Enums"]["ticket_category"];
+          status: Database["public"]["Enums"]["ticket_status"];
+          creator_due_at: string | null;
+          updated_at: string;
+          artifact_title: string | null;
+        }[];
+      };
+      admin_tickets: {
+        Args: {
+          only_status?: Database["public"]["Enums"]["ticket_status"] | null;
+        };
+        Returns: {
+          id: string;
+          number: number;
+          subject: string;
+          category: Database["public"]["Enums"]["ticket_category"];
+          priority: Database["public"]["Enums"]["ticket_priority"];
+          status: Database["public"]["Enums"]["ticket_status"];
+          due_at: string;
+          escalated_at: string | null;
+          updated_at: string;
+          artifact_title: string | null;
+          assignee_name: string | null;
+          overdue: boolean;
+        }[];
+      };
+      ticket_detail: {
+        Args: { target: string };
+        Returns: {
+          id: string;
+          number: number;
+          subject: string;
+          category: Database["public"]["Enums"]["ticket_category"];
+          priority: Database["public"]["Enums"]["ticket_priority"];
+          status: Database["public"]["Enums"]["ticket_status"];
+          viewer: Database["public"]["Enums"]["ticket_author"];
+          requester_name: string | null;
+          contact_email: string | null;
+          artifact_id: string | null;
+          artifact_title: string | null;
+          artifact_slug: string | null;
+          version: string | null;
+          order_id: string | null;
+          shared_with_creator: boolean;
+          assignee_name: string | null;
+          due_at: string | null;
+          creator_due_at: string | null;
+          escalated_at: string | null;
+          created_at: string;
+          closed_at: string | null;
+          messages: Json;
+        }[];
+      };
+      reply_ticket: {
+        Args: { target: string; msg: string; internal_note?: boolean };
+        Returns: undefined;
+      };
+      admin_update_ticket: {
+        Args: {
+          target: string;
+          new_status: Database["public"]["Enums"]["ticket_status"];
+          new_priority: Database["public"]["Enums"]["ticket_priority"];
+          assign_to_me: boolean;
+          share: boolean;
+        };
+        Returns: undefined;
+      };
+      escalate_overdue_tickets: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
+      ticket_notify_target: {
+        Args: { target: string };
+        Returns: {
+          email: string | null;
+          number: number;
+          has_account: boolean;
+          creator_email: string | null;
+        }[];
+      };
       close_my_account: {
         Args: Record<PropertyKey, never>;
         Returns: undefined;
@@ -1558,6 +1676,18 @@ export type Database = {
         | "withdrawn"
         | "superseded";
       user_role: "buyer" | "creator" | "admin";
+      ticket_author: "requester" | "creator" | "support" | "system";
+      ticket_category:
+        | "purchase"
+        | "download"
+        | "compatibility"
+        | "security"
+        | "tax"
+        | "withdrawal"
+        | "refund"
+        | "other";
+      ticket_priority: "low" | "normal" | "high" | "urgent";
+      ticket_status: "open" | "assigned" | "waiting" | "resolved" | "closed";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -1708,6 +1838,19 @@ export const Constants = {
         "superseded",
       ],
       user_role: ["buyer", "creator", "admin"],
+      ticket_author: ["requester", "creator", "support", "system"],
+      ticket_category: [
+        "purchase",
+        "download",
+        "compatibility",
+        "security",
+        "tax",
+        "withdrawal",
+        "refund",
+        "other",
+      ],
+      ticket_priority: ["low", "normal", "high", "urgent"],
+      ticket_status: ["open", "assigned", "waiting", "resolved", "closed"],
     },
   },
 } as const;

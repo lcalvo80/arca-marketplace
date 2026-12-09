@@ -46,7 +46,8 @@
     "dashboard": "Creator dashboard",
     "admin": "Admin",
     "signOut": "Sign out",
-    "settings": "Account settings"
+    "settings": "Account settings",
+    "tickets": "My support cases"
   },
   "theme": {
     "toggle": "Change theme",
@@ -364,7 +365,8 @@
     "vat": "Of which VAT",
     "number": "Order number",
     "waiver": "You asked for immediate access to the digital content and accepted the loss of your right of withdrawal on {date}. If the artifact does not work because of a technical fault we cannot fix, we will refund you. Stripe emails you the receipt.",
-    "goLibrary": "Go to my library"
+    "goLibrary": "Go to my library",
+    "support": "Any problem with this order? Open a case"
   },
   "favorites": {
     "title": "My favorites",
@@ -646,5 +648,70 @@
     "suspendedReason": "Reason: {reason}",
     "suspendedRights": "You can't sell or publish while it lasts. You keep your purchases.",
     "suspendedAppeal": "If you think this is a mistake, write to us from the help centre"
+  },
+  "support": {
+    "title": "My support cases",
+    "lead": "Here are the cases you have opened and the replies from support.",
+    "newTicket": "Open a case",
+    "newTitle": "Open a support case",
+    "newLead": "Tell us what is happening. We will reply in this thread and let you know by email.",
+    "empty": "You have no open cases.",
+    "category": "Topic",
+    "subject": "Subject",
+    "message": "What is happening",
+    "messageHint": "Do not include passwords, API keys or payment details.",
+    "email": "Your email",
+    "send": "Send",
+    "linkedTo": "About: {title}",
+    "number": "Case #{number}",
+    "updated": "Updated",
+    "statusLabel": "Status",
+    "created": "We have received your case. We will email you when we reply.",
+    "contactDone": "We have received your case #{number}. Keep the number: we will write to your email.",
+    "reply": "Reply",
+    "replyLabel": "Your message",
+    "closedNote": "This case is closed. If you need anything else, open a new one.",
+    "resolvedNote": "We marked it as resolved. If it still happens, reply and we will reopen it.",
+    "back": "Back to my cases",
+    "productLink": "View the artifact",
+    "orderLink": "View the order",
+    "internal": "Internal note (support only)",
+    "internalBadge": "Internal",
+    "you": "You",
+    "help": "Open a case",
+    "securityTitle": "Found a security problem?",
+    "securityText": "If an artifact asks for keys, passwords or payment details, or does something it does not say, open a case with the topic “Security”. We handle it with high priority.",
+    "contactTitle": "Write to us",
+    "contactLead": "If you cannot find the answer, open a case and we will give you a number to follow it.",
+    "contactSignedIn": "With your account you can see and reply to your cases in one place.",
+    "myTickets": "See my cases",
+    "categories": {
+      "purchase": "Purchase or payment",
+      "download": "Download",
+      "compatibility": "Installation and compatibility",
+      "security": "Security",
+      "tax": "Invoices and taxes",
+      "withdrawal": "Withdrawal",
+      "refund": "Refund",
+      "other": "Other"
+    },
+    "statuses": {
+      "open": "Open",
+      "assigned": "In progress",
+      "waiting": "Waiting for your reply",
+      "resolved": "Resolved",
+      "closed": "Closed"
+    },
+    "roles": {
+      "requester": "Customer",
+      "creator": "Creator",
+      "support": "Arca support",
+      "system": "Arca"
+    },
+    "creatorTitle": "Support cases",
+    "creatorLead": "Support shares a case with you when your help is needed with one of your artifacts. You will not see the customer's name, email or order.",
+    "creatorEmpty": "No cases have been shared with you.",
+    "creatorDue": "Reply before {date}",
+    "creatorDueLabel": "Deadline"
   }
 }

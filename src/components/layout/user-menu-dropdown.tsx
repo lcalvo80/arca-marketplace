@@ -3,6 +3,7 @@
 import {
   LayoutDashboardIcon,
   LibraryIcon,
+  LifeBuoyIcon,
   LogOutIcon,
   SettingsIcon,
   HeartIcon,
@@ -89,6 +90,11 @@ export function UserMenuDropdown({ name, username, avatarUrl, role }: Props) {
             </Link>
           </DropdownMenuItem>
         ) : null}
+        <DropdownMenuItem asChild>
+          <Link href="/account/tickets">
+            <LifeBuoyIcon strokeWidth={1.5} /> {t("tickets")}
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href="/account/settings">
             <SettingsIcon strokeWidth={1.5} /> {t("settings")}

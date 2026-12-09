@@ -6,6 +6,15 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Ayuda y soporte de la V2.0 (V8; SUP-02, SUP-03, VEN-06):
+  - La ayuda (`/help`) tiene un formulario de contacto: sin cuenta pide el correo y da un número de caso; con cuenta lleva a «Mis casos de soporte». Explica cómo avisar de un problema de seguridad (entra con prioridad alta).
+  - `/account/tickets`: los casos de la persona con su hilo de mensajes. Se pueden abrir con contexto desde la guía de instalación («Necesito ayuda») y desde cada pedido. Solo se enlazan productos y pedidos propios.
+  - Bandeja de soporte en `/admin/soporte`: estado, prioridad, asignación, notas internas que nadie más ve y plazos de respuesta. Los plazos (urgente 4 h, alta 24 h, normal 48 h, baja 5 días) son una propuesta pendiente de D06.
+  - Soporte puede compartir un caso con el creador del producto, que lo ve en `/dashboard/soporte` sin el nombre, el correo ni el pedido del cliente. Tiene 72 horas para responder; si no, el caso vuelve a soporte con prioridad alta (tarea programada cada hora en `/api/cron/soporte`).
+  - Si quien pidió ayuda responde a un caso resuelto, se reabre y queda en la auditoría. Un caso cerrado no admite mensajes.
+  - Los correos de aviso solo llevan el número del caso y un enlace; nunca el contenido.
+  - Las rutas `/account/*` piden sesión también desde el proxy.
+
 - Ajustes de cuenta de la V2.0 (V7; IAM-02, IAM-06):
   - `/account/settings`, enlazado desde el menú de usuario: nombre visible, país, idioma (la página se abre en el elegido), correo y preferencias de correo (novedades de versiones, resumen semanal para creadores y comunicaciones comerciales, apagadas por defecto y con fecha de consentimiento).
   - Cambiar el correo o cerrar la cuenta exige haber iniciado sesión en los últimos 15 minutos; si no, se pide volver a entrar.

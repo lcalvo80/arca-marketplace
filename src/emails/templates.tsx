@@ -242,3 +242,38 @@ export function WeeklySummary({
     </EmailLayout>
   );
 }
+
+/**
+ * Aviso de un caso de soporte (SUP-03). Solo lleva el número y un enlace: el
+ * contenido del caso no viaja por correo.
+ */
+export function TicketUpdate({
+  number,
+  kind,
+  ticketUrl,
+}: {
+  number: number;
+  kind: "opened" | "reply" | "shared";
+  ticketUrl: string | null;
+}) {
+  const lead =
+    kind === "opened"
+      ? "Hemos recibido tu caso. Te responderemos lo antes posible."
+      : kind === "shared"
+        ? "Soporte de Arca te pide ayuda con un caso sobre uno de tus artefactos."
+        : "Hay una respuesta nueva en tu caso.";
+  return (
+    <EmailLayout preview={`Caso #${number}`}>
+      <Heading>Caso #{number}</Heading>
+      <Text>{lead}</Text>
+      {ticketUrl ? (
+        <ButtonLink href={ticketUrl}>Ver el caso</ButtonLink>
+      ) : (
+        <Text muted>
+          Guarda este número: si nos escribes otra vez, indícalo para que
+          sepamos de qué caso se trata.
+        </Text>
+      )}
+    </EmailLayout>
+  );
+}
