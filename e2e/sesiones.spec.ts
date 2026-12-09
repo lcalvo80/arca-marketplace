@@ -836,13 +836,18 @@ test.describe("publicar de principio a fin (C1)", () => {
     await page.getByRole("button", { name: "Registrar prueba" }).click();
     await expect(page.getByText("Prueba registrada.")).toBeVisible();
     await page.reload();
-    for (const box of await page
-      .getByRole("group", { name: "Comprobaciones a mano" })
-      .getByRole("checkbox")
-      .all())
-      await box.check();
+    // Las casillas solo cuentan cuando React ha hidratado la página: se
+    // espera y, si hiciera falta, se vuelven a marcar.
+    await page.waitForLoadState("networkidle");
     const approve = page.getByRole("button", { name: "Aprobar y publicar" });
-    await expect(approve).toBeEnabled();
+    await expect(async () => {
+      for (const box of await page
+        .getByRole("group", { name: "Comprobaciones a mano" })
+        .getByRole("checkbox")
+        .all())
+        await box.check();
+      await expect(approve).toBeEnabled({ timeout: 2_000 });
+    }).toPass({ timeout: 20_000 });
     await approve.click();
     await expect(page).toHaveURL(/revisado=aprobado/);
 
