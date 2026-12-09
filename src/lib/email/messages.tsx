@@ -1,12 +1,14 @@
 import { render } from "@react-email/render";
 import type { ReactElement } from "react";
 import {
+  AppealUpdate,
   NewVersion,
   Purchase,
   ReportUpdate,
   ReviewResult,
   Sale,
   SignInLink,
+  SuspendedForBuyer,
   TicketUpdate,
   WeeklySummary,
   Welcome,
@@ -197,6 +199,7 @@ export function ticketEmail(data: {
 }
 
 export function reportEmail(data: {
+  reportId: string;
   number: number;
   kind: "received" | "decided" | "creator";
   artifactTitle: string;
@@ -225,6 +228,51 @@ export function reportEmail(data: {
       suspended={data.suspended}
       helpUrl={`${site}/help`}
       policyUrl={`${site}/legal/contenido-prohibido`}
+      appealUrl={`${site}/recurso/${data.reportId}`}
+    />,
+  );
+}
+
+export function appealEmail(data: {
+  reportId: string;
+  number: number;
+  kind: "received" | "decided";
+  artifactTitle: string;
+  overturned: boolean;
+  decision: string | null;
+  siteUrl: string;
+}) {
+  const site = base(data.siteUrl);
+  return build(
+    data.kind === "received"
+      ? `Hemos recibido tu recurso (denuncia #${data.number})`
+      : `Decisión sobre tu recurso (denuncia #${data.number})`,
+    <AppealUpdate
+      number={data.number}
+      kind={data.kind}
+      artifactTitle={data.artifactTitle}
+      overturned={data.overturned}
+      decision={data.decision}
+      appealUrl={`${site}/recurso/${data.reportId}`}
+    />,
+  );
+}
+
+/** Motivos que piden dejar de usar el producto (MOD-05). */
+const SAFETY_REASONS = new Set(["malware", "personal_data", "illegal"]);
+
+export function suspendedBuyerEmail(data: {
+  artifactTitle: string;
+  reason: string;
+  siteUrl: string;
+}) {
+  const site = base(data.siteUrl);
+  return build(
+    `Aviso sobre «${data.artifactTitle}»`,
+    <SuspendedForBuyer
+      artifactTitle={data.artifactTitle}
+      urgent={SAFETY_REASONS.has(data.reason)}
+      ordersUrl={`${site}/pedidos`}
     />,
   );
 }

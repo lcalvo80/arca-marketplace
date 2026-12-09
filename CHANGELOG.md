@@ -4,6 +4,13 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Recurso de moderación y aviso a compradores (MOD-05, MOD-06)
+
+- Recurso formal en `/recurso/<id>`: el creador recurre una denuncia resuelta contra su producto y quien denunció una descartada, durante seis meses. Un recurso por persona, con acuse y respuesta en 72 horas.
+- Lo decide otra persona del equipo, nunca quien tomó la decisión ni el creador. Si gana el creador, se levanta la suspensión; si gana quien denunció, la denuncia vuelve a revisión.
+- Al suspender un producto, quienes lo tienen reciben un aviso por correo (sin saber quién denunció), con la recomendación de dejar de usarlo si el motivo es de seguridad y el recordatorio de que pueden pedir una devolución.
+- Los correos de decisión enlazan al recurso; «Mis denuncias» también.
+
 ### Devoluciones, desistimiento y conformidad (SUP-04, SUP-05)
 
 - Desde el pedido, quien compró pide una devolución eligiendo el motivo (no recibido, no funciona como se describe, no es compatible, desistimiento u otro). Se guarda si consintió el acceso inmediato y si está dentro de los 14 días, y se abre un caso de soporte como acuse, con respuesta en 72 horas.

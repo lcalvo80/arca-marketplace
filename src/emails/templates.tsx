@@ -293,6 +293,7 @@ export function ReportUpdate({
   suspended,
   helpUrl,
   policyUrl,
+  appealUrl,
 }: {
   number: number;
   kind: "received" | "decided" | "creator";
@@ -303,6 +304,8 @@ export function ReportUpdate({
   suspended: boolean;
   helpUrl: string;
   policyUrl: string;
+  /** Página del recurso (MOD-05): seis meses para recurrir. */
+  appealUrl: string;
 }) {
   const heading =
     kind === "creator"
@@ -348,13 +351,100 @@ export function ReportUpdate({
           </Text>
         </>
       )}
-      {kind !== "received" ? (
+      {kind === "creator" ? (
         <Text muted>
-          Si no estás de acuerdo, puedes pedir que lo revisemos de nuevo desde
-          la <A href={helpUrl}>ayuda</A> indicando el número #{number}. Lo
-          revisará otra persona del equipo.
+          Si no estás de acuerdo, puedes <A href={appealUrl}>recurrir</A>{" "}
+          durante seis meses. Lo revisará otra persona del equipo y te
+          responderemos en un máximo de 72 horas.
+        </Text>
+      ) : kind === "decided" && outcome === "dismissed" ? (
+        <Text muted>
+          Si no estás de acuerdo, puedes <A href={appealUrl}>recurrir</A>{" "}
+          durante seis meses con la cuenta con la que denunciaste. Si
+          denunciaste sin cuenta, escríbenos desde la{" "}
+          <A href={helpUrl}>ayuda</A> indicando el número #{number}. Lo revisará
+          otra persona del equipo.
         </Text>
       ) : null}
+    </EmailLayout>
+  );
+}
+
+/**
+ * Recurso contra una decisión de moderación (MOD-05). «received»: acuse con
+ * el plazo de respuesta. «decided»: resultado motivado.
+ */
+export function AppealUpdate({
+  number,
+  kind,
+  artifactTitle,
+  overturned,
+  decision,
+  appealUrl,
+}: {
+  number: number;
+  kind: "received" | "decided";
+  artifactTitle: string;
+  overturned: boolean;
+  decision: string | null;
+  appealUrl: string;
+}) {
+  return (
+    <EmailLayout preview={`Recurso sobre la denuncia #${number}`}>
+      <Heading>Recurso sobre la denuncia #{number}</Heading>
+      {kind === "received" ? (
+        <Text>
+          Hemos recibido tu recurso sobre «{artifactTitle}». Lo revisará una
+          persona del equipo distinta de la que decidió, y te responderemos en
+          un máximo de 72 horas.
+        </Text>
+      ) : (
+        <>
+          <Text>
+            {overturned
+              ? `Hemos revisado tu recurso sobre «${artifactTitle}» y te damos la razón: cambiamos la decisión.`
+              : `Hemos revisado tu recurso sobre «${artifactTitle}» y mantenemos la decisión.`}
+          </Text>
+          {decision ? <Quote>{decision}</Quote> : null}
+        </>
+      )}
+      <ButtonLink href={appealUrl}>Ver el recurso</ButtonLink>
+    </EmailLayout>
+  );
+}
+
+/**
+ * Aviso a quien compró un producto que se ha suspendido por una denuncia
+ * (MOD-05). No dice quién denunció.
+ */
+export function SuspendedForBuyer({
+  artifactTitle,
+  urgent,
+  ordersUrl,
+}: {
+  artifactTitle: string;
+  /** Motivos de seguridad (malware, datos personales, ilegal). */
+  urgent: boolean;
+  ordersUrl: string;
+}) {
+  return (
+    <EmailLayout preview={`Aviso sobre «${artifactTitle}»`}>
+      <Heading>Aviso sobre «{artifactTitle}»</Heading>
+      <Text>
+        Hemos suspendido «{artifactTitle}», que tienes en tu biblioteca, tras
+        revisar una denuncia: ya no aparece en el catálogo ni se puede comprar.
+      </Text>
+      {urgent ? (
+        <Text>
+          El motivo afecta a la seguridad o a datos personales: te recomendamos
+          dejar de usarlo.
+        </Text>
+      ) : null}
+      <Text muted>
+        Si lo compraste y te afecta, puedes pedir una devolución desde el
+        pedido.
+      </Text>
+      <ButtonLink href={ordersUrl}>Ver mis pedidos</ButtonLink>
     </EmailLayout>
   );
 }

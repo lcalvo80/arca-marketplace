@@ -1,11 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { readEmailConfig } from "./config";
 import {
+  appealEmail,
   newVersionEmail,
   purchaseEmail,
   reviewResultEmail,
   saleEmail,
   reportEmail,
+  suspendedBuyerEmail,
   ticketEmail,
   weeklySummaryEmail,
   welcomeEmail,
@@ -160,6 +162,7 @@ describe("resto de correos", () => {
 
   it("denuncia: acuse, decisión con recurso y aviso al creador sin denunciante", async () => {
     const common = {
+      reportId: "rep-1",
       number: 12,
       artifactTitle: "Panel de gastos",
       reason: "copyright",
@@ -182,7 +185,8 @@ describe("resto de correos", () => {
     });
     expect(decided.subject).toBe("Decisión sobre tu denuncia #12");
     expect(decided.text).toContain("La plantilla copia la obra original.");
-    expect(decided.html).toContain(`href="${site}/help"`);
+    // A quien denunció y se le dio la razón no se le ofrece recurso.
+    expect(decided.html).not.toContain("/recurso/");
     const creator = await reportEmail({
       ...common,
       kind: "creator",
@@ -191,6 +195,57 @@ describe("resto de correos", () => {
     expect(creator.text).toContain("Lo hemos suspendido");
     expect(creator.html).toContain(`href="${site}/legal/contenido-prohibido"`);
     expect(creator.text).not.toMatch(/@|denunciante/);
+    // Recurso con enlace propio (MOD-05).
+    expect(creator.html).toContain(`href="${site}/recurso/rep-1"`);
+    const dismissed = await reportEmail({
+      ...common,
+      kind: "decided",
+      outcome: "dismissed",
+      suspended: false,
+    });
+    expect(dismissed.html).toContain(`href="${site}/recurso/rep-1"`);
+    expect(dismissed.text).toContain("seis meses");
+    expect(dismissed.html).toContain(`href="${site}/help"`);
+  });
+
+  it("recurso: acuse con plazo y decisión motivada", async () => {
+    const base = {
+      reportId: "rep-1",
+      number: 12,
+      artifactTitle: "Panel",
+      siteUrl: site,
+    };
+    const ack = await appealEmail({
+      ...base,
+      kind: "received",
+      overturned: false,
+      decision: null,
+    });
+    expect(ack.text).toContain("72 horas");
+    const won = await appealEmail({
+      ...base,
+      kind: "decided",
+      overturned: true,
+      decision: "Documentado en la ficha.",
+    });
+    expect(won.text).toContain("te damos la razón");
+    expect(won.text).toContain("Documentado en la ficha.");
+  });
+
+  it("aviso a compradores de un producto suspendido", async () => {
+    const urgent = await suspendedBuyerEmail({
+      artifactTitle: "Panel",
+      reason: "malware",
+      siteUrl: site,
+    });
+    expect(urgent.text).toContain("dejar de usarlo");
+    expect(urgent.html).toContain(`href="${site}/pedidos"`);
+    const mild = await suspendedBuyerEmail({
+      artifactTitle: "Panel",
+      reason: "copyright",
+      siteUrl: site,
+    });
+    expect(mild.text).not.toContain("dejar de usarlo");
   });
 
   it("todos llevan el aviso sobre Anthropic", async () => {

@@ -1,13 +1,22 @@
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
-import { decideReport, liftSuspension } from "@/app/[locale]/admin/actions";
+import {
+  decideAppeal,
+  decideReport,
+  liftSuspension,
+} from "@/app/[locale]/admin/actions";
 import { AdminPage, Notice, dateTime } from "@/components/admin/admin-page";
 import { EmptyState } from "@/components/marketplace/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { getReports, type ReportRow } from "@/lib/admin/queries";
+import {
+  getReports,
+  listAppeals,
+  type AdminAppeal,
+  type ReportRow,
+} from "@/lib/admin/queries";
 import { DECISION_MIN, reasonLabel } from "@/lib/moderation/reports";
 import { requireStaff } from "@/lib/supabase/session";
 import { cn } from "@/lib/utils";
@@ -43,7 +52,10 @@ async function Reports({
   await requireStaff("/admin/reportes", "moderator");
   const { ver, error, ok } = await searchParams;
   const filter = ver === "todos" ? "all" : "open";
-  const reports = await getReports(filter);
+  const [reports, appeals] = await Promise.all([
+    getReports(filter),
+    listAppeals(),
+  ]);
   return (
     <div className="space-y-6">
       {typeof error === "string" ? (
@@ -70,6 +82,7 @@ async function Reports({
           </Link>
         ))}
       </nav>
+      {appeals.length > 0 ? <Appeals appeals={appeals} /> : null}
       {reports.length === 0 ? (
         <EmptyState
           title="No hay denuncias"
@@ -98,13 +111,95 @@ const ERRORS: Record<string, string> = {
   suspender: "No se puede suspender un producto al descartar la denuncia.",
   permiso:
     "No puedes decidir sobre esta denuncia (no tienes el rol o el producto es tuyo).",
+  "recurso-permiso":
+    "Un recurso lo decide otra persona: no quien tomó la decisión ni el creador del producto.",
 };
 
 const DONE: Record<string, string> = {
   "1": "Decisión guardada.",
   suspendido: "Decisión guardada y producto suspendido.",
   levantada: "Suspensión levantada: el producto vuelve al catálogo.",
+  recurso: "Recurso decidido. Quien recurrió recibe la decisión por correo.",
 };
+
+/**
+ * Recursos abiertos (MOD-05): 72 horas para responder. Los decide otra
+ * persona; si gana el creador se levanta la suspensión, y si gana quien
+ * denunció la denuncia vuelve a revisión.
+ */
+function Appeals({ appeals }: { appeals: AdminAppeal[] }) {
+  const now = new Date().getTime();
+  return (
+    <section className="space-y-3">
+      <h2 className="text-xl font-semibold">Recursos pendientes</h2>
+      <ul className="divide-y rounded-2xl border">
+        {appeals.map((a) => {
+          const late = new Date(a.due_at).getTime() < now;
+          return (
+            <li key={a.id} className="space-y-3 p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <strong>
+                  Denuncia #{a.report_number} · {a.artifact_title ?? "—"}
+                </strong>
+                <Badge variant="secondary">
+                  {a.appellant_role === "creator"
+                    ? "Recurre el creador"
+                    : "Recurre quien denunció"}
+                </Badge>
+                {late ? (
+                  <Badge variant="destructive">Fuera de plazo</Badge>
+                ) : null}
+              </div>
+              <p className="text-muted-foreground text-xs">
+                Motivo: {reasonLabel(a.report_reason)} · responder antes de{" "}
+                {dateTime.format(new Date(a.due_at))}
+                {a.suspended ? " · producto suspendido" : ""}
+              </p>
+              {a.report_decision ? (
+                <p className="text-sm">
+                  <span className="text-muted-foreground">Decisión: </span>
+                  {a.report_decision}
+                </p>
+              ) : null}
+              <p className="text-sm whitespace-pre-line">
+                <span className="text-muted-foreground">Recurso: </span>
+                {a.message}
+              </p>
+              <form action={decideAppeal} className="space-y-2">
+                <input type="hidden" name="target" value={a.id} />
+                <Textarea
+                  name="note"
+                  required
+                  minLength={DECISION_MIN}
+                  maxLength={2000}
+                  rows={2}
+                  aria-label="Motivo de la decisión sobre el recurso"
+                  placeholder="Motivo (lo recibe quien recurrió)"
+                />
+                <div className="flex flex-wrap gap-2">
+                  <Button type="submit" name="overturn" value="1" size="sm">
+                    {a.appellant_role === "creator"
+                      ? "Dar la razón (levanta la suspensión)"
+                      : "Dar la razón (vuelve a revisión)"}
+                  </Button>
+                  <Button
+                    type="submit"
+                    name="overturn"
+                    value="0"
+                    size="sm"
+                    variant="outline"
+                  >
+                    Mantener la decisión
+                  </Button>
+                </div>
+              </form>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
 
 function Report({ report: r }: { report: ReportRow }) {
   const pending = r.status === "open" || r.status === "reviewing";

@@ -811,7 +811,7 @@
       "resolved": "Hemos actuado",
       "dismissed": "Sin incumplimiento"
     },
-    "appeal": "¿No estás de acuerdo? Pide una nueva revisión desde la ayuda con el número de la denuncia."
+    "appeal": "Recurrir la decisión"
   },
   "refunds": {
     "title": "Solicitar una devolución",
@@ -849,5 +849,24 @@
       "failed": "En revisión"
     },
     "amount": "Importe: {amount}"
+  },
+  "appeal": {
+    "title": "Recurso",
+    "lead": "Denuncia #{number} sobre «{title}».",
+    "decision": "Decisión",
+    "resolved": "Se actuó sobre el producto.",
+    "dismissed": "No se encontró un incumplimiento.",
+    "pending": "La denuncia está en revisión.",
+    "suspended": "El producto está suspendido.",
+    "yours": "Tu recurso",
+    "open": "Lo está revisando otra persona del equipo. Te responderemos antes del {date}.",
+    "overturned": "Te hemos dado la razón y hemos cambiado la decisión.",
+    "upheld": "Hemos mantenido la decisión.",
+    "how": "Si no estás de acuerdo, explícanos por qué. Lo revisará una persona distinta de la que decidió y te responderemos en un máximo de 72 horas. Tienes seis meses desde la decisión.",
+    "message": "Por qué no estás de acuerdo",
+    "hint": "Añade lo que no tuvimos en cuenta: pruebas, enlaces o pasos para comprobarlo. Mínimo 10 caracteres.",
+    "send": "Enviar el recurso",
+    "sent": "Hemos recibido tu recurso. Te responderemos en un máximo de 72 horas.",
+    "cannot": "Esta decisión no se puede recurrir desde aquí: ya pasaron seis meses o la decisión no te afecta. Si crees que es un error, escríbenos desde la ayuda."
   }
 }
