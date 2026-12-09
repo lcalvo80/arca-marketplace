@@ -8,6 +8,7 @@ import { assemblePackage } from "@/lib/package/assemble";
 import { MANIFEST_FILE } from "@/lib/package/manifest";
 import { PACKAGE_MAX_BYTES } from "@/lib/upload/limits";
 import { readZipEntries } from "@/lib/upload/zip";
+import { awaitsModeration } from "@/lib/versions/status";
 import { validatePackage } from "@/lib/upload/validate";
 
 /**
@@ -29,6 +30,8 @@ export type QueueItem = {
   title: string;
   creator: string;
   version: string | null;
+  /** Hay una versión apartada en cuarentena a la espera de investigarla. */
+  quarantined: boolean;
   submittedAt: string;
 };
 
@@ -46,9 +49,9 @@ export async function getReviewQueue(): Promise<QueueItem[]> {
     supabase
       .from("artifact_versions")
       .select(
-        "version, created_at, artifact:artifacts!inner (id, title, status, creator:profiles!artifacts_creator_id_fkey (username))",
+        "version, review_status, created_at, artifact:artifacts!inner (id, title, status, creator:profiles!artifacts_creator_id_fkey (username))",
       )
-      .eq("review_status", "pending")
+      .in("review_status", ["pending", "quarantined"])
       .eq("artifact.status", "approved")
       .order("created_at"),
   ]);
@@ -61,7 +64,9 @@ export async function getReviewQueue(): Promise<QueueItem[]> {
       title: a.title,
       creator: a.creator?.username ?? "",
       version:
-        a.versions.find((v) => v.review_status === "pending")?.version ?? null,
+        a.versions.find((v) => awaitsModeration(v.review_status))?.version ??
+        null,
+      quarantined: a.versions.some((v) => v.review_status === "quarantined"),
       submittedAt: a.updated_at,
     })),
     ...versions.data.map((v) => ({
@@ -70,6 +75,7 @@ export async function getReviewQueue(): Promise<QueueItem[]> {
       title: v.artifact.title,
       creator: v.artifact.creator?.username ?? "",
       version: v.version,
+      quarantined: v.review_status === "quarantined",
       submittedAt: v.created_at,
     })),
   ];
@@ -87,7 +93,19 @@ export type ReviewVersion = {
   sha256: string;
   changelogMd: string | null;
   instructionsMd: string | null;
+  rejectionReason: string | null;
   createdAt: string;
+  /** Historial de estados, del más antiguo al más reciente (MOD-04). */
+  events: VersionEvent[];
+};
+
+export type VersionEvent = {
+  id: number;
+  from: Enums["review_status"] | null;
+  to: Enums["review_status"];
+  isCurrent: boolean;
+  reason: string | null;
+  at: string;
 };
 
 export type ReviewItem = {
@@ -129,12 +147,20 @@ export async function getReviewItem(id: string): Promise<ReviewItem | null> {
        creator:profiles!artifacts_creator_id_fkey (id, username, display_name),
        media:artifact_media (id, type, path, sort_order),
        versions:artifact_versions (id, version, review_status, is_current, file_path, file_size, sha256,
-         changelog_md, instructions_md, created_at)`,
+         changelog_md, instructions_md, rejection_reason, created_at)`,
     )
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) return null;
+  const { data: events, error: eventsError } = await supabase
+    .from("artifact_version_events")
+    .select(
+      "id, version_id, from_status, to_status, is_current, reason, created_at",
+    )
+    .eq("artifact_id", id)
+    .order("id");
+  if (eventsError) throw new Error(eventsError.message);
   // blocked_at no se puede leer de la tabla: solo a través de la función del admin.
   const { data: users } = data.creator
     ? await supabase.rpc("admin_list_users", {
@@ -185,7 +211,18 @@ export async function getReviewItem(id: string): Promise<ReviewItem | null> {
         sha256: v.sha256,
         changelogMd: v.changelog_md,
         instructionsMd: v.instructions_md,
+        rejectionReason: v.rejection_reason,
         createdAt: v.created_at,
+        events: events
+          .filter((e) => e.version_id === v.id)
+          .map((e) => ({
+            id: e.id,
+            from: e.from_status,
+            to: e.to_status,
+            isCurrent: e.is_current,
+            reason: e.reason,
+            at: e.created_at,
+          })),
       }))
       .sort((a, b) => {
         const [x, y] = [semver(a.version), semver(b.version)];

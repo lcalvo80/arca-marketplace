@@ -13,6 +13,12 @@ import { getMyArtifact, type CreatorArtifact } from "@/lib/creator/queries";
 import { missingForReview } from "@/lib/creator/schemas";
 import { MAX_SCREENSHOTS, PACKAGE_TEMPLATE_URL } from "@/lib/upload/limits";
 import { requireUser } from "@/lib/supabase/session";
+import {
+  countsAsPackage,
+  hasReason,
+  versionLabel,
+  wasPublished,
+} from "@/lib/versions/status";
 import { createPublicClient } from "@/lib/supabase/public";
 import { cn } from "@/lib/utils";
 import { DetailsForm } from "./details-form";
@@ -212,11 +218,41 @@ function formatSize(bytes: number) {
     : `${(bytes / 1048576).toFixed(1)} MB`;
 }
 
+/** Historial de versiones con su estado y, si lo hay, el motivo (MOD-04). */
+function VersionHistory({
+  versions,
+}: {
+  versions: CreatorArtifact["versions"];
+}) {
+  if (versions.length < 2 && !versions.some((v) => hasReason(v.reviewStatus)))
+    return null;
+  return (
+    <details className="text-sm">
+      <summary className="cursor-pointer font-medium">
+        Historial de versiones ({versions.length})
+      </summary>
+      <ul className="mt-3 divide-y rounded-2xl border">
+        {versions.map((v) => (
+          <li key={v.id} className="space-y-1 p-3">
+            <p>
+              <strong>{v.version}</strong> ·{" "}
+              {versionLabel(v.reviewStatus, v.isCurrent)}
+            </p>
+            {hasReason(v.reviewStatus) && v.rejectionReason ? (
+              <p className="text-muted-foreground">
+                Motivo: {v.rejectionReason}
+              </p>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 function FilesStep({ artifact }: { artifact: CreatorArtifact }) {
   const pkg = artifact.versions[0];
-  const published = artifact.versions.some(
-    (v) => v.reviewStatus === "approved",
-  );
+  const published = artifact.versions.some((v) => wasPublished(v.reviewStatus));
   const cover = storageUrl("artifact-media", artifact.coverPath);
   return (
     <div className="space-y-12">
@@ -240,6 +276,7 @@ function FilesStep({ artifact }: { artifact: CreatorArtifact }) {
             {formatSize(pkg.fileSize)}) · versión {pkg.version}
           </p>
         ) : null}
+        <VersionHistory versions={artifact.versions} />
         {published ? (
           <Button asChild variant="outline">
             <Link href={`/dashboard/artefactos/${artifact.id}/version`}>
@@ -406,7 +443,7 @@ function ReviewStep({ artifact }: { artifact: CreatorArtifact }) {
     descriptionMd: artifact.descriptionMd,
     categoryId: artifact.categoryId,
     coverPath: artifact.coverPath,
-    hasPackage: artifact.versions.some((v) => v.reviewStatus !== "rejected"),
+    hasPackage: artifact.versions.some((v) => countsAsPackage(v.reviewStatus)),
   });
   return (
     <div className="space-y-10">

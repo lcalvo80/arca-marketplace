@@ -116,6 +116,40 @@ export async function reviewVersion(
   );
 }
 
+const MOVES = ["quarantined", "withdrawn", "pending", "rejected"] as const;
+type Move = (typeof MOVES)[number];
+
+/**
+ * Cuarentena, liberación, rechazo tras cuarentena y retirada de una versión
+ * (MOD-02, MOD-04, PKG-04). Retirar la versión actual vuelve a la anterior.
+ */
+export async function moveVersion(
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const target = String(formData.get("target") ?? "");
+  const to = String(formData.get("to") ?? "") as Move;
+  if (!isUuid(target) || !MOVES.includes(to))
+    return { ok: false, error: "Datos no válidos." };
+  const parsed = rejectionSchema.safeParse(
+    String(formData.get("reason") ?? "").trim(),
+  );
+  if (!parsed.success)
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Motivo no válido.",
+    };
+  const supabase = await db();
+  const { data, error } = await supabase.rpc("admin_move_version", {
+    target,
+    to_status: to,
+    reason: parsed.data,
+  });
+  if (error) return fail(error.message);
+  updateTag(CATALOG_TAG);
+  redirect(`/admin/revision/${data.artifact_id}?version=${to}`);
+}
+
 export async function setFeatured(formData: FormData): Promise<void> {
   const target = String(formData.get("target") ?? "");
   const value = formData.get("value") === "true";

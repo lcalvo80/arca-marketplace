@@ -241,6 +241,75 @@ test.describe("admin", () => {
     expect(data?.rejection_reason).toContain("Falta la descripción");
   });
 
+  test("retira una versión defectuosa y vuelve a la anterior (PKG-04, MOD-04)", async ({
+    page,
+    context,
+  }, info) => {
+    const email = uniqueEmail("admin-retira", info.project.name);
+    await ensureUser(email, "admin");
+    const creator = await ensureUser(
+      uniqueEmail("creador-retira", info.project.name),
+      "creator",
+    );
+    const { data: artifact, error } = await admin()
+      .from("artifacts")
+      .insert({
+        creator_id: creator,
+        slug: `retirada-${info.project.name}-${Date.now()}`,
+        title: `Retirada ${info.project.name}`,
+        tagline: "Para la prueba de retirada",
+        status: "approved",
+      })
+      .select("id")
+      .single();
+    if (error) throw new Error(error.message);
+    const versions = await admin()
+      .from("artifact_versions")
+      .insert([
+        {
+          artifact_id: artifact.id,
+          version: "1.0.0",
+          file_path: `${creator}/${artifact.id}/package/1-v1.zip`,
+          file_size: 10,
+          sha256: "a".repeat(64),
+          review_status: "superseded",
+          is_current: false,
+        },
+        {
+          artifact_id: artifact.id,
+          version: "1.1.0",
+          file_path: `${creator}/${artifact.id}/package/2-v2.zip`,
+          file_size: 10,
+          sha256: "b".repeat(64),
+          review_status: "approved",
+          is_current: true,
+        },
+      ])
+      .select("id, version");
+    if (versions.error) throw new Error(versions.error.message);
+    await signIn(context, email, BASE);
+
+    await page.goto(`/es/admin/revision/${artifact.id}`);
+    const form = page.locator("details", {
+      hasText: "Moderar la versión 1.1.0",
+    });
+    await form.getByText("Moderar la versión 1.1.0").click();
+    await form.getByLabel("Motivo").fill("Envía datos a un servidor externo.");
+    await form.getByRole("button", { name: "Aplicar" }).click();
+    await expect(page).toHaveURL(/version=withdrawn/);
+    await expect(page.getByText("1.0.0 · Publicada")).toBeVisible();
+
+    const { data } = await admin()
+      .from("artifact_versions")
+      .select("version, review_status, is_current")
+      .eq("artifact_id", artifact.id)
+      .order("version");
+    expect(data).toEqual([
+      { version: "1.0.0", review_status: "approved", is_current: true },
+      { version: "1.1.0", review_status: "withdrawn", is_current: false },
+    ]);
+  });
+
   test("crea una categoría y aparece en Explorar", async ({
     page,
     context,

@@ -73,6 +73,9 @@ async function Queue({
               >
                 {item.kind === "artifact" ? "Artefacto" : "Versión nueva"}
               </Badge>
+              {item.quarantined ? (
+                <Badge variant="destructive">En cuarentena</Badge>
+              ) : null}
             </li>
           ))}
         </ul>

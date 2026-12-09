@@ -6,6 +6,14 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Estados de versión de la V2.0 (V4; PKG-04, PKG-05, MOD-04):
+  - Una versión pasa por «en revisión», «aprobada» y «publicada»; la anterior queda «sustituida». También puede estar «rechazada», «en cuarentena» o «retirada».
+  - La base de datos solo permite los cambios de estado previstos, también al admin, y nunca deja cambiar el paquete de una versión revisada.
+  - Historial de estados que no se puede editar ni borrar: quién, cuándo y por qué. Lo ven el creador y el admin.
+  - El admin puede poner una versión en cuarentena, liberarla con evidencia, rechazarla o retirarla. Retirar la actual devuelve a los compradores la versión anterior; si no queda ninguna, el artefacto deja de venderse.
+  - El creador ve el historial de versiones con su estado y el motivo.
+  - Una biblioteca cargada desde un CDN (jsDelivr, unpkg, esm.sh, cdnjs…) tiene que estar declarada en `manifest.json`; si no, la subida se rechaza.
+
 - Paquete y manifiesto de la V2.0 (V3; PKG-01, PKG-02, PKG-03, PKG-05, PKG-06):
   - El paquete es siempre un .zip con `artifact.html`, `INSTALL.md`, `PROMPT.md`, `LICENSE.md` y `TESTS.md` en la raíz; `assets/`, `examples/`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md` y `README.md` son opcionales.
   - Arca comprueba el `manifest.json` del autor (si lo trae), rechaza campos sensibles y huellas que no cuadran, y genera el manifiesto v1 definitivo con la huella SHA-256 de cada archivo. El comprador recibe ese ZIP final, idéntico cada vez que se monta.

@@ -28,7 +28,14 @@ import {
 import { storageUrl } from "@/lib/catalog/storage";
 import { formatPrice } from "@/lib/format";
 import { requireUser } from "@/lib/supabase/session";
+import {
+  hasReason,
+  moderationMoves,
+  VERSION_STATUS_LABEL,
+  versionLabel,
+} from "@/lib/versions/status";
 import { ReviewForm } from "./review-form";
+import { VersionMoves } from "./version-moves";
 
 export const metadata: Metadata = {
   title: "Revisar artefacto",
@@ -116,7 +123,10 @@ async function Review({
   const current = item.versions.find((v) => v.isCurrent);
   const kind =
     item.status === "pending_review" ? "artifact" : pending ? "version" : null;
-  const inspected = pending ?? current ?? item.versions[0];
+  const quarantined = item.versions.find(
+    (v) => v.reviewStatus === "quarantined",
+  );
+  const inspected = pending ?? quarantined ?? current ?? item.versions[0];
   const [scan, downloadUrl] = inspected
     ? await Promise.all([
         rescanVersion(inspected, { id: item.id, license: item.license }),
@@ -271,14 +281,15 @@ async function Review({
               {item.versions.map((v) => (
                 <li key={v.id} className="space-y-1 p-4 text-sm">
                   <p className="font-medium">
-                    {v.version} · {v.fileName} ·{" "}
-                    {Math.max(1, Math.round(v.fileSize / 1024))} KB
-                    {v.isCurrent ? " · actual" : ""}
-                    {v.reviewStatus === "pending"
-                      ? " · pendiente"
-                      : v.reviewStatus === "rejected"
-                        ? " · rechazada"
-                        : ""}
+                    {v.version} · {versionLabel(v.reviewStatus, v.isCurrent)} ·{" "}
+                    {v.fileName} · {Math.max(1, Math.round(v.fileSize / 1024))}{" "}
+                    KB
+                  </p>
+                  {hasReason(v.reviewStatus) && v.rejectionReason ? (
+                    <p>Motivo: {v.rejectionReason}</p>
+                  ) : null}
+                  <p className="text-muted-foreground font-mono text-xs break-all">
+                    SHA-256 {v.sha256}
                   </p>
                   <p className="text-muted-foreground">
                     Subida el {dateTime.format(new Date(v.createdAt))}
@@ -286,6 +297,28 @@ async function Review({
                   {v.changelogMd ? (
                     <p className="whitespace-pre-wrap">{v.changelogMd}</p>
                   ) : null}
+                  {v.events.length > 0 ? (
+                    <details>
+                      <summary className="cursor-pointer">
+                        Historial de estados
+                      </summary>
+                      <ol className="mt-2 space-y-1">
+                        {v.events.map((e) => (
+                          <li key={e.id}>
+                            {dateTime.format(new Date(e.at))} ·{" "}
+                            {e.from ? `${VERSION_STATUS_LABEL[e.from]} → ` : ""}
+                            {versionLabel(e.to, e.isCurrent)}
+                            {e.reason ? ` · ${e.reason}` : ""}
+                          </li>
+                        ))}
+                      </ol>
+                    </details>
+                  ) : null}
+                  <VersionMoves
+                    target={v.id}
+                    version={v.version}
+                    moves={moderationMoves(v.reviewStatus)}
+                  />
                   {v.instructionsMd ? (
                     <details>
                       <summary className="cursor-pointer">
@@ -326,6 +359,13 @@ async function Review({
             </p>
           </section>
 
+          {quarantined ? (
+            <p role="status" className="bg-card rounded-2xl border p-4 text-sm">
+              La versión {quarantined.version} está en cuarentena. Investígala:
+              libérala si es un falso positivo, recházala o retírala desde la
+              lista de versiones.
+            </p>
+          ) : null}
           {kind ? (
             <section className="space-y-3">
               <h3 className="text-xl font-semibold">Decisión</h3>

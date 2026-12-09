@@ -22,6 +22,7 @@ import {
 } from "@/lib/creator/schemas";
 import { readUploaded } from "@/lib/creator/storage-read";
 import { assemblePackage } from "@/lib/package/assemble";
+import { wasPublished } from "@/lib/versions/status";
 import { hasBlocking, type Finding } from "@/lib/upload/findings";
 import {
   DEMO_MAX_BYTES,
@@ -308,7 +309,7 @@ export async function finalizeUpload(input: {
         .from("artifact_versions")
         .select("id, version, review_status, file_path, instructions_md")
         .eq("artifact_id", input.artifactId);
-      if (existing?.some((v) => v.review_status === "approved")) {
+      if (existing?.some((v) => wasPublished(v.review_status))) {
         await discard();
         return {
           ok: false,
@@ -322,10 +323,11 @@ export async function finalizeUpload(input: {
         await s.supabase.from("artifact_versions").delete().eq("id", v.id);
         await s.supabase.storage.from(bucket).remove([v.file_path]);
       }
-      // Si hubo versiones rechazadas, la nueva lleva el número siguiente.
+      // Si hubo versiones rechazadas, en cuarentena o retiradas, la nueva
+      // lleva el número siguiente: un número usado no se reutiliza (PKG-04).
       version = nextVersion(
         (existing ?? [])
-          .filter((v) => v.review_status === "rejected")
+          .filter((v) => v.review_status !== "pending")
           .map((v) => v.version),
       );
     }
@@ -539,7 +541,7 @@ export async function submitForReview(
     .from("artifact_versions")
     .select("id", { count: "exact", head: true })
     .eq("artifact_id", artifactId)
-    .neq("review_status", "rejected");
+    .in("review_status", ["pending", "approved", "superseded"]);
   const missing = missingForReview({
     title: a.title,
     tagline: a.tagline,
