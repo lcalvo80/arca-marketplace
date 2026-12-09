@@ -30,6 +30,7 @@ export const RATE_LIMITS = {
   account: { name: "account", limit: 10, windowSeconds: 600 },
   support: { name: "support", limit: 5, windowSeconds: 3600 },
   supportReply: { name: "support-reply", limit: 30, windowSeconds: 600 },
+  report: { name: "report", limit: 10, windowSeconds: 3600 },
 } as const satisfies Record<string, RateLimitRule>;
 
 type Counter = (key: string, windowSeconds: number) => Promise<number>;

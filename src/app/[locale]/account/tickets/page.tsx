@@ -7,6 +7,7 @@ import { TicketStatusBadge } from "@/components/support/ticket-status";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { toLocale } from "@/lib/i18n/locale";
+import { REPORT_REASONS, type ReportReason } from "@/lib/moderation/reports";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/supabase/session";
 
@@ -37,6 +38,7 @@ export default async function TicketsPage() {
       </div>
       <Suspense fallback={<PageSkeleton />}>
         <List />
+        <Reports />
       </Suspense>
     </PageShell>
   );
@@ -81,5 +83,56 @@ async function List() {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Denuncias enviadas con la cuenta (MOD-05): número, estado y decisión. */
+async function Reports() {
+  await requireUser("/account/tickets");
+  const [t, format, supabase] = await Promise.all([
+    getTranslations("report"),
+    getFormatter(),
+    createClient(),
+  ]);
+  const { data } = supabase ? await supabase.rpc("my_reports") : { data: null };
+  const reports = data ?? [];
+  if (reports.length === 0) return null;
+  return (
+    <section aria-labelledby="mis-denuncias" className="mt-12 space-y-4">
+      <div className="space-y-1">
+        <h2 id="mis-denuncias" className="text-2xl font-semibold">
+          {t("mine")}
+        </h2>
+        <p className="text-muted-foreground">{t("mineLead")}</p>
+      </div>
+      <ul className="divide-y rounded-2xl border">
+        {reports.map((r) => (
+          <li key={r.id} className="space-y-1 px-5 py-4">
+            <p className="flex flex-wrap items-center justify-between gap-3">
+              <span className="font-medium">
+                {t("number", { number: r.number })} ·{" "}
+                {r.artifact_title ?? t("deleted")}
+              </span>
+              <span className="rounded-full border px-3 py-0.5 text-sm">
+                {t(`status.${r.status}`)}
+              </span>
+            </p>
+            <p className="text-muted-foreground text-sm">
+              {t(
+                `reasons.${(REPORT_REASONS as readonly string[]).includes(r.reason) ? (r.reason as ReportReason) : "other"}`,
+              )}{" "}
+              ·{" "}
+              {format.dateTime(new Date(r.created_at), { dateStyle: "medium" })}
+            </p>
+            {r.decision ? (
+              <p className="text-sm whitespace-pre-line">{r.decision}</p>
+            ) : null}
+            {r.status === "resolved" || r.status === "dismissed" ? (
+              <p className="text-muted-foreground text-xs">{t("appeal")}</p>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

@@ -60,6 +60,8 @@ No está permitido:
 - Usar Arca para fraudes, spam o actividades ilegales.
 - Intentar saltarse las medidas de seguridad de la plataforma.
 
+El detalle está en la [política de contenido prohibido](/legal/contenido-prohibido). Si ves un producto que la incumple, usa «Denunciar este producto» en su ficha.
+
 ## 7. Contenido de los creadores
 
 Los artefactos son obra de sus creadores. Arca los revisa antes de publicarlos, pero no garantiza que funcionen para un fin concreto. La vista previa se muestra aislada del resto de la web por seguridad.
@@ -155,11 +157,14 @@ Puedes cambiarla cuando quieras con el botón de abajo o desde el enlace «Cooki
 
 - Publicas solo lo que has creado tú o tienes derecho a vender, incluidos los recursos que uses (fuentes, imágenes, librerías) y las condiciones de la herramienta de IA con la que lo hiciste.
 - No subes código dañino: nada que robe datos, mine criptomonedas o engañe a quien lo usa.
+- Cumples la [política de contenido prohibido](/legal/contenido-prohibido). Arca la aplica al revisar y al atender denuncias.
 - Describes con honestidad qué hace tu artefacto, qué necesita para funcionar y qué licencia das.
 
 ## 2. Revisión
 
 Arca revisa cada artefacto y cada versión antes de publicarlos. Puede rechazarlos o retirarlos si incumplen este acuerdo, siempre indicando el motivo. Quien ya compró un artefacto retirado lo conserva.
+
+Si alguien denuncia tu artefacto y la denuncia es grave (código dañino, datos personales o contenido ilegal), Arca puede suspenderlo de forma cautelar mientras lo revisa. Te avisamos de la decisión y de su motivo, nunca de quién denunció, y puedes pedir que la revise otra persona del equipo.
 
 ## 3. Precio, comisión e IVA
 
@@ -226,7 +231,38 @@ El diseño y el código de Arca son de su titular. Los artefactos son de sus cre
 
 ## Contenido de terceros
 
-Arca revisa los artefactos antes de publicarlos y retira con rapidez el contenido ilícito del que tenga conocimiento. Para avisarnos, escribe a [PENDIENTE: correo de contacto].`,
+Arca revisa los artefactos antes de publicarlos y retira con rapidez el contenido ilícito del que tenga conocimiento. Para avisarnos, usa «Denunciar este producto» en la ficha o escribe a [PENDIENTE: correo de contacto].`,
+  },
+  {
+    slug: "contenido-prohibido",
+    title: "Política de contenido prohibido",
+    summary: "Qué no se puede vender en Arca y cómo se denuncia un producto.",
+    updated: "2026-12-09",
+    body: `Esta política forma parte de los [términos de uso](/legal/terminos) y del [acuerdo del creador](/legal/acuerdo-creador). Se aplica a cada artefacto, a cada versión y a sus fichas.
+
+## 1. Qué no se puede publicar
+
+- **Código dañino:** nada que robe datos, mine criptomonedas, instale otros programas, se conecte a servidores no declarados para sacar información o ataque a terceros.
+- **Robo o exposición de datos personales:** artefactos que recojan datos de otras personas sin su conocimiento, o que incluyan datos personales reales de terceros.
+- **Infracción de derechos de autor o de marca:** obras, plantillas, imágenes, fuentes o código que no sean tuyos o que no tengas derecho a vender, y marcas usadas como si fueran propias.
+- **Engaño o fraude:** fichas que prometen lo que el artefacto no hace, imitaciones de otros productos o servicios, o artefactos que piden pagos o datos con pretextos falsos.
+- **Herramientas que piden credenciales de terceros:** artefactos que piden contraseñas, claves o tokens de otros servicios para usarlos por su cuenta.
+- **Contenido ilegal:** cualquier contenido o finalidad ilegal según la ley aplicable.
+- **Usos de alto riesgo sin evaluación:** herramientas para decisiones médicas, financieras, jurídicas o sobre personas (empleo, crédito, vivienda) no se publican sin una evaluación previa de Arca. [PENDIENTE: lista cerrada de categorías de alto riesgo, a decidir por el responsable].
+
+## 2. Cómo lo aplicamos
+
+- **Revisión previa:** una persona revisa cada artefacto y cada versión antes de publicarlos. Los casos dudosos se escalan a otra persona del equipo.
+- **Denuncias:** cualquiera, con o sin cuenta, puede denunciar un producto desde su ficha («Denunciar este producto»). Recibe un número de denuncia y un acuse por correo.
+- **Urgencia:** las denuncias por código dañino, datos personales o contenido ilegal se revisan primero.
+- **Prueba:** al recibir una denuncia guardamos qué versión estaba a la venta y la huella de su paquete, para poder comprobarla aunque el creador la cambie.
+- **Medidas proporcionales:** según la gravedad, pedimos un cambio al creador, suspendemos el producto de forma cautelar (sale del catálogo y no se puede comprar; quien ya lo compró lo conserva) o lo retiramos. El incumplimiento reiterado puede llevar a suspender la cuenta del creador.
+- **Decisión motivada:** comunicamos la decisión y su motivo a quien denunció y, si actuamos, al creador.
+- **Privacidad:** nunca decimos al creador quién lo denunció.
+
+## 3. Recurso
+
+Si no estás de acuerdo con una decisión, sea como denunciante o como creador, pide una nueva revisión desde la [ayuda](/help) indicando el número de la denuncia. La revisará otra persona del equipo. Esto no limita tu derecho a acudir a los tribunales o a otras vías que te reconozca la ley. [PENDIENTE: plazos de respuesta y vías extrajudiciales, a revisar con el abogado].`,
   },
 ];
 

@@ -277,3 +277,84 @@ export function TicketUpdate({
     </EmailLayout>
   );
 }
+
+/**
+ * Denuncias (MOD-05). «received»: acuse a quien denunció. «decided»: decisión
+ * motivada a quien denunció. «creator»: aviso al creador cuando se actúa sobre
+ * su producto; nunca dice quién denunció.
+ */
+export function ReportUpdate({
+  number,
+  kind,
+  artifactTitle,
+  reason,
+  decision,
+  outcome,
+  suspended,
+  helpUrl,
+  policyUrl,
+}: {
+  number: number;
+  kind: "received" | "decided" | "creator";
+  artifactTitle: string;
+  reason: string;
+  decision: string | null;
+  outcome: "resolved" | "dismissed" | null;
+  suspended: boolean;
+  helpUrl: string;
+  policyUrl: string;
+}) {
+  const heading =
+    kind === "creator"
+      ? `Aviso sobre «${artifactTitle}»`
+      : `Denuncia #${number}`;
+  return (
+    <EmailLayout preview={heading}>
+      <Heading>{heading}</Heading>
+      {kind === "received" ? (
+        <>
+          <Text>
+            Hemos recibido tu denuncia sobre «{artifactTitle}» (motivo: {reason}
+            ). La revisará una persona del equipo de moderación y te
+            escribiremos con la decisión.
+          </Text>
+          <Text muted>
+            Guarda este número. No compartimos tus datos con el creador del
+            producto.
+          </Text>
+        </>
+      ) : kind === "decided" ? (
+        <>
+          <Text>
+            {outcome === "resolved"
+              ? `Hemos revisado tu denuncia sobre «${artifactTitle}» y hemos actuado.`
+              : `Hemos revisado tu denuncia sobre «${artifactTitle}» y no hemos encontrado un incumplimiento.`}
+            {suspended ? " El producto ya no está a la venta." : ""}
+          </Text>
+          {decision ? <Quote>{decision}</Quote> : null}
+        </>
+      ) : (
+        <>
+          <Text>
+            Hemos revisado una denuncia sobre tu producto «{artifactTitle}»
+            (motivo: {reason}).
+            {suspended
+              ? " Lo hemos suspendido: no aparece en el catálogo ni se puede comprar mientras lo revisamos. Quien ya lo compró lo conserva."
+              : ""}
+          </Text>
+          {decision ? <Quote>{decision}</Quote> : null}
+          <Text muted>
+            Repasa la <A href={policyUrl}>política de contenido</A>.
+          </Text>
+        </>
+      )}
+      {kind !== "received" ? (
+        <Text muted>
+          Si no estás de acuerdo, puedes pedir que lo revisemos de nuevo desde
+          la <A href={helpUrl}>ayuda</A> indicando el número #{number}. Lo
+          revisará otra persona del equipo.
+        </Text>
+      ) : null}
+    </EmailLayout>
+  );
+}
