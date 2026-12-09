@@ -220,6 +220,16 @@
       "supportValue": "{name}",
       "refunds": "Refunds",
       "refundsValue": "See policy"
+    },
+    "compat": {
+      "title": "Compatibility",
+      "intro": "We only mark as compatible what we have tested ourselves with this version, from an independent account.",
+      "tested": "Tested on {target}",
+      "testedOn": "checked on {date}",
+      "failed": "Does not work on {target}",
+      "pending": "Not verified: {targets}",
+      "stale": "{target} (test expired)",
+      "none": "We have not yet verified which Claude clients and plans this version works on."
     }
   },
   "buy": {

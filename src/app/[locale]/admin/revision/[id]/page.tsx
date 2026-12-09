@@ -23,6 +23,7 @@ import {
 import {
   getReviewItem,
   packageDownloadUrl,
+  getVersionCompat,
   rescanVersion,
 } from "@/lib/admin/queries";
 import { storageUrl } from "@/lib/catalog/storage";
@@ -34,8 +35,16 @@ import {
   VERSION_STATUS_LABEL,
   versionLabel,
 } from "@/lib/versions/status";
+import { CompatTestForm } from "./compat-test-form";
 import { ReviewForm } from "./review-form";
 import { VersionMoves } from "./version-moves";
+
+const COMPAT_LABEL = {
+  tested: "probado",
+  failed: "falla",
+  untested: "sin probar",
+  stale: "caducado",
+} as const;
 
 export const metadata: Metadata = {
   title: "Revisar artefacto",
@@ -127,17 +136,24 @@ async function Review({
     (v) => v.reviewStatus === "quarantined",
   );
   const inspected = pending ?? quarantined ?? current ?? item.versions[0];
-  const [scan, downloadUrl] = inspected
+  const [scan, downloadUrl, compat] = inspected
     ? await Promise.all([
         rescanVersion(inspected, { id: item.id, license: item.license }),
         packageDownloadUrl(inspected.filePath),
+        getVersionCompat(inspected.id),
       ])
-    : [null, null];
+    : [null, null, []];
   const checks = reviewChecklist({
     hasPackage: Boolean(inspected),
     findings: scan?.findings ?? null,
     hashMatches: scan?.hashMatches ?? null,
     manifestOk: scan ? scan.manifestOk : undefined,
+    compat: inspected
+      ? {
+          configured: compat.length > 0,
+          tested: compat.some((c) => c.state === "tested"),
+        }
+      : undefined,
     hasCover: Boolean(item.coverPath),
     hasDemo: Boolean(item.demoPath),
     descriptionLength: item.descriptionMd?.trim().length ?? 0,
@@ -359,6 +375,32 @@ async function Review({
             </p>
           </section>
 
+          {inspected && compat.length > 0 ? (
+            <section className="space-y-3">
+              <h3 className="text-xl font-semibold">
+                Compatibilidad de la {inspected.version}
+              </h3>
+              <ul className="space-y-1 text-sm">
+                {compat.map((c) => (
+                  <li key={c.targetId}>
+                    <span className="font-medium">{c.name}</span>:{" "}
+                    {COMPAT_LABEL[c.state]}
+                    {c.testedAt
+                      ? ` · ${dateTime.format(new Date(c.testedAt))}`
+                      : ""}
+                    {c.notes ? ` · ${c.notes}` : ""}
+                  </li>
+                ))}
+              </ul>
+              {inspected.reviewStatus === "rejected" ||
+              inspected.reviewStatus === "withdrawn" ? null : (
+                <CompatTestForm
+                  target={inspected.id}
+                  combos={compat.map((c) => ({ id: c.targetId, name: c.name }))}
+                />
+              )}
+            </section>
+          ) : null}
           {quarantined ? (
             <p role="status" className="bg-card rounded-2xl border p-4 text-sm">
               La versión {quarantined.version} está en cuarentena. Investígala:

@@ -46,6 +46,7 @@ const artifact: ArtifactDetail = {
     { id: "m", type: "image", url: "https://x.supabase.co/1.png", alt: "" },
   ],
   versions: [],
+  compatibility: [],
 };
 
 describe("centsToPrice", () => {

@@ -66,4 +66,16 @@ describe("reviewChecklist", () => {
     expect(state(broken, "Manifiesto")).toBe("fail");
     expect(canApprove(reviewChecklist(broken))).toBe(false);
   });
+
+  it("sin prueba funcional no se aprueba, salvo que no haya combinaciones (MOD-03)", () => {
+    expect(state(base, "Prueba funcional")).toBeUndefined();
+    const none = { ...base, compat: { configured: false, tested: false } };
+    expect(state(none, "Prueba funcional")).toBe("warn");
+    expect(canApprove(reviewChecklist(none))).toBe(true);
+    const missing = { ...base, compat: { configured: true, tested: false } };
+    expect(state(missing, "Prueba funcional")).toBe("fail");
+    expect(canApprove(reviewChecklist(missing))).toBe(false);
+    const ok = { ...base, compat: { configured: true, tested: true } };
+    expect(state(ok, "Prueba funcional")).toBe("ok");
+  });
 });

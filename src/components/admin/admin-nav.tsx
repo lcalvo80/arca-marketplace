@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/admin/pedidos", label: "Pedidos" },
   { href: "/admin/categorias", label: "Categorías" },
   { href: "/admin/destacados", label: "Destacados" },
+  { href: "/admin/compatibilidad", label: "Compatibilidad" },
   { href: "/admin/ajustes", label: "Comisiones" },
   { href: "/admin/auditoria", label: "Auditoría" },
 ] as const;

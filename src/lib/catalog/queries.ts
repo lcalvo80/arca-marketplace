@@ -213,6 +213,17 @@ export async function getFeaturedCreators(): Promise<CreatorSummary[]> {
   }));
 }
 
+export type CompatibilityState = "tested" | "failed" | "untested" | "stale";
+
+export type CompatibilityEntry = {
+  client: string;
+  plan: string;
+  importMode: string;
+  state: CompatibilityState;
+  testedAt: string | null;
+  notes: string | null;
+};
+
 export type ArtifactDetail = ArtifactSummary & {
   descriptionMd: string;
   requirementsMd: string;
@@ -223,6 +234,8 @@ export type ArtifactDetail = ArtifactSummary & {
   creator: CreatorSummary;
   media: { id: string; type: "image" | "video"; url: string; alt: string }[];
   versions: { version: string; changelogMd: string; createdAt: string }[];
+  /** POR-02: estado por combinación de la versión actual (vacío si no hay combinaciones). */
+  compatibility: CompatibilityEntry[];
 };
 
 export async function getArtifact(
@@ -242,7 +255,7 @@ export async function getArtifact(
        category:categories (slug, name_es),
        creator:profiles!artifacts_creator_id_fkey (username, display_name, avatar_url, bio, is_founding_creator),
        media:artifact_media (id, type, path, alt, sort_order),
-       versions:artifact_versions (version, changelog_md, created_at)`,
+       versions:artifact_versions (id, version, changelog_md, created_at, is_current)`,
     )
     .eq("slug", slug)
     .eq("status", "approved")
@@ -251,6 +264,16 @@ export async function getArtifact(
   if (!a || !a.creator) return null;
 
   const creatorName = a.creator.display_name ?? a.creator.username;
+  // La actual primero; después, de la más nueva a la más antigua.
+  const versions = [...a.versions].sort(
+    (x, y) =>
+      Number(y.is_current) - Number(x.is_current) ||
+      y.created_at.localeCompare(x.created_at),
+  );
+  const current = versions.find((v) => v.is_current);
+  const { data: compat } = current
+    ? await supabase.rpc("version_compatibility", { target: current.id })
+    : { data: [] };
   return {
     id: a.id,
     slug: a.slug,
@@ -291,13 +314,19 @@ export async function getArtifact(
         const url = storageUrl("artifact-media", m.path);
         return url ? [{ id: m.id, type: m.type, url, alt: m.alt }] : [];
       }),
-    versions: [...a.versions]
-      .sort((x, y) => y.created_at.localeCompare(x.created_at))
-      .map((v) => ({
-        version: v.version,
-        changelogMd: v.changelog_md ?? "",
-        createdAt: v.created_at,
-      })),
+    versions: versions.map((v) => ({
+      version: v.version,
+      changelogMd: v.changelog_md ?? "",
+      createdAt: v.created_at,
+    })),
+    compatibility: (compat ?? []).map((c) => ({
+      client: c.client,
+      plan: c.plan,
+      importMode: c.import_mode,
+      state: c.state as CompatibilityState,
+      testedAt: c.tested_at,
+      notes: c.notes,
+    })),
   };
 }
 

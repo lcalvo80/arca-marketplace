@@ -19,6 +19,11 @@ export type ChecklistInput = {
    * null en paquetes anteriores a la V2.0, que no llevan manifiesto.
    */
   manifestOk?: boolean | null;
+  /**
+   * MOD-03: ¿hay combinaciones definidas y alguna prueba superada de esta
+   * versión? Sin combinaciones (decisión D02 pendiente) solo es un aviso.
+   */
+  compat?: { configured: boolean; tested: boolean };
   hasCover: boolean;
   hasDemo: boolean;
   descriptionLength: number;
@@ -53,6 +58,30 @@ function manifestCheck(manifestOk: boolean | null | undefined): Check[] {
           state: "fail",
           detail:
             "El manifiesto no describe los archivos del paquete o no lo generó Arca.",
+        },
+      ];
+}
+
+function compatCheck(compat: ChecklistInput["compat"]): Check[] {
+  if (!compat) return [];
+  const label = "Prueba funcional registrada";
+  if (!compat.configured)
+    return [
+      {
+        label,
+        state: "warn",
+        detail:
+          "No hay combinaciones de compatibilidad definidas (decisión D02).",
+      },
+    ];
+  return compat.tested
+    ? [{ label, state: "ok" }]
+    : [
+        {
+          label,
+          state: "fail",
+          detail:
+            "Registra al menos una prueba superada de esta versión en Compatibilidad.",
         },
       ];
 }
@@ -96,6 +125,7 @@ export function reviewChecklist(input: ChecklistInput): Check[] {
             : "La huella (SHA-256) no coincide con la registrada.",
     },
     ...manifestCheck(input.manifestOk),
+    ...compatCheck(input.compat),
     { label: "Portada", state: input.hasCover ? "ok" : "fail" },
     {
       label: "Demo para probarlo",

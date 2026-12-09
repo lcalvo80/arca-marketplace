@@ -310,6 +310,87 @@ test.describe("admin", () => {
     ]);
   });
 
+  test("registra una prueba y la ficha solo marca lo probado (POR-02)", async ({
+    page,
+    context,
+  }, info) => {
+    const email = uniqueEmail("admin-compat", info.project.name);
+    await ensureUser(email, "admin");
+    const creator = await ensureUser(
+      uniqueEmail("creador-compat", info.project.name),
+      "creator",
+    );
+    const slug = `compat-${info.project.name}-${Date.now()}`;
+    const { data: artifact, error } = await admin()
+      .from("artifacts")
+      .insert({
+        creator_id: creator,
+        slug,
+        title: `Compat ${info.project.name}`,
+        tagline: "Para la prueba de compatibilidad",
+        status: "approved",
+      })
+      .select("id")
+      .single();
+    if (error) throw new Error(error.message);
+    const { error: vError } = await admin()
+      .from("artifact_versions")
+      .insert({
+        artifact_id: artifact.id,
+        version: "1.0.0",
+        file_path: `${creator}/${artifact.id}/package/1-v1.zip`,
+        file_size: 10,
+        sha256: "c".repeat(64),
+        review_status: "approved",
+        is_current: true,
+      });
+    if (vError) throw new Error(vError.message);
+    const client = `Cliente ${info.project.name} ${Date.now() % 100000}`;
+    await signIn(context, email, BASE);
+
+    try {
+      await page.goto("/es/admin/compatibilidad");
+      const form = page.locator("div", { hasText: "Nueva combinación" }).last();
+      await form.getByLabel("Cliente de Claude").fill(client);
+      await form.getByLabel("Plan", { exact: true }).fill("Pro");
+      await form.getByRole("button", { name: "Añadir" }).click();
+      await expect(page).toHaveURL(/creada=1/);
+
+      await page.goto(`/es/a/${slug}`);
+      await expect(
+        page.getByText(/Aún no hemos verificado|Sin verificar/).first(),
+      ).toBeVisible();
+      await expect(page.getByText(`Probado en ${client}`)).toHaveCount(0);
+
+      await page.goto(`/es/admin/revision/${artifact.id}`);
+      await page
+        .getByLabel("Combinación")
+        .selectOption({ label: `${client} · Pro` });
+      await page.getByRole("button", { name: "Registrar prueba" }).click();
+      await expect(page.getByText("Prueba registrada.")).toBeVisible();
+
+      await page.goto(`/es/a/${slug}`);
+      await expect(page.getByText(`Probado en ${client} · Pro`)).toBeVisible();
+    } finally {
+      // Se deja la base de datos como estaba.
+      const { data: target } = await admin()
+        .from("compatibility_targets")
+        .select("id")
+        .eq("client", client)
+        .maybeSingle();
+      if (target) {
+        await admin()
+          .from("compatibility_tests")
+          .delete()
+          .eq("target_id", target.id);
+        await admin()
+          .from("compatibility_targets")
+          .delete()
+          .eq("id", target.id);
+      }
+    }
+  });
+
   test("crea una categoría y aparece en Explorar", async ({
     page,
     context,
