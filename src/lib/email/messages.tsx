@@ -7,6 +7,7 @@ import {
   ReportUpdate,
   ReviewResult,
   Sale,
+  SecurityAlert,
   SignInLink,
   SuspendedForBuyer,
   TicketUpdate,
@@ -305,6 +306,76 @@ export function suspendedBuyerEmail(data: {
       artifactTitle={data.artifactTitle}
       urgent={SAFETY_REASONS.has(data.reason)}
       ordersUrl={`${base(data.siteUrl, data.locale)}/pedidos`}
+    />,
+  );
+}
+
+export type RoleChange =
+  | {
+      kind: "granted" | "revoked";
+      role: string;
+      actor: string;
+      target: string;
+      expiresAt: string | null;
+    }
+  | { kind: "mfa"; required: boolean; actor: string };
+
+/**
+ * Aviso de un cambio de permisos (IAM-04): a la persona afectada (`to`
+ * "target") y a los administradores (`to` "admin", con enlace al equipo).
+ */
+export function securityAlertEmail(data: {
+  change: RoleChange;
+  to: "target" | "admin";
+  siteUrl: string;
+  locale: Locale;
+}) {
+  const c = emailCopy(data.locale).security;
+  const ch = data.change;
+  let subject: string;
+  const lines: string[] = [];
+  if (ch.kind === "mfa") {
+    subject = c.subjectAdmin;
+    lines.push(c.adminMfa(ch.actor, ch.required));
+  } else {
+    const role = c.roleName[ch.role] ?? ch.role;
+    if (data.to === "target") {
+      subject =
+        ch.kind === "granted" ? c.subjectGranted(role) : c.subjectRevoked(role);
+      lines.push(
+        ch.kind === "granted"
+          ? c.granted(role, ch.actor)
+          : c.revoked(role, ch.actor),
+      );
+    } else {
+      subject = c.subjectAdmin;
+      lines.push(
+        ch.kind === "granted"
+          ? c.adminGranted(ch.actor, role, ch.target)
+          : c.adminRevoked(ch.actor, role, ch.target),
+      );
+    }
+    if (ch.kind === "granted" && ch.expiresAt)
+      lines.push(
+        c.until(
+          new Intl.DateTimeFormat(intlLocale(data.locale), {
+            dateStyle: "long",
+            timeZone: "Europe/Madrid",
+          }).format(new Date(ch.expiresAt)),
+        ),
+      );
+  }
+  return build(
+    subject,
+    <SecurityAlert
+      locale={data.locale}
+      subject={subject}
+      lines={lines}
+      actionUrl={
+        data.to === "admin"
+          ? `${base(data.siteUrl, data.locale)}/admin/usuarios`
+          : null
+      }
     />,
   );
 }

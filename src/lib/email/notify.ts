@@ -4,11 +4,12 @@ import { createAdminClient, type AdminClient } from "@/lib/supabase/admin";
 import type { Database } from "@/lib/supabase/database.types";
 import { isLocale, type Locale } from "@/lib/i18n/locale";
 import { readEmailConfig, type EmailConfig } from "./config";
-import type { Email } from "./messages";
+import type { Email, RoleChange } from "./messages";
 import {
   appealEmail,
   newVersionEmail,
   reportEmail,
+  securityAlertEmail,
   suspendedBuyerEmail,
   reviewResultEmail,
   saleEmail,
@@ -434,5 +435,90 @@ export function notifyAppeal(
       }),
       { idempotencyKey: `recurso-${appealId}-${kind}` },
     );
+  });
+}
+
+/**
+ * Cambio de permisos del equipo (IAM-04): avisa a la persona afectada y a
+ * todos los administradores (también a quien lo hizo, como acuse). Los
+ * nombres son @usuario; nunca correos de terceros.
+ */
+export function notifyRoleChange(
+  change:
+    | {
+        kind: "granted" | "revoked";
+        role: string;
+        actorId: string;
+        targetId: string;
+        expiresAt: string | null;
+      }
+    | { kind: "mfa"; required: boolean; actorId: string },
+): Promise<void> {
+  return safely("cambio de permisos", async (ctx) => {
+    const { db } = ctx;
+    const ids = [
+      change.actorId,
+      ...("targetId" in change ? [change.targetId] : []),
+    ];
+    const [{ data: people, error }, { data: admins, error: adminsError }] =
+      await Promise.all([
+        db.from("profiles").select("id, username").in("id", ids),
+        db
+          .from("profiles")
+          .select("id")
+          .eq("role", "admin")
+          .is("closed_at", null),
+      ]);
+    if (error) throw new Error(error.message);
+    if (adminsError) throw new Error(adminsError.message);
+    const name = (id: string) =>
+      people?.find((p) => p.id === id)?.username ?? "?";
+    const full: RoleChange =
+      change.kind === "mfa"
+        ? {
+            kind: "mfa",
+            required: change.required,
+            actor: name(change.actorId),
+          }
+        : {
+            kind: change.kind,
+            role: change.role,
+            actor: name(change.actorId),
+            target: name(change.targetId),
+            expiresAt: change.expiresAt,
+          };
+    const key = `permisos-${change.kind}-${"targetId" in change ? `${change.targetId}-${change.role}` : String(change.required)}-${Date.now()}`;
+
+    if ("targetId" in change) {
+      const email = await emailOf(db, change.targetId);
+      if (email)
+        await sendEmail(
+          ctx.config,
+          email,
+          await securityAlertEmail({
+            change: full,
+            to: "target",
+            siteUrl: siteConfig.url,
+            locale: await localeOf(db, email),
+          }),
+          { idempotencyKey: `${key}-afectado` },
+        );
+    }
+    const adminEmails = (
+      await Promise.all((admins ?? []).map((a) => emailOf(db, a.id)))
+    ).filter((e): e is string => Boolean(e));
+    if (adminEmails.length > 0)
+      await sendByLocale(
+        ctx,
+        adminEmails,
+        (locale) =>
+          securityAlertEmail({
+            change: full,
+            to: "admin",
+            siteUrl: siteConfig.url,
+            locale,
+          }),
+        `${key}-admin`,
+      );
   });
 }

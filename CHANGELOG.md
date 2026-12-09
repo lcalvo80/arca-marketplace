@@ -4,6 +4,11 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Avisos de cambios de permisos y verificación para los cobros (IAM-04)
+
+- Al conceder o retirar un rol interno, la persona afectada y todos los admins reciben un correo (en su idioma). También al exigir o dejar de exigir la verificación en dos pasos al equipo.
+- Si un creador tiene la verificación en dos pasos activada, Arca se la pide antes de abrir su alta o su panel de cobros en Stripe.
+
 ### Conciliación diaria con Stripe (PAY-05, ORD-04)
 
 - Cada día, una tarea compara los cobros, devoluciones, transferencias al creador, disputas y transferencias a tu banco de Stripe con los pedidos y el libro contable. Solo lee de Stripe y nunca corrige saldos: cada diferencia es una incidencia.

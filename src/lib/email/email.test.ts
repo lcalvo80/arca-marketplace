@@ -7,6 +7,7 @@ import {
   reviewResultEmail,
   saleEmail,
   reportEmail,
+  securityAlertEmail,
   suspendedBuyerEmail,
   ticketEmail,
   weeklySummaryEmail,
@@ -392,5 +393,51 @@ describe("sendEmail", () => {
         { fetchImpl },
       ),
     ).rejects.toThrow("422");
+  });
+});
+
+describe("avisos de cambios de permisos (IAM-04)", () => {
+  const site = "https://arca.test";
+  const granted = {
+    kind: "granted" as const,
+    role: "finance",
+    actor: "ana",
+    target: "luis",
+    expiresAt: "2027-01-31T22:59:59Z",
+  };
+
+  it("a la persona afectada: qué rol, quién y hasta cuándo, sin enlace al admin", async () => {
+    const mail = await securityAlertEmail({
+      change: granted,
+      to: "target",
+      siteUrl: site,
+      locale: "es",
+    });
+    expect(mail.subject).toBe("Tienes un rol nuevo en Arca: finanzas");
+    expect(mail.text).toContain("@ana te ha dado el rol de finanzas");
+    expect(mail.text).toContain("Caduca el 31 de enero de 2027");
+    expect(mail.html).not.toContain("/admin/usuarios");
+  });
+
+  it("a los administradores, con enlace al equipo y en su idioma", async () => {
+    const mail = await securityAlertEmail({
+      change: { ...granted, kind: "revoked", expiresAt: null },
+      to: "admin",
+      siteUrl: site,
+      locale: "en",
+    });
+    expect(mail.subject).toBe("Permission change on Arca");
+    expect(mail.text).toContain("@ana has removed the finance role from @luis");
+    expect(mail.html).toContain(`href="${site}/en/admin/usuarios"`);
+  });
+
+  it("cambio de la exigencia de verificación en dos pasos", async () => {
+    const mail = await securityAlertEmail({
+      change: { kind: "mfa", required: false, actor: "ana" },
+      to: "admin",
+      siteUrl: site,
+      locale: "es",
+    });
+    expect(mail.text).toContain("ha dejado de exigir la verificación");
   });
 });
