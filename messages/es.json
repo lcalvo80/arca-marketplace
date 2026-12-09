@@ -323,7 +323,13 @@
     "pending": "Pendiente de pago",
     "paid": "Pagado",
     "refunded": "Reembolsado",
-    "failed": "No completado"
+    "failed": "No completado",
+    "requires_action": "Falta confirmar el pago",
+    "processing": "Pago en proceso",
+    "expired": "Caducado sin pagar",
+    "canceled": "Cancelado",
+    "refund_pending": "Reembolso en trámite",
+    "disputed": "En reclamación"
   },
   "downloadErrors": {
     "limite": "Has hecho muchas descargas seguidas (máximo 20 por hora). Inténtalo dentro de un rato.",
@@ -363,7 +369,7 @@
     "back": "← Mis pedidos",
     "thanks": "¡Gracias por tu compra!",
     "confirming": "Estamos confirmando el pago con Stripe. Suele tardar unos segundos: recarga la página.",
-    "incomplete": "Este pago no se ha completado.",
+    "incomplete": "Este pago no se ha completado. No se te ha cobrado nada.",
     "artifact": "Artefacto",
     "status": "Estado",
     "date": "Fecha",
@@ -372,7 +378,12 @@
     "number": "Número de pedido",
     "waiver": "Solicitaste acceso inmediato al contenido digital y aceptaste la pérdida del derecho de desistimiento el {date}. Si el artefacto no funciona por un fallo técnico que no podamos resolver, te devolvemos el dinero. Stripe te envía el recibo por correo.",
     "goLibrary": "Ir a mi biblioteca",
-    "support": "¿Algún problema con este pedido? Abre un caso"
+    "support": "¿Algún problema con este pedido? Abre un caso",
+    "processing": "Tu pago está en proceso (por ejemplo, un adeudo bancario). Tendrás el artefacto en tu biblioteca en cuanto el banco lo confirme; no hace falta que hagas nada.",
+    "refundPending": "Estamos tramitando el reembolso de este pedido.",
+    "disputed": "Este pago está en revisión por una reclamación ante el banco. Te escribiremos con el resultado.",
+    "accepted": "Versiones aceptadas al comprar: {terms} y {refunds}.",
+    "retry": "Volver a intentar el pago"
   },
   "favorites": {
     "title": "Mis favoritos",
@@ -395,12 +406,27 @@
     "waiver": "Solicito acceso inmediato al contenido digital y acepto que pierdo mi derecho de desistimiento.",
     "accept": "Al comprar aceptas los <terms>términos de uso</terms> y la <refunds>política de reembolsos</refunds>.",
     "opening": "Abriendo el pago…",
-    "pay": "Ir al pago seguro",
+    "pay": "Comprar y pagar {total}",
     "errNotFound": "No encontramos este artefacto.",
     "errWaiver": "Para comprar, marca la casilla de acceso inmediato al contenido digital.",
     "errClosed": "Las compras aún no están abiertas. Vuelve muy pronto.",
     "errPrepare": "No hemos podido preparar el pago. Inténtalo de nuevo.",
-    "errOpen": "No hemos podido abrir el pago. Inténtalo de nuevo."
+    "errOpen": "No hemos podido abrir el pago. Inténtalo de nuevo.",
+    "sumSeller": "Vendedor",
+    "sumSellerValue": "Arca (<link>datos del titular</link>). El creador recibe su parte de cada venta.",
+    "sumVersion": "Versión",
+    "sumCompat": "Probado en",
+    "sumCompatNone": "Aún sin pruebas registradas. Mira los requisitos en la ficha.",
+    "sumTotal": "Total",
+    "sumTotalValue": "{total}, IVA incluido",
+    "sumDelivery": "Entrega",
+    "sumDeliveryValue": "Inmediata, en tu biblioteca, con todas las actualizaciones incluidas.",
+    "sumGuarantee": "Garantía",
+    "sumSupport": "Soporte",
+    "sumSupportValue": "Primera respuesta en 24 h si es urgente y en 72 h en el resto de casos.",
+    "held": "Este precio se mantiene 15 minutos. Si cambia, te lo mostramos antes de cobrar.",
+    "openOrder": "Ya tienes un pago en curso para este artefacto. Si sigues, continúas ese pago (no se cobra dos veces). <link>Ver el pedido</link>.",
+    "errExpired": "El precio ha caducado o ha cambiado. Te mostramos el precio actual: revísalo y vuelve a pulsar el botón."
   },
   "creators": {
     "metaTitle": "Vende tus artefactos de IA",

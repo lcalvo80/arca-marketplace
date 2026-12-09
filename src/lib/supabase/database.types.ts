@@ -347,6 +347,57 @@ export type Database = {
         };
         Relationships: [];
       };
+      checkout_quotes: {
+        Row: {
+          id: string;
+          buyer_id: string;
+          artifact_id: string;
+          version_id: string | null;
+          version: string | null;
+          license: Database["public"]["Enums"]["license_type"];
+          seller_id: string;
+          country: string;
+          amount_cents: number;
+          currency: Database["public"]["Enums"]["currency_code"];
+          fee_bps: number;
+          created_at: string;
+          expires_at: string;
+          order_id: string | null;
+        };
+        Insert: {
+          id?: string;
+          buyer_id: string;
+          artifact_id: string;
+          version_id?: string | null;
+          version?: string | null;
+          license: Database["public"]["Enums"]["license_type"];
+          seller_id: string;
+          country?: string;
+          amount_cents: number;
+          currency: Database["public"]["Enums"]["currency_code"];
+          fee_bps: number;
+          created_at?: string;
+          expires_at?: string;
+          order_id?: string | null;
+        };
+        Update: {
+          id?: string;
+          buyer_id?: string;
+          artifact_id?: string;
+          version_id?: string | null;
+          version?: string | null;
+          license?: Database["public"]["Enums"]["license_type"];
+          seller_id?: string;
+          country?: string;
+          amount_cents?: number;
+          currency?: Database["public"]["Enums"]["currency_code"];
+          fee_bps?: number;
+          created_at?: string;
+          expires_at?: string;
+          order_id?: string | null;
+        };
+        Relationships: [];
+      };
       compatibility_targets: {
         Row: {
           active: boolean;
@@ -602,6 +653,15 @@ export type Database = {
           stripe_payment_intent_id: string | null;
           tax_cents: number;
           withdrawal_waiver_accepted_at: string | null;
+          quote_id: string | null;
+          version_id: string | null;
+          license: Database["public"]["Enums"]["license_type"] | null;
+          terms_version: string | null;
+          refunds_version: string | null;
+          consented_at: string | null;
+          stripe_checkout_url: string | null;
+          checkout_expires_at: string | null;
+          status_changed_at: string;
           order_transfer_reversal: number | null;
         };
         ComputedFields: "order_transfer_reversal";
@@ -619,6 +679,15 @@ export type Database = {
           stripe_payment_intent_id?: string | null;
           tax_cents?: number;
           withdrawal_waiver_accepted_at?: string | null;
+          quote_id?: string | null;
+          version_id?: string | null;
+          license?: Database["public"]["Enums"]["license_type"] | null;
+          terms_version?: string | null;
+          refunds_version?: string | null;
+          consented_at?: string | null;
+          stripe_checkout_url?: string | null;
+          checkout_expires_at?: string | null;
+          status_changed_at?: string;
         };
         Update: {
           amount_cents?: number;
@@ -634,6 +703,15 @@ export type Database = {
           stripe_payment_intent_id?: string | null;
           tax_cents?: number;
           withdrawal_waiver_accepted_at?: string | null;
+          quote_id?: string | null;
+          version_id?: string | null;
+          license?: Database["public"]["Enums"]["license_type"] | null;
+          terms_version?: string | null;
+          refunds_version?: string | null;
+          consented_at?: string | null;
+          stripe_checkout_url?: string | null;
+          checkout_expires_at?: string | null;
+          status_changed_at?: string;
         };
         Relationships: [
           {
@@ -1374,8 +1452,23 @@ export type Database = {
         };
       };
       claim_welcome_email: { Args: { target: string }; Returns: boolean };
+      attach_checkout_session: {
+        Args: {
+          target: string;
+          session_id: string;
+          url: string;
+          expires: string;
+        };
+        Returns: undefined;
+      };
       create_checkout_order: {
-        Args: { buyer: string; target: string; waiver_accepted: boolean };
+        Args: {
+          buyer: string;
+          quote: string;
+          waiver_accepted: boolean;
+          terms: string;
+          refunds: string;
+        };
         Returns: {
           amount_cents: number;
           currency: Database["public"]["Enums"]["currency_code"];
@@ -1385,6 +1478,20 @@ export type Database = {
           slug: string;
           tagline: string;
           title: string;
+          checkout_url: string | null;
+          checkout_expires_at: string | null;
+        }[];
+      };
+      create_checkout_quote: {
+        Args: { buyer: string; target: string };
+        Returns: {
+          quote_id: string;
+          amount_cents: number;
+          currency: Database["public"]["Enums"]["currency_code"];
+          license: Database["public"]["Enums"]["license_type"];
+          version: string | null;
+          expires_at: string;
+          open_order_id: string | null;
         }[];
       };
       creator_fee_bps: { Args: { creator: string }; Returns: number };
@@ -1779,6 +1886,11 @@ export type Database = {
         }[];
       };
       stripe_checkout_expired: { Args: { target: string }; Returns: boolean };
+      stripe_checkout_failed: { Args: { target: string }; Returns: boolean };
+      stripe_checkout_processing: {
+        Args: { target: string; session_id: string };
+        Returns: boolean;
+      };
       stripe_payout_failed: {
         Args: { account: string; payout: string; reason: string };
         Returns: undefined;
@@ -1810,7 +1922,17 @@ export type Database = {
       install_result: "installed" | "needs_help";
       license_type: "personal" | "commercial";
       media_type: "image" | "video";
-      order_status: "pending" | "paid" | "refunded" | "failed";
+      order_status:
+        | "pending"
+        | "paid"
+        | "refunded"
+        | "failed"
+        | "requires_action"
+        | "processing"
+        | "expired"
+        | "canceled"
+        | "refund_pending"
+        | "disputed";
       report_status: "open" | "reviewing" | "resolved" | "dismissed";
       review_status:
         | "pending"
@@ -1972,7 +2094,18 @@ export const Constants = {
       install_result: ["installed", "needs_help"],
       license_type: ["personal", "commercial"],
       media_type: ["image", "video"],
-      order_status: ["pending", "paid", "refunded", "failed"],
+      order_status: [
+        "pending",
+        "paid",
+        "refunded",
+        "failed",
+        "requires_action",
+        "processing",
+        "expired",
+        "canceled",
+        "refund_pending",
+        "disputed",
+      ],
       report_status: ["open", "reviewing", "resolved", "dismissed"],
       review_status: [
         "pending",

@@ -1,11 +1,13 @@
 /** Agrega ventas para el gráfico y los totales del panel. Importes en céntimos. */
 
+import type { Database } from "@/lib/supabase/database.types";
+
 export type SaleLike = {
   amountCents: number;
   /** IVA incluido en el importe: lo ingresa Arca, no es del creador. */
   taxCents?: number;
   feeCents: number;
-  status: "pending" | "paid" | "refunded" | "failed";
+  status: Database["public"]["Enums"]["order_status"];
   createdAt: string;
 };
 

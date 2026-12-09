@@ -278,3 +278,13 @@ Si no estás de acuerdo con una decisión, sea como denunciante o como creador, 
 export function getLegalDoc(slug: string): LegalDoc | undefined {
   return LEGAL_DOCS.find((d) => d.slug === slug);
 }
+
+/**
+ * Versión de un texto legal que se guarda en el pedido al aceptarlo (ORD-01):
+ * `terminos@2026-12-07`. Cambia sola al actualizar la fecha del documento.
+ */
+export function legalVersion(slug: "terminos" | "reembolsos"): string {
+  const doc = getLegalDoc(slug);
+  if (!doc) throw new Error(`Falta el documento legal ${slug}`);
+  return `${doc.slug}@${doc.updated}`;
+}

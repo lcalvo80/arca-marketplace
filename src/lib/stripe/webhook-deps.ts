@@ -86,6 +86,19 @@ export function webhookDeps(db: AdminClient, stripe: Stripe): WebhookDeps {
       });
       fail("Caducar pedido", error);
     },
+    async checkoutProcessing(orderId, sessionId) {
+      const { error } = await db.rpc("stripe_checkout_processing", {
+        target: orderId,
+        session_id: sessionId,
+      });
+      fail("Pedido en proceso", error);
+    },
+    async checkoutFailed(orderId) {
+      const { error } = await db.rpc("stripe_checkout_failed", {
+        target: orderId,
+      });
+      fail("Pago fallido", error);
+    },
     async chargeRefunded(paymentIntentId, fully) {
       const { error } = await db.rpc("stripe_charge_refunded", {
         payment_intent: paymentIntentId,

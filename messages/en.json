@@ -323,7 +323,13 @@
     "pending": "Awaiting payment",
     "paid": "Paid",
     "refunded": "Refunded",
-    "failed": "Not completed"
+    "failed": "Not completed",
+    "requires_action": "Payment needs confirming",
+    "processing": "Payment processing",
+    "expired": "Expired unpaid",
+    "canceled": "Canceled",
+    "refund_pending": "Refund in progress",
+    "disputed": "Under dispute"
   },
   "downloadErrors": {
     "limite": "You have made many downloads in a row (20 per hour maximum). Try again in a while.",
@@ -363,7 +369,7 @@
     "back": "← My orders",
     "thanks": "Thank you for your purchase!",
     "confirming": "We are confirming the payment with Stripe. It usually takes a few seconds: reload the page.",
-    "incomplete": "This payment was not completed.",
+    "incomplete": "This payment was not completed. You have not been charged.",
     "artifact": "Artifact",
     "status": "Status",
     "date": "Date",
@@ -372,7 +378,12 @@
     "number": "Order number",
     "waiver": "You asked for immediate access to the digital content and accepted the loss of your right of withdrawal on {date}. If the artifact does not work because of a technical fault we cannot fix, we will refund you. Stripe emails you the receipt.",
     "goLibrary": "Go to my library",
-    "support": "Any problem with this order? Open a case"
+    "support": "Any problem with this order? Open a case",
+    "processing": "Your payment is being processed (for example, a bank debit). The artifact will appear in your library as soon as the bank confirms it; you don't need to do anything.",
+    "refundPending": "We are processing the refund for this order.",
+    "disputed": "This payment is under review because of a bank claim. We will write to you with the outcome.",
+    "accepted": "Versions accepted at purchase: {terms} and {refunds}.",
+    "retry": "Try the payment again"
   },
   "favorites": {
     "title": "My favorites",
@@ -395,12 +406,27 @@
     "waiver": "I request immediate access to the digital content and accept that I lose my right of withdrawal.",
     "accept": "By buying you accept the <terms>terms of use</terms> and the <refunds>refund policy</refunds>.",
     "opening": "Opening checkout…",
-    "pay": "Go to secure checkout",
+    "pay": "Buy and pay {total}",
     "errNotFound": "We could not find this artifact.",
     "errWaiver": "To buy, tick the immediate access to digital content box.",
     "errClosed": "Purchases are not open yet. Come back very soon.",
     "errPrepare": "We could not prepare the payment. Please try again.",
-    "errOpen": "We could not open checkout. Please try again."
+    "errOpen": "We could not open checkout. Please try again.",
+    "sumSeller": "Seller",
+    "sumSellerValue": "Arca (<link>owner details</link>). The creator receives their share of each sale.",
+    "sumVersion": "Version",
+    "sumCompat": "Tested on",
+    "sumCompatNone": "No tests recorded yet. Check the requirements on the product page.",
+    "sumTotal": "Total",
+    "sumTotalValue": "{total}, VAT included",
+    "sumDelivery": "Delivery",
+    "sumDeliveryValue": "Immediate, in your library, with all updates included.",
+    "sumGuarantee": "Guarantee",
+    "sumSupport": "Support",
+    "sumSupportValue": "First reply within 24 h if urgent and within 72 h otherwise.",
+    "held": "This price is held for 15 minutes. If it changes, we show you before charging.",
+    "openOrder": "You already have a payment in progress for this artifact. If you continue, you resume that payment (you won't be charged twice). <link>See the order</link>.",
+    "errExpired": "The price has expired or changed. We are showing you the current price: check it and press the button again."
   },
   "creators": {
     "metaTitle": "Sell your AI artifacts",

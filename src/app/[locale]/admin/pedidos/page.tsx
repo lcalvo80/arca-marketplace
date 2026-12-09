@@ -21,6 +21,12 @@ const STATUS = {
   paid: { label: "Pagado", variant: "secondary" },
   refunded: { label: "Reembolsado", variant: "destructive" },
   failed: { label: "Fallido", variant: "outline" },
+  requires_action: { label: "Falta confirmar", variant: "outline" },
+  processing: { label: "En proceso", variant: "outline" },
+  expired: { label: "Caducado", variant: "outline" },
+  canceled: { label: "Cancelado", variant: "outline" },
+  refund_pending: { label: "Reembolso en trámite", variant: "destructive" },
+  disputed: { label: "En disputa", variant: "destructive" },
 } as const;
 
 export default function OrdersPage({
