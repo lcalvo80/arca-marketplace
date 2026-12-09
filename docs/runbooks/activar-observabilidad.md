@@ -28,6 +28,8 @@ En Sentry → Alerts → Create Alert → «Issues»:
 
 PostHog solo se carga si la persona acepta las cookies de medición. Mide páginas vistas y dos acciones (`share_clicked`, `waitlist_joined`); no hay grabación de sesiones, encuestas ni captura automática de clics. La política de cookies ya lo explica.
 
+PostHog trae activadas por defecto en su panel otras capturas (clics sin efecto, mapas de calor, velocidad de carga, errores). El código las apaga (`src/components/analytics.tsx`), así que no hace falta tocar esos ajustes. Ojo al probar: PostHog descarta las visitas de navegadores automáticos (Playwright, robots); para ver datos, entra con tu navegador normal y acepta las cookies.
+
 El servidor envía además recuentos anónimos (`creator_onboarded`, `artifact_published`, `checkout_started`, `purchase_completed`) con el identificador fijo `arca-servidor`: datos del artefacto o del pedido, nunca de la persona. Con ellos se monta el embudo del Anexo B.7 (red → lista de espera → compra) en un panel de PostHog. La lista de eventos está en `src/lib/observability/events.ts`.
 
 ## Apagar
