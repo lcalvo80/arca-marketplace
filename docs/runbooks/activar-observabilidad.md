@@ -8,6 +8,7 @@ Las dos herramientas son opcionales. Sin claves la web funciona igual: no se des
 2. Copia el **DSN** (Settings → Client Keys). Tiene la forma `https://…@o….ingest.de.sentry.io/123`.
 3. En Vercel → proyecto → Settings → Environment Variables, añade `NEXT_PUBLIC_SENTRY_DSN` en Production (y en Preview si quieres ver errores de pruebas).
 4. Vuelve a desplegar. Para comprobarlo, provoca un error en una vista previa y mira que aparece en Sentry.
+5. Para ver los errores con su archivo y línea reales (no el código comprimido), crea en Sentry un **Organization Token** (Settings → Developer Settings → Organization Tokens) y guárdalo en Vercel como `SENTRY_AUTH_TOKEN`, de tipo **Sensitive**, en Production y en Preview de `dev`. Al construir, `next.config.ts` sube los mapas del código a Sentry y los borra de la web; sin el token, la construcción sigue igual y no sube nada.
 
 Qué se envía: el error, la página y la versión desplegada. **No** se envían IP, cookies, cabeceras, formularios ni parámetros de la URL (ver `SENTRY_DATA_COLLECTION` en `src/lib/observability/config.ts`). No se miden tiempos (`tracesSampleRate: 0`), para no gastar cuota.
 

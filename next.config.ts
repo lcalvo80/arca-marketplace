@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 import createNextIntlPlugin from "next-intl/plugin";
 import { observabilityOrigins } from "./src/lib/observability/config";
 import { securityHeaders } from "./src/lib/security/headers";
@@ -50,4 +51,17 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withNextIntl(nextConfig);
+// Sentry: al construir sube los mapas del código a Sentry para leer los
+// errores con su archivo y línea reales. Solo actúa con SENTRY_AUTH_TOKEN
+// (variable de entorno de Vercel, nunca en el código); los mapas no se
+// publican en la web. Sin token, la construcción sigue igual.
+export default withSentryConfig(withNextIntl(nextConfig), {
+  org: "arca-wf",
+  project: "arca-marketplace",
+  sentryUrl: "https://de.sentry.io",
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !process.env.CI,
+  telemetry: false,
+  widenClientFileUpload: true,
+  sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
+});

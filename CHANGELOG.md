@@ -4,6 +4,10 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Errores legibles en Sentry (NFR-04)
+
+- Al construir en Vercel se suben a Sentry los mapas del código, así los errores muestran el archivo y la línea reales. Solo con `SENTRY_AUTH_TOKEN`; los mapas no se publican en la web.
+
 ### PostHog solo mide lo declarado (SEC-05)
 
 - PostHog activado en dev y producción con un proyecto de la UE.
