@@ -468,6 +468,9 @@ export type Database = {
         Row: {
           updated_at: string;
           user_id: string;
+          marketing: boolean;
+          marketing_consent_at: string | null;
+          product_updates: boolean;
           weekly_summary: boolean;
           welcome_sent_at: string | null;
         };
@@ -475,12 +478,18 @@ export type Database = {
         Insert: {
           updated_at?: string;
           user_id: string;
+          marketing?: boolean;
+          marketing_consent_at?: string | null;
+          product_updates?: boolean;
           weekly_summary?: boolean;
           welcome_sent_at?: string | null;
         };
         Update: {
           updated_at?: string;
           user_id?: string;
+          marketing?: boolean;
+          marketing_consent_at?: string | null;
+          product_updates?: boolean;
           weekly_summary?: boolean;
           welcome_sent_at?: string | null;
         };
@@ -709,6 +718,7 @@ export type Database = {
         Row: {
           avatar_url: string | null;
           bio: string | null;
+          closed_at: string | null;
           blocked_at: string | null;
           charges_enabled: boolean;
           country: string | null;
@@ -719,11 +729,13 @@ export type Database = {
           display_name: string | null;
           id: string;
           is_founding_creator: boolean;
+          locale: string;
           payouts_enabled: boolean;
           referred_by: string | null;
           role: Database["public"]["Enums"]["user_role"];
           social_links: NonNullable<Json>;
           stripe_account_id: string | null;
+          suspension_reason: string | null;
           updated_at: string;
           username: string;
           website: string | null;
@@ -732,6 +744,7 @@ export type Database = {
         Insert: {
           avatar_url?: string | null;
           bio?: string | null;
+          closed_at?: string | null;
           blocked_at?: string | null;
           charges_enabled?: boolean;
           country?: string | null;
@@ -742,11 +755,13 @@ export type Database = {
           display_name?: string | null;
           id: string;
           is_founding_creator?: boolean;
+          locale?: string;
           payouts_enabled?: boolean;
           referred_by?: string | null;
           role?: Database["public"]["Enums"]["user_role"];
           social_links?: NonNullable<Json>;
           stripe_account_id?: string | null;
+          suspension_reason?: string | null;
           updated_at?: string;
           username: string;
           website?: string | null;
@@ -754,6 +769,7 @@ export type Database = {
         Update: {
           avatar_url?: string | null;
           bio?: string | null;
+          closed_at?: string | null;
           blocked_at?: string | null;
           charges_enabled?: boolean;
           country?: string | null;
@@ -764,11 +780,13 @@ export type Database = {
           display_name?: string | null;
           id?: string;
           is_founding_creator?: boolean;
+          locale?: string;
           payouts_enabled?: boolean;
           referred_by?: string | null;
           role?: Database["public"]["Enums"]["user_role"];
           social_links?: NonNullable<Json>;
           stripe_account_id?: string | null;
+          suspension_reason?: string | null;
           updated_at?: string;
           username?: string;
           website?: string | null;
@@ -1028,6 +1046,7 @@ export type Database = {
         Returns: {
           artifact_count: number;
           blocked_at: string;
+          closed_at: string;
           created_at: string;
           creator_agreement_at: string;
           creator_since: string;
@@ -1036,6 +1055,7 @@ export type Database = {
           id: string;
           is_founding_creator: boolean;
           role: Database["public"]["Enums"]["user_role"];
+          suspension_reason: string;
           username: string;
         }[];
       };
@@ -1138,6 +1158,10 @@ export type Database = {
       };
       admin_set_featured: {
         Args: { target: string; value: boolean };
+        Returns: undefined;
+      };
+      admin_set_suspension: {
+        Args: { reason?: string; suspended: boolean; target: string };
         Returns: undefined;
       };
       admin_update_settings: {
@@ -1287,9 +1311,35 @@ export type Database = {
           version: string;
         }[];
       };
+      close_my_account: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_blocked: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_creator: { Args: Record<PropertyKey, never>; Returns: boolean };
+      my_account: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          bio: string;
+          blocked_at: string;
+          closed_at: string;
+          country: string;
+          created_at: string;
+          display_name: string;
+          email: string;
+          id: string;
+          locale: string;
+          marketing: boolean;
+          product_updates: boolean;
+          role: Database["public"]["Enums"]["user_role"];
+          suspension_reason: string;
+          username: string;
+          website: string;
+          weekly_summary: boolean;
+        }[];
+      };
+      my_data_export: { Args: Record<PropertyKey, never>; Returns: Json };
       my_library: {
         Args: Record<PropertyKey, never>;
         Returns: {

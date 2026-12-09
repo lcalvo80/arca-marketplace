@@ -26,6 +26,8 @@ export const RATE_LIMITS = {
   webhook: { name: "webhook", limit: 300, windowSeconds: 60 },
   waitlist: { name: "waitlist", limit: 5, windowSeconds: 3600 },
   review: { name: "review", limit: 20, windowSeconds: 3600 },
+  export: { name: "export", limit: 5, windowSeconds: 3600 },
+  account: { name: "account", limit: 10, windowSeconds: 600 },
 } as const satisfies Record<string, RateLimitRule>;
 
 type Counter = (key: string, windowSeconds: number) => Promise<number>;

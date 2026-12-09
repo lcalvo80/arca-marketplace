@@ -162,9 +162,10 @@ reset role;
 
 -- ---------- Bloqueo y comisión ----------
 select pg_temp.as_user('30000000-0000-4000-a000-000000000002');
-select public.admin_update_user('30000000-0000-4000-a000-000000000001', 500, true);
+select public.admin_update_user('30000000-0000-4000-a000-000000000001', 500, false);
+select public.admin_set_suspension('30000000-0000-4000-a000-000000000001', true, 'Prueba de bloqueo de una cuenta.');
 do $$ begin
-  perform public.admin_update_user('30000000-0000-4000-a000-000000000002', null, true);
+  perform public.admin_set_suspension('30000000-0000-4000-a000-000000000002', true, 'Intento de bloquear al admin.');
   raise exception 'FALLO: un admin no se bloquea';
 exception when invalid_parameter_value then null; end $$;
 do $$ begin

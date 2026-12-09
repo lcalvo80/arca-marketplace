@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { getSettings, listUsers } from "@/lib/admin/queries";
 import { formatBps } from "@/lib/fees";
 import { requireUser } from "@/lib/supabase/session";
-import { UserForm } from "./user-form";
+import { SuspensionForm, UserForm } from "./user-form";
 
 export const metadata: Metadata = {
   title: "Usuarios",
@@ -94,8 +94,10 @@ async function Users({
                 {u.is_founding_creator ? (
                   <Badge variant="secondary">Fundador</Badge>
                 ) : null}
-                {u.blocked_at ? (
-                  <Badge variant="destructive">Bloqueado</Badge>
+                {u.closed_at ? (
+                  <Badge variant="secondary">Cerrada</Badge>
+                ) : u.blocked_at ? (
+                  <Badge variant="destructive">Suspendida</Badge>
                 ) : null}
               </div>
               <p className="text-muted-foreground text-xs">
@@ -109,8 +111,20 @@ async function Users({
                 target={u.id}
                 feeBps={u.custom_fee_bps}
                 blocked={Boolean(u.blocked_at)}
-                canBlock={u.role !== "admin" && u.id !== me.id}
               />
+              {u.role !== "admin" && u.id !== me.id && !u.closed_at ? (
+                <details>
+                  <summary className="cursor-pointer text-sm">
+                    {u.blocked_at ? "Suspensión" : "Suspender"}
+                  </summary>
+                  <div className="mt-2">
+                    <SuspensionForm
+                      target={u.id}
+                      reason={u.blocked_at ? (u.suspension_reason ?? "") : null}
+                    />
+                  </div>
+                </details>
+              ) : null}
             </li>
           ))}
         </ul>

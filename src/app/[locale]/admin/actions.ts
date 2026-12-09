@@ -1,6 +1,6 @@
 "use server";
 
-import { updateTag } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { CATALOG_TAG } from "@/lib/catalog/queries";
@@ -178,6 +178,35 @@ export async function updateUser(
   });
   if (error) return fail(error.message);
   return { ok: true, message: "Guardado." };
+}
+
+/** IAM-06: suspender (con motivo) o reactivar una cuenta. */
+export async function setSuspension(
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const target = String(formData.get("target") ?? "");
+  if (!isUuid(target)) return { ok: false, error: "Usuario no válido." };
+  const suspended = formData.get("suspended") === "on";
+  const reason = String(formData.get("reason") ?? "").trim();
+  if (suspended && reason.length < 10)
+    return {
+      ok: false,
+      error: "Explica el motivo de la suspensión (al menos 10 caracteres).",
+    };
+  const supabase = await db();
+  const { error } = await supabase.rpc("admin_set_suspension", {
+    target,
+    suspended,
+    reason: suspended ? reason : undefined,
+  });
+  if (error) return fail(error.message);
+  updateTag(CATALOG_TAG);
+  refresh();
+  return {
+    ok: true,
+    message: suspended ? "Cuenta suspendida." : "Cuenta reactivada.",
+  };
 }
 
 export async function updateSettings(
