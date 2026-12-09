@@ -164,6 +164,33 @@ const es = {
       "Si lo compraste y te afecta, puedes pedir una devolución desde el pedido.",
     orders: "Ver mis pedidos",
   },
+  security: {
+    roleName: {
+      moderator: "moderación",
+      support: "soporte",
+      finance: "finanzas",
+    } as Record<string, string>,
+    subjectGranted: (role: string) => `Tienes un rol nuevo en Arca: ${role}`,
+    subjectRevoked: (role: string) =>
+      `Se ha retirado tu rol de ${role} en Arca`,
+    subjectAdmin: "Cambio de permisos en Arca",
+    granted: (role: string, actor: string) =>
+      `@${actor} te ha dado el rol de ${role} en el equipo de Arca.`,
+    until: (date: string) => `Caduca el ${date}.`,
+    revoked: (role: string, actor: string) =>
+      `@${actor} ha retirado tu rol de ${role} en el equipo de Arca.`,
+    adminGranted: (actor: string, role: string, target: string) =>
+      `@${actor} ha dado el rol de ${role} a @${target}.`,
+    adminRevoked: (actor: string, role: string, target: string) =>
+      `@${actor} ha retirado el rol de ${role} a @${target}.`,
+    adminMfa: (actor: string, required: boolean) =>
+      required
+        ? `@${actor} ha empezado a exigir la verificación en dos pasos al equipo.`
+        : `@${actor} ha dejado de exigir la verificación en dos pasos al equipo.`,
+    notYou:
+      "Si no esperabas este cambio, avisa al administrador y revisa la auditoría de Arca.",
+    audit: "Ver el equipo",
+  },
 };
 
 export type EmailCopy = typeof es;
@@ -318,6 +345,32 @@ const en: EmailCopy = {
     refund:
       "If you bought it and it affects you, you can request a refund from the order.",
     orders: "See my orders",
+  },
+  security: {
+    roleName: {
+      moderator: "moderation",
+      support: "support",
+      finance: "finance",
+    },
+    subjectGranted: (role) => `You have a new role on Arca: ${role}`,
+    subjectRevoked: (role) => `Your ${role} role on Arca has been removed`,
+    subjectAdmin: "Permission change on Arca",
+    granted: (role, actor) =>
+      `@${actor} has given you the ${role} role on the Arca team.`,
+    until: (date) => `It expires on ${date}.`,
+    revoked: (role, actor) =>
+      `@${actor} has removed your ${role} role on the Arca team.`,
+    adminGranted: (actor, role, target) =>
+      `@${actor} has given the ${role} role to @${target}.`,
+    adminRevoked: (actor, role, target) =>
+      `@${actor} has removed the ${role} role from @${target}.`,
+    adminMfa: (actor, required) =>
+      required
+        ? `@${actor} now requires two-step verification for the team.`
+        : `@${actor} no longer requires two-step verification for the team.`,
+    notYou:
+      "If you didn't expect this change, tell the administrator and check Arca's audit log.",
+    audit: "See the team",
   },
 };
 

@@ -11,6 +11,7 @@ import {
   notifyArtifactReviewed,
   notifyReport,
   notifyTicket,
+  notifyRoleChange,
   notifyVersionReviewed,
 } from "@/lib/email/notify";
 import { decisionSchema, liftSchema } from "@/lib/moderation/reports";
@@ -43,6 +44,14 @@ async function db() {
   const supabase = await createClient();
   if (!supabase) redirect("/login?error=config");
   return supabase;
+}
+
+/** Quién hace el cambio (para los avisos de permisos). */
+async function actorId(
+  supabase: Awaited<ReturnType<typeof db>>,
+): Promise<string | null> {
+  const { data } = await supabase.auth.getClaims();
+  return typeof data?.claims?.sub === "string" ? data.claims.sub : null;
 }
 
 function fail(message: string | undefined): ActionResult {
@@ -549,12 +558,23 @@ export async function grantStaff(
   if (expires && Number.isNaN(expires.getTime()))
     return { ok: false, error: "La fecha de caducidad no es válida." };
   const supabase = await db();
-  const { error } = await supabase.rpc("admin_grant_staff", {
+  const { data: who, error } = await supabase.rpc("admin_grant_staff", {
     target,
     wanted: role,
     expires: expires?.toISOString() ?? null,
   });
   if (error) return fail(error.message);
+  const actor = await actorId(supabase);
+  if (who && actor)
+    after(() =>
+      notifyRoleChange({
+        kind: "granted",
+        role,
+        actorId: actor,
+        targetId: who,
+        expiresAt: expires?.toISOString() ?? null,
+      }),
+    );
   refresh();
   return { ok: true, message: "Rol concedido." };
 }
@@ -569,6 +589,17 @@ export async function revokeStaff(formData: FormData): Promise<void> {
     wanted: role,
   });
   if (error) throw new Error(error.message);
+  const actor = await actorId(supabase);
+  if (actor)
+    after(() =>
+      notifyRoleChange({
+        kind: "revoked",
+        role,
+        actorId: actor,
+        targetId: target,
+        expiresAt: null,
+      }),
+    );
   refresh();
 }
 
@@ -581,6 +612,9 @@ export async function setStaffMfa(
   const supabase = await db();
   const { error } = await supabase.rpc("admin_set_staff_mfa", { required });
   if (error) return fail(error.message);
+  const actor = await actorId(supabase);
+  if (actor)
+    after(() => notifyRoleChange({ kind: "mfa", required, actorId: actor }));
   refresh();
   return {
     ok: true,

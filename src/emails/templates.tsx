@@ -435,3 +435,28 @@ export function SuspendedForBuyer({
     </EmailLayout>
   );
 }
+
+/** Aviso de un cambio de permisos del equipo (IAM-04). */
+export function SecurityAlert({
+  locale,
+  subject,
+  lines,
+  actionUrl,
+}: {
+  locale: Locale;
+  subject: string;
+  lines: string[];
+  actionUrl: string | null;
+}) {
+  const c = emailCopy(locale).security;
+  return (
+    <EmailLayout locale={locale} preview={subject}>
+      <Heading>{subject}</Heading>
+      {lines.map((line) => (
+        <Text key={line}>{line}</Text>
+      ))}
+      <Text muted>{c.notYou}</Text>
+      {actionUrl ? <ButtonLink href={actionUrl}>{c.audit}</ButtonLink> : null}
+    </EmailLayout>
+  );
+}

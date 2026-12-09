@@ -9,10 +9,25 @@ import {
   recipientAccountParams,
 } from "@/lib/stripe/accounts";
 import { readStripeAccountId } from "@/lib/stripe/connect";
+import { needsStepUp } from "@/lib/auth/step-up";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/supabase/session";
 
 const PATH = "/dashboard/cobros";
+
+/**
+ * Los datos de cobro son sensibles (IAM-04): si la cuenta tiene la
+ * verificación en dos pasos, hay que pasarla en esta sesión antes de abrir
+ * Stripe. Después se vuelve aquí.
+ */
+async function requireStepUp(): Promise<void> {
+  const supabase = await createClient();
+  if (!supabase) return;
+  const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (needsStepUp(data))
+    redirect(`/account/seguridad?next=${encodeURIComponent(PATH)}`);
+}
 
 /**
  * Alta o continuación del alta en Stripe Connect (Accounts v2, panel Express).
@@ -21,6 +36,7 @@ const PATH = "/dashboard/cobros";
  */
 export async function startPayoutOnboarding(): Promise<void> {
   const user = await requireUser(PATH, ["creator", "admin"]);
+  await requireStepUp();
   const stripe = getStripe();
   const db = createAdminClient();
   if (!stripe || !db) redirect(`${PATH}?error=apagado`);
@@ -62,6 +78,7 @@ export async function startPayoutOnboarding(): Promise<void> {
 /** Abre el panel de Stripe del creador (ingresos, transferencias y datos bancarios). */
 export async function openStripeDashboard(): Promise<void> {
   const user = await requireUser(PATH, ["creator", "admin"]);
+  await requireStepUp();
   const stripe = getStripe();
   const db = createAdminClient();
   if (!stripe || !db) redirect(`${PATH}?error=apagado`);
