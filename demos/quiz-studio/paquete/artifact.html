@@ -1,0 +1,2532 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>Quiz Studio</title>
+    <style>
+      /* Base común de los artefactos demo de Arca. Se incrusta en cada artifact.html. */
+      :root {
+        --bg: #f6f7f9;
+        --surface: #ffffff;
+        --text: #16181d;
+        --muted: #555b66;
+        --border: #d5d9e0;
+        --accent: #1f5fbf;
+        --accent-ink: #ffffff;
+        --accent-soft: #e6eefb;
+        --ok: #1d6b3a;
+        --ok-soft: #e3f4e9;
+        --warn: #8a4b00;
+        --warn-soft: #fff1dc;
+        --bad: #b3261e;
+        --bad-soft: #fde7e5;
+        --radius: 10px;
+        --focus: 0 0 0 3px #ffbf47;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          Arial,
+          sans-serif;
+        color: var(--text);
+        background: var(--bg);
+        line-height: 1.45;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        overflow-x: hidden;
+      }
+      body {
+        min-height: 100vh;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      .skip {
+        position: absolute;
+        left: 8px;
+        top: -40px;
+        background: var(--surface);
+        padding: 8px 12px;
+        border-radius: 6px;
+        z-index: 10;
+      }
+      .skip:focus {
+        top: 8px;
+      }
+      :focus-visible {
+        outline: none;
+        box-shadow: var(--focus);
+      }
+      header.app-header {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+      }
+      .app-header .row {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 12px 16px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      .brand .logo {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: var(--accent);
+        flex: none;
+      }
+      .brand h1 {
+        font-size: 1.1rem;
+        margin: 0;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        white-space: nowrap;
+      }
+      .tag.demo {
+        background: var(--warn-soft);
+        color: var(--warn);
+      }
+      .lang {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      nav.tabs {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 8px;
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+      }
+      nav.tabs button {
+        border: 0;
+        background: none;
+        padding: 10px 12px;
+        font: inherit;
+        color: var(--muted);
+        border-bottom: 3px solid transparent;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      nav.tabs button[aria-current="page"] {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+        font-weight: 600;
+      }
+      main {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 16px;
+      }
+      section.panel[hidden] {
+        display: none;
+      }
+      h2 {
+        font-size: 1.25rem;
+        margin: 4px 0 12px;
+      }
+      h3 {
+        font-size: 1rem;
+        margin: 16px 0 8px;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px;
+        margin-bottom: 16px;
+        min-width: 0;
+      }
+      .grid {
+        display: grid;
+        gap: 12px;
+      }
+      .kpis {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      }
+      .kpi {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 12px 14px;
+      }
+      .kpi .label {
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      .kpi .value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .kpi.bad .value {
+        color: var(--bad);
+      }
+      .kpi.ok .value {
+        color: var(--ok);
+      }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: end;
+        margin-bottom: 12px;
+      }
+      button,
+      .btn {
+        font: inherit;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        padding: 8px 14px;
+        border-radius: 8px;
+        cursor: pointer;
+        min-height: 40px;
+      }
+      button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-ink);
+      }
+      button.danger {
+        color: var(--bad);
+        border-color: var(--bad);
+      }
+      button.small {
+        padding: 4px 10px;
+        min-height: 32px;
+        font-size: 0.9rem;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-bottom: 4px;
+      }
+      .field {
+        margin-bottom: 12px;
+        min-width: 0;
+      }
+      .field .hint {
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      input,
+      select,
+      textarea {
+        font: inherit;
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--text);
+        min-height: 40px;
+      }
+      input[type="radio"],
+      input[type="checkbox"] {
+        width: auto;
+        min-height: 0;
+      }
+      textarea {
+        min-height: 120px;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        font-size: 0.9rem;
+      }
+      [aria-invalid="true"] {
+        border-color: var(--bad);
+      }
+      .error {
+        color: var(--bad);
+        font-size: 0.85rem;
+        margin-top: 4px;
+      }
+      .form-grid {
+        display: grid;
+        gap: 0 12px;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      }
+      .table-wrap {
+        overflow-x: auto;
+        max-width: 100%;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      th {
+        background: #eef1f5;
+        font-size: 0.85rem;
+      }
+      td.num,
+      th.num {
+        text-align: right;
+        white-space: nowrap;
+      }
+      .badge {
+        display: inline-block;
+        padding: 1px 8px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        background: #eef1f5;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .badge.ok {
+        background: var(--ok-soft);
+        color: var(--ok);
+      }
+      .badge.warn {
+        background: var(--warn-soft);
+        color: var(--warn);
+      }
+      .badge.bad {
+        background: var(--bad-soft);
+        color: var(--bad);
+      }
+      .notice {
+        padding: 10px 12px;
+        border-radius: 8px;
+        margin: 8px 0;
+        border: 1px solid var(--border);
+        background: var(--accent-soft);
+      }
+      .notice.warn {
+        background: var(--warn-soft);
+        border-color: #f0c98d;
+        color: var(--warn);
+      }
+      .notice.bad {
+        background: var(--bad-soft);
+        border-color: #f2b8b5;
+        color: var(--bad);
+      }
+      .notice.ok {
+        background: var(--ok-soft);
+        border-color: #a9d8b8;
+        color: var(--ok);
+      }
+      .empty {
+        text-align: center;
+        color: var(--muted);
+        padding: 24px 12px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .bars {
+        display: grid;
+        gap: 8px;
+      }
+      .bar-row {
+        display: grid;
+        grid-template-columns: minmax(90px, 160px) 1fr auto;
+        gap: 8px;
+        align-items: center;
+      }
+      .bar-track {
+        background: #eef1f5;
+        border-radius: 6px;
+        height: 16px;
+        overflow: hidden;
+      }
+      .bar-fill {
+        background: var(--accent);
+        height: 100%;
+      }
+      svg.chart {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      dialog {
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px;
+        max-width: min(480px, calc(100vw - 32px));
+      }
+      dialog::backdrop {
+        background: rgba(16, 18, 24, 0.45);
+      }
+      dialog .actions {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+        margin-top: 16px;
+        flex-wrap: wrap;
+      }
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 16px;
+        transform: translateX(-50%);
+        background: #16181d;
+        color: #fff;
+        padding: 10px 16px;
+        border-radius: 8px;
+        max-width: calc(100vw - 32px);
+        z-index: 20;
+      }
+      .toast[hidden] {
+        display: none;
+      }
+      footer.app-footer {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 8px 16px 32px;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      .stack > * + * {
+        margin-top: 8px;
+      }
+      .row-actions {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      @media (max-width: 600px) {
+        .brand h1 {
+          font-size: 1rem;
+        }
+        main {
+          padding: 12px;
+        }
+        .card {
+          padding: 12px;
+        }
+      }
+      :root { --accent: #1d6b3a; --accent-soft: #e3f4e9; }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main" data-i18n="common.skip">Saltar al contenido</a>
+    <header class="app-header">
+      <div class="row">
+        <div class="brand">
+          <span class="logo" aria-hidden="true"></span>
+          <h1 data-i18n="app.title">Quiz Studio</h1>
+          <span class="tag">v1.0.0</span>
+          <span class="tag demo" data-i18n="common.demo">Demo</span>
+        </div>
+        <div class="lang">
+          <label for="lang-select" class="sr-only" data-i18n="common.language"
+            >Idioma</label
+          >
+          <select id="lang-select">
+            <option value="es">ES · Español</option>
+            <option value="en">EN · English</option>
+          </select>
+        </div>
+      </div>
+      <nav class="tabs" data-i18n-aria="nav.label">
+        <button type="button" data-tab="library" data-i18n="tab.library">library</button>
+        <button type="button" data-tab="editor" data-i18n="tab.editor">editor</button>
+        <button type="button" data-tab="practice" data-i18n="tab.practice">practice</button>
+        <button type="button" data-tab="results" data-i18n="tab.results">results</button>
+        <button type="button" data-tab="settings" data-i18n="tab.settings">settings</button>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="panel" id="panel-library" aria-labelledby="h-library">
+        <h2 id="h-library" data-i18n="tab.library"></h2>
+        <div id="library-body"></div>
+      </section>
+      <section class="panel" id="panel-editor" aria-labelledby="h-editor">
+        <h2 id="h-editor" data-i18n="tab.editor"></h2>
+        <div id="editor-body"></div>
+      </section>
+      <section class="panel" id="panel-practice" aria-labelledby="h-practice">
+        <h2 id="h-practice" data-i18n="tab.practice"></h2>
+        <div id="practice-body"></div>
+      </section>
+      <section class="panel" id="panel-results" aria-labelledby="h-results">
+        <h2 id="h-results" data-i18n="tab.results"></h2>
+        <div id="results-body"></div>
+      </section>
+      <section class="panel" id="panel-settings" aria-labelledby="h-settings">
+        <h2 id="h-settings" data-i18n="tab.settings"></h2>
+        <div id="settings-body"></div>
+      </section>
+    </main>
+    <footer class="app-footer"><p data-i18n="common.footer"></p></footer>
+    <dialog id="confirm-dialog" aria-labelledby="confirm-message">
+      <p id="confirm-message"></p>
+      <div class="actions">
+        <button type="button" id="confirm-cancel">Cancelar</button>
+        <button type="button" id="confirm-ok" class="primary">Confirmar</button>
+      </div>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <script>
+      /* Base común de los artefactos demo de Arca. Se incrusta en cada artifact.html.
+       * Sin red, sin eval, sin almacenamiento del navegador: todo el estado vive en memoria.
+       * Todo texto variable se pinta con textContent, nunca como HTML. */
+      "use strict";
+
+      const Core = (() => {
+        let lang = "es";
+        let dict = { es: {}, en: {} };
+        let onRender = () => {};
+        const listeners = [];
+
+        /** Traduce una clave; {nombre} se sustituye por vars.nombre. */
+        function t(key, vars) {
+          const raw = (dict[lang] && dict[lang][key]) ?? dict.es[key] ?? key;
+          if (!vars) return raw;
+          return raw.replace(/\{(\w+)\}/g, (m, k) =>
+            Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m,
+          );
+        }
+
+        function getLang() {
+          return lang;
+        }
+
+        function locale() {
+          return lang === "es" ? "es-ES" : "en-GB";
+        }
+
+        /** Aplica las traducciones a los elementos estáticos marcados con data-i18n*. */
+        function applyStatic(root = document) {
+          root.querySelectorAll("[data-i18n]").forEach((node) => {
+            node.textContent = t(node.getAttribute("data-i18n"));
+          });
+          root.querySelectorAll("[data-i18n-aria]").forEach((node) => {
+            node.setAttribute("aria-label", t(node.getAttribute("data-i18n-aria")));
+          });
+          root.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
+            node.setAttribute(
+              "placeholder",
+              t(node.getAttribute("data-i18n-placeholder")),
+            );
+          });
+          root.querySelectorAll("[data-i18n-title]").forEach((node) => {
+            node.setAttribute("title", t(node.getAttribute("data-i18n-title")));
+          });
+        }
+
+        function setLang(next) {
+          if (next !== "es" && next !== "en") return;
+          lang = next;
+          document.documentElement.lang = next;
+          const select = document.getElementById("lang-select");
+          if (select) select.value = next;
+          applyStatic();
+          document.title = t("app.title");
+          onRender();
+          listeners.forEach((fn) => fn(next));
+        }
+
+        /** Crea un elemento. Los hijos de tipo texto se añaden como nodos de texto. */
+        function el(tag, attrs, ...children) {
+          const node = document.createElement(tag);
+          if (attrs) {
+            for (const [key, value] of Object.entries(attrs)) {
+              if (value === undefined || value === null || value === false) continue;
+              if (key === "class") node.className = value;
+              else if (key === "text") node.textContent = value;
+              else if (key.startsWith("on") && typeof value === "function")
+                node.addEventListener(key.slice(2), value);
+              else if (key === "value") node.value = value;
+              else if (key === "checked") node.checked = !!value;
+              else if (key === "dataset") Object.assign(node.dataset, value);
+              else node.setAttribute(key, value === true ? "" : String(value));
+            }
+          }
+          append(node, ...children);
+          // Las tablas con scroll propio tienen que poder recorrerse con el teclado.
+          if (node.classList.contains("table-wrap") && !node.hasAttribute("tabindex"))
+            node.setAttribute("tabindex", "0");
+          return node;
+        }
+
+        function append(node, ...children) {
+          for (const child of children.flat(Infinity)) {
+            if (child === null || child === undefined || child === false) continue;
+            node.append(
+              child instanceof Node ? child : document.createTextNode(String(child)),
+            );
+          }
+          return node;
+        }
+
+        function clear(node) {
+          while (node.firstChild) node.removeChild(node.firstChild);
+          return node;
+        }
+
+        function $(id) {
+          return document.getElementById(id);
+        }
+
+        // ---------- Formatos ----------
+        function nf(options) {
+          try {
+            return new Intl.NumberFormat(locale(), {
+              useGrouping: "always",
+              ...options,
+            });
+          } catch {
+            return new Intl.NumberFormat(locale(), options);
+          }
+        }
+
+        /** Importe en céntimos enteros → «1.234,56 €». */
+        function eurCents(cents, { sign = false } = {}) {
+          const text = nf({ style: "currency", currency: "EUR" }).format(cents / 100);
+          return sign && cents > 0 ? `+${text}` : text;
+        }
+
+        /** Importe en euros (puede tener decimales) → moneda con 2 decimales. */
+        function eur(value, { sign = false } = {}) {
+          const text = nf({
+            style: "currency",
+            currency: "EUR",
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          }).format(value);
+          return sign && value > 0 ? `+${text}` : text;
+        }
+
+        function num(value, digits = 2) {
+          return nf({
+            minimumFractionDigits: digits,
+            maximumFractionDigits: digits,
+          }).format(value);
+        }
+
+        function int(value) {
+          return nf({ maximumFractionDigits: 0 }).format(value);
+        }
+
+        function pct(value, digits = 1) {
+          return `${num(value, digits)} %`;
+        }
+
+        /**
+         * Convierte texto de importe en euros a céntimos enteros.
+         * Admite «1234», «1234,5», «1234.56». Sin separador de miles. Devuelve null si no es válido.
+         */
+        function parseEurosToCents(text) {
+          const s = String(text ?? "")
+            .trim()
+            .replace(/\s|€/g, "");
+          if (!/^\d+([.,]\d{1,2})?$/.test(s)) return null;
+          const [whole, frac = ""] = s.replace(",", ".").split(".");
+          const cents = Number(whole) * 100 + Number(frac.padEnd(2, "0"));
+          return Number.isSafeInteger(cents) ? cents : null;
+        }
+
+        function centsToInput(cents) {
+          const whole = Math.floor(cents / 100);
+          const frac = cents % 100;
+          return frac === 0
+            ? String(whole)
+            : `${whole},${String(frac).padStart(2, "0")}`;
+        }
+
+        /** Número decimal desde texto (coma o punto). null si no es finito. */
+        function parseNumber(text) {
+          const s = String(text ?? "")
+            .trim()
+            .replace(",", ".");
+          if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return null;
+          const n = Number(s);
+          return Number.isFinite(n) ? n : null;
+        }
+
+        // ---------- Fechas ISO (sin zonas horarias) ----------
+        function isIsoDate(s) {
+          if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+          const [y, m, d] = s.split("-").map(Number);
+          const dt = new Date(Date.UTC(y, m - 1, d));
+          return (
+            dt.getUTCFullYear() === y &&
+            dt.getUTCMonth() === m - 1 &&
+            dt.getUTCDate() === d
+          );
+        }
+
+        function isoToDay(s) {
+          const [y, m, d] = s.split("-").map(Number);
+          return Date.UTC(y, m - 1, d) / 86400000;
+        }
+
+        function dayToIso(day) {
+          return new Date(day * 86400000).toISOString().slice(0, 10);
+        }
+
+        function fmtDate(
+          iso,
+          opts = { day: "2-digit", month: "2-digit", year: "numeric" },
+        ) {
+          if (!isIsoDate(iso)) return iso;
+          return new Intl.DateTimeFormat(locale(), {
+            timeZone: "UTC",
+            ...opts,
+          }).format(new Date(isoToDay(iso) * 86400000));
+        }
+
+        // ---------- Navegación por secciones ----------
+        let currentTab = null;
+        let beforeTabChange = async () => true;
+
+        function setupTabs(onChange) {
+          const nav = document.querySelector("nav.tabs");
+          const buttons = Array.from(nav.querySelectorAll("button[data-tab]"));
+          buttons.forEach((btn, i) => {
+            btn.addEventListener("click", () => showTab(btn.dataset.tab));
+            btn.addEventListener("keydown", (e) => {
+              let j = null;
+              if (e.key === "ArrowRight") j = (i + 1) % buttons.length;
+              if (e.key === "ArrowLeft")
+                j = (i - 1 + buttons.length) % buttons.length;
+              if (e.key === "Home") j = 0;
+              if (e.key === "End") j = buttons.length - 1;
+              if (j !== null) {
+                e.preventDefault();
+                buttons[j].focus();
+              }
+            });
+          });
+          async function showTab(name, { force = false } = {}) {
+            if (!force && currentTab && name !== currentTab) {
+              const ok = await beforeTabChange(currentTab, name);
+              if (!ok) return false;
+            }
+            currentTab = name;
+            buttons.forEach((b) => {
+              if (b.dataset.tab === name) b.setAttribute("aria-current", "page");
+              else b.removeAttribute("aria-current");
+            });
+            document.querySelectorAll("section.panel").forEach((p) => {
+              p.hidden = p.id !== `panel-${name}`;
+            });
+            if (onChange) onChange(name);
+            return true;
+          }
+          Core.showTab = showTab;
+          showTab(buttons[0].dataset.tab, { force: true });
+        }
+
+        function setBeforeTabChange(fn) {
+          beforeTabChange = fn;
+        }
+
+        function tab() {
+          return currentTab;
+        }
+
+        // ---------- Diálogo de confirmación accesible ----------
+        function confirmDialog(message, { okText, cancelText, danger = false } = {}) {
+          return new Promise((resolve) => {
+            const dialog = $("confirm-dialog");
+            $("confirm-message").textContent = message;
+            const ok = $("confirm-ok");
+            const cancel = $("confirm-cancel");
+            ok.textContent = okText || t("common.confirm");
+            cancel.textContent = cancelText || t("common.cancel");
+            ok.className = danger ? "danger" : "primary";
+            const previous = document.activeElement;
+            const done = (value) => {
+              ok.removeEventListener("click", onOk);
+              cancel.removeEventListener("click", onCancel);
+              dialog.removeEventListener("cancel", onEsc);
+              dialog.close();
+              if (previous && typeof previous.focus === "function") previous.focus();
+              resolve(value);
+            };
+            const onOk = () => done(true);
+            const onCancel = () => done(false);
+            const onEsc = (e) => {
+              e.preventDefault();
+              done(false);
+            };
+            ok.addEventListener("click", onOk);
+            cancel.addEventListener("click", onCancel);
+            dialog.addEventListener("cancel", onEsc);
+            dialog.showModal();
+            cancel.focus();
+          });
+        }
+
+        let toastTimer = null;
+        function toast(message) {
+          const node = $("toast");
+          node.textContent = message;
+          node.hidden = false;
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            node.hidden = true;
+          }, 3500);
+        }
+
+        // ---------- Formularios ----------
+        /** Muestra errores junto a cada campo. errors = { nombreCampo: "mensaje" }. */
+        function showErrors(form, errors) {
+          form.querySelectorAll(".error[data-for]").forEach((n) => n.remove());
+          form.querySelectorAll("[aria-invalid]").forEach((n) => {
+            n.removeAttribute("aria-invalid");
+            n.removeAttribute("aria-describedby");
+          });
+          let first = null;
+          for (const [name, message] of Object.entries(errors)) {
+            const input = form.querySelector(`[name="${name}"]`);
+            const id = `${form.id || "f"}-${name}-err`;
+            const msg = el("div", {
+              class: "error",
+              id,
+              role: "alert",
+              "data-for": name,
+              text: message,
+            });
+            if (input) {
+              input.setAttribute("aria-invalid", "true");
+              input.setAttribute("aria-describedby", id);
+              const field = input.closest(".field") || input.parentElement;
+              field.append(msg);
+              if (!first) first = input;
+            } else {
+              form.prepend(msg);
+            }
+          }
+          if (first) first.focus();
+          return Object.keys(errors).length === 0;
+        }
+
+        function formValues(form) {
+          const out = {};
+          for (const node of form.elements) {
+            if (!node.name) continue;
+            if (node.type === "radio") {
+              if (node.checked) out[node.name] = node.value;
+            } else if (node.type === "checkbox") out[node.name] = node.checked;
+            else out[node.name] = node.value;
+          }
+          return out;
+        }
+
+        // ---------- Exportar / importar JSON ----------
+        /**
+         * Intenta descargar un archivo. Dentro de algunos entornos (como la vista de
+         * artefactos de Claude) la descarga puede estar bloqueada: por eso el texto
+         * también se muestra en un cuadro para copiarlo.
+         */
+        function download(filename, text, mime = "application/json") {
+          try {
+            const blob = new Blob([text], { type: `${mime};charset=utf-8` });
+            const url = URL.createObjectURL(blob);
+            const a = el("a", { href: url, download: filename });
+            document.body.append(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            return true;
+          } catch {
+            return false;
+          }
+        }
+
+        function exportEnvelope(appId, version, data) {
+          return JSON.stringify(
+            { schemaVersion: 1, app: appId, appVersion: version, data },
+            null,
+            2,
+          );
+        }
+
+        /** Lee el sobre JSON y comprueba versión y producto. Lanza Error con mensaje traducido. */
+        function parseEnvelope(text, appId) {
+          let parsed;
+          try {
+            parsed = JSON.parse(text);
+          } catch {
+            throw new Error(t("io.err.json"));
+          }
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+            throw new Error(t("io.err.shape"));
+          if (parsed.schemaVersion !== 1)
+            throw new Error(t("io.err.version", { v: String(parsed.schemaVersion) }));
+          if (parsed.app !== appId) throw new Error(t("io.err.app"));
+          if (!parsed.data || typeof parsed.data !== "object")
+            throw new Error(t("io.err.shape"));
+          return parsed.data;
+        }
+
+        function readFileText(file, maxBytes) {
+          return new Promise((resolve, reject) => {
+            if (maxBytes && file.size > maxBytes) {
+              reject(new Error(t("io.err.size")));
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result));
+            reader.onerror = () => reject(new Error(t("io.err.read")));
+            reader.readAsText(file, "utf-8");
+          });
+        }
+
+        /**
+         * Monta el bloque estándar de Ajustes: idioma, ejemplo, exportar, importar y reiniciar.
+         * app = { id, version, exportData(), importData(data) (lanza si no es válido),
+         *         loadSample(), reset(), isDirty() }
+         */
+        function settingsBlock(container, app) {
+          clear(container);
+          const out = el("textarea", {
+            id: "export-text",
+            readonly: true,
+            "aria-label": t("io.exportText"),
+            rows: 8,
+          });
+          const status = el("div", { role: "status", "aria-live": "polite" });
+          const inText = el("textarea", {
+            id: "import-text",
+            "aria-label": t("io.importText"),
+            placeholder: t("io.importPlaceholder"),
+            rows: 6,
+          });
+          const file = el("input", {
+            type: "file",
+            id: "import-file",
+            accept: "application/json,.json",
+          });
+          const importErr = el("div", {
+            class: "error",
+            id: "import-error",
+            role: "alert",
+          });
+
+          async function doImport(text) {
+            importErr.textContent = "";
+            try {
+              const data = parseEnvelope(text, app.id);
+              app.importData(data, { dryRun: true });
+              if (app.isDirty()) {
+                const ok = await confirmDialog(t("io.confirmReplace"), {
+                  danger: true,
+                });
+                if (!ok) return;
+              }
+              app.importData(data, { dryRun: false });
+              toast(t("io.imported"));
+              status.textContent = t("io.imported");
+            } catch (err) {
+              importErr.textContent = `${t("io.importFailed")} ${err.message}`;
+            }
+          }
+
+          append(container, [
+            el(
+              "div",
+              { class: "card" },
+              el("h3", { text: t("settings.language") }),
+              el("p", { class: "muted", text: t("settings.languageHint") }),
+              el(
+                "div",
+                { class: "toolbar" },
+                el("button", {
+                  type: "button",
+                  onclick: () => setLang("es"),
+                  "aria-pressed": String(lang === "es"),
+                  text: "Español",
+                }),
+                el("button", {
+                  type: "button",
+                  onclick: () => setLang("en"),
+                  "aria-pressed": String(lang === "en"),
+                  text: "English",
+                }),
+              ),
+            ),
+            el(
+              "div",
+              { class: "card" },
+              el("h3", { text: t("settings.data") }),
+              el("p", { class: "muted", text: t("settings.persistence") }),
+              el(
+                "div",
+                { class: "toolbar" },
+                el("button", {
+                  type: "button",
+                  id: "btn-sample",
+                  class: "primary",
+                  text: t("settings.loadSample"),
+                  onclick: async () => {
+                    if (app.isDirty()) {
+                      const ok = await confirmDialog(t("settings.confirmSample"), {
+                        danger: true,
+                      });
+                      if (!ok) return;
+                    }
+                    app.loadSample();
+                    toast(t("settings.sampleLoaded"));
+                  },
+                }),
+                el("button", {
+                  type: "button",
+                  id: "btn-reset",
+                  class: "danger",
+                  text: t("settings.reset"),
+                  onclick: async () => {
+                    const ok = await confirmDialog(t("settings.confirmReset"), {
+                      danger: true,
+                    });
+                    if (!ok) return;
+                    app.reset();
+                    toast(t("settings.resetDone"));
+                  },
+                }),
+              ),
+            ),
+            el(
+              "div",
+              { class: "card" },
+              el("h3", { text: t("io.export") }),
+              el("p", { class: "muted", text: t("io.exportHint") }),
+              el(
+                "div",
+                { class: "toolbar" },
+                el("button", {
+                  type: "button",
+                  id: "btn-export",
+                  text: t("io.exportBtn"),
+                  onclick: () => {
+                    const text = exportEnvelope(
+                      app.id,
+                      app.version,
+                      app.exportData(),
+                    );
+                    out.value = text;
+                    download(`${app.id}.json`, text);
+                    status.textContent = t("io.exported");
+                  },
+                }),
+                el("button", {
+                  type: "button",
+                  text: t("io.selectText"),
+                  onclick: () => {
+                    out.focus();
+                    out.select();
+                  },
+                }),
+              ),
+              el("div", { class: "field" }, out),
+              status,
+            ),
+            el(
+              "div",
+              { class: "card" },
+              el("h3", { text: t("io.import") }),
+              el("p", { class: "muted", text: t("io.importHint") }),
+              el(
+                "div",
+                { class: "field" },
+                el("label", { for: "import-file", text: t("io.importFile") }),
+                file,
+              ),
+              el(
+                "div",
+                { class: "field" },
+                el("label", { for: "import-text", text: t("io.importText") }),
+                inText,
+              ),
+              el(
+                "div",
+                { class: "toolbar" },
+                el("button", {
+                  type: "button",
+                  id: "btn-import",
+                  class: "primary",
+                  text: t("io.importBtn"),
+                  onclick: async () => {
+                    if (file.files && file.files[0]) {
+                      try {
+                        const text = await readFileText(
+                          file.files[0],
+                          2 * 1024 * 1024,
+                        );
+                        await doImport(text);
+                      } catch (err) {
+                        importErr.textContent = `${t("io.importFailed")} ${err.message}`;
+                      }
+                      file.value = "";
+                    } else if (inText.value.trim()) {
+                      await doImport(inText.value);
+                    } else {
+                      importErr.textContent = t("io.err.nothing");
+                    }
+                  },
+                }),
+              ),
+              importErr,
+            ),
+          ]);
+        }
+
+        const COMMON = {
+          es: {
+            "common.confirm": "Confirmar",
+            "common.cancel": "Cancelar",
+            "common.save": "Guardar",
+            "common.edit": "Editar",
+            "common.delete": "Eliminar",
+            "common.add": "Añadir",
+            "common.close": "Cerrar",
+            "common.new": "Nuevo",
+            "common.actions": "Acciones",
+            "common.required": "Campo obligatorio.",
+            "common.demo": "Demo",
+            "common.language": "Idioma",
+            "common.skip": "Saltar al contenido",
+            "common.footer":
+              "Demo con datos sintéticos. Funciona sin conexión; el estado vive en memoria y se pierde al cerrar.",
+            "settings.language": "Idioma",
+            "settings.languageHint":
+              "Cambiar el idioma no modifica los datos ni los cálculos.",
+            "settings.data": "Datos de ejemplo y reinicio",
+            "settings.persistence":
+              "Los datos se guardan solo en memoria durante esta sesión. No hay almacenamiento permanente garantizado: exporta un JSON si quieres conservarlos.",
+            "settings.loadSample": "Cargar ejemplo",
+            "settings.confirmSample":
+              "Hay cambios sin exportar. ¿Sustituirlos por los datos de ejemplo?",
+            "settings.sampleLoaded": "Datos de ejemplo cargados.",
+            "settings.reset": "Reiniciar (vaciar)",
+            "settings.confirmReset":
+              "Se borrarán todos los datos de esta sesión. ¿Continuar?",
+            "settings.resetDone": "Datos borrados.",
+            "io.export": "Exportar JSON",
+            "io.exportHint":
+              "Descarga un archivo con schemaVersion 1. Si tu entorno bloquea descargas, copia el texto del cuadro.",
+            "io.exportBtn": "Exportar",
+            "io.exportText": "JSON exportado",
+            "io.exported": "JSON generado.",
+            "io.selectText": "Seleccionar texto",
+            "io.import": "Importar JSON",
+            "io.importHint":
+              "Se valida antes de sustituir los datos. Si hay errores, los datos actuales no cambian.",
+            "io.importFile": "Archivo JSON",
+            "io.importText": "O pega el JSON aquí",
+            "io.importPlaceholder": '{ "schemaVersion": 1, … }',
+            "io.importBtn": "Validar e importar",
+            "io.imported": "Datos importados.",
+            "io.importFailed": "No se ha importado.",
+            "io.confirmReplace":
+              "La importación sustituirá los datos actuales. ¿Continuar?",
+            "io.err.json": "El texto no es un JSON válido.",
+            "io.err.shape": "La estructura no es la esperada.",
+            "io.err.version":
+              "Versión de esquema desconocida ({v}); solo se admite 1.",
+            "io.err.app": "El archivo es de otra herramienta.",
+            "io.err.size": "El archivo es demasiado grande.",
+            "io.err.read": "No se ha podido leer el archivo.",
+            "io.err.nothing": "Elige un archivo o pega un JSON.",
+            "io.err.data": "Datos no válidos: {detail}",
+          },
+          en: {
+            "common.confirm": "Confirm",
+            "common.cancel": "Cancel",
+            "common.save": "Save",
+            "common.edit": "Edit",
+            "common.delete": "Delete",
+            "common.add": "Add",
+            "common.close": "Close",
+            "common.new": "New",
+            "common.actions": "Actions",
+            "common.required": "Required field.",
+            "common.demo": "Demo",
+            "common.language": "Language",
+            "common.skip": "Skip to content",
+            "common.footer":
+              "Demo with synthetic data. Works offline; state lives in memory and is lost when you close it.",
+            "settings.language": "Language",
+            "settings.languageHint":
+              "Changing the language does not change data or calculations.",
+            "settings.data": "Sample data and reset",
+            "settings.persistence":
+              "Data is kept in memory for this session only. Permanent storage is not guaranteed: export a JSON file to keep it.",
+            "settings.loadSample": "Load sample",
+            "settings.confirmSample":
+              "You have unexported changes. Replace them with the sample data?",
+            "settings.sampleLoaded": "Sample data loaded.",
+            "settings.reset": "Reset (clear)",
+            "settings.confirmReset":
+              "All data in this session will be deleted. Continue?",
+            "settings.resetDone": "Data cleared.",
+            "io.export": "Export JSON",
+            "io.exportHint":
+              "Downloads a file with schemaVersion 1. If your environment blocks downloads, copy the text from the box.",
+            "io.exportBtn": "Export",
+            "io.exportText": "Exported JSON",
+            "io.exported": "JSON generated.",
+            "io.selectText": "Select text",
+            "io.import": "Import JSON",
+            "io.importHint":
+              "It is validated before replacing data. If there are errors, current data stays unchanged.",
+            "io.importFile": "JSON file",
+            "io.importText": "Or paste the JSON here",
+            "io.importPlaceholder": '{ "schemaVersion": 1, … }',
+            "io.importBtn": "Validate and import",
+            "io.imported": "Data imported.",
+            "io.importFailed": "Not imported.",
+            "io.confirmReplace": "Importing will replace the current data. Continue?",
+            "io.err.json": "The text is not valid JSON.",
+            "io.err.shape": "The structure is not the expected one.",
+            "io.err.version": "Unknown schema version ({v}); only 1 is supported.",
+            "io.err.app": "The file belongs to another tool.",
+            "io.err.size": "The file is too large.",
+            "io.err.read": "The file could not be read.",
+            "io.err.nothing": "Choose a file or paste JSON.",
+            "io.err.data": "Invalid data: {detail}",
+          },
+        };
+
+        /** Arranque común: diccionarios, selector de idioma y primera pintura. */
+        function init({ strings, render }) {
+          dict = {
+            es: { ...COMMON.es, ...strings.es },
+            en: { ...COMMON.en, ...strings.en },
+          };
+          onRender = render;
+          const select = $("lang-select");
+          if (select) select.addEventListener("change", () => setLang(select.value));
+          setLang("es");
+        }
+
+        function onLangChange(fn) {
+          listeners.push(fn);
+        }
+
+        /** Error de validación de datos importados. */
+        function dataError(detail) {
+          return new Error(t("io.err.data", { detail }));
+        }
+
+        const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+        const isInt = (v, min, max) =>
+          Number.isInteger(v) && v >= min && (max === undefined || v <= max);
+        const isStr = (v, min = 0, max = 1000) =>
+          typeof v === "string" && v.trim().length >= min && v.length <= max;
+
+        return {
+          t,
+          getLang,
+          locale,
+          setLang,
+          applyStatic,
+          el,
+          append,
+          clear,
+          $,
+          eurCents,
+          eur,
+          num,
+          int,
+          pct,
+          parseEurosToCents,
+          centsToInput,
+          parseNumber,
+          isIsoDate,
+          isoToDay,
+          dayToIso,
+          fmtDate,
+          setupTabs,
+          setBeforeTabChange,
+          tab,
+          confirmDialog,
+          toast,
+          showErrors,
+          formValues,
+          download,
+          exportEnvelope,
+          parseEnvelope,
+          readFileText,
+          settingsBlock,
+          init,
+          onLangChange,
+          dataError,
+          isObj,
+          isInt,
+          isStr,
+          showTab: null,
+        };
+      })();
+
+      /* D05 · Quiz Studio. Cuestionarios de opción múltiple con práctica determinista. */
+      "use strict";
+
+      const APP_ID = "quiz-studio";
+      const APP_VERSION = "1.0.0";
+      const { t, el, append, clear, $ } = Core;
+
+      const MAX_QUESTIONS = 50;
+      const LETTERS = ["A", "B", "C", "D"];
+
+      const STRINGS = {
+        es: {
+          "app.title": "Quiz Studio",
+          "nav.label": "Secciones",
+          "tab.library": "Biblioteca",
+          "tab.editor": "Editor",
+          "tab.practice": "Práctica",
+          "tab.results": "Resultados",
+          "tab.settings": "Ajustes",
+          "lib.new": "Nuevo cuestionario",
+          "lib.empty":
+            "No hay cuestionarios. Crea uno o carga el ejemplo en Ajustes.",
+          "lib.questions": "{n} preguntas",
+          "lib.ready": "Listo para practicar",
+          "lib.draft": "Borrador",
+          "lib.practice": "Practicar",
+          "lib.confirmDelete":
+            "Se eliminará el cuestionario «{title}» con sus {n} preguntas.",
+          "lib.deleteBlocked":
+            "No se puede eliminar mientras hay un intento en curso de este cuestionario.",
+          "lib.note":
+            "Herramienta de práctica: no es una plataforma LMS, no registra notas escolares ni recoge datos personales.",
+          "q.title": "Título",
+          "q.description": "Descripción (opcional)",
+          "q.created": "Cuestionario creado.",
+          "q.saved": "Cuestionario guardado.",
+          "ed.choose": "Cuestionario que editas",
+          "ed.none": "Elige o crea un cuestionario en la Biblioteca.",
+          "ed.meta": "Datos del cuestionario",
+          "ed.questions": "Preguntas ({n})",
+          "ed.noQuestions":
+            "Este borrador no tiene preguntas todavía. No se puede practicar hasta añadir al menos una válida.",
+          "ed.add": "Añadir pregunta",
+          "ed.max": "Máximo 50 preguntas.",
+          "ed.formNew": "Nueva pregunta",
+          "ed.formEdit": "Editar pregunta {n}",
+          "ed.prompt": "Enunciado",
+          "ed.option": "Opción {l}",
+          "ed.correct": "Respuesta correcta",
+          "ed.correctOf": "Marcar la opción {l} como correcta",
+          "ed.explanation": "Explicación de la respuesta correcta",
+          "ed.up": "Subir",
+          "ed.down": "Bajar",
+          "ed.saved": "Pregunta guardada.",
+          "ed.confirmDelete": "Se eliminará la pregunta {n}.",
+          "ed.correctLabel": "Correcta: {l}",
+          "err.title": "Escribe un título de 1 a 100 caracteres.",
+          "err.description": "Máximo 300 caracteres.",
+          "err.prompt": "Escribe un enunciado de 1 a 300 caracteres.",
+          "err.option": "La opción no puede estar vacía (máx. 150 caracteres).",
+          "err.optionDup": "Las cuatro opciones tienen que ser distintas.",
+          "err.correct": "Marca una respuesta correcta.",
+          "err.explanation": "Escribe una explicación (1 a 500 caracteres).",
+          "pr.choose": "Cuestionario",
+          "pr.start": "Empezar",
+          "pr.notReady":
+            "Este cuestionario no se puede practicar: necesita entre 1 y 50 preguntas válidas.",
+          "pr.none": "No hay cuestionarios listos para practicar.",
+          "pr.progress": "Pregunta {i} de {n} · confirmadas {c}/{n}",
+          "pr.pick": "Elige una respuesta antes de confirmar.",
+          "pr.confirm": "Confirmar respuesta",
+          "pr.next": "Siguiente",
+          "pr.finish": "Ver resultados",
+          "pr.correct": "Correcto.",
+          "pr.incorrect": "Incorrecto. La respuesta correcta es {l}: {text}.",
+          "pr.leave": "Hay un intento en curso. Si sales, se descartará. ¿Salir?",
+          "pr.leaveOk": "Salir y descartar",
+          "pr.stay": "Seguir practicando",
+          "pr.discarded": "Intento descartado.",
+          "pr.rules":
+            "Una respuesta por pregunta, confirmada una sola vez. Sin cronómetro ni orden aleatorio. El intento usa una copia de las preguntas tomada al empezar.",
+          "rs.none": "Todavía no hay resultados. Completa un intento en Práctica.",
+          "rs.correct": "Aciertos",
+          "rs.wrong": "Errores",
+          "rs.score": "Puntuación",
+          "rs.review": "Revisión",
+          "rs.question": "Pregunta",
+          "rs.yours": "Tu respuesta",
+          "rs.right": "Correcta",
+          "rs.result": "Resultado",
+          "rs.ok": "Acierto",
+          "rs.ko": "Error",
+          "rs.retry": "Reintentar desde cero",
+          "rs.formula": "Puntuación = aciertos / total × 100.",
+          "rs.retried": "Nuevo intento con las mismas preguntas.",
+        },
+        en: {
+          "app.title": "Quiz Studio",
+          "nav.label": "Sections",
+          "tab.library": "Library",
+          "tab.editor": "Editor",
+          "tab.practice": "Practice",
+          "tab.results": "Results",
+          "tab.settings": "Settings",
+          "lib.new": "New quiz",
+          "lib.empty": "No quizzes yet. Create one or load the sample in Settings.",
+          "lib.questions": "{n} questions",
+          "lib.ready": "Ready to practise",
+          "lib.draft": "Draft",
+          "lib.practice": "Practise",
+          "lib.confirmDelete":
+            "The quiz «{title}» and its {n} questions will be deleted.",
+          "lib.deleteBlocked":
+            "It cannot be deleted while an attempt of this quiz is in progress.",
+          "lib.note":
+            "Practice tool: it is not an LMS, does not record school grades and collects no personal data.",
+          "q.title": "Title",
+          "q.description": "Description (optional)",
+          "q.created": "Quiz created.",
+          "q.saved": "Quiz saved.",
+          "ed.choose": "Quiz you are editing",
+          "ed.none": "Choose or create a quiz in the Library.",
+          "ed.meta": "Quiz details",
+          "ed.questions": "Questions ({n})",
+          "ed.noQuestions":
+            "This draft has no questions yet. It cannot be practised until at least one valid question is added.",
+          "ed.add": "Add question",
+          "ed.max": "Maximum 50 questions.",
+          "ed.formNew": "New question",
+          "ed.formEdit": "Edit question {n}",
+          "ed.prompt": "Question",
+          "ed.option": "Option {l}",
+          "ed.correct": "Correct answer",
+          "ed.correctOf": "Mark option {l} as correct",
+          "ed.explanation": "Explanation of the correct answer",
+          "ed.up": "Up",
+          "ed.down": "Down",
+          "ed.saved": "Question saved.",
+          "ed.confirmDelete": "Question {n} will be deleted.",
+          "ed.correctLabel": "Correct: {l}",
+          "err.title": "Enter a title of 1 to 100 characters.",
+          "err.description": "Maximum 300 characters.",
+          "err.prompt": "Enter a question of 1 to 300 characters.",
+          "err.option": "The option cannot be empty (max 150 characters).",
+          "err.optionDup": "The four options must be different.",
+          "err.correct": "Mark a correct answer.",
+          "err.explanation": "Enter an explanation (1 to 500 characters).",
+          "pr.choose": "Quiz",
+          "pr.start": "Start",
+          "pr.notReady":
+            "This quiz cannot be practised: it needs between 1 and 50 valid questions.",
+          "pr.none": "No quizzes ready to practise.",
+          "pr.progress": "Question {i} of {n} · confirmed {c}/{n}",
+          "pr.pick": "Choose an answer before confirming.",
+          "pr.confirm": "Confirm answer",
+          "pr.next": "Next",
+          "pr.finish": "See results",
+          "pr.correct": "Correct.",
+          "pr.incorrect": "Incorrect. The correct answer is {l}: {text}.",
+          "pr.leave":
+            "An attempt is in progress. If you leave, it will be discarded. Leave?",
+          "pr.leaveOk": "Leave and discard",
+          "pr.stay": "Keep practising",
+          "pr.discarded": "Attempt discarded.",
+          "pr.rules":
+            "One answer per question, confirmed only once. No timer, no random order. The attempt uses a copy of the questions taken when it starts.",
+          "rs.none": "No results yet. Complete an attempt in Practice.",
+          "rs.correct": "Correct",
+          "rs.wrong": "Wrong",
+          "rs.score": "Score",
+          "rs.review": "Review",
+          "rs.question": "Question",
+          "rs.yours": "Your answer",
+          "rs.right": "Correct answer",
+          "rs.result": "Result",
+          "rs.ok": "Correct",
+          "rs.ko": "Wrong",
+          "rs.retry": "Retry from scratch",
+          "rs.formula": "Score = correct / total × 100.",
+          "rs.retried": "New attempt with the same questions.",
+        },
+      };
+
+      // ---------- Estado ----------
+      let state = sampleState();
+      let dirty = false;
+      const ui = {
+        selectedQuiz: "QZ1",
+        editQuestion: null,
+        pending: null,
+        practiceQuiz: "QZ1",
+      };
+
+      function sampleState() {
+        return {
+          quizzes: [
+            {
+              id: "QZ1",
+              title: "Seguridad digital",
+              description: "Tres preguntas básicas de ejemplo.",
+              questions: [
+                {
+                  id: "Q1",
+                  prompt: "¿Qué ayuda a proteger una cuenta?",
+                  options: [
+                    "Reutilizar clave",
+                    "MFA",
+                    "Compartir clave",
+                    "Desactivar alertas",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                    "La verificación en dos pasos (MFA) añade una barrera aunque la contraseña se filtre.",
+                },
+                {
+                  id: "Q2",
+                  prompt: "¿Qué hacer ante un enlace sospechoso?",
+                  options: ["Abrirlo", "Reenviarlo", "Verificar origen", "Dar datos"],
+                  correctIndex: 2,
+                  explanation:
+                    "Comprobar quién lo envía y adónde lleva antes de abrirlo evita caer en suplantaciones.",
+                },
+                {
+                  id: "Q3",
+                  prompt: "¿Qué debe hacerse con una copia de seguridad?",
+                  options: [
+                    "Probar restauración",
+                    "Borrarla",
+                    "Publicarla",
+                    "Ignorarla",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                    "Una copia solo sirve si se puede restaurar: probarla lo confirma.",
+                },
+              ],
+            },
+          ],
+          attempt: null,
+        };
+      }
+
+      function emptyState() {
+        return { quizzes: [], attempt: null };
+      }
+
+      const quizById = (id) => state.quizzes.find((q) => q.id === id) || null;
+      const inProgress = () => !!state.attempt && !state.attempt.finished;
+
+      // ---------- Validación ----------
+      function validateQuizMeta(v) {
+        const errors = {};
+        const title = String(v.title ?? "").trim();
+        if (title.length < 1 || title.length > 100) errors.title = t("err.title");
+        const description = String(v.description ?? "").trim();
+        if (description.length > 300) errors.description = t("err.description");
+        return { errors, value: { title, description } };
+      }
+
+      function validateQuestion(v) {
+        const errors = {};
+        const prompt = String(v.prompt ?? "").trim();
+        if (prompt.length < 1 || prompt.length > 300) errors.prompt = t("err.prompt");
+        const options = [0, 1, 2, 3].map((i) =>
+          String(
+            (Array.isArray(v.options) ? v.options[i] : v[`option${i}`]) ?? "",
+          ).trim(),
+        );
+        options.forEach((o, i) => {
+          if (o.length < 1 || o.length > 150) errors[`option${i}`] = t("err.option");
+        });
+        if (!Object.keys(errors).some((k) => k.startsWith("option"))) {
+          const norm = options.map((o) => o.toLowerCase());
+          norm.forEach((o, i) => {
+            if (norm.indexOf(o) !== i) errors[`option${i}`] = t("err.optionDup");
+          });
+        }
+        const correctIndex =
+          typeof v.correctIndex === "number"
+            ? v.correctIndex
+            : /^[0-3]$/.test(String(v.correctIndex ?? ""))
+              ? Number(v.correctIndex)
+              : NaN;
+        if (!Core.isInt(correctIndex, 0, 3)) errors.correctIndex = t("err.correct");
+        const explanation = String(v.explanation ?? "").trim();
+        if (explanation.length < 1 || explanation.length > 500)
+          errors.explanation = t("err.explanation");
+        return { errors, value: { prompt, options, correctIndex, explanation } };
+      }
+
+      const quizReady = (quiz) =>
+        !!quiz &&
+        quiz.questions.length >= 1 &&
+        quiz.questions.length <= MAX_QUESTIONS &&
+        quiz.questions.every((q) => !Object.keys(validateQuestion(q).errors).length);
+
+      const idOk = (id) => typeof id === "string" && /^[A-Za-z0-9_-]{1,20}$/.test(id);
+
+      function validateQuestionList(list, where) {
+        if (!Array.isArray(list) || list.length > MAX_QUESTIONS)
+          throw Core.dataError(`${where}.questions`);
+        const ids = new Set();
+        return list.map((q, i) => {
+          if (!Core.isObj(q) || !idOk(q.id) || ids.has(q.id))
+            throw Core.dataError(`${where}.questions[${i}].id`);
+          ids.add(q.id);
+          if (!Array.isArray(q.options) || q.options.length !== 4)
+            throw Core.dataError(`${where}.questions[${i}].options`);
+          const r = validateQuestion(q);
+          const bad = Object.keys(r.errors);
+          if (bad.length) throw Core.dataError(`${where}.questions[${i}].${bad[0]}`);
+          return { id: q.id, ...r.value };
+        });
+      }
+
+      function validateState(data) {
+        if (
+          !Core.isObj(data) ||
+          !Array.isArray(data.quizzes) ||
+          data.quizzes.length > 200
+        )
+          throw Core.dataError("quizzes");
+        const ids = new Set();
+        const quizzes = data.quizzes.map((z, i) => {
+          if (!Core.isObj(z) || !idOk(z.id) || ids.has(z.id))
+            throw Core.dataError(`quizzes[${i}].id`);
+          ids.add(z.id);
+          const meta = validateQuizMeta(z);
+          const bad = Object.keys(meta.errors);
+          if (bad.length) throw Core.dataError(`quizzes[${i}].${bad[0]}`);
+          return {
+            id: z.id,
+            ...meta.value,
+            questions: validateQuestionList(z.questions, `quizzes[${i}]`),
+          };
+        });
+        let attempt = null;
+        if (data.attempt !== null && data.attempt !== undefined) {
+          const a = data.attempt;
+          if (!Core.isObj(a) || !idOk(a.quizId) || !Core.isStr(a.title, 1, 100))
+            throw Core.dataError("attempt");
+          const questions = validateQuestionList(a.questions, "attempt");
+          if (!questions.length) throw Core.dataError("attempt.questions");
+          if (
+            !Array.isArray(a.answers) ||
+            a.answers.length !== questions.length ||
+            a.answers.some((x) => x !== null && !Core.isInt(x, 0, 3))
+          )
+            throw Core.dataError("attempt.answers");
+          if (!Core.isInt(a.current, 0, questions.length - 1))
+            throw Core.dataError("attempt.current");
+          if (
+            typeof a.finished !== "boolean" ||
+            (a.finished && a.answers.some((x) => x === null))
+          )
+            throw Core.dataError("attempt.finished");
+          // Las respuestas confirmadas son consecutivas desde la primera.
+          const firstOpen = a.answers.indexOf(null);
+          if (firstOpen !== -1 && a.answers.slice(firstOpen).some((x) => x !== null))
+            throw Core.dataError("attempt.answers");
+          attempt = {
+            quizId: a.quizId,
+            title: a.title,
+            questions,
+            answers: [...a.answers],
+            current: a.current,
+            finished: a.finished,
+          };
+        }
+        return { quizzes, attempt };
+      }
+
+      function commit(next) {
+        state = next;
+        dirty = true;
+        render();
+      }
+
+      function nextId(prefix, list) {
+        const max = list.reduce(
+          (m, x) => Math.max(m, Number(String(x.id).slice(prefix.length)) || 0),
+          0,
+        );
+        return `${prefix}${max + 1}`;
+      }
+
+      function updateQuiz(id, fn) {
+        return {
+          ...state,
+          quizzes: state.quizzes.map((z) => (z.id === id ? fn(z) : z)),
+        };
+      }
+
+      // ---------- Práctica ----------
+      function startAttempt(quiz) {
+        if (!quizReady(quiz)) return false;
+        const snapshot = JSON.parse(JSON.stringify(quiz.questions));
+        ui.pending = null;
+        commit({
+          ...state,
+          attempt: {
+            quizId: quiz.id,
+            title: quiz.title,
+            questions: snapshot,
+            answers: snapshot.map(() => null),
+            current: 0,
+            finished: false,
+          },
+        });
+        return true;
+      }
+
+      function confirmAnswer() {
+        const a = state.attempt;
+        if (!a || a.finished || a.answers[a.current] !== null) return; // no se cambia ni se duplica
+        if (ui.pending === null) {
+          const box = $("practice-error");
+          if (box) box.textContent = t("pr.pick");
+          return;
+        }
+        const answers = [...a.answers];
+        answers[a.current] = ui.pending;
+        ui.pending = null;
+        commit({ ...state, attempt: { ...a, answers } });
+        const next = $("btn-next");
+        if (next) next.focus();
+      }
+
+      function advance() {
+        const a = state.attempt;
+        if (!a || a.finished || a.answers[a.current] === null) return; // no avanza sin respuesta confirmada
+        if (a.current === a.questions.length - 1) {
+          commit({ ...state, attempt: { ...a, finished: true } });
+          Core.showTab("results");
+        } else {
+          commit({ ...state, attempt: { ...a, current: a.current + 1 } });
+        }
+      }
+
+      function retry() {
+        const a = state.attempt;
+        if (!a) return;
+        ui.pending = null;
+        commit({
+          ...state,
+          attempt: {
+            ...a,
+            answers: a.questions.map(() => null),
+            current: 0,
+            finished: false,
+          },
+        });
+        Core.toast(t("rs.retried"));
+        Core.showTab("practice", { force: true });
+      }
+
+      Core.setBeforeTabChange(async (from) => {
+        if (from !== "practice" || !inProgress()) return true;
+        const ok = await Core.confirmDialog(t("pr.leave"), {
+          danger: true,
+          okText: t("pr.leaveOk"),
+          cancelText: t("pr.stay"),
+        });
+        if (!ok) return false;
+        ui.pending = null;
+        commit({ ...state, attempt: null });
+        Core.toast(t("pr.discarded"));
+        return true;
+      });
+
+      // ---------- Pintado ----------
+      function kpi(id, label, value, kind) {
+        return el(
+          "div",
+          { class: `kpi ${kind || ""}`, "data-kpi": id },
+          el("div", { class: "label", text: label }),
+          el("div", { class: "value", text: value }),
+        );
+      }
+
+      function renderLibrary() {
+        const body = clear($("library-body"));
+        const form = el("form", {
+          id: "new-quiz-form",
+          class: "card",
+          novalidate: true,
+          onsubmit: (e) => {
+            e.preventDefault();
+            const { errors, value } = validateQuizMeta(Core.formValues(form));
+            if (!Core.showErrors(form, errors)) return;
+            const id = nextId("QZ", state.quizzes);
+            ui.selectedQuiz = id;
+            ui.editQuestion = null;
+            commit({
+              ...state,
+              quizzes: [...state.quizzes, { id, ...value, questions: [] }],
+            });
+            Core.toast(t("q.created"));
+            Core.showTab("editor");
+          },
+        });
+        append(form, [
+          el("h3", { text: t("lib.new") }),
+          el(
+            "div",
+            { class: "form-grid" },
+            el(
+              "div",
+              { class: "field" },
+              el("label", { for: "nq-title", text: t("q.title") }),
+              el("input", { id: "nq-title", name: "title", maxlength: 100 }),
+            ),
+            el(
+              "div",
+              { class: "field" },
+              el("label", { for: "nq-description", text: t("q.description") }),
+              el("input", {
+                id: "nq-description",
+                name: "description",
+                maxlength: 300,
+              }),
+            ),
+          ),
+          el("button", {
+            type: "submit",
+            class: "primary",
+            id: "nq-save",
+            text: t("lib.new"),
+          }),
+        ]);
+        append(body, el("p", { class: "notice", text: t("lib.note") }));
+        if (!state.quizzes.length)
+          append(body, el("div", { class: "card empty", text: t("lib.empty") }));
+        append(
+          body,
+          el(
+            "div",
+            {
+              class: "grid",
+              style: "grid-template-columns: repeat(auto-fit, minmax(260px, 1fr))",
+            },
+            state.quizzes.map((z) => {
+              const ready = quizReady(z);
+              return el(
+                "article",
+                { class: "card", "data-quiz": z.id },
+                el("h3", { text: z.title }),
+                z.description
+                  ? el("p", { class: "muted", text: z.description })
+                  : null,
+                el(
+                  "p",
+                  null,
+                  el("span", {
+                    class: "badge",
+                    text: t("lib.questions", { n: z.questions.length }),
+                  }),
+                  " ",
+                  el("span", {
+                    class: `badge ${ready ? "ok" : "warn"}`,
+                    text: t(ready ? "lib.ready" : "lib.draft"),
+                  }),
+                ),
+                el(
+                  "div",
+                  { class: "row-actions" },
+                  el("button", {
+                    type: "button",
+                    class: "small",
+                    text: t("common.edit"),
+                    "aria-label": `${t("common.edit")} ${z.title}`,
+                    onclick: () => (
+                      (ui.selectedQuiz = z.id),
+                      (ui.editQuestion = null),
+                      render(),
+                      Core.showTab("editor")
+                    ),
+                  }),
+                  el("button", {
+                    type: "button",
+                    class: "small primary",
+                    disabled: !ready,
+                    text: t("lib.practice"),
+                    "aria-label": `${t("lib.practice")} ${z.title}`,
+                    onclick: () => (
+                      (ui.practiceQuiz = z.id),
+                      startAttempt(z),
+                      Core.showTab("practice")
+                    ),
+                  }),
+                  el("button", {
+                    type: "button",
+                    class: "small danger",
+                    text: t("common.delete"),
+                    "aria-label": `${t("common.delete")} ${z.title}`,
+                    onclick: async () => {
+                      if (inProgress() && state.attempt.quizId === z.id)
+                        return Core.toast(t("lib.deleteBlocked"));
+                      const ok = await Core.confirmDialog(
+                        t("lib.confirmDelete", {
+                          title: z.title,
+                          n: z.questions.length,
+                        }),
+                        { danger: true, okText: t("common.delete") },
+                      );
+                      if (!ok) return;
+                      commit({
+                        ...state,
+                        quizzes: state.quizzes.filter((x) => x.id !== z.id),
+                      });
+                    },
+                  }),
+                ),
+              );
+            }),
+          ),
+          form,
+        );
+      }
+
+      function questionForm(quiz) {
+        const editing =
+          ui.editQuestion !== "new"
+            ? quiz.questions.find((q) => q.id === ui.editQuestion)
+            : null;
+        const idx = editing ? quiz.questions.indexOf(editing) + 1 : null;
+        const v = editing || {
+          prompt: "",
+          options: ["", "", "", ""],
+          correctIndex: null,
+          explanation: "",
+        };
+        const form = el("form", {
+          id: "question-form",
+          class: "card",
+          novalidate: true,
+          onsubmit: (e) => {
+            e.preventDefault();
+            const raw = Core.formValues(form);
+            const { errors, value } = validateQuestion(raw);
+            if (!Core.showErrors(form, errors)) return; // estado intacto
+            const id = editing ? editing.id : nextId("Q", quiz.questions);
+            ui.editQuestion = null;
+            commit(
+              updateQuiz(quiz.id, (z) => ({
+                ...z,
+                questions: editing
+                  ? z.questions.map((q) => (q.id === id ? { id, ...value } : q))
+                  : [...z.questions, { id, ...value }],
+              })),
+            );
+            Core.toast(t("ed.saved"));
+          },
+        });
+        append(form, [
+          el("h3", {
+            text: editing ? t("ed.formEdit", { n: idx }) : t("ed.formNew"),
+          }),
+          el(
+            "div",
+            { class: "field" },
+            el("label", { for: "qf-prompt", text: t("ed.prompt") }),
+            el("input", {
+              id: "qf-prompt",
+              name: "prompt",
+              value: v.prompt,
+              maxlength: 300,
+            }),
+          ),
+          el(
+            "fieldset",
+            { class: "field", style: "border:0;padding:0;margin:0 0 12px" },
+            el("legend", {
+              style: "font-weight:600;font-size:.9rem;margin-bottom:4px",
+              text: t("ed.correct"),
+            }),
+            el(
+              "div",
+              { class: "form-grid" },
+              [0, 1, 2, 3].map((i) =>
+                el(
+                  "div",
+                  { class: "field" },
+                  el("label", {
+                    for: `qf-option${i}`,
+                    text: t("ed.option", { l: LETTERS[i] }),
+                  }),
+                  el(
+                    "div",
+                    { style: "display:flex;gap:8px;align-items:center" },
+                    el("input", {
+                      type: "radio",
+                      name: "correctIndex",
+                      value: String(i),
+                      id: `qf-correct${i}`,
+                      checked: v.correctIndex === i,
+                      "aria-label": t("ed.correctOf", { l: LETTERS[i] }),
+                    }),
+                    el("input", {
+                      id: `qf-option${i}`,
+                      name: `option${i}`,
+                      value: v.options[i],
+                      maxlength: 150,
+                    }),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          el(
+            "div",
+            { class: "field" },
+            el("label", { for: "qf-explanation", text: t("ed.explanation") }),
+            el("input", {
+              id: "qf-explanation",
+              name: "explanation",
+              value: v.explanation,
+              maxlength: 500,
+            }),
+          ),
+          el(
+            "div",
+            { class: "toolbar" },
+            el("button", {
+              type: "submit",
+              class: "primary",
+              id: "qf-save",
+              text: t("common.save"),
+            }),
+            el("button", {
+              type: "button",
+              text: t("common.cancel"),
+              onclick: () => ((ui.editQuestion = null), renderEditor()),
+            }),
+          ),
+        ]);
+        return form;
+      }
+
+      function moveQuestion(quiz, i, delta) {
+        const j = i + delta;
+        if (j < 0 || j >= quiz.questions.length) return;
+        commit(
+          updateQuiz(quiz.id, (z) => {
+            const qs = [...z.questions];
+            [qs[i], qs[j]] = [qs[j], qs[i]];
+            return { ...z, questions: qs };
+          }),
+        );
+      }
+
+      function renderEditor() {
+        const body = clear($("editor-body"));
+        if (!quizById(ui.selectedQuiz))
+          ui.selectedQuiz = state.quizzes[0]?.id ?? null;
+        const quiz = quizById(ui.selectedQuiz);
+        if (!quiz) {
+          append(body, el("div", { class: "card empty", text: t("ed.none") }));
+          return;
+        }
+        const meta = el("form", {
+          id: "quiz-meta-form",
+          class: "card",
+          novalidate: true,
+          onsubmit: (e) => {
+            e.preventDefault();
+            const { errors, value } = validateQuizMeta(Core.formValues(meta));
+            if (!Core.showErrors(meta, errors)) return;
+            commit(updateQuiz(quiz.id, (z) => ({ ...z, ...value })));
+            Core.toast(t("q.saved"));
+          },
+        });
+        append(meta, [
+          el("h3", { text: t("ed.meta") }),
+          el(
+            "div",
+            { class: "form-grid" },
+            el(
+              "div",
+              { class: "field" },
+              el("label", { for: "qm-title", text: t("q.title") }),
+              el("input", {
+                id: "qm-title",
+                name: "title",
+                value: quiz.title,
+                maxlength: 100,
+              }),
+            ),
+            el(
+              "div",
+              { class: "field" },
+              el("label", { for: "qm-description", text: t("q.description") }),
+              el("input", {
+                id: "qm-description",
+                name: "description",
+                value: quiz.description,
+                maxlength: 300,
+              }),
+            ),
+          ),
+          el("button", { type: "submit", class: "primary", text: t("common.save") }),
+        ]);
+        append(body, [
+          el(
+            "div",
+            { class: "field", style: "max-width:360px" },
+            el("label", { for: "editor-quiz", text: t("ed.choose") }),
+            el(
+              "select",
+              {
+                id: "editor-quiz",
+                onchange: (e) => (
+                  (ui.selectedQuiz = e.target.value),
+                  (ui.editQuestion = null),
+                  renderEditor()
+                ),
+              },
+              state.quizzes.map((z) =>
+                el("option", {
+                  value: z.id,
+                  selected: z.id === quiz.id,
+                  text: z.title,
+                }),
+              ),
+            ),
+          ),
+          meta,
+          el("h3", { text: t("ed.questions", { n: quiz.questions.length }) }),
+          !quiz.questions.length
+            ? el("p", { class: "notice warn", text: t("ed.noQuestions") })
+            : null,
+          el(
+            "ol",
+            { id: "question-list", class: "stack", style: "padding-left:20px" },
+            quiz.questions.map((q, i) =>
+              el(
+                "li",
+                { "data-qid": q.id },
+                el("strong", { text: q.prompt }),
+                el(
+                  "ul",
+                  { class: "muted" },
+                  q.options.map((o, k) =>
+                    el("li", {
+                      text: `${LETTERS[k]}. ${o}${k === q.correctIndex ? " ✓" : ""}`,
+                    }),
+                  ),
+                ),
+                el(
+                  "div",
+                  { class: "row-actions" },
+                  el("button", {
+                    type: "button",
+                    class: "small",
+                    disabled: i === 0,
+                    text: t("ed.up"),
+                    "aria-label": `${t("ed.up")} ${i + 1}`,
+                    onclick: () => moveQuestion(quiz, i, -1),
+                  }),
+                  el("button", {
+                    type: "button",
+                    class: "small",
+                    disabled: i === quiz.questions.length - 1,
+                    text: t("ed.down"),
+                    "aria-label": `${t("ed.down")} ${i + 1}`,
+                    onclick: () => moveQuestion(quiz, i, 1),
+                  }),
+                  el("button", {
+                    type: "button",
+                    class: "small",
+                    text: t("common.edit"),
+                    "aria-label": `${t("common.edit")} ${i + 1}`,
+                    onclick: () => (
+                      (ui.editQuestion = q.id),
+                      renderEditor(),
+                      $("qf-prompt").focus()
+                    ),
+                  }),
+                  el("button", {
+                    type: "button",
+                    class: "small danger",
+                    text: t("common.delete"),
+                    "aria-label": `${t("common.delete")} ${i + 1}`,
+                    onclick: async () => {
+                      const ok = await Core.confirmDialog(
+                        t("ed.confirmDelete", { n: i + 1 }),
+                        { danger: true, okText: t("common.delete") },
+                      );
+                      if (!ok) return;
+                      if (ui.editQuestion === q.id) ui.editQuestion = null;
+                      commit(
+                        updateQuiz(quiz.id, (z) => ({
+                          ...z,
+                          questions: z.questions.filter((x) => x.id !== q.id),
+                        })),
+                      );
+                    },
+                  }),
+                ),
+              ),
+            ),
+          ),
+          quiz.questions.length >= MAX_QUESTIONS
+            ? el("p", { class: "notice", text: t("ed.max") })
+            : el("button", {
+                type: "button",
+                class: "primary",
+                id: "btn-add-question",
+                text: t("ed.add"),
+                onclick: () => (
+                  (ui.editQuestion = "new"),
+                  renderEditor(),
+                  $("qf-prompt").focus()
+                ),
+              }),
+          ui.editQuestion ? questionForm(quiz) : null,
+        ]);
+      }
+
+      function renderPractice() {
+        const body = clear($("practice-body"));
+        const a = state.attempt;
+        if (!a || a.finished) {
+          const ready = state.quizzes.filter(quizReady);
+          if (!state.quizzes.length) {
+            append(body, el("div", { class: "card empty", text: t("pr.none") }));
+            return;
+          }
+          if (!quizById(ui.practiceQuiz))
+            ui.practiceQuiz = (ready[0] || state.quizzes[0]).id;
+          const chosen = quizById(ui.practiceQuiz);
+          const err = el("div", { class: "error", id: "start-error", role: "alert" });
+          append(body, [
+            el("p", { class: "muted", text: t("pr.rules") }),
+            el(
+              "div",
+              { class: "card" },
+              el(
+                "div",
+                { class: "field", style: "max-width:360px" },
+                el("label", { for: "practice-quiz", text: t("pr.choose") }),
+                el(
+                  "select",
+                  {
+                    id: "practice-quiz",
+                    onchange: (e) => (
+                      (ui.practiceQuiz = e.target.value),
+                      renderPractice()
+                    ),
+                  },
+                  state.quizzes.map((z) =>
+                    el("option", {
+                      value: z.id,
+                      selected: z.id === ui.practiceQuiz,
+                      text: z.title,
+                    }),
+                  ),
+                ),
+              ),
+              !quizReady(chosen)
+                ? el("p", { class: "notice warn", text: t("pr.notReady") })
+                : null,
+              el("button", {
+                type: "button",
+                class: "primary",
+                id: "btn-start",
+                text: t("pr.start"),
+                onclick: () => {
+                  if (!startAttempt(chosen)) err.textContent = t("pr.notReady");
+                },
+              }),
+              err,
+            ),
+          ]);
+          return;
+        }
+        const q = a.questions[a.current];
+        const confirmed = a.answers[a.current];
+        const done = a.answers.filter((x) => x !== null).length;
+        const isLast = a.current === a.questions.length - 1;
+        append(body, [
+          el("p", {
+            class: "muted",
+            id: "practice-progress",
+            text: t("pr.progress", {
+              i: a.current + 1,
+              n: a.questions.length,
+              c: done,
+            }),
+          }),
+          el(
+            "div",
+            { class: "bar-track", "aria-hidden": "true" },
+            el("div", {
+              class: "bar-fill",
+              style: `width:${(done / a.questions.length) * 100}%`,
+            }),
+          ),
+          el(
+            "div",
+            { class: "card", style: "margin-top:12px" },
+            el(
+              "fieldset",
+              { style: "border:0;padding:0;margin:0" },
+              el("legend", {
+                style: "font-weight:700;font-size:1.1rem;margin-bottom:8px",
+                id: "practice-prompt",
+                text: q.prompt,
+              }),
+              q.options.map((o, i) =>
+                el(
+                  "div",
+                  { style: "display:flex;gap:8px;align-items:center;padding:6px 0" },
+                  el("input", {
+                    type: "radio",
+                    name: "practice-answer",
+                    id: `pa-${i}`,
+                    value: String(i),
+                    disabled: confirmed !== null,
+                    checked: confirmed !== null ? confirmed === i : ui.pending === i,
+                    onchange: () => {
+                      ui.pending = i;
+                      $("practice-error").textContent = "";
+                    },
+                  }),
+                  el("label", {
+                    for: `pa-${i}`,
+                    style: "margin:0;font-weight:400",
+                    text: `${LETTERS[i]}. ${o}`,
+                  }),
+                ),
+              ),
+            ),
+            el("div", { class: "error", id: "practice-error", role: "alert" }),
+            confirmed !== null
+              ? el(
+                  "div",
+                  { id: "practice-feedback", role: "status" },
+                  el("p", {
+                    class: `notice ${confirmed === q.correctIndex ? "ok" : "bad"}`,
+                    text:
+                      confirmed === q.correctIndex
+                        ? t("pr.correct")
+                        : t("pr.incorrect", {
+                            l: LETTERS[q.correctIndex],
+                            text: q.options[q.correctIndex],
+                          }),
+                  }),
+                  el("p", { text: q.explanation }),
+                )
+              : null,
+            el(
+              "div",
+              { class: "toolbar" },
+              el("button", {
+                type: "button",
+                class: "primary",
+                id: "btn-confirm-answer",
+                disabled: confirmed !== null,
+                text: t("pr.confirm"),
+                onclick: confirmAnswer,
+              }),
+              el("button", {
+                type: "button",
+                id: "btn-next",
+                disabled: confirmed === null,
+                text: t(isLast ? "pr.finish" : "pr.next"),
+                onclick: advance,
+              }),
+            ),
+          ),
+        ]);
+      }
+
+      function renderResults() {
+        const body = clear($("results-body"));
+        const a = state.attempt;
+        if (!a || !a.finished) {
+          append(body, el("div", { class: "card empty", text: t("rs.none") }));
+          return;
+        }
+        const correct = a.questions.filter(
+          (q, i) => a.answers[i] === q.correctIndex,
+        ).length;
+        const total = a.questions.length;
+        append(body, [
+          el("h3", { text: a.title }),
+          el(
+            "div",
+            { class: "kpis" },
+            kpi("correct", t("rs.correct"), String(correct), "ok"),
+            kpi(
+              "wrong",
+              t("rs.wrong"),
+              String(total - correct),
+              total - correct ? "bad" : "",
+            ),
+            kpi("score", t("rs.score"), Core.pct((correct / total) * 100, 1)),
+          ),
+          el("p", { class: "muted", text: t("rs.formula") }),
+          el("h3", { text: t("rs.review") }),
+          el(
+            "div",
+            { class: "table-wrap" },
+            el(
+              "table",
+              { id: "review-table" },
+              el(
+                "thead",
+                null,
+                el(
+                  "tr",
+                  null,
+                  ["rs.question", "rs.yours", "rs.right", "rs.result"].map((k) =>
+                    el("th", { scope: "col", text: t(k) }),
+                  ),
+                ),
+              ),
+              el(
+                "tbody",
+                null,
+                a.questions.map((q, i) => {
+                  const ok = a.answers[i] === q.correctIndex;
+                  return el(
+                    "tr",
+                    { "data-qid": q.id },
+                    el(
+                      "th",
+                      { scope: "row" },
+                      `${i + 1}. ${q.prompt}`,
+                      el("div", {
+                        class: "muted",
+                        style: "font-weight:400",
+                        text: q.explanation,
+                      }),
+                    ),
+                    el("td", {
+                      text: `${LETTERS[a.answers[i]]}. ${q.options[a.answers[i]]}`,
+                    }),
+                    el("td", {
+                      text: `${LETTERS[q.correctIndex]}. ${q.options[q.correctIndex]}`,
+                    }),
+                    el(
+                      "td",
+                      null,
+                      el("span", {
+                        class: `badge ${ok ? "ok" : "bad"}`,
+                        text: t(ok ? "rs.ok" : "rs.ko"),
+                      }),
+                    ),
+                  );
+                }),
+              ),
+            ),
+          ),
+          el(
+            "div",
+            { class: "toolbar", style: "margin-top:12px" },
+            el("button", {
+              type: "button",
+              class: "primary",
+              id: "btn-retry",
+              text: t("rs.retry"),
+              onclick: retry,
+            }),
+          ),
+        ]);
+      }
+
+      const settingsApp = {
+        id: APP_ID,
+        version: APP_VERSION,
+        isDirty: () => dirty,
+        exportData: () => {
+          dirty = false;
+          return JSON.parse(JSON.stringify(state));
+        },
+        importData: (data, { dryRun }) => {
+          const next = validateState(data);
+          if (dryRun) return;
+          state = next;
+          dirty = false;
+          ui.editQuestion = null;
+          ui.pending = null;
+          render();
+        },
+        loadSample: () => {
+          state = sampleState();
+          dirty = false;
+          Object.assign(ui, {
+            selectedQuiz: "QZ1",
+            editQuestion: null,
+            pending: null,
+            practiceQuiz: "QZ1",
+          });
+          render();
+        },
+        reset: () => {
+          state = emptyState();
+          dirty = false;
+          Object.assign(ui, {
+            selectedQuiz: null,
+            editQuestion: null,
+            pending: null,
+            practiceQuiz: null,
+          });
+          render();
+        },
+      };
+
+      function render() {
+        renderLibrary();
+        renderEditor();
+        renderPractice();
+        renderResults();
+        Core.settingsBlock($("settings-body"), settingsApp);
+      }
+
+      Core.init({ strings: STRINGS, render });
+      Core.setupTabs();
+    </script>
+  </body>
+</html>

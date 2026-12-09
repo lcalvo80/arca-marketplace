@@ -1,0 +1,2602 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>Project Control Studio</title>
+    <style>
+      /* Base común de los artefactos demo de Arca. Se incrusta en cada artifact.html. */
+      :root {
+        --bg: #f6f7f9;
+        --surface: #ffffff;
+        --text: #16181d;
+        --muted: #555b66;
+        --border: #d5d9e0;
+        --accent: #1f5fbf;
+        --accent-ink: #ffffff;
+        --accent-soft: #e6eefb;
+        --ok: #1d6b3a;
+        --ok-soft: #e3f4e9;
+        --warn: #8a4b00;
+        --warn-soft: #fff1dc;
+        --bad: #b3261e;
+        --bad-soft: #fde7e5;
+        --radius: 10px;
+        --focus: 0 0 0 3px #ffbf47;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          Arial,
+          sans-serif;
+        color: var(--text);
+        background: var(--bg);
+        line-height: 1.45;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        overflow-x: hidden;
+      }
+      body {
+        min-height: 100vh;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      .skip {
+        position: absolute;
+        left: 8px;
+        top: -40px;
+        background: var(--surface);
+        padding: 8px 12px;
+        border-radius: 6px;
+        z-index: 10;
+      }
+      .skip:focus {
+        top: 8px;
+      }
+      :focus-visible {
+        outline: none;
+        box-shadow: var(--focus);
+      }
+      header.app-header {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+      }
+      .app-header .row {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 12px 16px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      .brand .logo {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: var(--accent);
+        flex: none;
+      }
+      .brand h1 {
+        font-size: 1.1rem;
+        margin: 0;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        white-space: nowrap;
+      }
+      .tag.demo {
+        background: var(--warn-soft);
+        color: var(--warn);
+      }
+      .lang {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      nav.tabs {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 8px;
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+      }
+      nav.tabs button {
+        border: 0;
+        background: none;
+        padding: 10px 12px;
+        font: inherit;
+        color: var(--muted);
+        border-bottom: 3px solid transparent;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      nav.tabs button[aria-current="page"] {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+        font-weight: 600;
+      }
+      main {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 16px;
+      }
+      section.panel[hidden] {
+        display: none;
+      }
+      h2 {
+        font-size: 1.25rem;
+        margin: 4px 0 12px;
+      }
+      h3 {
+        font-size: 1rem;
+        margin: 16px 0 8px;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px;
+        margin-bottom: 16px;
+        min-width: 0;
+      }
+      .grid {
+        display: grid;
+        gap: 12px;
+      }
+      .kpis {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      }
+      .kpi {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 12px 14px;
+      }
+      .kpi .label {
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      .kpi .value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .kpi.bad .value {
+        color: var(--bad);
+      }
+      .kpi.ok .value {
+        color: var(--ok);
+      }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: end;
+        margin-bottom: 12px;
+      }
+      button,
+      .btn {
+        font: inherit;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        padding: 8px 14px;
+        border-radius: 8px;
+        cursor: pointer;
+        min-height: 40px;
+      }
+      button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-ink);
+      }
+      button.danger {
+        color: var(--bad);
+        border-color: var(--bad);
+      }
+      button.small {
+        padding: 4px 10px;
+        min-height: 32px;
+        font-size: 0.9rem;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-bottom: 4px;
+      }
+      .field {
+        margin-bottom: 12px;
+        min-width: 0;
+      }
+      .field .hint {
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      input,
+      select,
+      textarea {
+        font: inherit;
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--text);
+        min-height: 40px;
+      }
+      input[type="radio"],
+      input[type="checkbox"] {
+        width: auto;
+        min-height: 0;
+      }
+      textarea {
+        min-height: 120px;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        font-size: 0.9rem;
+      }
+      [aria-invalid="true"] {
+        border-color: var(--bad);
+      }
+      .error {
+        color: var(--bad);
+        font-size: 0.85rem;
+        margin-top: 4px;
+      }
+      .form-grid {
+        display: grid;
+        gap: 0 12px;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      }
+      .table-wrap {
+        overflow-x: auto;
+        max-width: 100%;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      th {
+        background: #eef1f5;
+        font-size: 0.85rem;
+      }
+      td.num,
+      th.num {
+        text-align: right;
+        white-space: nowrap;
+      }
+      .badge {
+        display: inline-block;
+        padding: 1px 8px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        background: #eef1f5;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .badge.ok {
+        background: var(--ok-soft);
+        color: var(--ok);
+      }
+      .badge.warn {
+        background: var(--warn-soft);
+        color: var(--warn);
+      }
+      .badge.bad {
+        background: var(--bad-soft);
+        color: var(--bad);
+      }
+      .notice {
+        padding: 10px 12px;
+        border-radius: 8px;
+        margin: 8px 0;
+        border: 1px solid var(--border);
+        background: var(--accent-soft);
+      }
+      .notice.warn {
+        background: var(--warn-soft);
+        border-color: #f0c98d;
+        color: var(--warn);
+      }
+      .notice.bad {
+        background: var(--bad-soft);
+        border-color: #f2b8b5;
+        color: var(--bad);
+      }
+      .notice.ok {
+        background: var(--ok-soft);
+        border-color: #a9d8b8;
+        color: var(--ok);
+      }
+      .empty {
+        text-align: center;
+        color: var(--muted);
+        padding: 24px 12px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .bars {
+        display: grid;
+        gap: 8px;
+      }
+      .bar-row {
+        display: grid;
+        grid-template-columns: minmax(90px, 160px) 1fr auto;
+        gap: 8px;
+        align-items: center;
+      }
+      .bar-track {
+        background: #eef1f5;
+        border-radius: 6px;
+        height: 16px;
+        overflow: hidden;
+      }
+      .bar-fill {
+        background: var(--accent);
+        height: 100%;
+      }
+      svg.chart {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      dialog {
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px;
+        max-width: min(480px, calc(100vw - 32px));
+      }
+      dialog::backdrop {
+        background: rgba(16, 18, 24, 0.45);
+      }
+      dialog .actions {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+        margin-top: 16px;
+        flex-wrap: wrap;
+      }
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 16px;
+        transform: translateX(-50%);
+        background: #16181d;
+        color: #fff;
+        padding: 10px 16px;
+        border-radius: 8px;
+        max-width: calc(100vw - 32px);
+        z-index: 20;
+      }
+      .toast[hidden] {
+        display: none;
+      }
+      footer.app-footer {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 8px 16px 32px;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      .stack > * + * {
+        margin-top: 8px;
+      }
+      .row-actions {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      @media (max-width: 600px) {
+        .brand h1 {
+          font-size: 1rem;
+        }
+        main {
+          padding: 12px;
+        }
+        .card {
+          padding: 12px;
+        }
+      }
+      :root { --accent: #1f5fbf; --accent-soft: #e6eefb; }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main" data-i18n="common.skip">Saltar al contenido</a>
+    <header class="app-header">
+      <div class="row">
+        <div class="brand">
+          <span class="logo" aria-hidden="true"></span>
+          <h1 data-i18n="app.title">Project Control Studio</h1>
+          <span class="tag">v1.0.0</span>
+          <span class="tag demo" data-i18n="common.demo">Demo</span>
+        </div>
+        <div class="lang">
+          <label for="lang-select" class="sr-only" data-i18n="common.language"
+            >Idioma</label
+          >
+          <select id="lang-select">
+            <option value="es">ES · Español</option>
+            <option value="en">EN · English</option>
+          </select>
+        </div>
+      </div>
+      <nav class="tabs" data-i18n-aria="nav.label">
+        <button type="button" data-tab="overview" data-i18n="tab.overview">overview</button>
+        <button type="button" data-tab="projects" data-i18n="tab.projects">projects</button>
+        <button type="button" data-tab="risks" data-i18n="tab.risks">risks</button>
+        <button type="button" data-tab="settings" data-i18n="tab.settings">settings</button>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="panel" id="panel-overview" aria-labelledby="h-overview">
+        <h2 id="h-overview" data-i18n="tab.overview"></h2>
+        <p class="muted" data-i18n="overview.globalNote"></p>
+        <div id="overview-body"></div>
+      </section>
+      <section class="panel" id="panel-projects" aria-labelledby="h-projects">
+        <h2 id="h-projects" data-i18n="tab.projects"></h2>
+        <div id="projects-body"></div>
+      </section>
+      <section class="panel" id="panel-risks" aria-labelledby="h-risks">
+        <h2 id="h-risks" data-i18n="tab.risks"></h2>
+        <div id="risks-body"></div>
+      </section>
+      <section class="panel" id="panel-settings" aria-labelledby="h-settings">
+        <h2 id="h-settings" data-i18n="tab.settings"></h2>
+        <div id="settings-body"></div>
+      </section>
+    </main>
+    <footer class="app-footer"><p data-i18n="common.footer"></p></footer>
+    <dialog id="confirm-dialog" aria-labelledby="confirm-message">
+      <p id="confirm-message"></p>
+      <div class="actions">
+        <button type="button" id="confirm-cancel">Cancelar</button>
+        <button type="button" id="confirm-ok" class="primary">Confirmar</button>
+      </div>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <script>
+      /* Base común de los artefactos demo de Arca. Se incrusta en cada artifact.html.
+       * Sin red, sin eval, sin almacenamiento del navegador: todo el estado vive en memoria.
+       * Todo texto variable se pinta con textContent, nunca como HTML. */
+      "use strict";
+
+      const Core = (() => {
+        let lang = "es";
+        let dict = { es: {}, en: {} };
+        let onRender = () => {};
+        const listeners = [];
+
+        /** Traduce una clave; {nombre} se sustituye por vars.nombre. */
+        function t(key, vars) {
+          const raw = (dict[lang] && dict[lang][key]) ?? dict.es[key] ?? key;
+          if (!vars) return raw;
+          return raw.replace(/\{(\w+)\}/g, (m, k) =>
+            Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m,
+          );
+        }
+
+        function getLang() {
+          return lang;
+        }
+
+        function locale() {
+          return lang === "es" ? "es-ES" : "en-GB";
+        }
+
+        /** Aplica las traducciones a los elementos estáticos marcados con data-i18n*. */
+        function applyStatic(root = document) {
+          root.querySelectorAll("[data-i18n]").forEach((node) => {
+            node.textContent = t(node.getAttribute("data-i18n"));
+          });
+          root.querySelectorAll("[data-i18n-aria]").forEach((node) => {
+            node.setAttribute("aria-label", t(node.getAttribute("data-i18n-aria")));
+          });
+          root.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
+            node.setAttribute(
+              "placeholder",
+              t(node.getAttribute("data-i18n-placeholder")),
+            );
+          });
+          root.querySelectorAll("[data-i18n-title]").forEach((node) => {
+            node.setAttribute("title", t(node.getAttribute("data-i18n-title")));
+          });
+        }
+
+        function setLang(next) {
+          if (next !== "es" && next !== "en") return;
+          lang = next;
+          document.documentElement.lang = next;
+          const select = document.getElementById("lang-select");
+          if (select) select.value = next;
+          applyStatic();
+          document.title = t("app.title");
+          onRender();
+          listeners.forEach((fn) => fn(next));
+        }
+
+        /** Crea un elemento. Los hijos de tipo texto se añaden como nodos de texto. */
+        function el(tag, attrs, ...children) {
+          const node = document.createElement(tag);
+          if (attrs) {
+            for (const [key, value] of Object.entries(attrs)) {
+              if (value === undefined || value === null || value === false) continue;
+              if (key === "class") node.className = value;
+              else if (key === "text") node.textContent = value;
+              else if (key.startsWith("on") && typeof value === "function")
+                node.addEventListener(key.slice(2), value);
+              else if (key === "value") node.value = value;
+              else if (key === "checked") node.checked = !!value;
+              else if (key === "dataset") Object.assign(node.dataset, value);
+              else node.setAttribute(key, value === true ? "" : String(value));
+            }
+          }
+          append(node, ...children);
+          // Las tablas con scroll propio tienen que poder recorrerse con el teclado.
+          if (node.classList.contains("table-wrap") && !node.hasAttribute("tabindex"))
+            node.setAttribute("tabindex", "0");
+          return node;
+        }
+
+        function append(node, ...children) {
+          for (const child of children.flat(Infinity)) {
+            if (child === null || child === undefined || child === false) continue;
+            node.append(
+              child instanceof Node ? child : document.createTextNode(String(child)),
+            );
+          }
+          return node;
+        }
+
+        function clear(node) {
+          while (node.firstChild) node.removeChild(node.firstChild);
+          return node;
+        }
+
+        function $(id) {
+          return document.getElementById(id);
+        }
+
+        // ---------- Formatos ----------
+        function nf(options) {
+          try {
+            return new Intl.NumberFormat(locale(), {
+              useGrouping: "always",
+              ...options,
+            });
+          } catch {
+            return new Intl.NumberFormat(locale(), options);
+          }
+        }
+
+        /** Importe en céntimos enteros → «1.234,56 €». */
+        function eurCents(cents, { sign = false } = {}) {
+          const text = nf({ style: "currency", currency: "EUR" }).format(cents / 100);
+          return sign && cents > 0 ? `+${text}` : text;
+        }
+
+        /** Importe en euros (puede tener decimales) → moneda con 2 decimales. */
+        function eur(value, { sign = false } = {}) {
+          const text = nf({
+            style: "currency",
+            currency: "EUR",
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          }).format(value);
+          return sign && value > 0 ? `+${text}` : text;
+        }
+
+        function num(value, digits = 2) {
+          return nf({
+            minimumFractionDigits: digits,
+            maximumFractionDigits: digits,
+          }).format(value);
+        }
+
+        function int(value) {
+          return nf({ maximumFractionDigits: 0 }).format(value);
+        }
+
+        function pct(value, digits = 1) {
+          return `${num(value, digits)} %`;
+        }
+
+        /**
+         * Convierte texto de importe en euros a céntimos enteros.
+         * Admite «1234», «1234,5», «1234.56». Sin separador de miles. Devuelve null si no es válido.
+         */
+        function parseEurosToCents(text) {
+          const s = String(text ?? "")
+            .trim()
+            .replace(/\s|€/g, "");
+          if (!/^\d+([.,]\d{1,2})?$/.test(s)) return null;
+          const [whole, frac = ""] = s.replace(",", ".").split(".");
+          const cents = Number(whole) * 100 + Number(frac.padEnd(2, "0"));
+          return Number.isSafeInteger(cents) ? cents : null;
+        }
+
+        function centsToInput(cents) {
+          const whole = Math.floor(cents / 100);
+          const frac = cents % 100;
+          return frac === 0
+            ? String(whole)
+            : `${whole},${String(frac).padStart(2, "0")}`;
+        }
+
+        /** Número decimal desde texto (coma o punto). null si no es finito. */
+        function parseNumber(text) {
+          const s = String(text ?? "")
+            .trim()
+            .replace(",", ".");
+          if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return null;
+          const n = Number(s);
+          return Number.isFinite(n) ? n : null;
+        }
+
+        // ---------- Fechas ISO (sin zonas horarias) ----------
+        function isIsoDate(s) {
+          if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+          const [y, m, d] = s.split("-").map(Number);
+          const dt = new Date(Date.UTC(y, m - 1, d));
+          return (
+            dt.getUTCFullYear() === y &&
+            dt.getUTCMonth() === m - 1 &&
+            dt.getUTCDate() === d
+          );
+        }
+
+        function isoToDay(s) {
+          const [y, m, d] = s.split("-").map(Number);
+          return Date.UTC(y, m - 1, d) / 86400000;
+        }
+
+        function dayToIso(day) {
+          return new Date(day * 86400000).toISOString().slice(0, 10);
+        }
+
+        function fmtDate(
+          iso,
+          opts = { day: "2-digit", month: "2-digit", year: "numeric" },
+        ) {
+          if (!isIsoDate(iso)) return iso;
+          return new Intl.DateTimeFormat(locale(), {
+            timeZone: "UTC",
+            ...opts,
+          }).format(new Date(isoToDay(iso) * 86400000));
+        }
+
+        // ---------- Navegación por secciones ----------
+        let currentTab = null;
+        let beforeTabChange = async () => true;
+
+        function setupTabs(onChange) {
+          const nav = document.querySelector("nav.tabs");
+          const buttons = Array.from(nav.querySelectorAll("button[data-tab]"));
+          buttons.forEach((btn, i) => {
+            btn.addEventListener("click", () => showTab(btn.dataset.tab));
+            btn.addEventListener("keydown", (e) => {
+              let j = null;
+              if (e.key === "ArrowRight") j = (i + 1) % buttons.length;
+              if (e.key === "ArrowLeft")
+                j = (i - 1 + buttons.length) % buttons.length;
+              if (e.key === "Home") j = 0;
+              if (e.key === "End") j = buttons.length - 1;
+              if (j !== null) {
+                e.preventDefault();
+                buttons[j].focus();
+              }
+            });
+          });
+          async function showTab(name, { force = false } = {}) {
+            if (!force && currentTab && name !== currentTab) {
+              const ok = await beforeTabChange(currentTab, name);
+              if (!ok) return false;
+            }
+            currentTab = name;
+            buttons.forEach((b) => {
+              if (b.dataset.tab === name) b.setAttribute("aria-current", "page");
+              else b.removeAttribute("aria-current");
+            });
+            document.querySelectorAll("section.panel").forEach((p) => {
+              p.hidden = p.id !== `panel-${name}`;
+            });
+            if (onChange) onChange(name);
+            return true;
+          }
+          Core.showTab = showTab;
+          showTab(buttons[0].dataset.tab, { force: true });
+        }
+
+        function setBeforeTabChange(fn) {
+          beforeTabChange = fn;
+        }
+
+        function tab() {
+          return currentTab;
+        }
+
+        // ---------- Diálogo de confirmación accesible ----------
+        function confirmDialog(message, { okText, cancelText, danger = false } = {}) {
+          return new Promise((resolve) => {
+            const dialog = $("confirm-dialog");
+            $("confirm-message").textContent = message;
+            const ok = $("confirm-ok");
+            const cancel = $("confirm-cancel");
+            ok.textContent = okText || t("common.confirm");
+            cancel.textContent = cancelText || t("common.cancel");
+            ok.className = danger ? "danger" : "primary";
+            const previous = document.activeElement;
+            const done = (value) => {
+              ok.removeEventListener("click", onOk);
+              cancel.removeEventListener("click", onCancel);
+              dialog.removeEventListener("cancel", onEsc);
+              dialog.close();
+              if (previous && typeof previous.focus === "function") previous.focus();
+              resolve(value);
+            };
+            const onOk = () => done(true);
+            const onCancel = () => done(false);
+            const onEsc = (e) => {
+              e.preventDefault();
+              done(false);
+            };
+            ok.addEventListener("click", onOk);
+            cancel.addEventListener("click", onCancel);
+            dialog.addEventListener("cancel", onEsc);
+            dialog.showModal();
+            cancel.focus();
+          });
+        }
+
+        let toastTimer = null;
+        function toast(message) {
+          const node = $("toast");
+          node.textContent = message;
+          node.hidden = false;
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            node.hidden = true;
+          }, 3500);
+        }
+
+        // ---------- Formularios ----------
+        /** Muestra errores junto a cada campo. errors = { nombreCampo: "mensaje" }. */
+        function showErrors(form, errors) {
+          form.querySelectorAll(".error[data-for]").forEach((n) => n.remove());
+          form.querySelectorAll("[aria-invalid]").forEach((n) => {
+            n.removeAttribute("aria-invalid");
+            n.removeAttribute("aria-describedby");
+          });
+          let first = null;
+          for (const [name, message] of Object.entries(errors)) {
+            const input = form.querySelector(`[name="${name}"]`);
+            const id = `${form.id || "f"}-${name}-err`;
+            const msg = el("div", {
+              class: "error",
+              id,
+              role: "alert",
+              "data-for": name,
+              text: message,
+            });
+            if (input) {
+              input.setAttribute("aria-invalid", "true");
+              input.setAttribute("aria-describedby", id);
+              const field = input.closest(".field") || input.parentElement;
+              field.append(msg);
+              if (!first) first = input;
+            } else {
+              form.prepend(msg);
+            }
+          }
+          if (first) first.focus();
+          return Object.keys(errors).length === 0;
+        }
+
+        function formValues(form) {
+          const out = {};
+          for (const node of form.elements) {
+            if (!node.name) continue;
+            if (node.type === "radio") {
+              if (node.checked) out[node.name] = node.value;
+            } else if (node.type === "checkbox") out[node.name] = node.checked;
+            else out[node.name] = node.value;
+          }
+          return out;
+        }
+
+        // ---------- Exportar / importar JSON ----------
+        /**
+         * Intenta descargar un archivo. Dentro de algunos entornos (como la vista de
+         * artefactos de Claude) la descarga puede estar bloqueada: por eso el texto
+         * también se muestra en un cuadro para copiarlo.
+         */
+        function download(filename, text, mime = "application/json") {
+          try {
+            const blob = new Blob([text], { type: `${mime};charset=utf-8` });
+            const url = URL.createObjectURL(blob);
+            const a = el("a", { href: url, download: filename });
+            document.body.append(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            return true;
+          } catch {
+            return false;
+          }
+        }
+
+        function exportEnvelope(appId, version, data) {
+          return JSON.stringify(
+            { schemaVersion: 1, app: appId, appVersion: version, data },
+            null,
+            2,
+          );
+        }
+
+        /** Lee el sobre JSON y comprueba versión y producto. Lanza Error con mensaje traducido. */
+        function parseEnvelope(text, appId) {
+          let parsed;
+          try {
+            parsed = JSON.parse(text);
+          } catch {
+            throw new Error(t("io.err.json"));
+          }
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+            throw new Error(t("io.err.shape"));
+          if (parsed.schemaVersion !== 1)
+            throw new Error(t("io.err.version", { v: String(parsed.schemaVersion) }));
+          if (parsed.app !== appId) throw new Error(t("io.err.app"));
+          if (!parsed.data || typeof parsed.data !== "object")
+            throw new Error(t("io.err.shape"));
+          return parsed.data;
+        }
+
+        function readFileText(file, maxBytes) {
+          return new Promise((resolve, reject) => {
+            if (maxBytes && file.size > maxBytes) {
+              reject(new Error(t("io.err.size")));
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result));
+            reader.onerror = () => reject(new Error(t("io.err.read")));
+            reader.readAsText(file, "utf-8");
+          });
+        }
+
+        /**
+         * Monta el bloque estándar de Ajustes: idioma, ejemplo, exportar, importar y reiniciar.
+         * app = { id, version, exportData(), importData(data) (lanza si no es válido),
+         *         loadSample(), reset(), isDirty() }
+         */
+        function settingsBlock(container, app) {
+          clear(container);
+          const out = el("textarea", {
+            id: "export-text",
+            readonly: true,
+            "aria-label": t("io.exportText"),
+            rows: 8,
+          });
+          const status = el("div", { role: "status", "aria-live": "polite" });
+          const inText = el("textarea", {
+            id: "import-text",
+            "aria-label": t("io.importText"),
+            placeholder: t("io.importPlaceholder"),
+            rows: 6,
+          });
+          const file = el("input", {
+            type: "file",
+            id: "import-file",
+            accept: "application/json,.json",
+          });
+          const importErr = el("div", {
+            class: "error",
+            id: "import-error",
+            role: "alert",
+          });
+
+          async function doImport(text) {
+            importErr.textContent = "";
+            try {
+              const data = parseEnvelope(text, app.id);
+              app.importData(data, { dryRun: true });
+              if (app.isDirty()) {
+                const ok = await confirmDialog(t("io.confirmReplace"), {
+                  danger: true,
+                });
+                if (!ok) return;
+              }
+              app.importData(data, { dryRun: false });
+              toast(t("io.imported"));
+              status.textContent = t("io.imported");
+            } catch (err) {
+              importErr.textContent = `${t("io.importFailed")} ${err.message}`;
+            }
+          }
+
+          append(container, [
+            el(
+              "div",
+              { class: "card" },
+              el("h3", { text: t("settings.language") }),
+              el("p", { class: "muted", text: t("settings.languageHint") }),
+              el(
+                "div",
+                { class: "toolbar" },
+                el("button", {
+                  type: "button",
+                  onclick: () => setLang("es"),
+                  "aria-pressed": String(lang === "es"),
+                  text: "Español",
+                }),
+                el("button", {
+                  type: "button",
+                  onclick: () => setLang("en"),
+                  "aria-pressed": String(lang === "en"),
+                  text: "English",
+                }),
+              ),
+            ),
+            el(
+              "div",
+              { class: "card" },
+              el("h3", { text: t("settings.data") }),
+              el("p", { class: "muted", text: t("settings.persistence") }),
+              el(
+                "div",
+                { class: "toolbar" },
+                el("button", {
+                  type: "button",
+                  id: "btn-sample",
+                  class: "primary",
+                  text: t("settings.loadSample"),
+                  onclick: async () => {
+                    if (app.isDirty()) {
+                      const ok = await confirmDialog(t("settings.confirmSample"), {
+                        danger: true,
+                      });
+                      if (!ok) return;
+                    }
+                    app.loadSample();
+                    toast(t("settings.sampleLoaded"));
+                  },
+                }),
+                el("button", {
+                  type: "button",
+                  id: "btn-reset",
+                  class: "danger",
+                  text: t("settings.reset"),
+                  onclick: async () => {
+                    const ok = await confirmDialog(t("settings.confirmReset"), {
+                      danger: true,
+                    });
+                    if (!ok) return;
+                    app.reset();
+                    toast(t("settings.resetDone"));
+                  },
+                }),
+              ),
+            ),
+            el(
+              "div",
+              { class: "card" },
+              el("h3", { text: t("io.export") }),
+              el("p", { class: "muted", text: t("io.exportHint") }),
+              el(
+                "div",
+                { class: "toolbar" },
+                el("button", {
+                  type: "button",
+                  id: "btn-export",
+                  text: t("io.exportBtn"),
+                  onclick: () => {
+                    const text = exportEnvelope(
+                      app.id,
+                      app.version,
+                      app.exportData(),
+                    );
+                    out.value = text;
+                    download(`${app.id}.json`, text);
+                    status.textContent = t("io.exported");
+                  },
+                }),
+                el("button", {
+                  type: "button",
+                  text: t("io.selectText"),
+                  onclick: () => {
+                    out.focus();
+                    out.select();
+                  },
+                }),
+              ),
+              el("div", { class: "field" }, out),
+              status,
+            ),
+            el(
+              "div",
+              { class: "card" },
+              el("h3", { text: t("io.import") }),
+              el("p", { class: "muted", text: t("io.importHint") }),
+              el(
+                "div",
+                { class: "field" },
+                el("label", { for: "import-file", text: t("io.importFile") }),
+                file,
+              ),
+              el(
+                "div",
+                { class: "field" },
+                el("label", { for: "import-text", text: t("io.importText") }),
+                inText,
+              ),
+              el(
+                "div",
+                { class: "toolbar" },
+                el("button", {
+                  type: "button",
+                  id: "btn-import",
+                  class: "primary",
+                  text: t("io.importBtn"),
+                  onclick: async () => {
+                    if (file.files && file.files[0]) {
+                      try {
+                        const text = await readFileText(
+                          file.files[0],
+                          2 * 1024 * 1024,
+                        );
+                        await doImport(text);
+                      } catch (err) {
+                        importErr.textContent = `${t("io.importFailed")} ${err.message}`;
+                      }
+                      file.value = "";
+                    } else if (inText.value.trim()) {
+                      await doImport(inText.value);
+                    } else {
+                      importErr.textContent = t("io.err.nothing");
+                    }
+                  },
+                }),
+              ),
+              importErr,
+            ),
+          ]);
+        }
+
+        const COMMON = {
+          es: {
+            "common.confirm": "Confirmar",
+            "common.cancel": "Cancelar",
+            "common.save": "Guardar",
+            "common.edit": "Editar",
+            "common.delete": "Eliminar",
+            "common.add": "Añadir",
+            "common.close": "Cerrar",
+            "common.new": "Nuevo",
+            "common.actions": "Acciones",
+            "common.required": "Campo obligatorio.",
+            "common.demo": "Demo",
+            "common.language": "Idioma",
+            "common.skip": "Saltar al contenido",
+            "common.footer":
+              "Demo con datos sintéticos. Funciona sin conexión; el estado vive en memoria y se pierde al cerrar.",
+            "settings.language": "Idioma",
+            "settings.languageHint":
+              "Cambiar el idioma no modifica los datos ni los cálculos.",
+            "settings.data": "Datos de ejemplo y reinicio",
+            "settings.persistence":
+              "Los datos se guardan solo en memoria durante esta sesión. No hay almacenamiento permanente garantizado: exporta un JSON si quieres conservarlos.",
+            "settings.loadSample": "Cargar ejemplo",
+            "settings.confirmSample":
+              "Hay cambios sin exportar. ¿Sustituirlos por los datos de ejemplo?",
+            "settings.sampleLoaded": "Datos de ejemplo cargados.",
+            "settings.reset": "Reiniciar (vaciar)",
+            "settings.confirmReset":
+              "Se borrarán todos los datos de esta sesión. ¿Continuar?",
+            "settings.resetDone": "Datos borrados.",
+            "io.export": "Exportar JSON",
+            "io.exportHint":
+              "Descarga un archivo con schemaVersion 1. Si tu entorno bloquea descargas, copia el texto del cuadro.",
+            "io.exportBtn": "Exportar",
+            "io.exportText": "JSON exportado",
+            "io.exported": "JSON generado.",
+            "io.selectText": "Seleccionar texto",
+            "io.import": "Importar JSON",
+            "io.importHint":
+              "Se valida antes de sustituir los datos. Si hay errores, los datos actuales no cambian.",
+            "io.importFile": "Archivo JSON",
+            "io.importText": "O pega el JSON aquí",
+            "io.importPlaceholder": '{ "schemaVersion": 1, … }',
+            "io.importBtn": "Validar e importar",
+            "io.imported": "Datos importados.",
+            "io.importFailed": "No se ha importado.",
+            "io.confirmReplace":
+              "La importación sustituirá los datos actuales. ¿Continuar?",
+            "io.err.json": "El texto no es un JSON válido.",
+            "io.err.shape": "La estructura no es la esperada.",
+            "io.err.version":
+              "Versión de esquema desconocida ({v}); solo se admite 1.",
+            "io.err.app": "El archivo es de otra herramienta.",
+            "io.err.size": "El archivo es demasiado grande.",
+            "io.err.read": "No se ha podido leer el archivo.",
+            "io.err.nothing": "Elige un archivo o pega un JSON.",
+            "io.err.data": "Datos no válidos: {detail}",
+          },
+          en: {
+            "common.confirm": "Confirm",
+            "common.cancel": "Cancel",
+            "common.save": "Save",
+            "common.edit": "Edit",
+            "common.delete": "Delete",
+            "common.add": "Add",
+            "common.close": "Close",
+            "common.new": "New",
+            "common.actions": "Actions",
+            "common.required": "Required field.",
+            "common.demo": "Demo",
+            "common.language": "Language",
+            "common.skip": "Skip to content",
+            "common.footer":
+              "Demo with synthetic data. Works offline; state lives in memory and is lost when you close it.",
+            "settings.language": "Language",
+            "settings.languageHint":
+              "Changing the language does not change data or calculations.",
+            "settings.data": "Sample data and reset",
+            "settings.persistence":
+              "Data is kept in memory for this session only. Permanent storage is not guaranteed: export a JSON file to keep it.",
+            "settings.loadSample": "Load sample",
+            "settings.confirmSample":
+              "You have unexported changes. Replace them with the sample data?",
+            "settings.sampleLoaded": "Sample data loaded.",
+            "settings.reset": "Reset (clear)",
+            "settings.confirmReset":
+              "All data in this session will be deleted. Continue?",
+            "settings.resetDone": "Data cleared.",
+            "io.export": "Export JSON",
+            "io.exportHint":
+              "Downloads a file with schemaVersion 1. If your environment blocks downloads, copy the text from the box.",
+            "io.exportBtn": "Export",
+            "io.exportText": "Exported JSON",
+            "io.exported": "JSON generated.",
+            "io.selectText": "Select text",
+            "io.import": "Import JSON",
+            "io.importHint":
+              "It is validated before replacing data. If there are errors, current data stays unchanged.",
+            "io.importFile": "JSON file",
+            "io.importText": "Or paste the JSON here",
+            "io.importPlaceholder": '{ "schemaVersion": 1, … }',
+            "io.importBtn": "Validate and import",
+            "io.imported": "Data imported.",
+            "io.importFailed": "Not imported.",
+            "io.confirmReplace": "Importing will replace the current data. Continue?",
+            "io.err.json": "The text is not valid JSON.",
+            "io.err.shape": "The structure is not the expected one.",
+            "io.err.version": "Unknown schema version ({v}); only 1 is supported.",
+            "io.err.app": "The file belongs to another tool.",
+            "io.err.size": "The file is too large.",
+            "io.err.read": "The file could not be read.",
+            "io.err.nothing": "Choose a file or paste JSON.",
+            "io.err.data": "Invalid data: {detail}",
+          },
+        };
+
+        /** Arranque común: diccionarios, selector de idioma y primera pintura. */
+        function init({ strings, render }) {
+          dict = {
+            es: { ...COMMON.es, ...strings.es },
+            en: { ...COMMON.en, ...strings.en },
+          };
+          onRender = render;
+          const select = $("lang-select");
+          if (select) select.addEventListener("change", () => setLang(select.value));
+          setLang("es");
+        }
+
+        function onLangChange(fn) {
+          listeners.push(fn);
+        }
+
+        /** Error de validación de datos importados. */
+        function dataError(detail) {
+          return new Error(t("io.err.data", { detail }));
+        }
+
+        const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+        const isInt = (v, min, max) =>
+          Number.isInteger(v) && v >= min && (max === undefined || v <= max);
+        const isStr = (v, min = 0, max = 1000) =>
+          typeof v === "string" && v.trim().length >= min && v.length <= max;
+
+        return {
+          t,
+          getLang,
+          locale,
+          setLang,
+          applyStatic,
+          el,
+          append,
+          clear,
+          $,
+          eurCents,
+          eur,
+          num,
+          int,
+          pct,
+          parseEurosToCents,
+          centsToInput,
+          parseNumber,
+          isIsoDate,
+          isoToDay,
+          dayToIso,
+          fmtDate,
+          setupTabs,
+          setBeforeTabChange,
+          tab,
+          confirmDialog,
+          toast,
+          showErrors,
+          formValues,
+          download,
+          exportEnvelope,
+          parseEnvelope,
+          readFileText,
+          settingsBlock,
+          init,
+          onLangChange,
+          dataError,
+          isObj,
+          isInt,
+          isStr,
+          showTab: null,
+        };
+      })();
+
+      /* D01 · Project Control Studio. Proyectos, riesgos y presupuesto en céntimos enteros. */
+      "use strict";
+
+      const APP_ID = "project-control-studio";
+      const APP_VERSION = "1.0.0";
+      const { t, el, append, clear, $ } = Core;
+
+      const STATUSES = ["planned", "active", "completed"];
+      const RISK_THRESHOLD = 15;
+
+      const STRINGS = {
+        es: {
+          "app.title": "Project Control Studio",
+          "nav.label": "Secciones",
+          "tab.overview": "Resumen",
+          "tab.projects": "Proyectos",
+          "tab.risks": "Riesgos",
+          "tab.settings": "Ajustes",
+          "overview.globalNote":
+            "Indicadores globales de todos los proyectos: no dependen de la búsqueda ni de los filtros.",
+          "kpi.total": "Proyectos (global)",
+          "kpi.active": "Activos",
+          "kpi.atRisk": "En riesgo",
+          "kpi.avg": "Avance medio",
+          "kpi.budget": "Presupuesto total",
+          "kpi.spent": "Gasto total",
+          "kpi.deviation": "Desviación (gasto − presupuesto)",
+          "overview.byStatus": "Proyectos por estado",
+          "overview.byStatusTable": "Tabla: proyectos por estado",
+          "overview.atRiskList": "Proyectos en riesgo",
+          "overview.noneAtRisk": "Ningún proyecto en riesgo.",
+          "overview.formulas":
+            "Fórmulas: en riesgo = proyecto activo con un riesgo abierto de puntuación ≥ 15 o con gasto mayor que el presupuesto. Avance medio = media simple del avance de todos los proyectos. Desviación = gasto total − presupuesto total.",
+          "overview.empty":
+            "No hay proyectos. Carga el ejemplo o crea uno en Proyectos.",
+          "status.planned": "Planificado",
+          "status.active": "Activo",
+          "status.completed": "Completado",
+          "risk.open": "Abierto",
+          "risk.closed": "Cerrado",
+          "projects.search": "Buscar por nombre",
+          "projects.filter": "Filtrar por estado",
+          "projects.all": "Todos",
+          "projects.new": "Nuevo proyecto",
+          "projects.showing":
+            "Mostrando {n} de {total} proyectos. Los indicadores del Resumen siguen siendo globales.",
+          "projects.empty": "No hay proyectos que coincidan.",
+          "projects.formNew": "Nuevo proyecto",
+          "projects.formEdit": "Editar proyecto {id}",
+          "col.id": "ID",
+          "col.name": "Nombre",
+          "col.owner": "Responsable",
+          "col.status": "Estado",
+          "col.progress": "Avance",
+          "col.budget": "Presupuesto",
+          "col.spent": "Gasto",
+          "col.deviation": "Desviación",
+          "col.dates": "Fechas",
+          "col.risk": "Riesgo",
+          "col.project": "Proyecto",
+          "col.description": "Descripción",
+          "col.probability": "Probabilidad",
+          "col.impact": "Impacto",
+          "col.score": "Puntuación",
+          "col.count": "Número",
+          "field.name": "Nombre",
+          "field.owner": "Responsable (alias)",
+          "field.ownerHint": "Usa un alias, no datos personales.",
+          "field.status": "Estado",
+          "field.progress": "Avance (%)",
+          "field.progressHint": "Entero de 0 a 100. Completado = 100; activo = 0–99.",
+          "field.budget": "Presupuesto (€)",
+          "field.spent": "Gasto (€)",
+          "field.moneyHint": "Euros, hasta 2 decimales, sin separador de miles.",
+          "field.start": "Inicio",
+          "field.end": "Fin",
+          "field.project": "Proyecto",
+          "field.description": "Descripción",
+          "field.probability": "Probabilidad (1–5)",
+          "field.impact": "Impacto (1–5)",
+          "field.riskStatus": "Estado del riesgo",
+          "err.name": "Escribe un nombre de 1 a 80 caracteres.",
+          "err.owner": "Escribe un alias de 1 a 40 caracteres.",
+          "err.progress": "Avance: entero de 0 a 100.",
+          "err.progressCompleted": "Un proyecto completado tiene que estar al 100 %.",
+          "err.progressActive": "Un proyecto activo admite de 0 a 99 %.",
+          "err.money": "Importe no válido: número ≥ 0 con hasta 2 decimales.",
+          "err.date": "Fecha no válida.",
+          "err.endBefore": "La fecha de fin no puede ser anterior al inicio.",
+          "err.project": "Elige un proyecto.",
+          "err.description": "Escribe una descripción de 1 a 200 caracteres.",
+          "err.scale": "Entero de 1 a 5.",
+          "atRisk.yes": "En riesgo",
+          "atRisk.no": "OK",
+          "risks.new": "Nuevo riesgo",
+          "risks.formNew": "Nuevo riesgo",
+          "risks.formEdit": "Editar riesgo {id}",
+          "risks.empty": "No hay riesgos registrados.",
+          "risks.needProject": "Crea antes un proyecto para registrar riesgos.",
+          "risks.close": "Cerrar riesgo",
+          "risks.reopen": "Reabrir",
+          "risks.scoreNote":
+            "Puntuación = probabilidad × impacto. A partir de 15 marca el proyecto activo como en riesgo.",
+          "confirm.deleteProject": "Se eliminará «{name}» ({id}).",
+          "confirm.deleteProjectRisks":
+            "También se eliminarán sus {n} riesgos asociados: {ids}.",
+          "confirm.deleteRisk": "Se eliminará el riesgo {id}.",
+          "toast.saved": "Guardado.",
+          "toast.deleted": "Eliminado.",
+          "toast.riskClosed": "Riesgo cerrado; indicadores recalculados.",
+          "toast.riskReopened": "Riesgo reabierto.",
+        },
+        en: {
+          "app.title": "Project Control Studio",
+          "nav.label": "Sections",
+          "tab.overview": "Overview",
+          "tab.projects": "Projects",
+          "tab.risks": "Risks",
+          "tab.settings": "Settings",
+          "overview.globalNote":
+            "Global indicators for all projects: they do not depend on search or filters.",
+          "kpi.total": "Projects (global)",
+          "kpi.active": "Active",
+          "kpi.atRisk": "At risk",
+          "kpi.avg": "Average progress",
+          "kpi.budget": "Total budget",
+          "kpi.spent": "Total spend",
+          "kpi.deviation": "Deviation (spend − budget)",
+          "overview.byStatus": "Projects by status",
+          "overview.byStatusTable": "Table: projects by status",
+          "overview.atRiskList": "Projects at risk",
+          "overview.noneAtRisk": "No project at risk.",
+          "overview.formulas":
+            "Formulas: at risk = active project with an open risk scoring ≥ 15 or with spend above budget. Average progress = simple mean of all projects. Deviation = total spend − total budget.",
+          "overview.empty":
+            "No projects yet. Load the sample or create one in Projects.",
+          "status.planned": "Planned",
+          "status.active": "Active",
+          "status.completed": "Completed",
+          "risk.open": "Open",
+          "risk.closed": "Closed",
+          "projects.search": "Search by name",
+          "projects.filter": "Filter by status",
+          "projects.all": "All",
+          "projects.new": "New project",
+          "projects.showing":
+            "Showing {n} of {total} projects. Overview indicators remain global.",
+          "projects.empty": "No matching projects.",
+          "projects.formNew": "New project",
+          "projects.formEdit": "Edit project {id}",
+          "col.id": "ID",
+          "col.name": "Name",
+          "col.owner": "Owner",
+          "col.status": "Status",
+          "col.progress": "Progress",
+          "col.budget": "Budget",
+          "col.spent": "Spend",
+          "col.deviation": "Deviation",
+          "col.dates": "Dates",
+          "col.risk": "Risk",
+          "col.project": "Project",
+          "col.description": "Description",
+          "col.probability": "Probability",
+          "col.impact": "Impact",
+          "col.score": "Score",
+          "col.count": "Count",
+          "field.name": "Name",
+          "field.owner": "Owner (alias)",
+          "field.ownerHint": "Use an alias, not personal data.",
+          "field.status": "Status",
+          "field.progress": "Progress (%)",
+          "field.progressHint": "Integer 0 to 100. Completed = 100; active = 0–99.",
+          "field.budget": "Budget (€)",
+          "field.spent": "Spend (€)",
+          "field.moneyHint": "Euros, up to 2 decimals, no thousands separator.",
+          "field.start": "Start",
+          "field.end": "End",
+          "field.project": "Project",
+          "field.description": "Description",
+          "field.probability": "Probability (1–5)",
+          "field.impact": "Impact (1–5)",
+          "field.riskStatus": "Risk status",
+          "err.name": "Enter a name of 1 to 80 characters.",
+          "err.owner": "Enter an alias of 1 to 40 characters.",
+          "err.progress": "Progress: integer from 0 to 100.",
+          "err.progressCompleted": "A completed project must be at 100%.",
+          "err.progressActive": "An active project allows 0 to 99%.",
+          "err.money": "Invalid amount: number ≥ 0 with up to 2 decimals.",
+          "err.date": "Invalid date.",
+          "err.endBefore": "End date cannot be before start date.",
+          "err.project": "Choose a project.",
+          "err.description": "Enter a description of 1 to 200 characters.",
+          "err.scale": "Integer from 1 to 5.",
+          "atRisk.yes": "At risk",
+          "atRisk.no": "OK",
+          "risks.new": "New risk",
+          "risks.formNew": "New risk",
+          "risks.formEdit": "Edit risk {id}",
+          "risks.empty": "No risks recorded.",
+          "risks.needProject": "Create a project first to record risks.",
+          "risks.close": "Close risk",
+          "risks.reopen": "Reopen",
+          "risks.scoreNote":
+            "Score = probability × impact. 15 or more flags the active project as at risk.",
+          "confirm.deleteProject": "«{name}» ({id}) will be deleted.",
+          "confirm.deleteProjectRisks":
+            "Its {n} linked risks will also be deleted: {ids}.",
+          "confirm.deleteRisk": "Risk {id} will be deleted.",
+          "toast.saved": "Saved.",
+          "toast.deleted": "Deleted.",
+          "toast.riskClosed": "Risk closed; indicators recalculated.",
+          "toast.riskReopened": "Risk reopened.",
+        },
+      };
+
+      // ---------- Estado ----------
+      let state = emptyState();
+      let dirty = false;
+      const ui = { search: "", filter: "all", editProject: null, editRisk: null };
+
+      function emptyState() {
+        return { projects: [], risks: [] };
+      }
+
+      function sampleState() {
+        const dates = { start: "2027-01-01", end: "2027-03-31" };
+        return {
+          projects: [
+            {
+              id: "P1",
+              name: "Atlas",
+              owner: "A",
+              status: "active",
+              progress: 60,
+              budgetCents: 1000000,
+              spentCents: 800000,
+              ...dates,
+            },
+            {
+              id: "P2",
+              name: "Nova",
+              owner: "B",
+              status: "active",
+              progress: 40,
+              budgetCents: 500000,
+              spentCents: 600000,
+              ...dates,
+            },
+            {
+              id: "P3",
+              name: "Iris",
+              owner: "C",
+              status: "completed",
+              progress: 100,
+              budgetCents: 200000,
+              spentCents: 180000,
+              ...dates,
+            },
+          ],
+          risks: [
+            {
+              id: "R1",
+              projectId: "P1",
+              description: "Dependencia de un proveedor externo",
+              probability: 4,
+              impact: 4,
+              status: "open",
+            },
+          ],
+        };
+      }
+
+      function nextId(prefix, list) {
+        const max = list.reduce((m, x) => {
+          const n = Number(String(x.id).slice(prefix.length));
+          return Number.isInteger(n) && n > m ? n : m;
+        }, 0);
+        return `${prefix}${max + 1}`;
+      }
+
+      // ---------- Cálculos ----------
+      const score = (r) => r.probability * r.impact;
+
+      function isAtRisk(p, risks = state.risks) {
+        if (p.status !== "active") return false;
+        const highOpen = risks.some(
+          (r) =>
+            r.projectId === p.id && r.status === "open" && score(r) >= RISK_THRESHOLD,
+        );
+        return highOpen || p.spentCents > p.budgetCents;
+      }
+
+      function kpis(s = state) {
+        const total = s.projects.length;
+        const active = s.projects.filter((p) => p.status === "active").length;
+        const atRisk = s.projects.filter((p) => isAtRisk(p, s.risks)).length;
+        const avg = total
+          ? s.projects.reduce((a, p) => a + p.progress, 0) / total
+          : null;
+        const budget = s.projects.reduce((a, p) => a + p.budgetCents, 0);
+        const spent = s.projects.reduce((a, p) => a + p.spentCents, 0);
+        return {
+          total,
+          active,
+          atRisk,
+          avg,
+          budget,
+          spent,
+          deviation: spent - budget,
+        };
+      }
+
+      // ---------- Validación ----------
+      function validateProject(v, { forImport = false } = {}) {
+        const errors = {};
+        const out = {};
+        const name = String(v.name ?? "").trim();
+        if (name.length < 1 || name.length > 80) errors.name = t("err.name");
+        out.name = name;
+        const owner = String(v.owner ?? "").trim();
+        if (owner.length < 1 || owner.length > 40) errors.owner = t("err.owner");
+        out.owner = owner;
+        out.status = STATUSES.includes(v.status)
+          ? v.status
+          : ((errors.status = t("common.required")), null);
+        const progress =
+          typeof v.progress === "number"
+            ? v.progress
+            : /^\d+$/.test(String(v.progress ?? "").trim())
+              ? Number(String(v.progress).trim())
+              : NaN;
+        if (!Number.isInteger(progress) || progress < 0 || progress > 100)
+          errors.progress = t("err.progress");
+        else if (out.status === "completed" && progress !== 100)
+          errors.progress = t("err.progressCompleted");
+        else if (out.status === "active" && progress > 99)
+          errors.progress = t("err.progressActive");
+        out.progress = progress;
+        for (const [field, key] of [
+          ["budget", "budgetCents"],
+          ["spent", "spentCents"],
+        ]) {
+          const cents = forImport ? v[key] : Core.parseEurosToCents(v[field]);
+          if (!Number.isSafeInteger(cents) || cents < 0)
+            errors[field] = t("err.money");
+          out[key] = cents;
+        }
+        if (!Core.isIsoDate(v.start)) errors.start = t("err.date");
+        if (!Core.isIsoDate(v.end)) errors.end = t("err.date");
+        if (!errors.start && !errors.end && v.end < v.start)
+          errors.end = t("err.endBefore");
+        out.start = v.start;
+        out.end = v.end;
+        return { errors, value: out };
+      }
+
+      function validateRisk(v, projects = state.projects) {
+        const errors = {};
+        const out = {};
+        if (!projects.some((p) => p.id === v.projectId))
+          errors.projectId = t("err.project");
+        out.projectId = v.projectId;
+        const description = String(v.description ?? "").trim();
+        if (description.length < 1 || description.length > 200)
+          errors.description = t("err.description");
+        out.description = description;
+        for (const key of ["probability", "impact"]) {
+          const n =
+            typeof v[key] === "number"
+              ? v[key]
+              : /^\d$/.test(String(v[key] ?? "").trim())
+                ? Number(v[key])
+                : NaN;
+          if (!Number.isInteger(n) || n < 1 || n > 5) errors[key] = t("err.scale");
+          out[key] = n;
+        }
+        out.status =
+          v.status === "closed"
+            ? "closed"
+            : v.status === "open"
+              ? "open"
+              : ((errors.status = t("common.required")), null);
+        return { errors, value: out };
+      }
+
+      /** Valida un estado completo (importación). Lanza si algo no cuadra. */
+      function validateState(data) {
+        if (
+          !Core.isObj(data) ||
+          !Array.isArray(data.projects) ||
+          !Array.isArray(data.risks)
+        )
+          throw Core.dataError("projects/risks");
+        if (data.projects.length > 500 || data.risks.length > 2000)
+          throw Core.dataError("límite");
+        const ids = new Set();
+        const projects = data.projects.map((p, i) => {
+          if (
+            !Core.isObj(p) ||
+            typeof p.id !== "string" ||
+            !/^[A-Za-z0-9_-]{1,20}$/.test(p.id) ||
+            ids.has(p.id)
+          )
+            throw Core.dataError(`projects[${i}].id`);
+          ids.add(p.id);
+          const { errors, value } = validateProject(p, { forImport: true });
+          const bad = Object.keys(errors);
+          if (bad.length) throw Core.dataError(`projects[${i}].${bad[0]}`);
+          return { id: p.id, ...value };
+        });
+        const riskIds = new Set();
+        const risks = data.risks.map((r, i) => {
+          if (
+            !Core.isObj(r) ||
+            typeof r.id !== "string" ||
+            !/^[A-Za-z0-9_-]{1,20}$/.test(r.id) ||
+            riskIds.has(r.id)
+          )
+            throw Core.dataError(`risks[${i}].id`);
+          riskIds.add(r.id);
+          const { errors, value } = validateRisk(r, projects);
+          const bad = Object.keys(errors);
+          if (bad.length) throw Core.dataError(`risks[${i}].${bad[0]}`);
+          return { id: r.id, ...value };
+        });
+        return { projects, risks };
+      }
+
+      // ---------- Acciones ----------
+      function commit(next) {
+        state = next;
+        dirty = true;
+        render();
+      }
+
+      function saveProject(form) {
+        const v = Core.formValues(form);
+        const { errors, value } = validateProject(v);
+        if (!Core.showErrors(form, errors)) return; // estado intacto
+        const id =
+          ui.editProject === "new" ? nextId("P", state.projects) : ui.editProject;
+        const projects =
+          ui.editProject === "new"
+            ? [...state.projects, { id, ...value }]
+            : state.projects.map((p) => (p.id === id ? { id, ...value } : p));
+        ui.editProject = null;
+        commit({ ...state, projects });
+        Core.toast(t("toast.saved"));
+      }
+
+      async function deleteProject(p) {
+        const linked = state.risks.filter((r) => r.projectId === p.id);
+        let msg = t("confirm.deleteProject", { name: p.name, id: p.id });
+        if (linked.length)
+          msg += ` ${t("confirm.deleteProjectRisks", { n: linked.length, ids: linked.map((r) => r.id).join(", ") })}`;
+        const ok = await Core.confirmDialog(msg, {
+          danger: true,
+          okText: t("common.delete"),
+        });
+        if (!ok) return;
+        if (ui.editProject === p.id) ui.editProject = null;
+        commit({
+          projects: state.projects.filter((x) => x.id !== p.id),
+          risks: state.risks.filter((r) => r.projectId !== p.id),
+        });
+        Core.toast(t("toast.deleted"));
+      }
+
+      function saveRisk(form) {
+        const v = Core.formValues(form);
+        const { errors, value } = validateRisk(v);
+        if (!Core.showErrors(form, errors)) return;
+        const id = ui.editRisk === "new" ? nextId("R", state.risks) : ui.editRisk;
+        const risks =
+          ui.editRisk === "new"
+            ? [...state.risks, { id, ...value }]
+            : state.risks.map((r) => (r.id === id ? { id, ...value } : r));
+        ui.editRisk = null;
+        commit({ ...state, risks });
+        Core.toast(t("toast.saved"));
+      }
+
+      function toggleRisk(r) {
+        const status = r.status === "open" ? "closed" : "open";
+        commit({
+          ...state,
+          risks: state.risks.map((x) => (x.id === r.id ? { ...x, status } : x)),
+        });
+        Core.toast(
+          t(status === "closed" ? "toast.riskClosed" : "toast.riskReopened"),
+        );
+      }
+
+      async function deleteRisk(r) {
+        const ok = await Core.confirmDialog(t("confirm.deleteRisk", { id: r.id }), {
+          danger: true,
+          okText: t("common.delete"),
+        });
+        if (!ok) return;
+        commit({ ...state, risks: state.risks.filter((x) => x.id !== r.id) });
+        Core.toast(t("toast.deleted"));
+      }
+
+      // ---------- Pintado ----------
+      function statusBadge(s) {
+        return el("span", {
+          class: `badge ${s === "completed" ? "ok" : s === "active" ? "" : "warn"}`,
+          text: t(`status.${s}`),
+        });
+      }
+
+      function kpiCard(id, label, value, kind) {
+        return el(
+          "div",
+          { class: `kpi ${kind || ""}`, "data-kpi": id },
+          el("div", { class: "label", text: label }),
+          el("div", { class: "value", text: value }),
+        );
+      }
+
+      function renderOverview() {
+        const body = clear($("overview-body"));
+        const k = kpis();
+        append(body, [
+          el(
+            "div",
+            { class: "kpis", role: "list" },
+            [
+              kpiCard("total", t("kpi.total"), Core.int(k.total)),
+              kpiCard("active", t("kpi.active"), Core.int(k.active)),
+              kpiCard(
+                "atRisk",
+                t("kpi.atRisk"),
+                Core.int(k.atRisk),
+                k.atRisk ? "bad" : "ok",
+              ),
+              kpiCard("avg", t("kpi.avg"), k.avg === null ? "—" : Core.pct(k.avg, 1)),
+              kpiCard("budget", t("kpi.budget"), Core.eurCents(k.budget)),
+              kpiCard("spent", t("kpi.spent"), Core.eurCents(k.spent)),
+              kpiCard(
+                "deviation",
+                t("kpi.deviation"),
+                Core.eurCents(k.deviation, { sign: true }),
+                k.deviation > 0 ? "bad" : "ok",
+              ),
+            ].map((n) => (n.setAttribute("role", "listitem"), n)),
+          ),
+        ]);
+        if (!k.total) {
+          append(
+            body,
+            el(
+              "div",
+              { class: "card empty" },
+              el("p", { text: t("overview.empty") }),
+              el("button", {
+                type: "button",
+                class: "primary",
+                text: t("settings.loadSample"),
+                onclick: () => loadSample(),
+              }),
+            ),
+          );
+          return;
+        }
+        const counts = STATUSES.map((s) => [
+          s,
+          state.projects.filter((p) => p.status === s).length,
+        ]);
+        const max = Math.max(1, ...counts.map((c) => c[1]));
+        const atRisk = state.projects.filter((p) => isAtRisk(p));
+        append(body, [
+          el(
+            "div",
+            {
+              class: "grid",
+              style:
+                "grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-top: 16px",
+            },
+            el(
+              "div",
+              { class: "card" },
+              el("h3", { text: t("overview.byStatus") }),
+              el(
+                "div",
+                { class: "bars", "aria-hidden": "true" },
+                counts.map(([s, n]) =>
+                  el(
+                    "div",
+                    { class: "bar-row" },
+                    el("span", { text: t(`status.${s}`) }),
+                    el(
+                      "div",
+                      { class: "bar-track" },
+                      el("div", {
+                        class: "bar-fill",
+                        style: `width:${(n / max) * 100}%`,
+                      }),
+                    ),
+                    el("strong", { text: String(n) }),
+                  ),
+                ),
+              ),
+              el(
+                "div",
+                { class: "table-wrap", style: "margin-top:12px" },
+                el(
+                  "table",
+                  null,
+                  el("caption", {
+                    class: "sr-only",
+                    text: t("overview.byStatusTable"),
+                  }),
+                  el(
+                    "thead",
+                    null,
+                    el(
+                      "tr",
+                      null,
+                      el("th", { scope: "col", text: t("col.status") }),
+                      el("th", { scope: "col", class: "num", text: t("col.count") }),
+                    ),
+                  ),
+                  el(
+                    "tbody",
+                    null,
+                    counts.map(([s, n]) =>
+                      el(
+                        "tr",
+                        null,
+                        el("td", { text: t(`status.${s}`) }),
+                        el("td", { class: "num", text: String(n) }),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            el(
+              "div",
+              { class: "card" },
+              el("h3", { text: t("overview.atRiskList") }),
+              atRisk.length
+                ? el(
+                    "ul",
+                    { id: "at-risk-list" },
+                    atRisk.map((p) => el("li", { text: `${p.id} · ${p.name}` })),
+                  )
+                : el("p", { class: "muted", text: t("overview.noneAtRisk") }),
+            ),
+          ),
+          el("p", { class: "muted", text: t("overview.formulas") }),
+        ]);
+      }
+
+      function projectForm() {
+        const editing =
+          ui.editProject !== "new"
+            ? state.projects.find((p) => p.id === ui.editProject)
+            : null;
+        const v = editing || {
+          name: "",
+          owner: "",
+          status: "planned",
+          progress: 0,
+          budgetCents: 0,
+          spentCents: 0,
+          start: "",
+          end: "",
+        };
+        const form = el("form", {
+          id: "project-form",
+          class: "card",
+          novalidate: true,
+          onsubmit: (e) => (e.preventDefault(), saveProject(form)),
+        });
+        const field = (name, label, input, hint) =>
+          el(
+            "div",
+            { class: "field" },
+            el("label", { for: `pf-${name}`, text: label }),
+            input,
+            hint ? el("div", { class: "hint", text: hint }) : null,
+          );
+        append(form, [
+          el("h3", {
+            text: editing
+              ? t("projects.formEdit", { id: editing.id })
+              : t("projects.formNew"),
+          }),
+          el(
+            "div",
+            { class: "form-grid" },
+            field(
+              "name",
+              t("field.name"),
+              el("input", {
+                id: "pf-name",
+                name: "name",
+                value: v.name,
+                maxlength: 80,
+                required: true,
+              }),
+            ),
+            field(
+              "owner",
+              t("field.owner"),
+              el("input", {
+                id: "pf-owner",
+                name: "owner",
+                value: v.owner,
+                maxlength: 40,
+                required: true,
+              }),
+              t("field.ownerHint"),
+            ),
+            field(
+              "status",
+              t("field.status"),
+              el(
+                "select",
+                { id: "pf-status", name: "status" },
+                STATUSES.map((s) =>
+                  el("option", {
+                    value: s,
+                    selected: s === v.status,
+                    text: t(`status.${s}`),
+                  }),
+                ),
+              ),
+            ),
+            field(
+              "progress",
+              t("field.progress"),
+              el("input", {
+                id: "pf-progress",
+                name: "progress",
+                inputmode: "numeric",
+                value: String(v.progress),
+              }),
+              t("field.progressHint"),
+            ),
+            field(
+              "budget",
+              t("field.budget"),
+              el("input", {
+                id: "pf-budget",
+                name: "budget",
+                inputmode: "decimal",
+                value: Core.centsToInput(v.budgetCents),
+              }),
+              t("field.moneyHint"),
+            ),
+            field(
+              "spent",
+              t("field.spent"),
+              el("input", {
+                id: "pf-spent",
+                name: "spent",
+                inputmode: "decimal",
+                value: Core.centsToInput(v.spentCents),
+              }),
+              t("field.moneyHint"),
+            ),
+            field(
+              "start",
+              t("field.start"),
+              el("input", {
+                id: "pf-start",
+                name: "start",
+                type: "date",
+                value: v.start,
+              }),
+            ),
+            field(
+              "end",
+              t("field.end"),
+              el("input", { id: "pf-end", name: "end", type: "date", value: v.end }),
+            ),
+          ),
+          el(
+            "div",
+            { class: "toolbar" },
+            el("button", {
+              type: "submit",
+              class: "primary",
+              id: "pf-save",
+              text: t("common.save"),
+            }),
+            el("button", {
+              type: "button",
+              text: t("common.cancel"),
+              onclick: () => ((ui.editProject = null), renderProjects()),
+            }),
+          ),
+        ]);
+        return form;
+      }
+
+      function renderProjectTable(container) {
+        clear(container);
+        const q = ui.search.trim().toLowerCase();
+        const rows = state.projects.filter(
+          (p) =>
+            (ui.filter === "all" || p.status === ui.filter) &&
+            (!q || p.name.toLowerCase().includes(q)),
+        );
+        append(
+          container,
+          el("p", {
+            class: "muted",
+            id: "projects-count",
+            role: "status",
+            text: t("projects.showing", {
+              n: rows.length,
+              total: state.projects.length,
+            }),
+          }),
+        );
+        if (!rows.length) {
+          append(
+            container,
+            el("div", { class: "card empty", text: t("projects.empty") }),
+          );
+          return;
+        }
+        const head = [
+          "col.id",
+          "col.name",
+          "col.owner",
+          "col.status",
+          "col.progress",
+          "col.budget",
+          "col.spent",
+          "col.deviation",
+          "col.dates",
+          "col.risk",
+          "common.actions",
+        ];
+        append(
+          container,
+          el(
+            "div",
+            { class: "table-wrap" },
+            el(
+              "table",
+              { id: "projects-table" },
+              el(
+                "thead",
+                null,
+                el(
+                  "tr",
+                  null,
+                  head.map((k, i) =>
+                    el("th", {
+                      scope: "col",
+                      class: i >= 5 && i <= 7 ? "num" : null,
+                      text: t(k),
+                    }),
+                  ),
+                ),
+              ),
+              el(
+                "tbody",
+                null,
+                rows.map((p) => {
+                  const risky = isAtRisk(p);
+                  return el(
+                    "tr",
+                    { "data-id": p.id },
+                    el("td", { text: p.id }),
+                    el("th", { scope: "row", text: p.name }),
+                    el("td", { text: p.owner }),
+                    el("td", null, statusBadge(p.status)),
+                    el(
+                      "td",
+                      null,
+                      el(
+                        "div",
+                        {
+                          class: "bar-track",
+                          style: "min-width:80px",
+                          role: "img",
+                          "aria-label": `${p.progress} %`,
+                        },
+                        el("div", {
+                          class: "bar-fill",
+                          style: `width:${p.progress}%`,
+                        }),
+                      ),
+                      el("span", { class: "muted", text: `${p.progress} %` }),
+                    ),
+                    el("td", { class: "num", text: Core.eurCents(p.budgetCents) }),
+                    el("td", { class: "num", text: Core.eurCents(p.spentCents) }),
+                    el("td", {
+                      class: "num",
+                      text: Core.eurCents(p.spentCents - p.budgetCents, {
+                        sign: true,
+                      }),
+                    }),
+                    el("td", {
+                      text: `${Core.fmtDate(p.start)} → ${Core.fmtDate(p.end)}`,
+                    }),
+                    el(
+                      "td",
+                      null,
+                      el("span", {
+                        class: `badge ${risky ? "bad" : "ok"}`,
+                        text: t(risky ? "atRisk.yes" : "atRisk.no"),
+                      }),
+                    ),
+                    el(
+                      "td",
+                      null,
+                      el(
+                        "div",
+                        { class: "row-actions" },
+                        el("button", {
+                          type: "button",
+                          class: "small",
+                          "aria-label": `${t("common.edit")} ${p.name}`,
+                          text: t("common.edit"),
+                          onclick: () => ((ui.editProject = p.id), renderProjects()),
+                        }),
+                        el("button", {
+                          type: "button",
+                          class: "small danger",
+                          "aria-label": `${t("common.delete")} ${p.name}`,
+                          text: t("common.delete"),
+                          onclick: () => deleteProject(p),
+                        }),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ),
+          ),
+        );
+      }
+
+      function renderProjects() {
+        const body = clear($("projects-body"));
+        const tableBox = el("div", { id: "projects-table-box" });
+        append(body, [
+          el(
+            "div",
+            { class: "toolbar" },
+            el(
+              "div",
+              { class: "field", style: "margin:0;flex:1 1 200px" },
+              el("label", { for: "project-search", text: t("projects.search") }),
+              el("input", {
+                id: "project-search",
+                type: "search",
+                value: ui.search,
+                oninput: (e) => (
+                  (ui.search = e.target.value),
+                  renderProjectTable(tableBox)
+                ),
+              }),
+            ),
+            el(
+              "div",
+              { class: "field", style: "margin:0;flex:0 1 200px" },
+              el("label", { for: "project-filter", text: t("projects.filter") }),
+              el(
+                "select",
+                {
+                  id: "project-filter",
+                  onchange: (e) => (
+                    (ui.filter = e.target.value),
+                    renderProjectTable(tableBox)
+                  ),
+                },
+                el("option", {
+                  value: "all",
+                  selected: ui.filter === "all",
+                  text: t("projects.all"),
+                }),
+                STATUSES.map((s) =>
+                  el("option", {
+                    value: s,
+                    selected: ui.filter === s,
+                    text: t(`status.${s}`),
+                  }),
+                ),
+              ),
+            ),
+            el("button", {
+              type: "button",
+              class: "primary",
+              id: "btn-new-project",
+              text: t("projects.new"),
+              onclick: () => (
+                (ui.editProject = "new"),
+                renderProjects(),
+                $("pf-name").focus()
+              ),
+            }),
+          ),
+          ui.editProject ? projectForm() : null,
+          tableBox,
+        ]);
+        renderProjectTable(tableBox);
+      }
+
+      function riskForm() {
+        const editing =
+          ui.editRisk !== "new"
+            ? state.risks.find((r) => r.id === ui.editRisk)
+            : null;
+        const v = editing || {
+          projectId: state.projects[0]?.id ?? "",
+          description: "",
+          probability: 3,
+          impact: 3,
+          status: "open",
+        };
+        const form = el("form", {
+          id: "risk-form",
+          class: "card",
+          novalidate: true,
+          onsubmit: (e) => (e.preventDefault(), saveRisk(form)),
+        });
+        const field = (name, label, input) =>
+          el(
+            "div",
+            { class: "field" },
+            el("label", { for: `rf-${name}`, text: label }),
+            input,
+          );
+        const scale = (name, val) =>
+          el(
+            "select",
+            { id: `rf-${name}`, name },
+            [1, 2, 3, 4, 5].map((n) =>
+              el("option", {
+                value: String(n),
+                selected: n === val,
+                text: String(n),
+              }),
+            ),
+          );
+        append(form, [
+          el("h3", {
+            text: editing
+              ? t("risks.formEdit", { id: editing.id })
+              : t("risks.formNew"),
+          }),
+          el(
+            "div",
+            { class: "form-grid" },
+            field(
+              "projectId",
+              t("field.project"),
+              el(
+                "select",
+                { id: "rf-projectId", name: "projectId" },
+                state.projects.map((p) =>
+                  el("option", {
+                    value: p.id,
+                    selected: p.id === v.projectId,
+                    text: `${p.id} · ${p.name}`,
+                  }),
+                ),
+              ),
+            ),
+            field(
+              "description",
+              t("field.description"),
+              el("input", {
+                id: "rf-description",
+                name: "description",
+                value: v.description,
+                maxlength: 200,
+              }),
+            ),
+            field(
+              "probability",
+              t("field.probability"),
+              scale("probability", v.probability),
+            ),
+            field("impact", t("field.impact"), scale("impact", v.impact)),
+            field(
+              "status",
+              t("field.riskStatus"),
+              el(
+                "select",
+                { id: "rf-status", name: "status" },
+                ["open", "closed"].map((s) =>
+                  el("option", {
+                    value: s,
+                    selected: s === v.status,
+                    text: t(`risk.${s}`),
+                  }),
+                ),
+              ),
+            ),
+          ),
+          el(
+            "div",
+            { class: "toolbar" },
+            el("button", {
+              type: "submit",
+              class: "primary",
+              id: "rf-save",
+              text: t("common.save"),
+            }),
+            el("button", {
+              type: "button",
+              text: t("common.cancel"),
+              onclick: () => ((ui.editRisk = null), renderRisks()),
+            }),
+          ),
+        ]);
+        return form;
+      }
+
+      function renderRisks() {
+        const body = clear($("risks-body"));
+        const nameOf = (id) => state.projects.find((p) => p.id === id)?.name ?? id;
+        append(body, [
+          el("p", { class: "muted", text: t("risks.scoreNote") }),
+          el(
+            "div",
+            { class: "toolbar" },
+            el("button", {
+              type: "button",
+              class: "primary",
+              id: "btn-new-risk",
+              disabled: !state.projects.length,
+              text: t("risks.new"),
+              onclick: () => (
+                (ui.editRisk = "new"),
+                renderRisks(),
+                $("rf-description").focus()
+              ),
+            }),
+          ),
+          !state.projects.length
+            ? el("p", { class: "notice", text: t("risks.needProject") })
+            : null,
+          ui.editRisk && state.projects.length ? riskForm() : null,
+        ]);
+        if (!state.risks.length) {
+          append(body, el("div", { class: "card empty", text: t("risks.empty") }));
+          return;
+        }
+        const head = [
+          "col.id",
+          "col.project",
+          "col.description",
+          "col.probability",
+          "col.impact",
+          "col.score",
+          "col.status",
+          "common.actions",
+        ];
+        append(
+          body,
+          el(
+            "div",
+            { class: "table-wrap" },
+            el(
+              "table",
+              { id: "risks-table" },
+              el(
+                "thead",
+                null,
+                el(
+                  "tr",
+                  null,
+                  head.map((k, i) =>
+                    el("th", {
+                      scope: "col",
+                      class: i >= 3 && i <= 5 ? "num" : null,
+                      text: t(k),
+                    }),
+                  ),
+                ),
+              ),
+              el(
+                "tbody",
+                null,
+                state.risks.map((r) =>
+                  el(
+                    "tr",
+                    { "data-id": r.id },
+                    el("th", { scope: "row", text: r.id }),
+                    el("td", { text: `${r.projectId} · ${nameOf(r.projectId)}` }),
+                    el("td", { text: r.description }),
+                    el("td", { class: "num", text: String(r.probability) }),
+                    el("td", { class: "num", text: String(r.impact) }),
+                    el(
+                      "td",
+                      { class: "num" },
+                      el("span", {
+                        class: `badge ${score(r) >= RISK_THRESHOLD ? "bad" : ""}`,
+                        text: String(score(r)),
+                      }),
+                    ),
+                    el(
+                      "td",
+                      null,
+                      el("span", {
+                        class: `badge ${r.status === "open" ? "warn" : "ok"}`,
+                        text: t(`risk.${r.status}`),
+                      }),
+                    ),
+                    el(
+                      "td",
+                      null,
+                      el(
+                        "div",
+                        { class: "row-actions" },
+                        el("button", {
+                          type: "button",
+                          class: "small",
+                          "data-action": "toggle",
+                          text: t(
+                            r.status === "open" ? "risks.close" : "risks.reopen",
+                          ),
+                          "aria-label": `${t(r.status === "open" ? "risks.close" : "risks.reopen")} ${r.id}`,
+                          onclick: () => toggleRisk(r),
+                        }),
+                        el("button", {
+                          type: "button",
+                          class: "small",
+                          text: t("common.edit"),
+                          "aria-label": `${t("common.edit")} ${r.id}`,
+                          onclick: () => ((ui.editRisk = r.id), renderRisks()),
+                        }),
+                        el("button", {
+                          type: "button",
+                          class: "small danger",
+                          text: t("common.delete"),
+                          "aria-label": `${t("common.delete")} ${r.id}`,
+                          onclick: () => deleteRisk(r),
+                        }),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+
+      const settingsApp = {
+        id: APP_ID,
+        version: APP_VERSION,
+        isDirty: () => dirty,
+        exportData: () => {
+          dirty = false;
+          return JSON.parse(JSON.stringify(state));
+        },
+        importData: (data, { dryRun }) => {
+          const next = validateState(data);
+          if (dryRun) return;
+          state = next;
+          dirty = false;
+          ui.editProject = ui.editRisk = null;
+          render();
+        },
+        loadSample: () => loadSample(),
+        reset: () => {
+          state = emptyState();
+          dirty = false;
+          ui.editProject = ui.editRisk = null;
+          render();
+        },
+      };
+
+      function loadSample() {
+        state = sampleState();
+        dirty = false;
+        ui.editProject = ui.editRisk = null;
+        ui.search = "";
+        ui.filter = "all";
+        render();
+      }
+
+      function render() {
+        renderOverview();
+        renderProjects();
+        renderRisks();
+        Core.settingsBlock($("settings-body"), settingsApp);
+      }
+
+      state = sampleState();
+      Core.init({ strings: STRINGS, render });
+      Core.setupTabs();
+    </script>
+  </body>
+</html>

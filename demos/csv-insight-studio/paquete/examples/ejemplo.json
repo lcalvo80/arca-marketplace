@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "app": "csv-insight-studio",
+  "appVersion": "1.0.0",
+  "data": {
+    "dataset": {
+      "name": "fixture.csv",
+      "delimiter": ",",
+      "headers": [
+        "id",
+        "team",
+        "amount"
+      ],
+      "rows": [
+        [
+          "1",
+          "A",
+          "10"
+        ],
+        [
+          "2",
+          "B",
+          "20"
+        ],
+        [
+          "2",
+          "B",
+          "20"
+        ],
+        [
+          "3",
+          "A",
+          ""
+        ],
+        [
+          "4",
+          "C, East",
+          "30"
+        ]
+      ]
+    }
+  }
+}

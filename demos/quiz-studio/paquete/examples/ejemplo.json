@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "app": "quiz-studio",
+  "appVersion": "1.0.0",
+  "data": {
+    "quizzes": [
+      {
+        "id": "QZ1",
+        "title": "Seguridad digital",
+        "description": "Tres preguntas básicas de ejemplo.",
+        "questions": [
+          {
+            "id": "Q1",
+            "prompt": "¿Qué ayuda a proteger una cuenta?",
+            "options": [
+              "Reutilizar clave",
+              "MFA",
+              "Compartir clave",
+              "Desactivar alertas"
+            ],
+            "correctIndex": 1,
+            "explanation": "La verificación en dos pasos (MFA) añade una barrera aunque la contraseña se filtre."
+          },
+          {
+            "id": "Q2",
+            "prompt": "¿Qué hacer ante un enlace sospechoso?",
+            "options": [
+              "Abrirlo",
+              "Reenviarlo",
+              "Verificar origen",
+              "Dar datos"
+            ],
+            "correctIndex": 2,
+            "explanation": "Comprobar quién lo envía y adónde lleva antes de abrirlo evita caer en suplantaciones."
+          },
+          {
+            "id": "Q3",
+            "prompt": "¿Qué debe hacerse con una copia de seguridad?",
+            "options": [
+              "Probar restauración",
+              "Borrarla",
+              "Publicarla",
+              "Ignorarla"
+            ],
+            "correctIndex": 0,
+            "explanation": "Una copia solo sirve si se puede restaurar: probarla lo confirma."
+          }
+        ]
+      }
+    ],
+    "attempt": null
+  }
+}

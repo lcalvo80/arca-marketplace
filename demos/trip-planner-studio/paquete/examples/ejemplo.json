@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "app": "trip-planner-studio",
+  "appVersion": "1.0.0",
+  "data": {
+    "trip": {
+      "title": "Lisboa (viaje ficticio)",
+      "start": "2027-04-10",
+      "end": "2027-04-12",
+      "travelers": 2,
+      "budgetCents": 60000
+    },
+    "activities": [
+      {
+        "id": "A1",
+        "date": "2027-04-10",
+        "time": "16:00",
+        "duration": 60,
+        "title": "Alojamiento",
+        "place": "",
+        "category": "accommodation",
+        "costCents": 24000
+      },
+      {
+        "id": "A2",
+        "date": "2027-04-10",
+        "time": "09:00",
+        "duration": 120,
+        "title": "Tren",
+        "place": "",
+        "category": "transport",
+        "costCents": 8000
+      },
+      {
+        "id": "A3",
+        "date": "2027-04-11",
+        "time": "10:00",
+        "duration": 90,
+        "title": "Museo",
+        "place": "",
+        "category": "activities",
+        "costCents": 4000
+      },
+      {
+        "id": "A4",
+        "date": "2027-04-11",
+        "time": "13:00",
+        "duration": 60,
+        "title": "Comida",
+        "place": "",
+        "category": "food",
+        "costCents": 6000
+      }
+    ]
+  }
+}

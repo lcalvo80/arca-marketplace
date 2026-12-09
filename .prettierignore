@@ -4,3 +4,8 @@ coverage
 pnpm-lock.yaml
 next-env.d.ts
 supabase/templates
+# artifact.html se genera con pnpm demos:build
+demos/*/paquete/artifact.html
+demos/dist
+demos/_comun/shell.html
+demos/*/paquete/examples/ejemplo.json

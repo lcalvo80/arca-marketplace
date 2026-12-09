@@ -1,0 +1,1962 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>Automation ROI Lab</title>
+    <style>
+      /* Base común de los artefactos demo de Arca. Se incrusta en cada artifact.html. */
+      :root {
+        --bg: #f6f7f9;
+        --surface: #ffffff;
+        --text: #16181d;
+        --muted: #555b66;
+        --border: #d5d9e0;
+        --accent: #1f5fbf;
+        --accent-ink: #ffffff;
+        --accent-soft: #e6eefb;
+        --ok: #1d6b3a;
+        --ok-soft: #e3f4e9;
+        --warn: #8a4b00;
+        --warn-soft: #fff1dc;
+        --bad: #b3261e;
+        --bad-soft: #fde7e5;
+        --radius: 10px;
+        --focus: 0 0 0 3px #ffbf47;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          Arial,
+          sans-serif;
+        color: var(--text);
+        background: var(--bg);
+        line-height: 1.45;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        overflow-x: hidden;
+      }
+      body {
+        min-height: 100vh;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      .skip {
+        position: absolute;
+        left: 8px;
+        top: -40px;
+        background: var(--surface);
+        padding: 8px 12px;
+        border-radius: 6px;
+        z-index: 10;
+      }
+      .skip:focus {
+        top: 8px;
+      }
+      :focus-visible {
+        outline: none;
+        box-shadow: var(--focus);
+      }
+      header.app-header {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+      }
+      .app-header .row {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 12px 16px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      .brand .logo {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: var(--accent);
+        flex: none;
+      }
+      .brand h1 {
+        font-size: 1.1rem;
+        margin: 0;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        white-space: nowrap;
+      }
+      .tag.demo {
+        background: var(--warn-soft);
+        color: var(--warn);
+      }
+      .lang {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      nav.tabs {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 8px;
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+      }
+      nav.tabs button {
+        border: 0;
+        background: none;
+        padding: 10px 12px;
+        font: inherit;
+        color: var(--muted);
+        border-bottom: 3px solid transparent;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      nav.tabs button[aria-current="page"] {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+        font-weight: 600;
+      }
+      main {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 16px;
+      }
+      section.panel[hidden] {
+        display: none;
+      }
+      h2 {
+        font-size: 1.25rem;
+        margin: 4px 0 12px;
+      }
+      h3 {
+        font-size: 1rem;
+        margin: 16px 0 8px;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px;
+        margin-bottom: 16px;
+        min-width: 0;
+      }
+      .grid {
+        display: grid;
+        gap: 12px;
+      }
+      .kpis {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      }
+      .kpi {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 12px 14px;
+      }
+      .kpi .label {
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      .kpi .value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .kpi.bad .value {
+        color: var(--bad);
+      }
+      .kpi.ok .value {
+        color: var(--ok);
+      }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: end;
+        margin-bottom: 12px;
+      }
+      button,
+      .btn {
+        font: inherit;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        padding: 8px 14px;
+        border-radius: 8px;
+        cursor: pointer;
+        min-height: 40px;
+      }
+      button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-ink);
+      }
+      button.danger {
+        color: var(--bad);
+        border-color: var(--bad);
+      }
+      button.small {
+        padding: 4px 10px;
+        min-height: 32px;
+        font-size: 0.9rem;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-bottom: 4px;
+      }
+      .field {
+        margin-bottom: 12px;
+        min-width: 0;
+      }
+      .field .hint {
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      input,
+      select,
+      textarea {
+        font: inherit;
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--text);
+        min-height: 40px;
+      }
+      input[type="radio"],
+      input[type="checkbox"] {
+        width: auto;
+        min-height: 0;
+      }
+      textarea {
+        min-height: 120px;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        font-size: 0.9rem;
+      }
+      [aria-invalid="true"] {
+        border-color: var(--bad);
+      }
+      .error {
+        color: var(--bad);
+        font-size: 0.85rem;
+        margin-top: 4px;
+      }
+      .form-grid {
+        display: grid;
+        gap: 0 12px;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      }
+      .table-wrap {
+        overflow-x: auto;
+        max-width: 100%;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      th {
+        background: #eef1f5;
+        font-size: 0.85rem;
+      }
+      td.num,
+      th.num {
+        text-align: right;
+        white-space: nowrap;
+      }
+      .badge {
+        display: inline-block;
+        padding: 1px 8px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        background: #eef1f5;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .badge.ok {
+        background: var(--ok-soft);
+        color: var(--ok);
+      }
+      .badge.warn {
+        background: var(--warn-soft);
+        color: var(--warn);
+      }
+      .badge.bad {
+        background: var(--bad-soft);
+        color: var(--bad);
+      }
+      .notice {
+        padding: 10px 12px;
+        border-radius: 8px;
+        margin: 8px 0;
+        border: 1px solid var(--border);
+        background: var(--accent-soft);
+      }
+      .notice.warn {
+        background: var(--warn-soft);
+        border-color: #f0c98d;
+        color: var(--warn);
+      }
+      .notice.bad {
+        background: var(--bad-soft);
+        border-color: #f2b8b5;
+        color: var(--bad);
+      }
+      .notice.ok {
+        background: var(--ok-soft);
+        border-color: #a9d8b8;
+        color: var(--ok);
+      }
+      .empty {
+        text-align: center;
+        color: var(--muted);
+        padding: 24px 12px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .bars {
+        display: grid;
+        gap: 8px;
+      }
+      .bar-row {
+        display: grid;
+        grid-template-columns: minmax(90px, 160px) 1fr auto;
+        gap: 8px;
+        align-items: center;
+      }
+      .bar-track {
+        background: #eef1f5;
+        border-radius: 6px;
+        height: 16px;
+        overflow: hidden;
+      }
+      .bar-fill {
+        background: var(--accent);
+        height: 100%;
+      }
+      svg.chart {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      dialog {
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px;
+        max-width: min(480px, calc(100vw - 32px));
+      }
+      dialog::backdrop {
+        background: rgba(16, 18, 24, 0.45);
+      }
+      dialog .actions {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+        margin-top: 16px;
+        flex-wrap: wrap;
+      }
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 16px;
+        transform: translateX(-50%);
+        background: #16181d;
+        color: #fff;
+        padding: 10px 16px;
+        border-radius: 8px;
+        max-width: calc(100vw - 32px);
+        z-index: 20;
+      }
+      .toast[hidden] {
+        display: none;
+      }
+      footer.app-footer {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 8px 16px 32px;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      .stack > * + * {
+        margin-top: 8px;
+      }
+      .row-actions {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      @media (max-width: 600px) {
+        .brand h1 {
+          font-size: 1rem;
+        }
+        main {
+          padding: 12px;
+        }
+        .card {
+          padding: 12px;
+        }
+      }
+      :root { --accent: #0f6e64; --accent-soft: #e0f2ef; }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main" data-i18n="common.skip">Saltar al contenido</a>
+    <header class="app-header">
+      <div class="row">
+        <div class="brand">
+          <span class="logo" aria-hidden="true"></span>
+          <h1 data-i18n="app.title">Automation ROI Lab</h1>
+          <span class="tag">v1.0.0</span>
+          <span class="tag demo" data-i18n="common.demo">Demo</span>
+        </div>
+        <div class="lang">
+          <label for="lang-select" class="sr-only" data-i18n="common.language"
+            >Idioma</label
+          >
+          <select id="lang-select">
+            <option value="es">ES · Español</option>
+            <option value="en">EN · English</option>
+          </select>
+        </div>
+      </div>
+      <nav class="tabs" data-i18n-aria="nav.label">
+        <button type="button" data-tab="inputs" data-i18n="tab.inputs">inputs</button>
+        <button type="button" data-tab="results" data-i18n="tab.results">results</button>
+        <button type="button" data-tab="scenarios" data-i18n="tab.scenarios">scenarios</button>
+        <button type="button" data-tab="settings" data-i18n="tab.settings">settings</button>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="panel" id="panel-inputs" aria-labelledby="h-inputs">
+        <h2 id="h-inputs" data-i18n="tab.inputs"></h2>
+        <div id="inputs-body"></div>
+      </section>
+      <section class="panel" id="panel-results" aria-labelledby="h-results">
+        <h2 id="h-results" data-i18n="tab.results"></h2>
+        <div id="results-body"></div>
+      </section>
+      <section class="panel" id="panel-scenarios" aria-labelledby="h-scenarios">
+        <h2 id="h-scenarios" data-i18n="tab.scenarios"></h2>
+        <div id="scenarios-body"></div>
+      </section>
+      <section class="panel" id="panel-settings" aria-labelledby="h-settings">
+        <h2 id="h-settings" data-i18n="tab.settings"></h2>
+        <div id="settings-body"></div>
+      </section>
+    </main>
+    <footer class="app-footer"><p data-i18n="common.footer"></p></footer>
+    <dialog id="confirm-dialog" aria-labelledby="confirm-message">
+      <p id="confirm-message"></p>
+      <div class="actions">
+        <button type="button" id="confirm-cancel">Cancelar</button>
+        <button type="button" id="confirm-ok" class="primary">Confirmar</button>
+      </div>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <script>
+      /* Base común de los artefactos demo de Arca. Se incrusta en cada artifact.html.
+       * Sin red, sin eval, sin almacenamiento del navegador: todo el estado vive en memoria.
+       * Todo texto variable se pinta con textContent, nunca como HTML. */
+      "use strict";
+
+      const Core = (() => {
+        let lang = "es";
+        let dict = { es: {}, en: {} };
+        let onRender = () => {};
+        const listeners = [];
+
+        /** Traduce una clave; {nombre} se sustituye por vars.nombre. */
+        function t(key, vars) {
+          const raw = (dict[lang] && dict[lang][key]) ?? dict.es[key] ?? key;
+          if (!vars) return raw;
+          return raw.replace(/\{(\w+)\}/g, (m, k) =>
+            Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m,
+          );
+        }
+
+        function getLang() {
+          return lang;
+        }
+
+        function locale() {
+          return lang === "es" ? "es-ES" : "en-GB";
+        }
+
+        /** Aplica las traducciones a los elementos estáticos marcados con data-i18n*. */
+        function applyStatic(root = document) {
+          root.querySelectorAll("[data-i18n]").forEach((node) => {
+            node.textContent = t(node.getAttribute("data-i18n"));
+          });
+          root.querySelectorAll("[data-i18n-aria]").forEach((node) => {
+            node.setAttribute("aria-label", t(node.getAttribute("data-i18n-aria")));
+          });
+          root.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
+            node.setAttribute(
+              "placeholder",
+              t(node.getAttribute("data-i18n-placeholder")),
+            );
+          });
+          root.querySelectorAll("[data-i18n-title]").forEach((node) => {
+            node.setAttribute("title", t(node.getAttribute("data-i18n-title")));
+          });
+        }
+
+        function setLang(next) {
+          if (next !== "es" && next !== "en") return;
+          lang = next;
+          document.documentElement.lang = next;
+          const select = document.getElementById("lang-select");
+          if (select) select.value = next;
+          applyStatic();
+          document.title = t("app.title");
+          onRender();
+          listeners.forEach((fn) => fn(next));
+        }
+
+        /** Crea un elemento. Los hijos de tipo texto se añaden como nodos de texto. */
+        function el(tag, attrs, ...children) {
+          const node = document.createElement(tag);
+          if (attrs) {
+            for (const [key, value] of Object.entries(attrs)) {
+              if (value === undefined || value === null || value === false) continue;
+              if (key === "class") node.className = value;
+              else if (key === "text") node.textContent = value;
+              else if (key.startsWith("on") && typeof value === "function")
+                node.addEventListener(key.slice(2), value);
+              else if (key === "value") node.value = value;
+              else if (key === "checked") node.checked = !!value;
+              else if (key === "dataset") Object.assign(node.dataset, value);
+              else node.setAttribute(key, value === true ? "" : String(value));
+            }
+          }
+          append(node, ...children);
+          // Las tablas con scroll propio tienen que poder recorrerse con el teclado.
+          if (node.classList.contains("table-wrap") && !node.hasAttribute("tabindex"))
+            node.setAttribute("tabindex", "0");
+          return node;
+        }
+
+        function append(node, ...children) {
+          for (const child of children.flat(Infinity)) {
+            if (child === null || child === undefined || child === false) continue;
+            node.append(
+              child instanceof Node ? child : document.createTextNode(String(child)),
+            );
+          }
+          return node;
+        }
+
+        function clear(node) {
+          while (node.firstChild) node.removeChild(node.firstChild);
+          return node;
+        }
+
+        function $(id) {
+          return document.getElementById(id);
+        }
+
+        // ---------- Formatos ----------
+        function nf(options) {
+          try {
+            return new Intl.NumberFormat(locale(), {
+              useGrouping: "always",
+              ...options,
+            });
+          } catch {
+            return new Intl.NumberFormat(locale(), options);
+          }
+        }
+
+        /** Importe en céntimos enteros → «1.234,56 €». */
+        function eurCents(cents, { sign = false } = {}) {
+          const text = nf({ style: "currency", currency: "EUR" }).format(cents / 100);
+          return sign && cents > 0 ? `+${text}` : text;
+        }
+
+        /** Importe en euros (puede tener decimales) → moneda con 2 decimales. */
+        function eur(value, { sign = false } = {}) {
+          const text = nf({
+            style: "currency",
+            currency: "EUR",
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          }).format(value);
+          return sign && value > 0 ? `+${text}` : text;
+        }
+
+        function num(value, digits = 2) {
+          return nf({
+            minimumFractionDigits: digits,
+            maximumFractionDigits: digits,
+          }).format(value);
+        }
+
+        function int(value) {
+          return nf({ maximumFractionDigits: 0 }).format(value);
+        }
+
+        function pct(value, digits = 1) {
+          return `${num(value, digits)} %`;
+        }
+
+        /**
+         * Convierte texto de importe en euros a céntimos enteros.
+         * Admite «1234», «1234,5», «1234.56». Sin separador de miles. Devuelve null si no es válido.
+         */
+        function parseEurosToCents(text) {
+          const s = String(text ?? "")
+            .trim()
+            .replace(/\s|€/g, "");
+          if (!/^\d+([.,]\d{1,2})?$/.test(s)) return null;
+          const [whole, frac = ""] = s.replace(",", ".").split(".");
+          const cents = Number(whole) * 100 + Number(frac.padEnd(2, "0"));
+          return Number.isSafeInteger(cents) ? cents : null;
+        }
+
+        function centsToInput(cents) {
+          const whole = Math.floor(cents / 100);
+          const frac = cents % 100;
+          return frac === 0
+            ? String(whole)
+            : `${whole},${String(frac).padStart(2, "0")}`;
+        }
+
+        /** Número decimal desde texto (coma o punto). null si no es finito. */
+        function parseNumber(text) {
+          const s = String(text ?? "")
+            .trim()
+            .replace(",", ".");
+          if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return null;
+          const n = Number(s);
+          return Number.isFinite(n) ? n : null;
+        }
+
+        // ---------- Fechas ISO (sin zonas horarias) ----------
+        function isIsoDate(s) {
+          if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+          const [y, m, d] = s.split("-").map(Number);
+          const dt = new Date(Date.UTC(y, m - 1, d));
+          return (
+            dt.getUTCFullYear() === y &&
+            dt.getUTCMonth() === m - 1 &&
+            dt.getUTCDate() === d
+          );
+        }
+
+        function isoToDay(s) {
+          const [y, m, d] = s.split("-").map(Number);
+          return Date.UTC(y, m - 1, d) / 86400000;
+        }
+
+        function dayToIso(day) {
+          return new Date(day * 86400000).toISOString().slice(0, 10);
+        }
+
+        function fmtDate(
+          iso,
+          opts = { day: "2-digit", month: "2-digit", year: "numeric" },
+        ) {
+          if (!isIsoDate(iso)) return iso;
+          return new Intl.DateTimeFormat(locale(), {
+            timeZone: "UTC",
+            ...opts,
+          }).format(new Date(isoToDay(iso) * 86400000));
+        }
+
+        // ---------- Navegación por secciones ----------
+        let currentTab = null;
+        let beforeTabChange = async () => true;
+
+        function setupTabs(onChange) {
+          const nav = document.querySelector("nav.tabs");
+          const buttons = Array.from(nav.querySelectorAll("button[data-tab]"));
+          buttons.forEach((btn, i) => {
+            btn.addEventListener("click", () => showTab(btn.dataset.tab));
+            btn.addEventListener("keydown", (e) => {
+              let j = null;
+              if (e.key === "ArrowRight") j = (i + 1) % buttons.length;
+              if (e.key === "ArrowLeft")
+                j = (i - 1 + buttons.length) % buttons.length;
+              if (e.key === "Home") j = 0;
+              if (e.key === "End") j = buttons.length - 1;
+              if (j !== null) {
+                e.preventDefault();
+                buttons[j].focus();
+              }
+            });
+          });
+          async function showTab(name, { force = false } = {}) {
+            if (!force && currentTab && name !== currentTab) {
+              const ok = await beforeTabChange(currentTab, name);
+              if (!ok) return false;
+            }
+            currentTab = name;
+            buttons.forEach((b) => {
+              if (b.dataset.tab === name) b.setAttribute("aria-current", "page");
+              else b.removeAttribute("aria-current");
+            });
+            document.querySelectorAll("section.panel").forEach((p) => {
+              p.hidden = p.id !== `panel-${name}`;
+            });
+            if (onChange) onChange(name);
+            return true;
+          }
+          Core.showTab = showTab;
+          showTab(buttons[0].dataset.tab, { force: true });
+        }
+
+        function setBeforeTabChange(fn) {
+          beforeTabChange = fn;
+        }
+
+        function tab() {
+          return currentTab;
+        }
+
+        // ---------- Diálogo de confirmación accesible ----------
+        function confirmDialog(message, { okText, cancelText, danger = false } = {}) {
+          return new Promise((resolve) => {
+            const dialog = $("confirm-dialog");
+            $("confirm-message").textContent = message;
+            const ok = $("confirm-ok");
+            const cancel = $("confirm-cancel");
+            ok.textContent = okText || t("common.confirm");
+            cancel.textContent = cancelText || t("common.cancel");
+            ok.className = danger ? "danger" : "primary";
+            const previous = document.activeElement;
+            const done = (value) => {
+              ok.removeEventListener("click", onOk);
+              cancel.removeEventListener("click", onCancel);
+              dialog.removeEventListener("cancel", onEsc);
+              dialog.close();
+              if (previous && typeof previous.focus === "function") previous.focus();
+              resolve(value);
+            };
+            const onOk = () => done(true);
+            const onCancel = () => done(false);
+            const onEsc = (e) => {
+              e.preventDefault();
+              done(false);
+            };
+            ok.addEventListener("click", onOk);
+            cancel.addEventListener("click", onCancel);
+            dialog.addEventListener("cancel", onEsc);
+            dialog.showModal();
+            cancel.focus();
+          });
+        }
+
+        let toastTimer = null;
+        function toast(message) {
+          const node = $("toast");
+          node.textContent = message;
+          node.hidden = false;
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            node.hidden = true;
+          }, 3500);
+        }
+
+        // ---------- Formularios ----------
+        /** Muestra errores junto a cada campo. errors = { nombreCampo: "mensaje" }. */
+        function showErrors(form, errors) {
+          form.querySelectorAll(".error[data-for]").forEach((n) => n.remove());
+          form.querySelectorAll("[aria-invalid]").forEach((n) => {
+            n.removeAttribute("aria-invalid");
+            n.removeAttribute("aria-describedby");
+          });
+          let first = null;
+          for (const [name, message] of Object.entries(errors)) {
+            const input = form.querySelector(`[name="${name}"]`);
+            const id = `${form.id || "f"}-${name}-err`;
+            const msg = el("div", {
+              class: "error",
+              id,
+              role: "alert",
+              "data-for": name,
+              text: message,
+            });
+            if (input) {
+              input.setAttribute("aria-invalid", "true");
+              input.setAttribute("aria-describedby", id);
+              const field = input.closest(".field") || input.parentElement;
+              field.append(msg);
+              if (!first) first = input;
+            } else {
+              form.prepend(msg);
+            }
+          }
+          if (first) first.focus();
+          return Object.keys(errors).length === 0;
+        }
+
+        function formValues(form) {
+          const out = {};
+          for (const node of form.elements) {
+            if (!node.name) continue;
+            if (node.type === "radio") {
+              if (node.checked) out[node.name] = node.value;
+            } else if (node.type === "checkbox") out[node.name] = node.checked;
+            else out[node.name] = node.value;
+          }
+          return out;
+        }
+
+        // ---------- Exportar / importar JSON ----------
+        /**
+         * Intenta descargar un archivo. Dentro de algunos entornos (como la vista de
+         * artefactos de Claude) la descarga puede estar bloqueada: por eso el texto
+         * también se muestra en un cuadro para copiarlo.
+         */
+        function download(filename, text, mime = "application/json") {
+          try {
+            const blob = new Blob([text], { type: `${mime};charset=utf-8` });
+            const url = URL.createObjectURL(blob);
+            const a = el("a", { href: url, download: filename });
+            document.body.append(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            return true;
+          } catch {
+            return false;
+          }
+        }
+
+        function exportEnvelope(appId, version, data) {
+          return JSON.stringify(
+            { schemaVersion: 1, app: appId, appVersion: version, data },
+            null,
+            2,
+          );
+        }
+
+        /** Lee el sobre JSON y comprueba versión y producto. Lanza Error con mensaje traducido. */
+        function parseEnvelope(text, appId) {
+          let parsed;
+          try {
+            parsed = JSON.parse(text);
+          } catch {
+            throw new Error(t("io.err.json"));
+          }
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+            throw new Error(t("io.err.shape"));
+          if (parsed.schemaVersion !== 1)
+            throw new Error(t("io.err.version", { v: String(parsed.schemaVersion) }));
+          if (parsed.app !== appId) throw new Error(t("io.err.app"));
+          if (!parsed.data || typeof parsed.data !== "object")
+            throw new Error(t("io.err.shape"));
+          return parsed.data;
+        }
+
+        function readFileText(file, maxBytes) {
+          return new Promise((resolve, reject) => {
+            if (maxBytes && file.size > maxBytes) {
+              reject(new Error(t("io.err.size")));
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result));
+            reader.onerror = () => reject(new Error(t("io.err.read")));
+            reader.readAsText(file, "utf-8");
+          });
+        }
+
+        /**
+         * Monta el bloque estándar de Ajustes: idioma, ejemplo, exportar, importar y reiniciar.
+         * app = { id, version, exportData(), importData(data) (lanza si no es válido),
+         *         loadSample(), reset(), isDirty() }
+         */
+        function settingsBlock(container, app) {
+          clear(container);
+          const out = el("textarea", {
+            id: "export-text",
+            readonly: true,
+            "aria-label": t("io.exportText"),
+            rows: 8,
+          });
+          const status = el("div", { role: "status", "aria-live": "polite" });
+          const inText = el("textarea", {
+            id: "import-text",
+            "aria-label": t("io.importText"),
+            placeholder: t("io.importPlaceholder"),
+            rows: 6,
+          });
+          const file = el("input", {
+            type: "file",
+            id: "import-file",
+            accept: "application/json,.json",
+          });
+          const importErr = el("div", {
+            class: "error",
+            id: "import-error",
+            role: "alert",
+          });
+
+          async function doImport(text) {
+            importErr.textContent = "";
+            try {
+              const data = parseEnvelope(text, app.id);
+              app.importData(data, { dryRun: true });
+              if (app.isDirty()) {
+                const ok = await confirmDialog(t("io.confirmReplace"), {
+                  danger: true,
+                });
+                if (!ok) return;
+              }
+              app.importData(data, { dryRun: false });
+              toast(t("io.imported"));
+              status.textContent = t("io.imported");
+            } catch (err) {
+              importErr.textContent = `${t("io.importFailed")} ${err.message}`;
+            }
+          }
+
+          append(container, [
+            el(
+              "div",
+              { class: "card" },
+              el("h3", { text: t("settings.language") }),
+              el("p", { class: "muted", text: t("settings.languageHint") }),
+              el(
+                "div",
+                { class: "toolbar" },
+                el("button", {
+                  type: "button",
+                  onclick: () => setLang("es"),
+                  "aria-pressed": String(lang === "es"),
+                  text: "Español",
+                }),
+                el("button", {
+                  type: "button",
+                  onclick: () => setLang("en"),
+                  "aria-pressed": String(lang === "en"),
+                  text: "English",
+                }),
+              ),
+            ),
+            el(
+              "div",
+              { class: "card" },
+              el("h3", { text: t("settings.data") }),
+              el("p", { class: "muted", text: t("settings.persistence") }),
+              el(
+                "div",
+                { class: "toolbar" },
+                el("button", {
+                  type: "button",
+                  id: "btn-sample",
+                  class: "primary",
+                  text: t("settings.loadSample"),
+                  onclick: async () => {
+                    if (app.isDirty()) {
+                      const ok = await confirmDialog(t("settings.confirmSample"), {
+                        danger: true,
+                      });
+                      if (!ok) return;
+                    }
+                    app.loadSample();
+                    toast(t("settings.sampleLoaded"));
+                  },
+                }),
+                el("button", {
+                  type: "button",
+                  id: "btn-reset",
+                  class: "danger",
+                  text: t("settings.reset"),
+                  onclick: async () => {
+                    const ok = await confirmDialog(t("settings.confirmReset"), {
+                      danger: true,
+                    });
+                    if (!ok) return;
+                    app.reset();
+                    toast(t("settings.resetDone"));
+                  },
+                }),
+              ),
+            ),
+            el(
+              "div",
+              { class: "card" },
+              el("h3", { text: t("io.export") }),
+              el("p", { class: "muted", text: t("io.exportHint") }),
+              el(
+                "div",
+                { class: "toolbar" },
+                el("button", {
+                  type: "button",
+                  id: "btn-export",
+                  text: t("io.exportBtn"),
+                  onclick: () => {
+                    const text = exportEnvelope(
+                      app.id,
+                      app.version,
+                      app.exportData(),
+                    );
+                    out.value = text;
+                    download(`${app.id}.json`, text);
+                    status.textContent = t("io.exported");
+                  },
+                }),
+                el("button", {
+                  type: "button",
+                  text: t("io.selectText"),
+                  onclick: () => {
+                    out.focus();
+                    out.select();
+                  },
+                }),
+              ),
+              el("div", { class: "field" }, out),
+              status,
+            ),
+            el(
+              "div",
+              { class: "card" },
+              el("h3", { text: t("io.import") }),
+              el("p", { class: "muted", text: t("io.importHint") }),
+              el(
+                "div",
+                { class: "field" },
+                el("label", { for: "import-file", text: t("io.importFile") }),
+                file,
+              ),
+              el(
+                "div",
+                { class: "field" },
+                el("label", { for: "import-text", text: t("io.importText") }),
+                inText,
+              ),
+              el(
+                "div",
+                { class: "toolbar" },
+                el("button", {
+                  type: "button",
+                  id: "btn-import",
+                  class: "primary",
+                  text: t("io.importBtn"),
+                  onclick: async () => {
+                    if (file.files && file.files[0]) {
+                      try {
+                        const text = await readFileText(
+                          file.files[0],
+                          2 * 1024 * 1024,
+                        );
+                        await doImport(text);
+                      } catch (err) {
+                        importErr.textContent = `${t("io.importFailed")} ${err.message}`;
+                      }
+                      file.value = "";
+                    } else if (inText.value.trim()) {
+                      await doImport(inText.value);
+                    } else {
+                      importErr.textContent = t("io.err.nothing");
+                    }
+                  },
+                }),
+              ),
+              importErr,
+            ),
+          ]);
+        }
+
+        const COMMON = {
+          es: {
+            "common.confirm": "Confirmar",
+            "common.cancel": "Cancelar",
+            "common.save": "Guardar",
+            "common.edit": "Editar",
+            "common.delete": "Eliminar",
+            "common.add": "Añadir",
+            "common.close": "Cerrar",
+            "common.new": "Nuevo",
+            "common.actions": "Acciones",
+            "common.required": "Campo obligatorio.",
+            "common.demo": "Demo",
+            "common.language": "Idioma",
+            "common.skip": "Saltar al contenido",
+            "common.footer":
+              "Demo con datos sintéticos. Funciona sin conexión; el estado vive en memoria y se pierde al cerrar.",
+            "settings.language": "Idioma",
+            "settings.languageHint":
+              "Cambiar el idioma no modifica los datos ni los cálculos.",
+            "settings.data": "Datos de ejemplo y reinicio",
+            "settings.persistence":
+              "Los datos se guardan solo en memoria durante esta sesión. No hay almacenamiento permanente garantizado: exporta un JSON si quieres conservarlos.",
+            "settings.loadSample": "Cargar ejemplo",
+            "settings.confirmSample":
+              "Hay cambios sin exportar. ¿Sustituirlos por los datos de ejemplo?",
+            "settings.sampleLoaded": "Datos de ejemplo cargados.",
+            "settings.reset": "Reiniciar (vaciar)",
+            "settings.confirmReset":
+              "Se borrarán todos los datos de esta sesión. ¿Continuar?",
+            "settings.resetDone": "Datos borrados.",
+            "io.export": "Exportar JSON",
+            "io.exportHint":
+              "Descarga un archivo con schemaVersion 1. Si tu entorno bloquea descargas, copia el texto del cuadro.",
+            "io.exportBtn": "Exportar",
+            "io.exportText": "JSON exportado",
+            "io.exported": "JSON generado.",
+            "io.selectText": "Seleccionar texto",
+            "io.import": "Importar JSON",
+            "io.importHint":
+              "Se valida antes de sustituir los datos. Si hay errores, los datos actuales no cambian.",
+            "io.importFile": "Archivo JSON",
+            "io.importText": "O pega el JSON aquí",
+            "io.importPlaceholder": '{ "schemaVersion": 1, … }',
+            "io.importBtn": "Validar e importar",
+            "io.imported": "Datos importados.",
+            "io.importFailed": "No se ha importado.",
+            "io.confirmReplace":
+              "La importación sustituirá los datos actuales. ¿Continuar?",
+            "io.err.json": "El texto no es un JSON válido.",
+            "io.err.shape": "La estructura no es la esperada.",
+            "io.err.version":
+              "Versión de esquema desconocida ({v}); solo se admite 1.",
+            "io.err.app": "El archivo es de otra herramienta.",
+            "io.err.size": "El archivo es demasiado grande.",
+            "io.err.read": "No se ha podido leer el archivo.",
+            "io.err.nothing": "Elige un archivo o pega un JSON.",
+            "io.err.data": "Datos no válidos: {detail}",
+          },
+          en: {
+            "common.confirm": "Confirm",
+            "common.cancel": "Cancel",
+            "common.save": "Save",
+            "common.edit": "Edit",
+            "common.delete": "Delete",
+            "common.add": "Add",
+            "common.close": "Close",
+            "common.new": "New",
+            "common.actions": "Actions",
+            "common.required": "Required field.",
+            "common.demo": "Demo",
+            "common.language": "Language",
+            "common.skip": "Skip to content",
+            "common.footer":
+              "Demo with synthetic data. Works offline; state lives in memory and is lost when you close it.",
+            "settings.language": "Language",
+            "settings.languageHint":
+              "Changing the language does not change data or calculations.",
+            "settings.data": "Sample data and reset",
+            "settings.persistence":
+              "Data is kept in memory for this session only. Permanent storage is not guaranteed: export a JSON file to keep it.",
+            "settings.loadSample": "Load sample",
+            "settings.confirmSample":
+              "You have unexported changes. Replace them with the sample data?",
+            "settings.sampleLoaded": "Sample data loaded.",
+            "settings.reset": "Reset (clear)",
+            "settings.confirmReset":
+              "All data in this session will be deleted. Continue?",
+            "settings.resetDone": "Data cleared.",
+            "io.export": "Export JSON",
+            "io.exportHint":
+              "Downloads a file with schemaVersion 1. If your environment blocks downloads, copy the text from the box.",
+            "io.exportBtn": "Export",
+            "io.exportText": "Exported JSON",
+            "io.exported": "JSON generated.",
+            "io.selectText": "Select text",
+            "io.import": "Import JSON",
+            "io.importHint":
+              "It is validated before replacing data. If there are errors, current data stays unchanged.",
+            "io.importFile": "JSON file",
+            "io.importText": "Or paste the JSON here",
+            "io.importPlaceholder": '{ "schemaVersion": 1, … }',
+            "io.importBtn": "Validate and import",
+            "io.imported": "Data imported.",
+            "io.importFailed": "Not imported.",
+            "io.confirmReplace": "Importing will replace the current data. Continue?",
+            "io.err.json": "The text is not valid JSON.",
+            "io.err.shape": "The structure is not the expected one.",
+            "io.err.version": "Unknown schema version ({v}); only 1 is supported.",
+            "io.err.app": "The file belongs to another tool.",
+            "io.err.size": "The file is too large.",
+            "io.err.read": "The file could not be read.",
+            "io.err.nothing": "Choose a file or paste JSON.",
+            "io.err.data": "Invalid data: {detail}",
+          },
+        };
+
+        /** Arranque común: diccionarios, selector de idioma y primera pintura. */
+        function init({ strings, render }) {
+          dict = {
+            es: { ...COMMON.es, ...strings.es },
+            en: { ...COMMON.en, ...strings.en },
+          };
+          onRender = render;
+          const select = $("lang-select");
+          if (select) select.addEventListener("change", () => setLang(select.value));
+          setLang("es");
+        }
+
+        function onLangChange(fn) {
+          listeners.push(fn);
+        }
+
+        /** Error de validación de datos importados. */
+        function dataError(detail) {
+          return new Error(t("io.err.data", { detail }));
+        }
+
+        const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+        const isInt = (v, min, max) =>
+          Number.isInteger(v) && v >= min && (max === undefined || v <= max);
+        const isStr = (v, min = 0, max = 1000) =>
+          typeof v === "string" && v.trim().length >= min && v.length <= max;
+
+        return {
+          t,
+          getLang,
+          locale,
+          setLang,
+          applyStatic,
+          el,
+          append,
+          clear,
+          $,
+          eurCents,
+          eur,
+          num,
+          int,
+          pct,
+          parseEurosToCents,
+          centsToInput,
+          parseNumber,
+          isIsoDate,
+          isoToDay,
+          dayToIso,
+          fmtDate,
+          setupTabs,
+          setBeforeTabChange,
+          tab,
+          confirmDialog,
+          toast,
+          showErrors,
+          formValues,
+          download,
+          exportEnvelope,
+          parseEnvelope,
+          readFileText,
+          settingsBlock,
+          init,
+          onLangChange,
+          dataError,
+          isObj,
+          isInt,
+          isStr,
+          showTab: null,
+        };
+      })();
+
+      /* D02 · Automation ROI Lab. Business case de automatizaciones con tres escenarios. */
+      "use strict";
+
+      const APP_ID = "automation-roi-lab";
+      const APP_VERSION = "1.0.0";
+      const { t, el, append, clear, $ } = Core;
+
+      const SCENARIOS = ["base", "conservative", "optimistic"];
+      const FIELDS = [
+        { key: "volume", unit: "unit.cases", min: 0, max: 1000000, integer: true },
+        { key: "minutes", unit: "unit.min", min: 0, max: 1440 },
+        { key: "automation", unit: "%", min: 0, max: 100 },
+        { key: "success", unit: "%", min: 0, max: 100 },
+        { key: "hourlyCost", unit: "€/h", min: 0 },
+        { key: "investment", unit: "€", min: 0 },
+        { key: "monthlyCost", unit: "unit.eurMonth", min: 0 },
+      ];
+      const COLORS = {
+        base: "#0f6e64",
+        conservative: "#8a4b00",
+        optimistic: "#3b4fc4",
+      };
+      const MAX_MONEY = 1e12;
+
+      const STRINGS = {
+        es: {
+          "app.title": "Automation ROI Lab",
+          "nav.label": "Secciones",
+          "tab.inputs": "Supuestos",
+          "tab.results": "Resultados",
+          "tab.scenarios": "Escenarios",
+          "tab.settings": "Ajustes",
+          "sc.base": "Base",
+          "sc.conservative": "Conservador",
+          "sc.optimistic": "Optimista",
+          "inputs.scenario": "Escenario que editas",
+          "inputs.hint":
+            "Cada escenario tiene su propia copia de los supuestos. Guardar solo cambia el escenario elegido.",
+          "inputs.saved": "Supuestos del escenario «{name}» guardados.",
+          "f.volume": "Volumen mensual",
+          "f.minutes": "Minutos manuales por caso",
+          "f.automation": "Automatización",
+          "f.success": "Tasa de éxito",
+          "f.hourlyCost": "Coste por hora",
+          "f.investment": "Inversión inicial",
+          "f.monthlyCost": "Coste recurrente mensual",
+          "unit.cases": "casos/mes",
+          "unit.min": "min",
+          "unit.eurMonth": "€/mes",
+          "err.number": "Escribe un número.",
+          "err.integer": "Tiene que ser un número entero.",
+          "err.range": "Valor entre {min} y {max}.",
+          "err.min": "No puede ser negativo.",
+          "err.max": "Valor demasiado grande.",
+          "r.hours": "Horas liberadas al mes",
+          "r.gross": "Ahorro bruto mensual",
+          "r.net": "Ahorro neto mensual",
+          "r.roi": "ROI a 12 meses",
+          "r.payback": "Recuperación (payback)",
+          "r.na": "N/D",
+          "r.never": "Sin recuperación",
+          "r.months": "{n} meses",
+          "r.hoursValue": "{n} h",
+          "r.notProfitable":
+            "Escenario no rentable: el ahorro neto mensual es 0 o negativo, la inversión no se recupera.",
+          "r.negativeRoi": "Atención: el ROI a 12 meses es negativo.",
+          "r.roiNa":
+            "ROI N/D: sin inversión inicial no se puede calcular un porcentaje de retorno.",
+          "r.capacity":
+            "Las horas liberadas son capacidad potencial, no dinero recuperado: no equivalen a una reducción real de plantilla ni a caja efectiva.",
+          "r.formulas":
+            "Fórmulas: H = volumen × minutos / 60 × automatización/100 × éxito/100 · Bruto = H × coste hora · Neto = bruto − coste mensual · Flujo acumulado mes m = −inversión + m × neto · ROI = (12 × neto − inversión) / inversión × 100 · Payback = inversión / neto si neto > 0. Sin redondeos intermedios; se muestran 2 decimales.",
+          "r.disclaimer":
+            "Estimación con supuestos editables. No es una recomendación financiera.",
+          "s.compare": "Comparativa",
+          "s.metric": "Indicador",
+          "s.chart": "Flujo de caja acumulado, meses 0 a 12",
+          "s.chartAlt":
+            "Gráfico de líneas del flujo acumulado de los tres escenarios. Los valores exactos están en la tabla siguiente.",
+          "s.table": "Tabla del flujo acumulado (€)",
+          "s.month": "Mes",
+          "s.editThis": "Editar",
+        },
+        en: {
+          "app.title": "Automation ROI Lab",
+          "nav.label": "Sections",
+          "tab.inputs": "Inputs",
+          "tab.results": "Results",
+          "tab.scenarios": "Scenarios",
+          "tab.settings": "Settings",
+          "sc.base": "Base",
+          "sc.conservative": "Conservative",
+          "sc.optimistic": "Optimistic",
+          "inputs.scenario": "Scenario you are editing",
+          "inputs.hint":
+            "Each scenario has its own copy of the inputs. Saving only changes the selected scenario.",
+          "inputs.saved": "Inputs for «{name}» saved.",
+          "f.volume": "Monthly volume",
+          "f.minutes": "Manual minutes per case",
+          "f.automation": "Automation",
+          "f.success": "Success rate",
+          "f.hourlyCost": "Cost per hour",
+          "f.investment": "Upfront investment",
+          "f.monthlyCost": "Recurring monthly cost",
+          "unit.cases": "cases/month",
+          "unit.min": "min",
+          "unit.eurMonth": "€/month",
+          "err.number": "Enter a number.",
+          "err.integer": "Must be a whole number.",
+          "err.range": "Value between {min} and {max}.",
+          "err.min": "Cannot be negative.",
+          "err.max": "Value too large.",
+          "r.hours": "Hours freed per month",
+          "r.gross": "Gross monthly saving",
+          "r.net": "Net monthly saving",
+          "r.roi": "12-month ROI",
+          "r.payback": "Payback",
+          "r.na": "N/A",
+          "r.never": "No payback",
+          "r.months": "{n} months",
+          "r.hoursValue": "{n} h",
+          "r.notProfitable":
+            "Unprofitable scenario: net monthly saving is 0 or negative, the investment is not recovered.",
+          "r.negativeRoi": "Warning: 12-month ROI is negative.",
+          "r.roiNa":
+            "ROI N/A: without upfront investment a return percentage cannot be computed.",
+          "r.capacity":
+            "Freed hours are potential capacity, not money recovered: they do not equal an actual headcount reduction or real cash.",
+          "r.formulas":
+            "Formulas: H = volume × minutes / 60 × automation/100 × success/100 · Gross = H × hourly cost · Net = gross − monthly cost · Cumulative flow month m = −investment + m × net · ROI = (12 × net − investment) / investment × 100 · Payback = investment / net if net > 0. No intermediate rounding; 2 decimals shown.",
+          "r.disclaimer":
+            "Estimate based on editable assumptions. Not financial advice.",
+          "s.compare": "Comparison",
+          "s.metric": "Metric",
+          "s.chart": "Cumulative cash flow, months 0 to 12",
+          "s.chartAlt":
+            "Line chart of the cumulative flow of the three scenarios. Exact values are in the table below.",
+          "s.table": "Cumulative flow table (€)",
+          "s.month": "Month",
+          "s.editThis": "Edit",
+        },
+      };
+
+      // ---------- Estado ----------
+      let state = sampleState();
+      let dirty = false;
+      let current = "base";
+
+      function sampleState() {
+        const base = {
+          volume: 1000,
+          minutes: 6,
+          automation: 80,
+          success: 90,
+          hourlyCost: 30,
+          investment: 6000,
+          monthlyCost: 400,
+        };
+        return {
+          scenarios: {
+            base: { ...base },
+            conservative: { ...base, automation: 60, success: 80 },
+            optimistic: { ...base, automation: 90, success: 100 },
+          },
+        };
+      }
+
+      function emptyState() {
+        const zero = {
+          volume: 0,
+          minutes: 0,
+          automation: 0,
+          success: 0,
+          hourlyCost: 0,
+          investment: 0,
+          monthlyCost: 0,
+        };
+        return {
+          scenarios: {
+            base: { ...zero },
+            conservative: { ...zero },
+            optimistic: { ...zero },
+          },
+        };
+      }
+
+      // ---------- Cálculo (sin redondeos intermedios) ----------
+      function compute(s) {
+        const hours =
+          ((((s.volume * s.minutes) / 60) * s.automation) / 100) * (s.success / 100);
+        const gross = hours * s.hourlyCost;
+        const net = gross - s.monthlyCost;
+        const roi =
+          s.investment > 0 ? ((12 * net - s.investment) / s.investment) * 100 : null;
+        const payback =
+          net > 0 ? (s.investment === 0 ? 0 : s.investment / net) : null;
+        const cumulative = Array.from(
+          { length: 13 },
+          (_, m) => -s.investment + m * net,
+        );
+        return { hours, gross, net, roi, payback, cumulative };
+      }
+
+      // ---------- Validación ----------
+      function validateInputs(raw, { fromImport = false } = {}) {
+        const errors = {};
+        const value = {};
+        for (const f of FIELDS) {
+          const n = fromImport
+            ? typeof raw[f.key] === "number"
+              ? raw[f.key]
+              : null
+            : Core.parseNumber(raw[f.key]);
+          if (n === null || !Number.isFinite(n)) errors[f.key] = t("err.number");
+          else if (f.integer && !Number.isInteger(n))
+            errors[f.key] = t("err.integer");
+          else if (f.max !== undefined && (n < f.min || n > f.max))
+            errors[f.key] = t("err.range", {
+              min: Core.int(f.min),
+              max: Core.int(f.max),
+            });
+          else if (n < f.min) errors[f.key] = t("err.min");
+          else if (n > MAX_MONEY) errors[f.key] = t("err.max");
+          value[f.key] = n;
+        }
+        return { errors, value };
+      }
+
+      function validateState(data) {
+        if (!Core.isObj(data) || !Core.isObj(data.scenarios))
+          throw Core.dataError("scenarios");
+        const scenarios = {};
+        for (const sc of SCENARIOS) {
+          const raw = data.scenarios[sc];
+          if (!Core.isObj(raw)) throw Core.dataError(`scenarios.${sc}`);
+          const { errors, value } = validateInputs(raw, { fromImport: true });
+          const bad = Object.keys(errors);
+          if (bad.length) throw Core.dataError(`scenarios.${sc}.${bad[0]}`);
+          scenarios[sc] = value;
+        }
+        return { scenarios };
+      }
+
+      // ---------- Formatos ----------
+      const fmtRoi = (r) => (r === null ? t("r.na") : Core.pct(r, 2));
+      const fmtPayback = (r) =>
+        r.payback === null
+          ? t("r.never")
+          : t("r.months", { n: Core.num(r.payback, 2) });
+      const fmtHours = (h) => t("r.hoursValue", { n: Core.num(h, 2) });
+
+      // ---------- Pintado ----------
+      function scenarioPicker(id, onChange) {
+        return el(
+          "div",
+          { class: "field", style: "max-width:320px" },
+          el("label", { for: id, text: t("inputs.scenario") }),
+          el(
+            "select",
+            { id, onchange: (e) => onChange(e.target.value) },
+            SCENARIOS.map((sc) =>
+              el("option", {
+                value: sc,
+                selected: sc === current,
+                text: t(`sc.${sc}`),
+              }),
+            ),
+          ),
+        );
+      }
+
+      function renderInputs() {
+        const body = clear($("inputs-body"));
+        const s = state.scenarios[current];
+        const form = el("form", {
+          id: "inputs-form",
+          class: "card",
+          novalidate: true,
+          onsubmit: (e) => {
+            e.preventDefault();
+            const { errors, value } = validateInputs(Core.formValues(form));
+            if (!Core.showErrors(form, errors)) return; // estado intacto
+            state = { scenarios: { ...state.scenarios, [current]: value } };
+            dirty = true;
+            render();
+            Core.toast(t("inputs.saved", { name: t(`sc.${current}`) }));
+          },
+        });
+        append(
+          form,
+          el(
+            "div",
+            { class: "form-grid" },
+            FIELDS.map((f) =>
+              el(
+                "div",
+                { class: "field" },
+                el("label", {
+                  for: `in-${f.key}`,
+                  text: `${t(f.key === "volume" ? "f.volume" : `f.${f.key}`)} (${f.unit.startsWith("unit.") ? t(f.unit) : f.unit})`,
+                }),
+                el("input", {
+                  id: `in-${f.key}`,
+                  name: f.key,
+                  inputmode: "decimal",
+                  value: String(s[f.key]).replace(
+                    ".",
+                    Core.getLang() === "es" ? "," : ".",
+                  ),
+                }),
+              ),
+            ),
+          ),
+          el(
+            "div",
+            { class: "toolbar" },
+            el("button", {
+              type: "submit",
+              class: "primary",
+              id: "in-save",
+              text: t("common.save"),
+            }),
+          ),
+        );
+        append(body, [
+          scenarioPicker("input-scenario", (v) => {
+            current = v;
+            render();
+          }),
+          el("p", { class: "muted", text: t("inputs.hint") }),
+          form,
+          el("p", { class: "muted", text: t("r.capacity") }),
+        ]);
+      }
+
+      function kpi(id, label, value, kind) {
+        return el(
+          "div",
+          { class: `kpi ${kind || ""}`, "data-kpi": id },
+          el("div", { class: "label", text: label }),
+          el("div", { class: "value", text: value }),
+        );
+      }
+
+      function renderResults() {
+        const body = clear($("results-body"));
+        const r = compute(state.scenarios[current]);
+        const warnings = [];
+        if (r.net <= 0)
+          warnings.push(
+            el("p", {
+              class: "notice bad",
+              role: "alert",
+              text: t("r.notProfitable"),
+            }),
+          );
+        if (r.roi !== null && r.roi < 0)
+          warnings.push(el("p", { class: "notice warn", text: t("r.negativeRoi") }));
+        if (r.roi === null)
+          warnings.push(el("p", { class: "notice", text: t("r.roiNa") }));
+        append(body, [
+          scenarioPicker("result-scenario", (v) => {
+            current = v;
+            render();
+          }),
+          el(
+            "div",
+            { class: "kpis" },
+            kpi("hours", t("r.hours"), fmtHours(r.hours)),
+            kpi("gross", t("r.gross"), Core.eur(r.gross)),
+            kpi("net", t("r.net"), Core.eur(r.net), r.net > 0 ? "ok" : "bad"),
+            kpi(
+              "roi",
+              t("r.roi"),
+              fmtRoi(r.roi),
+              r.roi !== null && r.roi < 0 ? "bad" : "",
+            ),
+            kpi("payback", t("r.payback"), fmtPayback(r)),
+          ),
+          warnings,
+          el("p", { class: "notice", text: t("r.capacity") }),
+          el("p", { class: "muted", text: t("r.formulas") }),
+          el("p", { class: "muted", text: t("r.disclaimer") }),
+        ]);
+      }
+
+      function chart(results) {
+        const W = 640;
+        const H = 300;
+        const pad = { l: 72, r: 16, t: 16, b: 36 };
+        const all = SCENARIOS.flatMap((sc) => results[sc].cumulative);
+        let lo = Math.min(0, ...all);
+        let hi = Math.max(0, ...all);
+        if (hi === lo) hi = lo + 1;
+        const x = (m) => pad.l + (m / 12) * (W - pad.l - pad.r);
+        const y = (v) => pad.t + ((hi - v) / (hi - lo)) * (H - pad.t - pad.b);
+        const ns = "http://www.w3.org/2000/svg";
+        const svg = (tag, attrs, ...kids) => {
+          const n = document.createElementNS(ns, tag);
+          for (const [k, v] of Object.entries(attrs || {}))
+            n.setAttribute(k, String(v));
+          for (const k of kids)
+            n.append(k instanceof Node ? k : document.createTextNode(String(k)));
+          return n;
+        };
+        const root = svg("svg", {
+          viewBox: `0 0 ${W} ${H}`,
+          class: "chart",
+          role: "img",
+          "aria-label": t("s.chartAlt"),
+          id: "flow-chart",
+        });
+        const ticks = 5;
+        for (let i = 0; i <= ticks; i++) {
+          const v = lo + ((hi - lo) * i) / ticks;
+          root.append(
+            svg("line", {
+              x1: pad.l,
+              x2: W - pad.r,
+              y1: y(v),
+              y2: y(v),
+              stroke: "#e3e6eb",
+            }),
+          );
+          root.append(
+            svg(
+              "text",
+              {
+                x: pad.l - 6,
+                y: y(v) + 4,
+                "text-anchor": "end",
+                "font-size": 11,
+                fill: "#555b66",
+              },
+              Core.eur(v).replace(/,00(?=\s|$)/, ""),
+            ),
+          );
+        }
+        root.append(
+          svg("line", {
+            x1: pad.l,
+            x2: W - pad.r,
+            y1: y(0),
+            y2: y(0),
+            stroke: "#16181d",
+            "stroke-width": 1.2,
+          }),
+        );
+        for (let m = 0; m <= 12; m += 2)
+          root.append(
+            svg(
+              "text",
+              {
+                x: x(m),
+                y: H - 12,
+                "text-anchor": "middle",
+                "font-size": 11,
+                fill: "#555b66",
+              },
+              String(m),
+            ),
+          );
+        for (const sc of SCENARIOS) {
+          const pts = results[sc].cumulative
+            .map((v, m) => `${x(m).toFixed(1)},${y(v).toFixed(1)}`)
+            .join(" ");
+          root.append(
+            svg("polyline", {
+              points: pts,
+              fill: "none",
+              stroke: COLORS[sc],
+              "stroke-width": 2.5,
+              "data-scenario": sc,
+            }),
+          );
+        }
+        return root;
+      }
+
+      function renderScenarios() {
+        const body = clear($("scenarios-body"));
+        const results = Object.fromEntries(
+          SCENARIOS.map((sc) => [sc, compute(state.scenarios[sc])]),
+        );
+        const rows = [
+          ["f.volume", (sc) => Core.int(state.scenarios[sc].volume)],
+          ["f.minutes", (sc) => Core.num(state.scenarios[sc].minutes, 2)],
+          ["f.automation", (sc) => Core.pct(state.scenarios[sc].automation, 2)],
+          ["f.success", (sc) => Core.pct(state.scenarios[sc].success, 2)],
+          ["f.hourlyCost", (sc) => Core.eur(state.scenarios[sc].hourlyCost)],
+          ["f.investment", (sc) => Core.eur(state.scenarios[sc].investment)],
+          ["f.monthlyCost", (sc) => Core.eur(state.scenarios[sc].monthlyCost)],
+          ["r.hours", (sc) => fmtHours(results[sc].hours)],
+          ["r.gross", (sc) => Core.eur(results[sc].gross)],
+          ["r.net", (sc) => Core.eur(results[sc].net)],
+          ["r.roi", (sc) => fmtRoi(results[sc].roi)],
+          ["r.payback", (sc) => fmtPayback(results[sc])],
+        ];
+        append(body, [
+          el(
+            "div",
+            { class: "card" },
+            el("h3", { text: t("s.compare") }),
+            el(
+              "div",
+              { class: "table-wrap" },
+              el(
+                "table",
+                { id: "compare-table" },
+                el(
+                  "thead",
+                  null,
+                  el(
+                    "tr",
+                    null,
+                    el("th", { scope: "col", text: t("s.metric") }),
+                    SCENARIOS.map((sc) =>
+                      el(
+                        "th",
+                        { scope: "col", class: "num" },
+                        t(`sc.${sc}`),
+                        " ",
+                        el("button", {
+                          type: "button",
+                          class: "small",
+                          "aria-label": `${t("s.editThis")} ${t(`sc.${sc}`)}`,
+                          text: t("s.editThis"),
+                          onclick: () => {
+                            current = sc;
+                            render();
+                            Core.showTab("inputs");
+                          },
+                        }),
+                      ),
+                    ),
+                  ),
+                ),
+                el(
+                  "tbody",
+                  null,
+                  rows.map(([key, fn]) =>
+                    el(
+                      "tr",
+                      { "data-row": key },
+                      el("th", { scope: "row", text: t(key) }),
+                      SCENARIOS.map((sc) =>
+                        el("td", { class: "num", "data-sc": sc, text: fn(sc) }),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          el(
+            "div",
+            { class: "card" },
+            el("h3", { text: t("s.chart") }),
+            el(
+              "div",
+              { class: "toolbar", "aria-hidden": "true" },
+              SCENARIOS.map((sc) =>
+                el(
+                  "span",
+                  {
+                    class: "badge",
+                    style: `color:${COLORS[sc]};border:2px solid ${COLORS[sc]};background:#fff`,
+                  },
+                  `— ${t(`sc.${sc}`)}`,
+                ),
+              ),
+            ),
+            chart(results),
+            el("h3", { text: t("s.table") }),
+            el(
+              "div",
+              { class: "table-wrap" },
+              el(
+                "table",
+                { id: "flow-table" },
+                el(
+                  "thead",
+                  null,
+                  el(
+                    "tr",
+                    null,
+                    el("th", { scope: "col", text: t("s.month") }),
+                    SCENARIOS.map((sc) =>
+                      el("th", { scope: "col", class: "num", text: t(`sc.${sc}`) }),
+                    ),
+                  ),
+                ),
+                el(
+                  "tbody",
+                  null,
+                  Array.from({ length: 13 }, (_, m) =>
+                    el(
+                      "tr",
+                      { "data-month": m },
+                      el("th", { scope: "row", text: String(m) }),
+                      SCENARIOS.map((sc) =>
+                        el("td", {
+                          class: "num",
+                          "data-sc": sc,
+                          text: Core.eur(results[sc].cumulative[m]),
+                        }),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          el("p", { class: "notice", text: t("r.capacity") }),
+        ]);
+      }
+
+      const settingsApp = {
+        id: APP_ID,
+        version: APP_VERSION,
+        isDirty: () => dirty,
+        exportData: () => {
+          dirty = false;
+          return JSON.parse(JSON.stringify(state));
+        },
+        importData: (data, { dryRun }) => {
+          const next = validateState(data);
+          if (dryRun) return;
+          state = next;
+          dirty = false;
+          render();
+        },
+        loadSample: () => {
+          state = sampleState();
+          dirty = false;
+          current = "base";
+          render();
+        },
+        reset: () => {
+          state = emptyState();
+          dirty = false;
+          current = "base";
+          render();
+        },
+      };
+
+      function render() {
+        renderInputs();
+        renderResults();
+        renderScenarios();
+        Core.settingsBlock($("settings-body"), settingsApp);
+      }
+
+      Core.init({ strings: STRINGS, render });
+      Core.setupTabs();
+    </script>
+  </body>
+</html>

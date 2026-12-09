@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "app": "automation-roi-lab",
+  "appVersion": "1.0.0",
+  "data": {
+    "scenarios": {
+      "base": {
+        "volume": 1000,
+        "minutes": 6,
+        "automation": 80,
+        "success": 90,
+        "hourlyCost": 30,
+        "investment": 6000,
+        "monthlyCost": 400
+      },
+      "conservative": {
+        "volume": 1000,
+        "minutes": 6,
+        "automation": 60,
+        "success": 80,
+        "hourlyCost": 30,
+        "investment": 6000,
+        "monthlyCost": 400
+      },
+      "optimistic": {
+        "volume": 1000,
+        "minutes": 6,
+        "automation": 90,
+        "success": 100,
+        "hourlyCost": 30,
+        "investment": 6000,
+        "monthlyCost": 400
+      }
+    }
+  }
+}

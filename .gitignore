@@ -45,3 +45,6 @@ next-env.d.ts
 /playwright-report
 /test-results
 /.lighthouseci
+
+# paquetes ZIP del catálogo piloto (se generan con pnpm demos:zip)
+/demos/dist

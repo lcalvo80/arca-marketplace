@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>{{TITLE}}</title>
+    <style>
+{{CSS}}
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main" data-i18n="common.skip">Saltar al contenido</a>
+    <header class="app-header">
+      <div class="row">
+        <div class="brand">
+          <span class="logo" aria-hidden="true"></span>
+          <h1 data-i18n="app.title">{{TITLE}}</h1>
+          <span class="tag">v{{VERSION}}</span>
+          <span class="tag demo" data-i18n="common.demo">Demo</span>
+        </div>
+        <div class="lang">
+          <label for="lang-select" class="sr-only" data-i18n="common.language"
+            >Idioma</label
+          >
+          <select id="lang-select">
+            <option value="es">ES · Español</option>
+            <option value="en">EN · English</option>
+          </select>
+        </div>
+      </div>
+      <nav class="tabs" data-i18n-aria="nav.label">
+{{TABS}}
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+{{PANELS}}
+    </main>
+    <footer class="app-footer"><p data-i18n="common.footer"></p></footer>
+    <dialog id="confirm-dialog" aria-labelledby="confirm-message">
+      <p id="confirm-message"></p>
+      <div class="actions">
+        <button type="button" id="confirm-cancel">Cancelar</button>
+        <button type="button" id="confirm-ok" class="primary">Confirmar</button>
+      </div>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <script>
+{{JS}}
+    </script>
+  </body>
+</html>

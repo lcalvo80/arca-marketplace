@@ -1,0 +1,4 @@
+id,note,amount
+1,=1+1,10
+2,"Dijo ""hola""",20
+3,<script>alert(1)</script>,30

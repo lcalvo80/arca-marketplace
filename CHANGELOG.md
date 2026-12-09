@@ -4,6 +4,14 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Catálogo piloto: cinco artefactos demo D01–D05 (V13)
+
+- Construidos los cinco productos del documento de demos, cada uno en un solo `artifact.html` que funciona sin conexión: Project Control Studio (D01), Automation ROI Lab (D02), CSV Insight Studio (D03), Trip Planner Studio (D04) y Quiz Studio (D05).
+- Todos tienen ES/EN, datos de ejemplo, exportación e importación JSON validada (schemaVersion 1), reinicio con confirmación, diseño para 390 y 1440 px y ninguna petición de red.
+- Cada paquete trae `INSTALL.md`, `PROMPT.md`, `LICENSE.md`, `TESTS.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, `manifest.json` y ejemplos. `pnpm demos:zip` genera los ZIP y sus huellas SHA-256.
+- Pruebas automáticas: los 25 casos D01-01…D05-05 y los comunes C01, C03, C04 y C05 más accesibilidad (axe), en escritorio y móvil (`pnpm demos:test`); y los cinco paquetes pasan la validación de subida de Arca (`pnpm test`).
+- Pendiente: reconstrucción en Claude con otra cuenta (C02), aprobación legal de la licencia, capturas y vídeo, y publicación en staging (E01–E10).
+
 ### Titular persona física (D01)
 
 - De momento el titular de Arca es el responsable como persona física (autónomo). El aviso legal pide nombre y apellidos en lugar de razón social y ya no pide datos registrales.

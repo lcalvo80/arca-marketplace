@@ -1,0 +1,9 @@
+{
+  "slug": "project-control-studio",
+  "id": "D01",
+  "title": "Project Control Studio",
+  "version": "1.0.0",
+  "accent": "#1f5fbf",
+  "accentSoft": "#e6eefb",
+  "tabs": ["overview", "projects", "risks", "settings"]
+}

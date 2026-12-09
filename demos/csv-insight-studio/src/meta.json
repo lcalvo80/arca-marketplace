@@ -1,0 +1,9 @@
+{
+  "slug": "csv-insight-studio",
+  "id": "D03",
+  "title": "CSV Insight Studio",
+  "version": "1.0.0",
+  "accent": "#5b3cc4",
+  "accentSoft": "#ece7fb",
+  "tabs": ["import", "quality", "explore", "export"]
+}

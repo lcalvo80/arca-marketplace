@@ -1,0 +1,9 @@
+{
+  "slug": "trip-planner-studio",
+  "id": "D04",
+  "title": "Trip Planner Studio",
+  "version": "1.0.0",
+  "accent": "#b4451f",
+  "accentSoft": "#fbe9e2",
+  "tabs": ["overview", "itinerary", "budget", "settings"]
+}
