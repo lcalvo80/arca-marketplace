@@ -1719,6 +1719,24 @@ export type Database = {
         Args: { target: string; evidence: string };
         Returns: undefined;
       };
+      admin_ledger_periods: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          period: string;
+          closed_at: string;
+          closed_by: string | null;
+          entries: number;
+          totals: Json;
+        }[];
+      };
+      admin_next_ledger_period: {
+        Args: Record<PropertyKey, never>;
+        Returns: { period: string; entries: number; blockers: string[] }[];
+      };
+      admin_close_ledger_period: {
+        Args: { target: string };
+        Returns: undefined;
+      };
       email_locales: {
         Args: { emails: string[] };
         Returns: { email: string; locale: string }[];

@@ -866,3 +866,19 @@ export async function decideAppeal(formData: FormData): Promise<void> {
   after(() => notifyAppeal(target, "decided"));
   redirect("/admin/reportes?ok=recurso");
 }
+
+/**
+ * Cerrar un mes del libro contable (PAY-03). La base de datos comprueba que es
+ * el siguiente mes terminado y que no quedan ajustes ni incidencias de él.
+ */
+export async function closeLedgerPeriod(formData: FormData): Promise<void> {
+  const target = String(formData.get("period") ?? "");
+  if (!/^\d{4}-\d{2}-01$/.test(target)) redirect("/admin/contabilidad");
+  if (formData.get("confirm") !== "on")
+    redirect("/admin/contabilidad?error=confirmar-cierre#periodos");
+  const supabase = await db();
+  const { error } = await supabase.rpc("admin_close_ledger_period", { target });
+  redirect(
+    `/admin/contabilidad?${error ? "error=cierre" : "periodo=1"}#periodos`,
+  );
+}

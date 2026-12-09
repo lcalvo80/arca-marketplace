@@ -4,6 +4,11 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Cierre de meses del libro contable (PAY-03)
+
+- Admin → Contabilidad → «Cierre de meses»: finanzas cierra cada mes terminado, en orden, cuando no quedan ajustes por decidir ni incidencias de conciliación de ese mes. Se guarda una foto de los movimientos y de los saldos.
+- Un mes cerrado no se reabre ni admite asientos con su fecha: lo que llega tarde se anota en el mes abierto. El cierre queda en la auditoría.
+
 ### Avisos de cambios de permisos y verificación para los cobros (IAM-04)
 
 - Al conceder o retirar un rol interno, la persona afectada y todos los admins reciben un correo (en su idioma). También al exigir o dejar de exigir la verificación en dos pasos al equipo.

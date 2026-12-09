@@ -41,3 +41,16 @@ En la misma sección: «Descargar informe (CSV)» (incidencias vivas) o «con la
 - Vercel → proyecto → _Settings → Cron Jobs_ (o _Schedules_): debe aparecer `conciliacion`.
 - Necesita `CRON_SECRET`, las claves de Stripe y `SUPABASE_SECRET_KEY` en ese entorno. Con los pagos apagados responde `{"skipped": …}` sin hacer nada.
 - Para lanzarla a mano: `curl -H "Authorization: Bearer $CRON_SECRET" https://<dominio>/api/cron/conciliacion`.
+
+## Cierre de meses (PAY-03)
+
+Cuando un mes ha terminado y ya está conciliado, ciérralo en **Admin → Contabilidad → Cierre de meses**.
+
+1. La pantalla indica qué mes toca: siempre el siguiente al último cerrado (se cierran en orden, uno a uno). El mes en curso no se puede cerrar.
+2. Si algo lo impide, aparece en rojo:
+   - **Ajustes pendientes** de ese mes o anteriores: apruébalos o recházalos (lo decide otra persona de finanzas).
+   - **Incidencias de conciliación vivas** de ese mes o anteriores: resuélvelas o ciérralas con evidencia.
+   - **El libro no cuadra**: no cierres. Avisa a un admin.
+3. Marca «He revisado el mes» y pulsa **Cerrar**. Queda una foto de los movimientos (debe y haber) y de los saldos al terminar el mes, y el cierre se anota en la auditoría.
+
+Un mes cerrado **no se reabre** y no admite asientos con su fecha. Si después aparece un error de ese mes, se corrige con un ajuste en el mes abierto, aprobado por dos personas.
