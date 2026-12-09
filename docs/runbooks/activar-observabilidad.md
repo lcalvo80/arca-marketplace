@@ -12,13 +12,35 @@ Las dos herramientas son opcionales. Sin claves la web funciona igual: no se des
 
 Qué se envía: el error, la página y la versión desplegada. **No** se envían IP, cookies, cabeceras, formularios ni parámetros de la URL (ver `SENTRY_DATA_COLLECTION` en `src/lib/observability/config.ts`). No se miden tiempos (`tracesSampleRate: 0`), para no gastar cuota.
 
-### Alertas recomendadas
+### Alertas (R4)
 
-En Sentry → Alerts → Create Alert → «Issues»:
+Cada error que la aplicación captura lleva la etiqueta `area`. Crea estas tres reglas en Sentry → **Alerts → Create Alert → Issues**. En «Then perform these actions», elige **Send a notification to** tu correo (o al equipo).
 
-- **Webhook de Stripe:** cuando aparezca un error con la etiqueta `area` = `webhook-stripe`, aviso por correo al momento. Qué hacer: [webhook caído](webhook-caido.md).
-- **Pago:** etiqueta `area` = `stripe-checkout`, aviso por correo.
-- **General:** un error nuevo (first seen), resumen diario.
+**1. Dinero (aviso al momento).** Cuando: «A new issue is created» **o** «The issue changes state from resolved to unresolved». Filtro: «The event's tags match» `area` **is in** (si tu Sentry no admite listas, añade un filtro «equals» por área y elige «if **any** of these filters match»):
+
+| Área                       | Qué ha pasado                                                   | Qué hacer                                                                             |
+| -------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `webhook-stripe`           | Un evento de Stripe no se ha podido procesar.                   | [Webhook caído](webhook-caido.md)                                                     |
+| `stripe-checkout`          | No se ha podido abrir el pago de un pedido.                     | Mira el error; la persona puede volver a intentarlo. Si se repite, revisa las claves. |
+| `stripe-checkout-attach`   | El pago se abrió, pero no se pudo enlazar con el pedido.        | El webhook lo concilia; si no, [webhook caído](webhook-caido.md).                     |
+| `stripe-refund`            | Una devolución no se ha podido enviar a Stripe.                 | [Reembolso manual](reembolso-manual.md)                                               |
+| `ledger-transfer-reversal` | Se recuperó dinero de un creador, pero no se anotó en el libro. | Anótalo con un ajuste en Admin → Contabilidad.                                        |
+| `alert-test`               | Prueba desde Admin → Ajustes → «Enviar un error de prueba».     | Nada: confirma que la alerta llega.                                                   |
+
+Frecuencia de acción: **5 minutos** (para no recibir el mismo aviso en bucle).
+
+**2. Errores nuevos (resumen).** Cuando: «A new issue is created». Sin filtro. Acción: correo. Sirve para enterarse de fallos que no son de dinero.
+
+**3. Picos.** Cuando: «The issue is seen more than **10** times in **1 hour**». Sin filtro. Acción: correo.
+
+### Comprobar que las alertas llegan
+
+1. Entra como admin en **Admin → Ajustes → Alertas de errores** y pulsa «Enviar un error de prueba». Si dice que Sentry no está activo, falta el DSN (paso 3).
+2. En Sentry → Issues aparece «Prueba de alerta de Arca (fecha)» con la etiqueta `area: alert-test`.
+3. En unos minutos te llega el correo de la regla «Dinero». Si no llega, revisa el filtro de la regla y tus ajustes de notificaciones en Sentry (User Settings → Notifications).
+4. Marca la incidencia de prueba como **Resolved**. La próxima prueba vuelve a avisar porque pasa de resuelta a no resuelta.
+
+Repite la prueba después de cambiar las reglas y antes del lanzamiento (checklist 7).
 
 ## PostHog (estadísticas)
 
