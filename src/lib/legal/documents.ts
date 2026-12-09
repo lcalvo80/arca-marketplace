@@ -14,7 +14,7 @@ export type LegalDoc = {
   body: string;
 };
 
-const TITULAR = `- **Titular:** [PENDIENTE: razón social]
+const TITULAR = `- **Titular:** [PENDIENTE: nombre y apellidos del titular, persona física]
 - **NIF:** [PENDIENTE: NIF]
 - **Domicilio:** [PENDIENTE: domicilio]
 - **Contacto:** [PENDIENTE: correo de contacto]`;
@@ -219,7 +219,7 @@ Si se aprueba, devolvemos el importe completo por el mismo medio de pago y el ar
     body: `## Titular del sitio
 
 ${TITULAR}
-- **Registro:** [PENDIENTE: datos registrales, si aplica]
+- **Registro:** no aplica; el titular es una persona física.
 
 ## Marcas
 

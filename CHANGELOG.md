@@ -4,6 +4,10 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Titular persona física (D01)
+
+- De momento el titular de Arca es el responsable como persona física (autónomo). El aviso legal pide nombre y apellidos en lugar de razón social y ya no pide datos registrales.
+
 ### Decisiones del responsable D01–D07 (ADR 0009)
 
 - Comisión general del 20 % (antes 15 %). Los Creadores Fundadores siguen como estaban.
