@@ -1,5 +1,6 @@
 import { ArrowLeftIcon, CheckIcon, ExternalLinkIcon } from "lucide-react";
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { notFound, redirect } from "next/navigation";
@@ -13,11 +14,12 @@ import { getMyArtifact, type CreatorArtifact } from "@/lib/creator/queries";
 import { getInstallStats } from "@/lib/library/queries";
 import { missingForReview } from "@/lib/creator/schemas";
 import { MAX_SCREENSHOTS, PACKAGE_TEMPLATE_URL } from "@/lib/upload/limits";
+import { formatBps } from "@/lib/fees";
+import { intlLocale, toLocale, type Locale } from "@/lib/i18n/locale";
 import { requireUser } from "@/lib/supabase/session";
 import {
   countsAsPackage,
   hasReason,
-  versionLabel,
   wasPublished,
 } from "@/lib/versions/status";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -27,18 +29,25 @@ import { RemoveDemoButton, RemoveMediaButton } from "./media-buttons";
 import { PricingForm } from "./pricing-form";
 import { SubmitPanel } from "./submit-panel";
 
-export const metadata: Metadata = {
-  title: "Editar artefacto",
-  robots: { index: false },
-};
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/dashboard/artefactos/[id]">): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({
+    locale: toLocale(locale),
+    namespace: "dashboardEditor",
+  });
+  return { title: t("title"), robots: { index: false } };
+}
 
 const STEPS = [
-  { key: "archivos", label: "Archivos" },
-  { key: "detalles", label: "Detalles" },
-  { key: "precio", label: "Precio y licencia" },
-  { key: "enviar", label: "Vista previa y enviar" },
+  { key: "archivos" },
+  { key: "detalles" },
+  { key: "precio" },
+  { key: "enviar" },
 ] as const;
 type Step = (typeof STEPS)[number]["key"];
+type T = Awaited<ReturnType<typeof getTranslations<"dashboardEditor">>>;
 
 export default function EditArtifactPage({
   params,
@@ -62,7 +71,11 @@ async function Editor({
     redirect("/onboarding/creador");
   const { id } = await params;
   const { paso } = await searchParams;
-  const artifact = await getMyArtifact(id);
+  const [artifact, t, locale] = await Promise.all([
+    getMyArtifact(id),
+    getTranslations("dashboardEditor"),
+    getLocale().then(toLocale),
+  ]);
   if (!artifact) notFound();
   const step: Step = STEPS.some((s) => s.key === paso)
     ? (paso as Step)
@@ -79,7 +92,7 @@ async function Editor({
           className="text-muted-foreground inline-flex items-center gap-1 text-sm hover:underline"
         >
           <ArrowLeftIcon className="size-4" strokeWidth={1.5} aria-hidden />
-          Mis artefactos
+          {t("back")}
         </Link>
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-3xl font-semibold sm:text-4xl">
@@ -92,32 +105,31 @@ async function Editor({
             role="alert"
             className="border-destructive/40 bg-destructive/5 rounded-2xl border p-4 text-sm"
           >
-            <p className="font-medium">Motivo del rechazo</p>
+            <p className="font-medium">{t("rejectedTitle")}</p>
             <p className="text-muted-foreground">{artifact.rejectionReason}</p>
-            <p className="mt-2">Corrígelo y vuelve a enviarlo a revisión.</p>
+            <p className="mt-2">{t("rejectedFix")}</p>
           </div>
         ) : null}
         {published ? (
           <p className="text-muted-foreground text-sm">
-            Está publicado. Si cambias el contenido, los medios o la demo, deja
-            de verse hasta que lo revisemos otra vez. Para cambiar el paquete,{" "}
-            <Link
-              href={`/dashboard/artefactos/${artifact.id}/version`}
-              className="text-link underline"
-            >
-              sube una versión nueva
-            </Link>
-            : esa se revisa sin retirar el artefacto.
+            {t.rich("publishedNote", {
+              link: (chunks) => (
+                <Link
+                  href={`/dashboard/artefactos/${artifact.id}/version`}
+                  className="text-link underline"
+                >
+                  {chunks}
+                </Link>
+              ),
+            })}
           </p>
         ) : null}
         {artifact.status === "pending_review" ? (
-          <p className="text-muted-foreground text-sm">
-            Lo estamos revisando. Puedes seguir haciendo cambios.
-          </p>
+          <p className="text-muted-foreground text-sm">{t("inReview")}</p>
         ) : null}
       </div>
 
-      <nav aria-label="Pasos">
+      <nav aria-label={t("steps.label")}>
         <ol className="grid gap-2 sm:grid-cols-4">
           {STEPS.map((s, i) => (
             <li key={s.key}>
@@ -141,7 +153,7 @@ async function Editor({
                 >
                   {i < index ? <CheckIcon className="size-3.5" /> : i + 1}
                 </span>
-                {s.label}
+                {t(`steps.${s.key}`)}
               </Link>
             </li>
           ))}
@@ -149,18 +161,15 @@ async function Editor({
       </nav>
 
       {!editable ? (
-        <p className="text-muted-foreground">
-          Este artefacto está archivado. Restáuralo desde tu panel para
-          editarlo.
-        </p>
+        <p className="text-muted-foreground">{t("archived")}</p>
       ) : step === "archivos" ? (
-        <FilesStep artifact={artifact} />
+        <FilesStep artifact={artifact} t={t} />
       ) : step === "detalles" ? (
-        <DetailsStep artifact={artifact} />
+        <DetailsStep artifact={artifact} t={t} locale={locale} />
       ) : step === "precio" ? (
-        <PricingStep artifact={artifact} />
+        <PricingStep artifact={artifact} t={t} locale={locale} />
       ) : (
-        <ReviewStep artifact={artifact} />
+        <ReviewStep artifact={artifact} t={t} />
       )}
 
       {editable ? (
@@ -170,7 +179,7 @@ async function Editor({
               <Link
                 href={`/dashboard/artefactos/${artifact.id}?paso=${STEPS[index - 1].key}`}
               >
-                Anterior
+                {t("previous")}
               </Link>
             </Button>
           ) : (
@@ -181,7 +190,7 @@ async function Editor({
               <Link
                 href={`/dashboard/artefactos/${artifact.id}?paso=${STEPS[index + 1].key}`}
               >
-                Siguiente
+                {t("next")}
               </Link>
             </Button>
           ) : null}
@@ -222,26 +231,30 @@ function formatSize(bytes: number) {
 /** Historial de versiones con su estado y, si lo hay, el motivo (MOD-04). */
 function VersionHistory({
   versions,
+  t,
 }: {
   versions: CreatorArtifact["versions"];
+  t: T;
 }) {
   if (versions.length < 2 && !versions.some((v) => hasReason(v.reviewStatus)))
     return null;
   return (
     <details className="text-sm">
       <summary className="cursor-pointer font-medium">
-        Historial de versiones ({versions.length})
+        {t("history", { count: versions.length })}
       </summary>
       <ul className="mt-3 divide-y rounded-2xl border">
         {versions.map((v) => (
           <li key={v.id} className="space-y-1 p-3">
             <p>
               <strong>{v.version}</strong> ·{" "}
-              {versionLabel(v.reviewStatus, v.isCurrent)}
+              {v.reviewStatus === "approved" && v.isCurrent
+                ? t("versionStatus.published")
+                : t(`versionStatus.${v.reviewStatus}`)}
             </p>
             {hasReason(v.reviewStatus) && v.rejectionReason ? (
               <p className="text-muted-foreground">
-                Motivo: {v.rejectionReason}
+                {t("reason", { reason: v.rejectionReason })}
               </p>
             ) : null}
           </li>
@@ -255,32 +268,32 @@ function VersionHistory({
  * LIB-06: lo que declaran los compradores. Descargar no es instalar: quien
  * descargó y no respondió cuenta como «sin respuesta».
  */
-async function InstallStats({ artifactId }: { artifactId: string }) {
+async function InstallStats({ artifactId, t }: { artifactId: string; t: T }) {
   const stats = await getInstallStats(artifactId);
   if (stats.length === 0) return null;
   return (
     <details className="text-sm">
       <summary className="cursor-pointer font-medium">
-        Instalaciones declaradas por los compradores
+        {t("installs.title")}
       </summary>
       <div className="mt-3 overflow-x-auto">
         <table className="w-full text-left">
           <thead className="text-muted-foreground">
             <tr>
               <th scope="col" className="py-1 pr-4 font-medium">
-                Versión
+                {t("installs.version")}
               </th>
               <th scope="col" className="py-1 pr-4 font-medium">
-                Descargaron
+                {t("installs.downloaders")}
               </th>
               <th scope="col" className="py-1 pr-4 font-medium">
-                Instalado
+                {t("installs.installed")}
               </th>
               <th scope="col" className="py-1 pr-4 font-medium">
-                Necesitan ayuda
+                {t("installs.needsHelp")}
               </th>
               <th scope="col" className="py-1 font-medium">
-                Sin respuesta
+                {t("installs.unknown")}
               </th>
             </tr>
           </thead>
@@ -301,65 +314,67 @@ async function InstallStats({ artifactId }: { artifactId: string }) {
   );
 }
 
-function FilesStep({ artifact }: { artifact: CreatorArtifact }) {
+function FilesStep({ artifact, t }: { artifact: CreatorArtifact; t: T }) {
   const pkg = artifact.versions[0];
   const published = artifact.versions.some((v) => wasPublished(v.reviewStatus));
   const cover = storageUrl("artifact-media", artifact.coverPath);
   return (
     <div className="space-y-12">
-      <Section
-        title="Paquete"
-        description="Lo que recibe quien lo compra: un .zip con artifact.html, INSTALL.md, PROMPT.md, LICENSE.md y TESTS.md en la raíz. Hasta 25 MB y 200 archivos. Arca añade el manifiesto con la huella de cada archivo."
-      >
+      <Section title={t("package.title")} description={t("package.lead")}>
         <p className="text-sm">
-          <a
-            href={PACKAGE_TEMPLATE_URL}
-            download
-            className="font-medium underline underline-offset-4"
-          >
-            Descarga la plantilla del paquete
-          </a>{" "}
-          y sustituye los ejemplos por los tuyos.
+          {t.rich("package.template", {
+            link: (chunks) => (
+              <a
+                href={PACKAGE_TEMPLATE_URL}
+                download
+                className="font-medium underline underline-offset-4"
+              >
+                {chunks}
+              </a>
+            ),
+          })}
         </p>
         {pkg ? (
           <p className="text-sm">
-            Archivo actual: <strong>{pkg.fileName}</strong> (
-            {formatSize(pkg.fileSize)}) · versión {pkg.version}
+            {t.rich("package.current", {
+              name: pkg.fileName,
+              size: formatSize(pkg.fileSize),
+              version: pkg.version,
+              strong: (chunks) => <strong>{chunks}</strong>,
+            })}
           </p>
         ) : null}
-        <VersionHistory versions={artifact.versions} />
-        {published ? <InstallStats artifactId={artifact.id} /> : null}
+        <VersionHistory versions={artifact.versions} t={t} />
+        {published ? <InstallStats artifactId={artifact.id} t={t} /> : null}
         {published ? (
           <Button asChild variant="outline">
             <Link href={`/dashboard/artefactos/${artifact.id}/version`}>
-              Subir una versión nueva
+              {t("package.newVersion")}
             </Link>
           </Button>
         ) : (
           <FileUpload
             artifactId={artifact.id}
             purpose="package"
-            label={pkg ? "Sustituir el paquete" : "Sube el paquete"}
-            hint=".zip con la estructura de la plantilla · máximo 25 MB"
+            label={pkg ? t("package.replace") : t("package.upload")}
+            hint={t("package.hint")}
             accept=".zip"
           />
         )}
       </Section>
 
-      <Section
-        title="Demo para la vista previa (opcional)"
-        description="Un .html que cualquiera puede probar en la ficha antes de comprar. Se muestra aislado: sin acceso a internet ni a la cuenta de quien lo prueba. Hasta 5 MB."
-      >
+      <Section title={t("demo.title")} description={t("demo.lead")}>
         {artifact.demoPath ? (
           <div className="flex flex-wrap items-center gap-3 text-sm">
-            <span>Ya tiene demo.</span>
+            <span>{t("demo.has")}</span>
             <a
               href={`/preview/borrador/${artifact.id}`}
               target="_blank"
               rel="noopener"
               className="text-link inline-flex items-center gap-1 underline"
             >
-              Probarla <ExternalLinkIcon className="size-3.5" aria-hidden />
+              {t("demo.try")}{" "}
+              <ExternalLinkIcon className="size-3.5" aria-hidden />
             </a>
             <RemoveDemoButton artifactId={artifact.id} />
           </div>
@@ -367,20 +382,17 @@ function FilesStep({ artifact }: { artifact: CreatorArtifact }) {
         <FileUpload
           artifactId={artifact.id}
           purpose="demo"
-          label={artifact.demoPath ? "Sustituir la demo" : "Sube la demo"}
-          hint=".html · máximo 5 MB"
+          label={artifact.demoPath ? t("demo.replace") : t("demo.upload")}
+          hint={t("demo.hint")}
           accept=".html,.htm"
         />
       </Section>
 
-      <Section
-        title="Portada"
-        description="La imagen de la tarjeta en el catálogo. Mejor en 16:10, como 1600 × 1000."
-      >
+      <Section title={t("cover.title")} description={t("cover.lead")}>
         {cover ? (
           <Image
             src={cover}
-            alt="Portada actual"
+            alt={t("cover.alt")}
             width={320}
             height={200}
             className="aspect-[16/10] w-80 rounded-xl border object-cover"
@@ -389,15 +401,15 @@ function FilesStep({ artifact }: { artifact: CreatorArtifact }) {
         <FileUpload
           artifactId={artifact.id}
           purpose="cover"
-          label={cover ? "Cambiar la portada" : "Sube la portada"}
-          hint="PNG, JPG, WebP, GIF o AVIF · máximo 10 MB"
+          label={cover ? t("cover.change") : t("cover.upload")}
+          hint={t("cover.hint")}
           accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
         />
       </Section>
 
       <Section
-        title="Capturas y vídeo"
-        description={`Hasta ${MAX_SCREENSHOTS}. Puedes incluir un vídeo o GIF corto (MP4 o WebM).`}
+        title={t("media.title")}
+        description={t("media.lead", { max: MAX_SCREENSHOTS })}
       >
         {artifact.media.length > 0 ? (
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -408,20 +420,20 @@ function FilesStep({ artifact }: { artifact: CreatorArtifact }) {
                   {m.type === "image" && url ? (
                     <Image
                       src={url}
-                      alt={m.alt || `Captura ${i + 1}`}
+                      alt={m.alt || t("media.alt", { n: i + 1 })}
                       width={240}
                       height={150}
                       className="aspect-[16/10] rounded-xl border object-cover"
                     />
                   ) : (
                     <div className="bg-muted flex aspect-[16/10] items-center justify-center rounded-xl border text-sm">
-                      Vídeo
+                      {t("media.video")}
                     </div>
                   )}
                   <RemoveMediaButton
                     artifactId={artifact.id}
                     mediaId={m.id}
-                    label={`Quitar ${i + 1}`}
+                    label={t("media.remove", { n: i + 1 })}
                   />
                 </li>
               );
@@ -432,8 +444,8 @@ function FilesStep({ artifact }: { artifact: CreatorArtifact }) {
           <FileUpload
             artifactId={artifact.id}
             purpose="screenshot"
-            label="Añade una captura o un vídeo"
-            hint="Imagen o vídeo · máximo 10 MB"
+            label={t("media.add")}
+            hint={t("media.hint")}
             accept="image/png,image/jpeg,image/webp,image/gif,image/avif,video/mp4,video/webm"
           />
         ) : null}
@@ -442,14 +454,19 @@ function FilesStep({ artifact }: { artifact: CreatorArtifact }) {
   );
 }
 
-async function DetailsStep({ artifact }: { artifact: CreatorArtifact }) {
-  const categories = await getCategoryOptions();
+async function DetailsStep({
+  artifact,
+  t,
+  locale,
+}: {
+  artifact: CreatorArtifact;
+  t: T;
+  locale: Locale;
+}) {
+  const categories = await getCategoryOptions(locale);
   const pending = artifact.versions.find((v) => v.reviewStatus === "pending");
   return (
-    <Section
-      title="Detalles"
-      description="Lo que verá la gente en la ficha del artefacto."
-    >
+    <Section title={t("details.title")} description={t("details.lead")}>
       <DetailsForm
         artifactId={artifact.id}
         autosave={artifact.status !== "approved"}
@@ -470,10 +487,18 @@ async function DetailsStep({ artifact }: { artifact: CreatorArtifact }) {
   );
 }
 
-async function PricingStep({ artifact }: { artifact: CreatorArtifact }) {
-  const feeLabel = await getFeeLabel();
+async function PricingStep({
+  artifact,
+  t,
+  locale,
+}: {
+  artifact: CreatorArtifact;
+  t: T;
+  locale: Locale;
+}) {
+  const feeLabel = await getFeeLabel(locale);
   return (
-    <Section title="Precio y licencia">
+    <Section title={t("pricing.title")}>
       <PricingForm
         artifactId={artifact.id}
         autosave={artifact.status !== "approved"}
@@ -488,7 +513,7 @@ async function PricingStep({ artifact }: { artifact: CreatorArtifact }) {
   );
 }
 
-function ReviewStep({ artifact }: { artifact: CreatorArtifact }) {
+function ReviewStep({ artifact, t }: { artifact: CreatorArtifact; t: T }) {
   const missing = missingForReview({
     title: artifact.title,
     tagline: artifact.tagline,
@@ -500,13 +525,13 @@ function ReviewStep({ artifact }: { artifact: CreatorArtifact }) {
   return (
     <div className="space-y-10">
       <Section
-        title="Vista previa"
-        description="Así se verá la demo en la ficha, aislada del resto de la web."
+        title={t("review.previewTitle")}
+        description={t("review.previewLead")}
       >
         {artifact.demoPath ? (
           <div className="bg-card overflow-hidden rounded-2xl border">
             <iframe
-              title={`Vista previa de ${artifact.title}`}
+              title={t("review.previewFrame", { title: artifact.title })}
               src={`/preview/borrador/${artifact.id}`}
               sandbox="allow-scripts"
               allow=""
@@ -516,21 +541,18 @@ function ReviewStep({ artifact }: { artifact: CreatorArtifact }) {
             />
           </div>
         ) : (
-          <p className="text-muted-foreground text-sm">
-            No has subido demo. Es opcional, pero ayuda mucho a vender: la gente
-            puede probarlo antes de comprar.
-          </p>
+          <p className="text-muted-foreground text-sm">{t("review.noDemo")}</p>
         )}
       </Section>
       {artifact.status === "approved" ||
       artifact.status === "pending_review" ? (
         <p className="text-muted-foreground text-sm">
           {artifact.status === "approved"
-            ? "Ya está publicado."
-            : "Ya está en revisión."}
+            ? t("review.published")
+            : t("review.inReview")}
         </p>
       ) : (
-        <Section title="Enviar a revisión">
+        <Section title={t("review.submitTitle")}>
           <SubmitPanel artifactId={artifact.id} missing={missing} />
         </Section>
       )}
@@ -538,24 +560,25 @@ function ReviewStep({ artifact }: { artifact: CreatorArtifact }) {
   );
 }
 
-async function getCategoryOptions() {
+async function getCategoryOptions(locale: Locale) {
   const supabase = createPublicClient();
   if (!supabase) return [];
   const { data } = await supabase
     .from("categories")
-    .select("id, name_es")
+    .select("id, name_es, name_en")
     .order("sort_order");
-  return (data ?? []).map((c) => ({ id: c.id, name: c.name_es }));
+  return (data ?? []).map((c) => ({
+    id: c.id,
+    name: locale === "en" ? c.name_en || c.name_es : c.name_es,
+  }));
 }
 
-async function getFeeLabel(): Promise<string | null> {
+async function getFeeLabel(locale: Locale): Promise<string | null> {
   const supabase = createPublicClient();
   if (!supabase) return null;
   const { data } = await supabase
     .from("platform_settings")
     .select("default_fee_bps")
     .maybeSingle();
-  return data
-    ? `${new Intl.NumberFormat("es-ES").format(data.default_fee_bps / 100)} %`
-    : null;
+  return data ? formatBps(data.default_fee_bps, intlLocale(locale)) : null;
 }

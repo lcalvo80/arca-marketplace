@@ -168,7 +168,12 @@ export function inspectZip(bytes: Uint8Array): Finding[] {
     });
 
   if (entries.length > ZIP_MAX_ENTRIES) {
-    block("zip-too-many", `El .zip tiene más de ${ZIP_MAX_ENTRIES} archivos.`);
+    findings.push({
+      code: "zip-too-many",
+      severity: "block",
+      message: `El .zip tiene más de ${ZIP_MAX_ENTRIES} archivos.`,
+      params: { max: ZIP_MAX_ENTRIES },
+    });
     return findings;
   }
   let total = 0;

@@ -1,6 +1,7 @@
 "use client";
 
 import { Trash2Icon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { useTransition } from "react";
 import { removeDemo, removeMedia } from "@/app/[locale]/dashboard/actions";
@@ -37,6 +38,7 @@ export function RemoveMediaButton({
 }
 
 export function RemoveDemoButton({ artifactId }: { artifactId: string }) {
+  const t = useTranslations("dashboardForm");
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
@@ -53,7 +55,7 @@ export function RemoveDemoButton({ artifactId }: { artifactId: string }) {
       }
     >
       <Trash2Icon strokeWidth={1.5} aria-hidden />
-      Quitar la demo
+      {t("removeDemo")}
     </Button>
   );
 }

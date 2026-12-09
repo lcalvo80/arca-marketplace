@@ -4,6 +4,12 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Panel del creador en inglés (C9)
+
+- Todo el panel del creador (`/en/dashboard`: artefactos, versiones, kit de lanzamiento, ventas, cobros y promoción) está en inglés, con importes, fechas y meses en el formato del idioma.
+- Los errores de los formularios y los avisos del análisis de archivos también salen en inglés. Los textos para redes del kit y de Promoción se generan en el idioma del panel.
+- El alta de creador sigue en español hasta la revisión legal del acuerdo (R6).
+
 ### Correos en el idioma de cada cuenta (C9)
 
 - Todos los correos (bienvenida, compra, venta, revisión, versión nueva, resumen semanal, soporte, denuncias, recursos y avisos de suspensión) salen en inglés a quien tiene la cuenta en inglés, con enlaces a `/en`. Quien no tiene cuenta los recibe en español.

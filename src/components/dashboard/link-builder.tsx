@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { CopyText } from "@/components/dashboard/copy-text";
 import { Input } from "@/components/ui/input";
@@ -33,11 +34,12 @@ export function LinkBuilder({
   siteUrl: string;
   targets: BuilderTarget[];
 }) {
+  const t = useTranslations("dashboardLinks");
   const id = useId();
   const [target, setTarget] = useState(targets[0]?.value ?? "");
   const [channel, setChannel] = useState<Channel>("x");
   const [campaign, setCampaign] = useState("");
-  const chosen = targets.find((t) => t.value === target) ?? targets[0];
+  const chosen = targets.find((x) => x.value === target) ?? targets[0];
   if (!chosen) return null;
   const url = creatorLink({
     siteUrl,
@@ -49,22 +51,22 @@ export function LinkBuilder({
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="space-y-1">
-          <Label htmlFor={`${id}-target`}>Qué compartes</Label>
+          <Label htmlFor={`${id}-target`}>{t("what")}</Label>
           <select
             id={`${id}-target`}
             className={select}
             value={chosen.value}
             onChange={(e) => setTarget(e.target.value)}
           >
-            {targets.map((t) => (
-              <option key={t.value} value={t.value}>
-                {t.label}
+            {targets.map((x) => (
+              <option key={x.value} value={x.value}>
+                {x.label}
               </option>
             ))}
           </select>
         </div>
         <div className="space-y-1">
-          <Label htmlFor={`${id}-channel`}>Dónde lo compartes</Label>
+          <Label htmlFor={`${id}-channel`}>{t("where")}</Label>
           <select
             id={`${id}-channel`}
             className={select}
@@ -75,18 +77,20 @@ export function LinkBuilder({
           >
             {CHANNELS.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.label}
+                {c.id === "web" || c.id === "community"
+                  ? t(`channels.${c.id}`)
+                  : c.label}
               </option>
             ))}
           </select>
         </div>
         <div className="space-y-1">
-          <Label htmlFor={`${id}-campaign`}>Campaña (opcional)</Label>
+          <Label htmlFor={`${id}-campaign`}>{t("campaign")}</Label>
           <Input
             id={`${id}-campaign`}
             value={campaign}
             maxLength={60}
-            placeholder="p. ej. lanzamiento-enero"
+            placeholder={t("placeholder")}
             onChange={(e) => setCampaign(e.target.value)}
             aria-describedby={`${id}-campaign-hint`}
           />
@@ -95,8 +99,8 @@ export function LinkBuilder({
             className="text-muted-foreground text-xs"
           >
             {campaign && campaignSlug(campaign) !== campaign
-              ? `Se guardará como «${campaignSlug(campaign) || "—"}».`
-              : "Minúsculas, números y guiones."}
+              ? t("savedAs", { slug: campaignSlug(campaign) || "—" })
+              : t("hint")}
           </p>
         </div>
       </div>
@@ -107,7 +111,7 @@ export function LinkBuilder({
         >
           {url}
         </code>
-        <CopyText label="Enlace" text={url} />
+        <CopyText label={t("copyLabel")} text={url} />
       </div>
     </div>
   );

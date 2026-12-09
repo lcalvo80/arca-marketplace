@@ -91,4 +91,17 @@ describe("kit de perfil", () => {
       "mi artefacto",
     );
   });
+
+  it("textos en inglés", () => {
+    const t = profileTexts({
+      siteUrl,
+      username: "lucia",
+      published: 3,
+      locale: "en",
+    });
+    expect(t.x).toContain("my 3 artifacts");
+    expect(t.x).toContain("utm_source=x");
+    expect(t.linkedin).toContain("utm_source=linkedin");
+    expect(`${t.x} ${t.linkedin}`).not.toMatch(/earn|income|official/i);
+  });
 });

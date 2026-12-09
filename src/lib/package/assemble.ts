@@ -86,12 +86,18 @@ function docText(files: Map<string, Uint8Array>, name: string): string {
 
 export function assemblePackage(input: AssembleInput): AssembleResult {
   const findings: Finding[] = [];
-  const block = (code: string, message: string, file?: string) =>
+  const block = (
+    code: string,
+    message: string,
+    file?: string,
+    params?: Finding["params"],
+  ) =>
     findings.push({
       code,
       severity: "block",
       message,
       ...(file ? { file } : {}),
+      ...(params ? { params } : {}),
     });
   const warn = (code: string, message: string, file?: string) =>
     findings.push({
@@ -144,6 +150,8 @@ export function assemblePackage(input: AssembleInput): AssembleResult {
     block(
       "zip-too-many",
       `El paquete tiene más de ${ZIP_MAX_ENTRIES} archivos (PKG-03).`,
+      undefined,
+      { max: ZIP_MAX_ENTRIES },
     );
   }
   if (findings.some((f) => f.severity === "block"))
@@ -178,6 +186,7 @@ export function assemblePackage(input: AssembleInput): AssembleResult {
         "manifest-sensitive",
         `manifest.json no puede llevar datos sensibles (campo «${sensitive}»).`,
         MANIFEST_FILE,
+        { field: sensitive },
       );
       return { ok: false, findings };
     }
@@ -201,7 +210,7 @@ export function assemblePackage(input: AssembleInput): AssembleResult {
   const entrypoint = author?.entrypoint ?? DEFAULT_ENTRYPOINT;
   if (!/\.html?$/i.test(entrypoint)) {
     block(
-      "pkg-entrypoint",
+      "pkg-entrypoint-type",
       "El punto de entrada tiene que ser un archivo .html.",
       entrypoint,
     );
@@ -247,6 +256,7 @@ export function assemblePackage(input: AssembleInput): AssembleResult {
       "pkg-undeclared-dependency",
       `Carga «${lib.name}» desde ${lib.host}, pero no está en las dependencias de manifest.json. Decláralo con su versión y licencia (PKG-05).`,
       lib.path,
+      { name: lib.name, host: lib.host },
     );
   }
 
@@ -264,13 +274,17 @@ export function assemblePackage(input: AssembleInput): AssembleResult {
     const declared = new Set<string>();
     for (const f of author.files) {
       if (declared.has(f.path)) {
-        block("manifest-files", "Ruta repetida en files.", f.path);
+        block("manifest-files-repeated", "Ruta repetida en files.", f.path);
         continue;
       }
       declared.add(f.path);
       const real = actual.get(f.path);
       if (!real)
-        block("manifest-files", "Está en files pero no en el paquete.", f.path);
+        block(
+          "manifest-files-absent",
+          "Está en files pero no en el paquete.",
+          f.path,
+        );
       else if (real.sha256 !== f.sha256 || real.size !== f.size)
         block(
           "manifest-hash",
@@ -287,10 +301,12 @@ export function assemblePackage(input: AssembleInput): AssembleResult {
     warn("manifest-assigned", "productId lo asigna Arca: se ha sustituido.");
   }
   if (author?.version && author.version !== input.version) {
-    warn(
-      "manifest-assigned",
-      `La versión la asigna Arca: será ${input.version}.`,
-    );
+    findings.push({
+      code: "manifest-version",
+      severity: "warn",
+      message: `La versión la asigna Arca: será ${input.version}.`,
+      params: { version: input.version },
+    });
   }
   if (author?.compatibility && author.compatibility.length > 0) {
     warn(

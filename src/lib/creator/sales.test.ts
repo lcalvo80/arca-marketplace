@@ -93,3 +93,15 @@ describe("summarizeSales con IVA", () => {
     });
   });
 });
+
+describe("summarizeSales en inglés", () => {
+  it("usa los meses del idioma", () => {
+    const s = summarizeSales(
+      [],
+      "12m",
+      new Date("2026-01-15T10:00:00Z"),
+      "en-GB",
+    );
+    expect(s.buckets.at(-1)?.label).toBe("Jan 26");
+  });
+});

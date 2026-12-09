@@ -38,6 +38,16 @@ describe("kit de lanzamiento", () => {
     expect(text.length + 2 + 23).toBeLessThanOrEqual(280);
   });
 
+  it("en inglés", () => {
+    const { x, linkedin } = launchTexts({ ...base, locale: "en" });
+    expect(x).toContain("I just published “Panel de ventas” on Arca");
+    expect(x).toContain("Try it (€15)");
+    expect(linkedin).toContain("You can try it before you get it");
+    expect(launchTexts({ ...base, priceCents: 0, locale: "en" }).x).toContain(
+      "(free)",
+    );
+  });
+
   it("solo formatos del kit", () => {
     expect(isKitFormat("square")).toBe(true);
     expect(isKitFormat("story")).toBe(false);

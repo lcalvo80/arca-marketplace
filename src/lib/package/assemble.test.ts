@@ -151,7 +151,7 @@ describe("assemblePackage (PKG-01, PKG-02)", () => {
     const dup = { ...good, files: [...good.files, good.files[0]] };
     expect(
       codes(run({ ...VALID, "manifest.json": JSON.stringify(dup) })),
-    ).toContain("manifest-files");
+    ).toContain("manifest-files-repeated");
   });
 
   it("usa lo que declara el autor y avisa de lo que asigna Arca", () => {
@@ -174,7 +174,11 @@ describe("assemblePackage (PKG-01, PKG-02)", () => {
     expect(r.manifest.compatibility).toEqual([]);
     expect(r.manifest.dependencies).toHaveLength(1);
     expect(codes(r)).toEqual(
-      expect.arrayContaining(["manifest-assigned", "manifest-compatibility"]),
+      expect.arrayContaining([
+        "manifest-assigned",
+        "manifest-version",
+        "manifest-compatibility",
+      ]),
     );
   });
 

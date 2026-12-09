@@ -1,6 +1,9 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
+import { creatorErrorText } from "@/lib/creator/error-text";
+import { intlLocale, toLocale } from "@/lib/i18n/locale";
 import {
   useEffect,
   useRef,
@@ -39,6 +42,8 @@ export function AutosaveForm({
   className,
 }: Props) {
   const router = useRouter();
+  const t = useTranslations("dashboardForm");
+  const locale = intlLocale(toLocale(useLocale()));
   const formRef = useRef<HTMLFormElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -48,18 +53,23 @@ export function AutosaveForm({
   function run() {
     const form = formRef.current;
     if (!form) return;
-    setStatus("Guardando…");
+    setStatus(t("saving"));
     startTransition(async () => {
       const result = await save(values(form));
       if (result.ok) {
         setErrors({});
         setStatus(
-          `Guardado a las ${new Date(result.savedAt).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`,
+          t("savedAt", {
+            time: new Date(result.savedAt).toLocaleTimeString(locale, {
+              hour: "2-digit",
+              minute: "2-digit",
+            }),
+          }),
         );
         router.refresh();
       } else {
         setErrors(result.fieldErrors ?? {});
-        setStatus(result.error ?? "Revisa los campos marcados.");
+        setStatus(result.error ?? t("checkFields"));
       }
     });
   }
@@ -92,18 +102,20 @@ export function AutosaveForm({
           {submitLabel}
         </Button>
         <p aria-live="polite" className="text-muted-foreground text-sm">
-          {status || (autosave ? "Los cambios se guardan solos." : warning)}
+          {status || (autosave ? t("autosave") : warning)}
         </p>
       </div>
     </form>
   );
 }
 
+/** Error de un campo. Los códigos de «creatorErrors» se muestran traducidos. */
 export function FieldError({ id, message }: { id: string; message?: string }) {
+  const t = useTranslations("creatorErrors");
   if (!message) return null;
   return (
     <p id={id} className="text-destructive text-sm">
-      {message}
+      {creatorErrorText(t, message)}
     </p>
   );
 }
