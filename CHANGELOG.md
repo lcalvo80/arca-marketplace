@@ -4,6 +4,15 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Devoluciones, desistimiento y conformidad (SUP-04, SUP-05)
+
+- Desde el pedido, quien compró pide una devolución eligiendo el motivo (no recibido, no funciona como se describe, no es compatible, desistimiento u otro). Se guarda si consintió el acceso inmediato y si está dentro de los 14 días, y se abre un caso de soporte como acuse, con respuesta en 72 horas.
+- Si no consintió el acceso inmediato y está en plazo, el acuse le confirma que su desistimiento es válido. Haber descargado no impide pedir una devolución si el producto no funciona.
+- `/admin/devoluciones` (soporte y finanzas): soporte corrige o rechaza con motivo (y el rechazo indica cómo reclamar); finanzas aprueba rebaja del precio (devolución parcial), resolución o desistimiento. Nunca se devuelve más de lo cobrado.
+- Las devoluciones parciales se envían a Stripe con una clave propia, recuperan del creador solo su parte y se anotan en el libro en proporción (IVA, comisión y parte del creador). Una rebaja conserva el acceso; la devolución total lo retira.
+- Si Stripe rechaza la devolución, la solicitud vuelve a quedar pendiente y el pedido sigue pagado.
+- Las disputas guardan la fecha límite para enviar pruebas.
+
 ### Libro contable (PAY-03, PAY-04, FIN-01)
 
 - Cada cobro, comisión, IVA, transferencia al creador, reembolso y disputa queda anotado en un libro de solo anotación: los asientos cuadran siempre y nada se edita ni se borra. Un aviso repetido de Stripe no duplica asientos.

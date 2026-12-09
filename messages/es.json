@@ -383,7 +383,12 @@
     "refundPending": "Estamos tramitando el reembolso de este pedido.",
     "disputed": "Este pago está en revisión por una reclamación ante el banco. Te escribiremos con el resultado.",
     "accepted": "Versiones aceptadas al comprar: {terms} y {refunds}.",
-    "retry": "Volver a intentar el pago"
+    "retry": "Volver a intentar el pago",
+    "refunded": "Devuelto",
+    "requestRefund": "Solicitar una devolución",
+    "refundSent": "Hemos recibido tu solicitud de devolución. Te responderemos en un máximo de 72 horas; la conversación sigue en el caso de soporte.",
+    "refundTitle": "Tu solicitud de devolución",
+    "refundCase": "Ver la conversación"
   },
   "favorites": {
     "title": "Mis favoritos",
@@ -807,5 +812,42 @@
       "dismissed": "Sin incumplimiento"
     },
     "appeal": "¿No estás de acuerdo? Pide una nueva revisión desde la ayuda con el número de la denuncia."
+  },
+  "refunds": {
+    "title": "Solicitar una devolución",
+    "lead": "Cuéntanos qué pasa con «{title}». Lo revisará una persona del equipo y te responderemos en un máximo de 72 horas. Descargar el producto no impide pedir una devolución si no funciona como se describe.",
+    "reason": "Motivo",
+    "reasons": {
+      "not_supplied": "No he recibido el producto o no puedo descargarlo",
+      "not_conforming": "No funciona como se describe",
+      "incompatible": "No es compatible con lo que indicaba la ficha",
+      "withdrawal": "Quiero desistir de la compra (14 días)",
+      "other": "Otra causa"
+    },
+    "withdrawalOk": "No pediste acceso inmediato al comprar y estás dentro de los 14 días: puedes desistir sin dar más explicaciones que una frase.",
+    "withdrawalWaived": "Al comprar pediste acceso inmediato y aceptaste perder el derecho de desistimiento. Si el producto no funciona como se describe, elige ese motivo: sigues teniendo derecho a una solución.",
+    "withdrawalLate": "Han pasado más de 14 días desde la compra. Si el producto no funciona como se describe, elige ese motivo.",
+    "details": "Explícalo con tus palabras",
+    "detailsHint": "Qué esperabas, qué ocurre y, si puedes, en qué navegador o sistema. Mínimo 10 caracteres.",
+    "send": "Enviar la solicitud",
+    "notAvailable": "Este pedido no admite una devolución ahora mismo.",
+    "inProgress": "Ya tienes una solicitud en curso para este pedido.",
+    "back": "Volver al pedido",
+    "remedies": {
+      "correction": "Lo corregimos",
+      "price_reduction": "Rebaja del precio",
+      "termination": "Devolución total",
+      "withdrawal": "Desistimiento",
+      "rejected": "No procede"
+    },
+    "statuses": {
+      "open": "En revisión",
+      "correcting": "En corrección",
+      "approved": "Aprobada: devolución en trámite",
+      "refunded": "Devuelta",
+      "rejected": "No procede",
+      "failed": "En revisión"
+    },
+    "amount": "Importe: {amount}"
   }
 }

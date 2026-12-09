@@ -383,7 +383,12 @@
     "refundPending": "We are processing the refund for this order.",
     "disputed": "This payment is under review because of a bank claim. We will write to you with the outcome.",
     "accepted": "Versions accepted at purchase: {terms} and {refunds}.",
-    "retry": "Try the payment again"
+    "retry": "Try the payment again",
+    "refunded": "Refunded",
+    "requestRefund": "Request a refund",
+    "refundSent": "We've received your refund request. We'll reply within 72 hours; the conversation continues in the support case.",
+    "refundTitle": "Your refund request",
+    "refundCase": "See the conversation"
   },
   "favorites": {
     "title": "My favorites",
@@ -807,5 +812,42 @@
       "dismissed": "No violation found"
     },
     "appeal": "Disagree? Ask for a new review from the help page with the report number."
+  },
+  "refunds": {
+    "title": "Request a refund",
+    "lead": "Tell us what's wrong with “{title}”. A person on the team will review it and we'll reply within 72 hours. Having downloaded the product doesn't stop you from asking for a refund if it doesn't work as described.",
+    "reason": "Reason",
+    "reasons": {
+      "not_supplied": "I haven't received the product or can't download it",
+      "not_conforming": "It doesn't work as described",
+      "incompatible": "It isn't compatible with what the listing said",
+      "withdrawal": "I want to withdraw from the purchase (14 days)",
+      "other": "Something else"
+    },
+    "withdrawalOk": "You didn't ask for immediate access when buying and you're within 14 days: you can withdraw with just a short note.",
+    "withdrawalWaived": "When buying you asked for immediate access and accepted losing the right of withdrawal. If the product doesn't work as described, choose that reason: you're still entitled to a remedy.",
+    "withdrawalLate": "More than 14 days have passed since the purchase. If the product doesn't work as described, choose that reason.",
+    "details": "Explain in your own words",
+    "detailsHint": "What you expected, what happens and, if you can, which browser or system. At least 10 characters.",
+    "send": "Send the request",
+    "notAvailable": "This order can't be refunded right now.",
+    "inProgress": "You already have a request in progress for this order.",
+    "back": "Back to the order",
+    "remedies": {
+      "correction": "We'll fix it",
+      "price_reduction": "Price reduction",
+      "termination": "Full refund",
+      "withdrawal": "Withdrawal",
+      "rejected": "Not applicable"
+    },
+    "statuses": {
+      "open": "Under review",
+      "correcting": "Being fixed",
+      "approved": "Approved: refund in progress",
+      "refunded": "Refunded",
+      "rejected": "Not applicable",
+      "failed": "Under review"
+    },
+    "amount": "Amount: {amount}"
   }
 }

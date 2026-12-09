@@ -200,6 +200,7 @@ describe("handleStripeEvent", () => {
         id: "ch_1",
         payment_intent: "pi_test_1",
         refunded: true,
+        amount_refunded: 900,
       }),
       deps,
     );
@@ -208,11 +209,22 @@ describe("handleStripeEvent", () => {
         id: "ch_2",
         payment_intent: { id: "pi_test_2" },
         refunded: false,
+        amount_refunded: 300,
       }),
       deps,
     );
-    expect(deps.chargeRefunded).toHaveBeenNthCalledWith(1, "pi_test_1", true);
-    expect(deps.chargeRefunded).toHaveBeenNthCalledWith(2, "pi_test_2", false);
+    expect(deps.chargeRefunded).toHaveBeenNthCalledWith(
+      1,
+      "pi_test_1",
+      true,
+      900,
+    );
+    expect(deps.chargeRefunded).toHaveBeenNthCalledWith(
+      2,
+      "pi_test_2",
+      false,
+      300,
+    );
   });
 
   it("disputa abierta y cerrada (PAY-03, FIN-01)", async () => {
@@ -222,10 +234,16 @@ describe("handleStripeEvent", () => {
         payment_intent: "pi_test_1",
         amount: 900,
         status: "needs_response",
+        evidence_details: { due_by: 1_800_000_000 },
       }),
       deps,
     );
-    expect(deps.disputeOpened).toHaveBeenCalledWith("pi_test_1", "dp_1", 900);
+    expect(deps.disputeOpened).toHaveBeenCalledWith(
+      "pi_test_1",
+      "dp_1",
+      900,
+      new Date(1_800_000_000_000).toISOString(),
+    );
     for (const [id, status, won] of [
       ["dp_1", "lost", false],
       ["dp_2", "won", true],
