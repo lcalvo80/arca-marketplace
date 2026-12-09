@@ -53,6 +53,61 @@ export type Database = {
           },
         ];
       };
+      artifact_version_events: {
+        Row: {
+          actor_id: string | null;
+          artifact_id: string;
+          created_at: string;
+          from_status: Database["public"]["Enums"]["review_status"] | null;
+          id: number;
+          is_current: boolean;
+          reason: string | null;
+          to_status: Database["public"]["Enums"]["review_status"];
+          version: string;
+          version_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          actor_id?: string | null;
+          artifact_id?: string;
+          created_at?: string;
+          from_status?: Database["public"]["Enums"]["review_status"] | null;
+          id?: number;
+          is_current?: boolean;
+          reason?: string | null;
+          to_status?: Database["public"]["Enums"]["review_status"];
+          version?: string;
+          version_id?: string;
+        };
+        Update: {
+          actor_id?: string | null;
+          artifact_id?: string;
+          created_at?: string;
+          from_status?: Database["public"]["Enums"]["review_status"] | null;
+          id?: number;
+          is_current?: boolean;
+          reason?: string | null;
+          to_status?: Database["public"]["Enums"]["review_status"];
+          version?: string;
+          version_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "artifact_version_events_artifact_id_fkey";
+            columns: ["artifact_id"];
+            isOneToOne: false;
+            referencedRelation: "artifacts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "artifact_version_events_actor_id_fkey";
+            columns: ["actor_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       artifact_versions: {
         Row: {
           artifact_id: string;
@@ -917,6 +972,14 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      admin_move_version: {
+        Args: {
+          reason: string;
+          target: string;
+          to_status: Database["public"]["Enums"]["review_status"];
+        };
+        Returns: Database["public"]["Tables"]["artifact_versions"]["Row"];
+      };
       admin_review_version: {
         Args: { approve: boolean; reason?: string; target: string };
         Returns: {
@@ -1220,7 +1283,13 @@ export type Database = {
       media_type: "image" | "video";
       order_status: "pending" | "paid" | "refunded" | "failed";
       report_status: "open" | "reviewing" | "resolved" | "dismissed";
-      review_status: "pending" | "approved" | "rejected";
+      review_status:
+        | "pending"
+        | "approved"
+        | "rejected"
+        | "quarantined"
+        | "withdrawn"
+        | "superseded";
       user_role: "buyer" | "creator" | "admin";
     };
     CompositeTypes: {
@@ -1361,7 +1430,14 @@ export const Constants = {
       media_type: ["image", "video"],
       order_status: ["pending", "paid", "refunded", "failed"],
       report_status: ["open", "reviewing", "resolved", "dismissed"],
-      review_status: ["pending", "approved", "rejected"],
+      review_status: [
+        "pending",
+        "approved",
+        "rejected",
+        "quarantined",
+        "withdrawn",
+        "superseded",
+      ],
       user_role: ["buyer", "creator", "admin"],
     },
   },

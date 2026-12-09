@@ -172,6 +172,40 @@ describe("assemblePackage (PKG-01, PKG-02)", () => {
   });
 });
 
+describe("dependencias (PKG-05)", () => {
+  const WITH_CDN = {
+    ...VALID,
+    "artifact.html":
+      '<!doctype html><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>',
+  };
+
+  it("una biblioteca de un CDN sin declarar bloquea la subida", () => {
+    const r = run(WITH_CDN);
+    expect(r.ok).toBe(false);
+    expect(codes(r)).toContain("pkg-undeclared-dependency");
+  });
+
+  it("declarada en manifest.json, se acepta y pasa al manifiesto final", () => {
+    const r = run({
+      ...WITH_CDN,
+      "manifest.json": JSON.stringify({
+        schemaVersion: 1,
+        dependencies: [
+          {
+            name: "chart.js",
+            version: "4.4.1",
+            license: "MIT",
+            source: "https://cdn.jsdelivr.net/npm/chart.js@4.4.1",
+          },
+        ],
+      }),
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.manifest.dependencies.map((d) => d.name)).toEqual(["chart.js"]);
+  });
+});
+
 describe("reproducibilidad (PKG-02)", () => {
   it("volver a montar el ZIP final da exactamente el mismo ZIP", () => {
     const first = run(VALID);

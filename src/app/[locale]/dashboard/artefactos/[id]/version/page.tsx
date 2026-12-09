@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { PageShell, PageSkeleton } from "@/components/layout/page-shell";
 import { getMyArtifact } from "@/lib/creator/queries";
 import { nextVersion } from "@/lib/creator/schemas";
+import { awaitsModeration, wasPublished } from "@/lib/versions/status";
 import { requireUser } from "@/lib/supabase/session";
 import { VersionForm } from "./version-form";
 
@@ -35,13 +36,15 @@ async function NewVersion({
   const { id } = await params;
   const artifact = await getMyArtifact(id);
   if (!artifact) notFound();
-  const approved = artifact.versions.filter(
-    (v) => v.reviewStatus === "approved",
+  const published = artifact.versions.filter((v) =>
+    wasPublished(v.reviewStatus),
   );
-  if (approved.length === 0)
+  if (published.length === 0)
     redirect(`/dashboard/artefactos/${id}?paso=archivos`);
-  const pending = artifact.versions.find((v) => v.reviewStatus === "pending");
-  const current = artifact.versions.find((v) => v.isCurrent) ?? approved[0];
+  const pending = artifact.versions.find((v) =>
+    awaitsModeration(v.reviewStatus),
+  );
+  const current = artifact.versions.find((v) => v.isCurrent) ?? published[0];
 
   return (
     <div className="max-w-2xl space-y-8">
@@ -64,8 +67,11 @@ async function NewVersion({
       </div>
       {pending ? (
         <p role="status" className="bg-card rounded-2xl border p-4 text-sm">
-          Ya tienes la versión {pending.version} en revisión. Espera a que la
-          revisemos para subir otra.
+          Ya tienes la versión {pending.version}{" "}
+          {pending.reviewStatus === "quarantined"
+            ? "en cuarentena mientras la investigamos"
+            : "en revisión"}
+          . Espera a que la revisemos para subir otra.
         </p>
       ) : (
         <VersionForm

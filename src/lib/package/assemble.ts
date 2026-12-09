@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { Finding } from "@/lib/upload/findings";
-import { ZIP_MAX_ENTRIES } from "@/lib/upload/limits";
+import { ZIP_MAX_ENTRIES, ZIP_SCAN_MAX_FILE } from "@/lib/upload/limits";
 import { decodeText } from "@/lib/upload/scan";
 import { readZipEntries, readZipEntry } from "@/lib/upload/zip";
 import {
@@ -14,6 +14,7 @@ import {
   type AuthorManifest,
   type Manifest,
 } from "./manifest";
+import { isLibraryCandidate, undeclaredLibraries } from "./dependencies";
 import { createZip } from "./zip-writer";
 
 /**
@@ -215,6 +216,23 @@ export function assemblePackage(input: AssembleInput): AssembleResult {
         path,
       );
     }
+  }
+
+  // PKG-05: toda biblioteca cargada desde un CDN tiene que estar declarada.
+  const texts = (function* () {
+    for (const [path, data] of files) {
+      if (!isLibraryCandidate(path) || data.byteLength > ZIP_SCAN_MAX_FILE)
+        continue;
+      const text = decodeText(data);
+      if (text !== null) yield [path, text] as [string, string];
+    }
+  })();
+  for (const lib of undeclaredLibraries(texts, author?.dependencies ?? [])) {
+    block(
+      "pkg-undeclared-dependency",
+      `Carga «${lib.name}» desde ${lib.host}, pero no está en las dependencias de manifest.json. Decláralo con su versión y licencia (PKG-05).`,
+      lib.path,
+    );
   }
 
   // Lista de archivos con su huella, ordenada por ruta.
