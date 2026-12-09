@@ -4,6 +4,14 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Textos legales: desistimiento, garantía y acuerdo del creador (D03, D04, SUP-04)
+
+- El correo de compra confirma lo que aceptó el comprador: la fecha en que pidió el acceso inmediato y perdió el desistimiento, las versiones de los términos y de la política de reembolsos y que conserva la garantía legal. En español y en inglés.
+- La política de reembolsos ya no limita las reclamaciones a 14 días: garantía legal de 2 años, con arreglo, rebaja o devolución.
+- El acuerdo del creador dice que Arca vende en nombre propio y por cuenta del creador, cómo se reparte cada venta, la autofacturación, la licencia a Arca y a los compradores, la garantía del creador, el preaviso de 15 días y cómo se ordenan los artefactos.
+- Los términos de uso se ajustan a lo anterior. Los tres textos pasan a la versión del 2026-12-09.
+- Nuevo documento con las preguntas para el abogado y el asesor fiscal: `docs/producto/preguntas-abogado-asesor.md`.
+
 ### Avisos de cambios de permisos y verificación para los cobros (IAM-04)
 
 - Al conceder o retirar un rol interno, la persona afectada y todos los admins reciben un correo (en su idioma). También al exigir o dejar de exigir la verificación en dos pasos al equipo.

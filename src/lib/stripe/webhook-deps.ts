@@ -55,7 +55,9 @@ export function webhookDeps(db: AdminClient, stripe: Stripe): WebhookDeps {
       await notifySale(orderId);
       const { data, error } = await db
         .from("orders")
-        .select("amount_cents, currency, artifact:artifacts (title, slug)")
+        .select(
+          "amount_cents, currency, withdrawal_waiver_accepted_at, terms_version, refunds_version, artifact:artifacts (title, slug)",
+        )
         .eq("id", orderId)
         .single();
       fail("Leer pedido", error);
@@ -77,6 +79,11 @@ export function webhookDeps(db: AdminClient, stripe: Stripe): WebhookDeps {
           orderId,
           siteUrl: siteConfig.url,
           locale: (await localesOf(db, [email]))(email),
+          consent: {
+            waiverAcceptedAt: data.withdrawal_waiver_accepted_at,
+            termsVersion: data.terms_version,
+            refundsVersion: data.refunds_version,
+          },
         }),
         { idempotencyKey: `compra-${orderId}` },
       );
