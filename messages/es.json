@@ -115,7 +115,12 @@
     "sellText": "Publica lo que has creado con IA, fija tu precio y cobra cada venta. Nosotros nos ocupamos del pago, la entrega y las actualizaciones.",
     "sellCta": "Empieza a vender",
     "notYet": "¿Aún no es el momento? Te avisamos.",
-    "notYetText": "Únete a la lista de espera y recibe un aviso cuando abramos al público. Sin spam."
+    "notYetText": "Únete a la lista de espera y recibe un aviso cuando abramos al público. Sin spam.",
+    "entriesLabel": "Para quién es Arca",
+    "buyerTitle": "Busco herramientas",
+    "buyerText": "Explora el catálogo y mira cómo funciona cada una antes de conseguirla.",
+    "creatorTitle": "Creo con IA",
+    "creatorText": "Publica tus artefactos, fija tu precio y cobra cada venta."
   },
   "waitlist": {
     "form": {

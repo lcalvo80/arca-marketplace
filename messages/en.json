@@ -115,7 +115,12 @@
     "sellText": "Publish what you have built with AI, set your price and get paid for every sale. We take care of payment, delivery and updates.",
     "sellCta": "Start selling",
     "notYet": "Not the right time yet? We will let you know.",
-    "notYetText": "Join the waitlist and get a heads-up when we open to the public. No spam."
+    "notYetText": "Join the waitlist and get a heads-up when we open to the public. No spam.",
+    "entriesLabel": "Who Arca is for",
+    "buyerTitle": "I need tools",
+    "buyerText": "Browse the catalog and see how each one works before you get it.",
+    "creatorTitle": "I build with AI",
+    "creatorText": "Publish your artifacts, set your price and get paid for every sale."
   },
   "waitlist": {
     "form": {

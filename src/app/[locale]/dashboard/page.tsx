@@ -199,6 +199,10 @@ async function Dashboard({
             <Link href="/dashboard/soporte" className="text-link underline">
               Casos de soporte
             </Link>
+            {" · "}
+            <Link href="/dashboard/promocion" className="text-link underline">
+              Promoción
+            </Link>
           </p>
         </div>
         {!blocked ? (
@@ -412,7 +416,12 @@ async function Dashboard({
           Invita a otros creadores
         </h2>
         <p className="text-muted-foreground text-sm">
-          Comparte tu enlace. Contamos quién llega con él.
+          Comparte tu enlace. Contamos quién llega con él. Para promocionar tu
+          perfil y tus productos, tienes enlaces por canal, textos e insignia en{" "}
+          <Link href="/dashboard/promocion" className="text-link underline">
+            Promoción
+          </Link>
+          .
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <code className="bg-muted rounded px-2 py-1 text-sm break-all">
