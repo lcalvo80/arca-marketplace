@@ -5,6 +5,7 @@ import type { Database } from "@/lib/supabase/database.types";
 import { readEmailConfig, type EmailConfig } from "./config";
 import {
   newVersionEmail,
+  reportEmail,
   reviewResultEmail,
   saleEmail,
   ticketEmail,
@@ -249,6 +250,53 @@ export function notifyTicket(
       }),
       { idempotencyKey: `caso-${ticketId}-${kind}-${stamp}` },
     );
+  });
+}
+
+/**
+ * Denuncias (MOD-05). «received»: acuse a quien denunció. «decided»: decisión
+ * a quien denunció y, si se actuó sobre el producto, aviso al creador (sin
+ * decirle quién denunció).
+ */
+export function notifyReport(
+  reportId: string,
+  kind: "received" | "decided",
+): Promise<void> {
+  return safely("denuncia", async ({ config, db }) => {
+    const { data, error } = await db
+      .rpc("report_notify_target", { target: reportId })
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!data) return;
+    const outcome =
+      data.status === "resolved" || data.status === "dismissed"
+        ? data.status
+        : null;
+    const common = {
+      number: Number(data.number),
+      artifactTitle: data.artifact_title,
+      reason: data.reason,
+      decision: data.decision,
+      outcome,
+      suspended: data.suspended,
+      siteUrl: siteConfig.url,
+    };
+    if (kind === "received" || outcome) {
+      if (data.reporter_email)
+        await sendEmail(
+          config,
+          data.reporter_email,
+          await reportEmail({ ...common, kind }),
+          { idempotencyKey: `denuncia-${reportId}-${kind}` },
+        );
+    }
+    if (kind === "decided" && outcome === "resolved" && data.creator_email)
+      await sendEmail(
+        config,
+        data.creator_email,
+        await reportEmail({ ...common, kind: "creator" }),
+        { idempotencyKey: `denuncia-${reportId}-creador` },
+      );
   });
 }
 

@@ -7,8 +7,10 @@ import { CATALOG_TAG } from "@/lib/catalog/queries";
 import { isUuid } from "@/lib/creator/paths";
 import {
   notifyArtifactReviewed,
+  notifyReport,
   notifyVersionReviewed,
 } from "@/lib/email/notify";
+import { decisionSchema, liftSchema } from "@/lib/moderation/reports";
 import { percentToBps } from "@/lib/fees";
 import { rejectionSchema } from "@/lib/creator/schemas";
 import { EVENTS } from "@/lib/observability/events";
@@ -329,20 +331,57 @@ export async function refundOrder(
   };
 }
 
-export async function resolveReport(formData: FormData): Promise<void> {
-  const target = String(formData.get("target") ?? "");
-  const status = String(formData.get("status") ?? "");
-  if (
-    !isUuid(target) ||
-    !["open", "reviewing", "resolved", "dismissed"].includes(status)
-  )
-    return;
-  const supabase = await db();
-  const { error } = await supabase.rpc("admin_resolve_report", {
-    target,
-    new_status: status as "open" | "reviewing" | "resolved" | "dismissed",
+/**
+ * Decisión sobre una denuncia (MOD-05): en revisión, resuelta o descartada,
+ * con motivo (se envía a quien denunció y, si se actúa, al creador) y
+ * suspensión cautelar opcional del producto.
+ */
+export async function decideReport(formData: FormData): Promise<void> {
+  const parsed = decisionSchema.safeParse({
+    reportId: String(formData.get("target") ?? ""),
+    status: String(formData.get("status") ?? ""),
+    note: String(formData.get("note") ?? ""),
+    suspend: formData.get("suspend") === "on",
   });
-  redirect(`/admin/reportes${error ? "?error=1" : ""}`);
+  if (!parsed.success) {
+    const path = parsed.error.issues[0]?.path[0];
+    redirect(
+      `/admin/reportes?error=${path === "note" ? "nota" : path === "suspend" ? "suspender" : "1"}`,
+    );
+  }
+  const d = parsed.data;
+  const supabase = await db();
+  const { error } = await supabase.rpc("admin_decide_report", {
+    target: d.reportId,
+    new_status: d.status,
+    note: d.note || null,
+    suspend: d.suspend,
+  });
+  if (error)
+    redirect(
+      `/admin/reportes?error=${error.code === "42501" ? "permiso" : "1"}`,
+    );
+  if (d.suspend) updateTag(CATALOG_TAG);
+  if (d.status !== "reviewing")
+    after(() => notifyReport(d.reportId, "decided"));
+  redirect(`/admin/reportes?ok=${d.suspend ? "suspendido" : "1"}`);
+}
+
+/** Levanta la suspensión de un producto: vuelve al catálogo (MOD-05). */
+export async function liftSuspension(formData: FormData): Promise<void> {
+  const parsed = liftSchema.safeParse({
+    artifactId: String(formData.get("artifact") ?? ""),
+    reason: String(formData.get("reason") ?? ""),
+  });
+  if (!parsed.success) redirect("/admin/reportes?ver=todos&error=nota");
+  const supabase = await db();
+  const { error } = await supabase.rpc("admin_lift_suspension", {
+    target: parsed.data.artifactId,
+    reason: parsed.data.reason,
+  });
+  if (error) redirect("/admin/reportes?ver=todos&error=1");
+  updateTag(CATALOG_TAG);
+  redirect("/admin/reportes?ver=todos&ok=levantada");
 }
 
 // ---------------------------------------------------------------------------

@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import {
   NewVersion,
   Purchase,
+  ReportUpdate,
   ReviewResult,
   Sale,
   SignInLink,
@@ -11,6 +12,7 @@ import {
   Welcome,
 } from "@/emails/templates";
 import { formatPrice, type Currency } from "@/lib/format";
+import { reasonLabel } from "@/lib/moderation/reports";
 
 /*
  * Correos listos para enviar: asunto, HTML y texto plano. Las URL se montan
@@ -190,6 +192,39 @@ export function ticketEmail(data: {
       ticketUrl={
         data.ticketId ? `${site}/account/tickets/${data.ticketId}` : null
       }
+    />,
+  );
+}
+
+export function reportEmail(data: {
+  number: number;
+  kind: "received" | "decided" | "creator";
+  artifactTitle: string;
+  reason: string;
+  decision: string | null;
+  outcome: "resolved" | "dismissed" | null;
+  suspended: boolean;
+  siteUrl: string;
+}) {
+  const site = base(data.siteUrl);
+  const subject =
+    data.kind === "received"
+      ? `Hemos recibido tu denuncia #${data.number}`
+      : data.kind === "decided"
+        ? `Decisión sobre tu denuncia #${data.number}`
+        : `Aviso de moderación sobre «${data.artifactTitle}»`;
+  return build(
+    subject,
+    <ReportUpdate
+      number={data.number}
+      kind={data.kind}
+      artifactTitle={data.artifactTitle}
+      reason={reasonLabel(data.reason)}
+      decision={data.decision}
+      outcome={data.outcome}
+      suspended={data.suspended}
+      helpUrl={`${site}/help`}
+      policyUrl={`${site}/legal/contenido-prohibido`}
     />,
   );
 }

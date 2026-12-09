@@ -90,20 +90,22 @@ do $$ begin
   raise exception 'FALLO: un usuario no debe leer stripe_events';
 exception when insufficient_privilege then null; end $$;
 select pg_temp.check((select count(*) from public.audit_log) = 0, 'un comprador no ve la auditoría');
--- Reportar: solo en su nombre y sobre artefactos visibles.
-insert into public.reports (reporter_id, artifact_id, reason)
-values (auth.uid(), (select id from public.artifacts where slug = 'calculadora-de-precios'), 'broken');
+-- Reportar: solo con la función, en su nombre y sobre artefactos publicados.
+select public.submit_report((select id from public.artifacts where slug = 'calculadora-de-precios'), 'broken',
+  'La calculadora devuelve cero con cualquier precio.');
 do $$ begin
   insert into public.reports (reporter_id, artifact_id, reason)
   values ('00000000-0000-4000-a000-000000000002', (select id from public.artifacts where slug = 'calculadora-de-precios'), 'other');
   raise exception 'FALLO: nadie reporta en nombre de otro';
 exception when insufficient_privilege then null; end $$;
 do $$ begin
-  insert into public.reports (reporter_id, artifact_id, reason)
-  values (auth.uid(), '29000000-0000-4000-a000-000000000001', 'other');
+  perform public.submit_report('29000000-0000-4000-a000-000000000001', 'other', 'Un borrador que no debería ver nadie.');
   raise exception 'FALLO: no se reportan artefactos que no se pueden ver';
+exception when no_data_found then null; end $$;
+do $$ begin
+  update public.reports set status = 'resolved' where reporter_id = auth.uid();
+  raise exception 'FALLO: un comprador no cambia reportes';
 exception when insufficient_privilege then null; end $$;
-update public.reports set status = 'resolved' where reporter_id = auth.uid();
 select pg_temp.check((select count(*) from public.reports) = 1, 'el comprador solo ve su propio reporte');
 reset role;
 
@@ -140,8 +142,8 @@ select pg_temp.check((select count(*) from public.artifact_media where artifact_
 -- ---------- Admin ----------
 select pg_temp.as_user('19000000-0000-4000-a000-000000000002');
 select pg_temp.check((select count(*) from public.reports) >= 1, 'el admin ve todos los reportes');
-update public.reports set status = 'resolved', resolved_by = auth.uid()
- where reporter_id = '19000000-0000-4000-a000-000000000001';
+select public.admin_decide_report((select id from public.reports where reporter_id = '19000000-0000-4000-a000-000000000001'),
+  'resolved', 'Comprobado y corregido por el creador.', false);
 do $$ begin
   perform 1 from public.stripe_events;
   raise exception 'FALLO: ni el admin lee stripe_events desde el cliente';

@@ -201,6 +201,8 @@ export type Database = {
           tags: string[];
           title: string;
           updated_at: string;
+          suspended_at: string | null;
+          suspension_reason: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -229,6 +231,8 @@ export type Database = {
           tags?: string[];
           title: string;
           updated_at?: string;
+          suspended_at?: string | null;
+          suspension_reason?: string | null;
         };
         Update: {
           category_id?: number | null;
@@ -256,6 +260,8 @@ export type Database = {
           tags?: string[];
           title?: string;
           updated_at?: string;
+          suspended_at?: string | null;
+          suspension_reason?: string | null;
         };
         Relationships: [
           {
@@ -814,6 +820,16 @@ export type Database = {
           reporter_id: string | null;
           resolved_by: string | null;
           status: Database["public"]["Enums"]["report_status"];
+          contact_email: string | null;
+          decided_at: string | null;
+          decision: string | null;
+          evidence_url: string | null;
+          number: number;
+          suspended: boolean;
+          urgent: boolean;
+          version_id: string | null;
+          version_label: string | null;
+          version_sha256: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -825,6 +841,16 @@ export type Database = {
           reporter_id?: string | null;
           resolved_by?: string | null;
           status?: Database["public"]["Enums"]["report_status"];
+          contact_email?: string | null;
+          decided_at?: string | null;
+          decision?: string | null;
+          evidence_url?: string | null;
+          number?: number;
+          suspended?: boolean;
+          urgent?: boolean;
+          version_id?: string | null;
+          version_label?: string | null;
+          version_sha256?: string | null;
         };
         Update: {
           artifact_id?: string;
@@ -835,6 +861,16 @@ export type Database = {
           reporter_id?: string | null;
           resolved_by?: string | null;
           status?: Database["public"]["Enums"]["report_status"];
+          contact_email?: string | null;
+          decided_at?: string | null;
+          decision?: string | null;
+          evidence_url?: string | null;
+          number?: number;
+          suspended?: boolean;
+          urgent?: boolean;
+          version_id?: string | null;
+          version_label?: string | null;
+          version_sha256?: string | null;
         };
         Relationships: [
           {
@@ -1070,6 +1106,64 @@ export type Database = {
           payment_intent: string;
         }[];
       };
+      admin_decide_report: {
+        Args: {
+          target: string;
+          new_status: Database["public"]["Enums"]["report_status"];
+          note?: string | null;
+          suspend?: boolean;
+        };
+        Returns: Database["public"]["Tables"]["reports"]["Row"];
+      };
+      admin_lift_suspension: {
+        Args: { target: string; reason: string };
+        Returns: undefined;
+      };
+      submit_report: {
+        Args: {
+          artifact: string;
+          why: string;
+          msg: string;
+          evidence?: string | null;
+        };
+        Returns: { id: string; number: number }[];
+      };
+      submit_public_report: {
+        Args: {
+          email: string;
+          artifact: string;
+          why: string;
+          msg: string;
+          evidence?: string | null;
+        };
+        Returns: { id: string; number: number }[];
+      };
+      my_reports: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          id: string;
+          number: number;
+          artifact_title: string | null;
+          reason: string;
+          status: Database["public"]["Enums"]["report_status"];
+          decision: string | null;
+          created_at: string;
+          decided_at: string | null;
+        }[];
+      };
+      report_notify_target: {
+        Args: { target: string };
+        Returns: {
+          number: number;
+          status: Database["public"]["Enums"]["report_status"];
+          reason: string;
+          decision: string | null;
+          suspended: boolean;
+          artifact_title: string;
+          reporter_email: string | null;
+          creator_email: string | null;
+        }[];
+      };
       admin_resolve_report: {
         Args: {
           new_status: Database["public"]["Enums"]["report_status"];
@@ -1116,6 +1210,8 @@ export type Database = {
           tags: string[];
           title: string;
           updated_at: string;
+          suspended_at: string | null;
+          suspension_reason: string | null;
         };
         SetofOptions: {
           from: "*";

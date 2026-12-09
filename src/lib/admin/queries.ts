@@ -291,26 +291,39 @@ export async function packageDownloadUrl(path: string): Promise<string | null> {
 
 export type ReportRow = {
   id: string;
+  number: number;
   reason: string;
   details: string | null;
   status: Enums["report_status"];
+  urgent: boolean;
+  evidenceUrl: string | null;
+  versionLabel: string | null;
+  versionSha256: string | null;
+  /** Correo de quien denunció sin cuenta. Solo lo ve moderación. */
+  contactEmail: string | null;
+  decision: string | null;
+  decidedAt: string | null;
+  suspended: boolean;
   createdAt: string;
   artifact: {
     id: string;
     slug: string;
     title: string;
     status: Enums["artifact_status"];
+    suspendedAt: string | null;
   } | null;
   reporter: string | null;
 };
 
+/** Denuncias (MOD-05): las urgentes primero, después las más recientes. */
 export async function getReports(status: "open" | "all"): Promise<ReportRow[]> {
   const supabase = await client();
   let query = supabase
     .from("reports")
     .select(
-      "id, reason, details, status, created_at, artifact:artifacts (id, slug, title, status), reporter:profiles!reports_reporter_id_fkey (username)",
+      "id, number, reason, details, status, urgent, evidence_url, version_label, version_sha256, contact_email, decision, decided_at, suspended, created_at, artifact:artifacts (id, slug, title, status, suspended_at), reporter:profiles!reports_reporter_id_fkey (username)",
     )
+    .order("urgent", { ascending: false })
     .order("created_at", { ascending: false })
     .limit(200);
   if (status === "open") query = query.in("status", ["open", "reviewing"]);
@@ -318,11 +331,28 @@ export async function getReports(status: "open" | "all"): Promise<ReportRow[]> {
   if (error) throw new Error(error.message);
   return data.map((r) => ({
     id: r.id,
+    number: Number(r.number),
     reason: r.reason,
     details: r.details,
     status: r.status,
+    urgent: r.urgent,
+    evidenceUrl: r.evidence_url,
+    versionLabel: r.version_label,
+    versionSha256: r.version_sha256,
+    contactEmail: r.contact_email,
+    decision: r.decision,
+    decidedAt: r.decided_at,
+    suspended: r.suspended,
     createdAt: r.created_at,
-    artifact: r.artifact,
+    artifact: r.artifact
+      ? {
+          id: r.artifact.id,
+          slug: r.artifact.slug,
+          title: r.artifact.title,
+          status: r.artifact.status,
+          suspendedAt: r.artifact.suspended_at,
+        }
+      : null,
     reporter: r.reporter?.username ?? null,
   }));
 }

@@ -4,6 +4,15 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Denuncias y contenido prohibido (V15; MOD-05, MOD-06)
+
+- «Denunciar este producto» en la ficha abre un formulario público (con o sin cuenta): motivo (incluidos derechos de autor y marca), qué pasa, enlace de prueba y, sin cuenta, un correo. Devuelve un número de denuncia y envía un acuse por correo.
+- Al denunciar se guarda la versión a la venta y la huella de su paquete. Código dañino, datos personales y contenido ilegal se marcan como urgentes.
+- En Administración → Denuncias: urgentes primero, versión y prueba visibles, decisión con motivo obligatorio, suspensión cautelar del producto (sale del catálogo y no se puede comprar; quien lo compró lo conserva) y botón para levantarla. Todo queda en la auditoría.
+- Correos de decisión a quien denunció y, si se actúa, al creador, sin decirle quién denunció, con la vía para pedir una nueva revisión.
+- «Mis denuncias» en la página de casos de la cuenta.
+- Nueva política pública de contenido prohibido, enlazada desde los términos, el acuerdo del creador, el aviso legal y el formulario.
+
 ### Stripe: país del creador y botón del panel (VEN-01)
 
 - El alta de cobros envía el país del creador (`identity.country`, España por defecto según D05): Stripe lo exige antes de la configuración _recipient_.

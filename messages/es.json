@@ -232,7 +232,8 @@
       "pending": "Sin verificar: {targets}",
       "stale": "{target} (la prueba ha caducado)",
       "none": "Aún no hemos verificado en qué clientes y planes de Claude funciona esta versión."
-    }
+    },
+    "report": "Denunciar este producto"
   },
   "buy": {
     "getFree": "Conseguir gratis",
@@ -732,5 +733,48 @@
     "disable": "Desactivar",
     "disableHint": "Si formas parte del equipo de Arca y se exige, perderás el acceso a la administración hasta que la vuelvas a activar.",
     "verifyLead": "Escribe el código de tu app de autenticación para verificar esta sesión."
+  },
+  "report": {
+    "title": "Denunciar un producto",
+    "lead": "Avísanos si un producto infringe derechos de autor o de marca, contiene código dañino, expone datos personales, engaña o es ilegal. Lo revisa una persona del equipo de moderación.",
+    "about": "Denuncias el producto <link>{title}</link>.",
+    "noArtifact": "No encontramos ese producto.",
+    "noArtifactHint": "Abre la ficha del producto y pulsa «Denunciar este producto».",
+    "explore": "Ir al catálogo",
+    "reason": "Motivo",
+    "reasonPlaceholder": "Elige un motivo",
+    "reasons": {
+      "copyright": "Infringe mis derechos de autor",
+      "trademark": "Usa mi marca sin permiso",
+      "malware": "Contiene código dañino o roba datos",
+      "personal_data": "Expone datos personales",
+      "fraud": "Engaña o es un fraude",
+      "illegal": "Contenido ilegal",
+      "inappropriate": "Contenido inapropiado",
+      "broken": "No funciona como dice",
+      "other": "Otro motivo"
+    },
+    "details": "Qué pasa",
+    "detailsHint": "Cuéntanos qué has visto y dónde (al menos 20 caracteres). Para derechos de autor o marca, explica qué obra o marca es tuya.",
+    "evidence": "Enlace de prueba (opcional)",
+    "evidenceHint": "Por ejemplo, la obra original o una captura publicada. Debe empezar por https://",
+    "email": "Tu correo",
+    "emailHint": "Te enviaremos el acuse y la decisión. No se lo mostramos al creador.",
+    "privacy": "Nunca mostramos al creador quién denuncia. Revisamos cada denuncia según la <policy>política de contenido</policy>.",
+    "send": "Enviar denuncia",
+    "done": "Denuncia #{number} recibida.",
+    "doneNoNumber": "Denuncia recibida.",
+    "doneNext": "Te hemos enviado un acuse por correo. Te escribiremos con la decisión.",
+    "mine": "Mis denuncias",
+    "mineLead": "Las denuncias que has enviado y la decisión de moderación.",
+    "number": "Denuncia #{number}",
+    "deleted": "Producto eliminado",
+    "status": {
+      "open": "Recibida",
+      "reviewing": "En revisión",
+      "resolved": "Hemos actuado",
+      "dismissed": "Sin incumplimiento"
+    },
+    "appeal": "¿No estás de acuerdo? Pide una nueva revisión desde la ayuda con el número de la denuncia."
   }
 }

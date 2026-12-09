@@ -101,7 +101,8 @@ exception when invalid_parameter_value then null; end $$;
 
 -- Favoritos y reportes.
 insert into public.favorites (user_id, artifact_id) select auth.uid(), id from public.artifacts where slug = 'panel-de-ventas';
-insert into public.reports (reporter_id, artifact_id, reason) select auth.uid(), id, 'broken' from public.artifacts where slug = 'panel-de-ventas' limit 1;
+select public.submit_report((select id from public.artifacts where slug = 'panel-de-ventas' limit 1), 'broken',
+  'La descarga se corta a la mitad y el ZIP no abre.');
 select pg_temp.check((select count(*) from public.orders) = 0, 'el comprador no ve pedidos ajenos');
 do $$ begin
   perform 1 from public.audit_log;

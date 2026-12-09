@@ -2,7 +2,7 @@ import { toLocale } from "@/lib/i18n/locale";
 import { JsonLd } from "@/components/seo/json-ld";
 import { siteConfig } from "@/config/site";
 import { productJsonLd } from "@/lib/seo/json-ld";
-import { ChevronRightIcon, ExternalLinkIcon } from "lucide-react";
+import { ChevronRightIcon, ExternalLinkIcon, FlagIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import Image from "next/image";
@@ -352,6 +352,16 @@ async function ArtifactContent({
           <ProductFacts artifact={a} />
           <ProductCompatibility entries={a.compatibility} />
           <CreatorCard creator={a.creator} />
+          <p className="px-1">
+            <Link
+              href={`/denunciar?a=${a.slug}`}
+              rel="nofollow"
+              className="text-muted-foreground inline-flex min-h-11 items-center gap-1.5 text-sm underline-offset-4 hover:underline"
+            >
+              <FlagIcon className="size-4" aria-hidden />
+              {t("report")}
+            </Link>
+          </p>
         </aside>
       </div>
 

@@ -232,7 +232,8 @@
       "pending": "Not verified: {targets}",
       "stale": "{target} (test expired)",
       "none": "We have not yet verified which Claude clients and plans this version works on."
-    }
+    },
+    "report": "Report this product"
   },
   "buy": {
     "getFree": "Get it free",
@@ -732,5 +733,48 @@
     "disable": "Turn off",
     "disableHint": "If you are part of the Arca team and it is required, you will lose access to administration until you turn it on again.",
     "verifyLead": "Enter the code from your authenticator app to verify this session."
+  },
+  "report": {
+    "title": "Report a product",
+    "lead": "Tell us if a product infringes copyright or a trademark, contains harmful code, exposes personal data, deceives people or is illegal. A person on the moderation team reviews it.",
+    "about": "You are reporting <link>{title}</link>.",
+    "noArtifact": "We can't find that product.",
+    "noArtifactHint": "Open the product page and select “Report this product”.",
+    "explore": "Go to the catalog",
+    "reason": "Reason",
+    "reasonPlaceholder": "Choose a reason",
+    "reasons": {
+      "copyright": "It infringes my copyright",
+      "trademark": "It uses my trademark without permission",
+      "malware": "It contains harmful code or steals data",
+      "personal_data": "It exposes personal data",
+      "fraud": "It is deceptive or a scam",
+      "illegal": "Illegal content",
+      "inappropriate": "Inappropriate content",
+      "broken": "It doesn't work as described",
+      "other": "Something else"
+    },
+    "details": "What's wrong",
+    "detailsHint": "Tell us what you saw and where (at least 20 characters). For copyright or trademark, explain which work or mark is yours.",
+    "evidence": "Evidence link (optional)",
+    "evidenceHint": "For example, the original work or a published screenshot. It must start with https://",
+    "email": "Your email",
+    "emailHint": "We'll send you the acknowledgement and the decision. We don't show it to the creator.",
+    "privacy": "We never tell the creator who reported. We review every report against the <policy>content policy</policy> (in Spanish).",
+    "send": "Send report",
+    "done": "Report #{number} received.",
+    "doneNoNumber": "Report received.",
+    "doneNext": "We've emailed you an acknowledgement. We'll write to you with the decision.",
+    "mine": "My reports",
+    "mineLead": "The reports you sent and the moderation decision.",
+    "number": "Report #{number}",
+    "deleted": "Deleted product",
+    "status": {
+      "open": "Received",
+      "reviewing": "Under review",
+      "resolved": "Action taken",
+      "dismissed": "No violation found"
+    },
+    "appeal": "Disagree? Ask for a new review from the help page with the report number."
   }
 }

@@ -5,6 +5,7 @@ import {
   purchaseEmail,
   reviewResultEmail,
   saleEmail,
+  reportEmail,
   ticketEmail,
   weeklySummaryEmail,
   welcomeEmail,
@@ -155,6 +156,41 @@ describe("resto de correos", () => {
     });
     expect(anon.html).not.toContain("/account/tickets");
     expect(anon.text).toContain("Guarda este número");
+  });
+
+  it("denuncia: acuse, decisión con recurso y aviso al creador sin denunciante", async () => {
+    const common = {
+      number: 12,
+      artifactTitle: "Panel de gastos",
+      reason: "copyright",
+      decision: "La plantilla copia la obra original.",
+      suspended: true,
+      siteUrl: site,
+    };
+    const ack = await reportEmail({
+      ...common,
+      kind: "received",
+      outcome: null,
+      decision: null,
+    });
+    expect(ack.subject).toBe("Hemos recibido tu denuncia #12");
+    expect(ack.text).toContain("Derechos de autor");
+    const decided = await reportEmail({
+      ...common,
+      kind: "decided",
+      outcome: "resolved",
+    });
+    expect(decided.subject).toBe("Decisión sobre tu denuncia #12");
+    expect(decided.text).toContain("La plantilla copia la obra original.");
+    expect(decided.html).toContain(`href="${site}/help"`);
+    const creator = await reportEmail({
+      ...common,
+      kind: "creator",
+      outcome: "resolved",
+    });
+    expect(creator.text).toContain("Lo hemos suspendido");
+    expect(creator.html).toContain(`href="${site}/legal/contenido-prohibido"`);
+    expect(creator.text).not.toMatch(/@|denunciante/);
   });
 
   it("todos llevan el aviso sobre Anthropic", async () => {
