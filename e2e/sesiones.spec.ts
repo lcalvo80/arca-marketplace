@@ -49,7 +49,7 @@ test.describe("comprador", () => {
     context,
   }, info) => {
     const email = uniqueEmail("comprador", info.project.name);
-    await ensureUser(email);
+    const userId = await ensureUser(email);
     await signIn(context, email, BASE);
 
     await page.goto("/es/a/planificador-semanal");
@@ -59,6 +59,27 @@ test.describe("comprador", () => {
       .first()
       .click();
     await expect(page).toHaveURL(/conseguido=1/);
+
+    // El seed no trae paquete: se le da una versión publicada con su prompt.
+    const db = admin();
+    const { data: art } = await db
+      .from("artifacts")
+      .select("id")
+      .eq("slug", "planificador-semanal")
+      .single();
+    await db.from("artifact_versions").upsert(
+      {
+        artifact_id: art!.id,
+        version: "1.0.0",
+        file_path: `${art!.id}/e2e-1.0.0.zip`,
+        file_size: 1024,
+        sha256: "e".repeat(64),
+        review_status: "approved",
+        is_current: true,
+        prompt_md: "Reconstruye este planificador a partir de artifact.html.",
+      },
+      { onConflict: "artifact_id,version", ignoreDuplicates: true },
+    );
 
     await page.goto("/es/library");
     await expect(
@@ -73,6 +94,42 @@ test.describe("comprador", () => {
     );
     expect(pdf.status()).toBe(200);
     expect(pdf.headers()["content-type"]).toContain("application/pdf");
+
+    // Guía de instalación (LIB-03, POR-03): pasos y huella, sin pedir credenciales.
+    await page.getByRole("link", { name: "Guía de instalación" }).click();
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "Cómo instalar «Planificador semanal»",
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Arca nunca te pedirá tu contraseña"),
+    ).toBeVisible();
+    await expect(page.getByText(/^Cuando hayas descargado/)).toBeVisible();
+    await expect(
+      page.getByLabel("Prompt").getByText(/^Reconstruye este planificador/),
+    ).toBeVisible();
+    await expect(page.getByText("e".repeat(64))).toBeAttached();
+
+    // Descargar no cuenta como instalar (LIB-06): se registra la descarga y
+    // el comprador declara el resultado.
+    const { data: version } = await db
+      .from("artifact_versions")
+      .select("id")
+      .eq("artifact_id", art!.id)
+      .eq("version", "1.0.0")
+      .single();
+    await db
+      .from("downloads")
+      .insert({ user_id: userId, artifact_version_id: version!.id });
+    await page.reload();
+    const installed = page.getByRole("button", {
+      name: "Instalado correctamente",
+    });
+    await installed.click();
+    await expect(installed).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText(/^Gracias\. Si algo cambia/)).toBeVisible();
   });
 
   test("no entra en el panel de creador ni en el admin", async ({

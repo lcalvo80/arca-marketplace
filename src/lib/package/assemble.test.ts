@@ -69,6 +69,19 @@ describe("assemblePackage (PKG-01, PKG-02)", () => {
     expect(codes(r)).toContain("manifest-missing");
   });
 
+  it("devuelve el texto de PROMPT.md y TESTS.md para la guía (LIB-03)", () => {
+    const r = run({
+      ...VALID,
+      "PROMPT.md": "\uFEFF  Reconstruye el artefacto.\n",
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.docs).toEqual({
+      prompt: "Reconstruye el artefacto.",
+      tests: "# Pruebas",
+    });
+  });
+
   it("sin INSTALL.md o con un punto de entrada alterado, no se acepta", () => {
     const rest: Record<string, string> = { ...VALID };
     delete rest["INSTALL.md"];

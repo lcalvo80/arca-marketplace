@@ -376,6 +376,23 @@ export async function updateCompatSettings(
   return { ok: true, message: "Guardado." };
 }
 
+/** Ventana de actualizaciones incluidas en la licencia (LIB-04, D04). */
+export async function updateLibrarySettings(
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const raw = String(formData.get("windowDays") ?? "").trim();
+  const days = raw === "" ? null : Number(raw);
+  if (days !== null && (!Number.isInteger(days) || days < 0 || days > 3650))
+    return { ok: false, error: "Indica entre 0 y 3650 días, o déjalo vacío." };
+  const supabase = await db();
+  const { error } = await supabase.rpc("admin_update_library_settings", {
+    window_days: days,
+  });
+  if (error) return fail(error.message);
+  return { ok: true, message: "Guardado." };
+}
+
 /** Registra el resultado de probar una versión en una combinación. */
 export async function recordCompatTest(
   _prev: ActionResult | null,

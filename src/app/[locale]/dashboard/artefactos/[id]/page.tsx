@@ -10,6 +10,7 @@ import { StatusBadge } from "@/components/dashboard/status-badge";
 import { Button } from "@/components/ui/button";
 import { storageUrl } from "@/lib/catalog/storage";
 import { getMyArtifact, type CreatorArtifact } from "@/lib/creator/queries";
+import { getInstallStats } from "@/lib/library/queries";
 import { missingForReview } from "@/lib/creator/schemas";
 import { MAX_SCREENSHOTS, PACKAGE_TEMPLATE_URL } from "@/lib/upload/limits";
 import { requireUser } from "@/lib/supabase/session";
@@ -250,6 +251,56 @@ function VersionHistory({
   );
 }
 
+/**
+ * LIB-06: lo que declaran los compradores. Descargar no es instalar: quien
+ * descargó y no respondió cuenta como «sin respuesta».
+ */
+async function InstallStats({ artifactId }: { artifactId: string }) {
+  const stats = await getInstallStats(artifactId);
+  if (stats.length === 0) return null;
+  return (
+    <details className="text-sm">
+      <summary className="cursor-pointer font-medium">
+        Instalaciones declaradas por los compradores
+      </summary>
+      <div className="mt-3 overflow-x-auto">
+        <table className="w-full text-left">
+          <thead className="text-muted-foreground">
+            <tr>
+              <th scope="col" className="py-1 pr-4 font-medium">
+                Versión
+              </th>
+              <th scope="col" className="py-1 pr-4 font-medium">
+                Descargaron
+              </th>
+              <th scope="col" className="py-1 pr-4 font-medium">
+                Instalado
+              </th>
+              <th scope="col" className="py-1 pr-4 font-medium">
+                Necesitan ayuda
+              </th>
+              <th scope="col" className="py-1 font-medium">
+                Sin respuesta
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {stats.map((s) => (
+              <tr key={s.version} className="border-t">
+                <td className="py-1 pr-4 font-mono">{s.version}</td>
+                <td className="py-1 pr-4">{s.downloaders}</td>
+                <td className="py-1 pr-4">{s.installed}</td>
+                <td className="py-1 pr-4">{s.needsHelp}</td>
+                <td className="py-1">{s.unknown}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  );
+}
+
 function FilesStep({ artifact }: { artifact: CreatorArtifact }) {
   const pkg = artifact.versions[0];
   const published = artifact.versions.some((v) => wasPublished(v.reviewStatus));
@@ -277,6 +328,7 @@ function FilesStep({ artifact }: { artifact: CreatorArtifact }) {
           </p>
         ) : null}
         <VersionHistory versions={artifact.versions} />
+        {published ? <InstallStats artifactId={artifact.id} /> : null}
         {published ? (
           <Button asChild variant="outline">
             <Link href={`/dashboard/artefactos/${artifact.id}/version`}>

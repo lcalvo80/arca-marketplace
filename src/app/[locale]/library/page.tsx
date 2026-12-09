@@ -1,5 +1,7 @@
 import { toLocale } from "@/lib/i18n/locale";
 import {
+  AlertTriangleIcon,
+  BookOpenIcon,
   DownloadIcon,
   ExternalLinkIcon,
   FileTextIcon,
@@ -196,8 +198,30 @@ function LibraryCard({
           {item.archived ? (
             <p className="text-muted-foreground text-sm">{t("archived")}</p>
           ) : null}
+          {item.withdrawn ? (
+            <p
+              role="alert"
+              className="text-destructive flex items-center gap-2 text-sm font-medium"
+            >
+              <AlertTriangleIcon aria-hidden className="size-4" />
+              {t("withdrawnShort", { version: item.withdrawn.version })}
+            </p>
+          ) : null}
+          {item.newerNotIncluded ? (
+            <p className="text-muted-foreground text-sm">
+              {t("newerNotIncludedShort")}
+            </p>
+          ) : null}
 
           <div className="flex flex-wrap gap-2">
+            {item.currentVersion ? (
+              <Button asChild variant="secondary">
+                <Link href={`/library/${item.artifactId}`}>
+                  <BookOpenIcon aria-hidden />
+                  {t("guide")}
+                </Link>
+              </Button>
+            ) : null}
             {item.currentVersion ? (
               <form action={downloadArtifact}>
                 <input

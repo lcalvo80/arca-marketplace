@@ -56,6 +56,8 @@ export type AssembleResult =
       manifest: Manifest;
       zip: Uint8Array;
       sha256: string;
+      /** Texto de PROMPT.md y TESTS.md para la guía de instalación (LIB-03). */
+      docs: { prompt: string; tests: string };
     }
   | { ok: false; findings: Finding[] };
 
@@ -67,6 +69,19 @@ function stripSingleFolder(names: string[]): string {
   const first = names[0]?.split("/")[0];
   if (!first || names.some((n) => !n.includes("/"))) return "";
   return names.every((n) => n.startsWith(`${first}/`)) ? `${first}/` : "";
+}
+
+/** Máximo que se guarda de cada documento para mostrarlo en la guía. */
+export const GUIDE_DOC_MAX_CHARS = 20000;
+
+function docText(files: Map<string, Uint8Array>, name: string): string {
+  const data = files.get(name);
+  if (!data) return "";
+  return new TextDecoder()
+    .decode(data)
+    .replace(/^\uFEFF/, "")
+    .trim()
+    .slice(0, GUIDE_DOC_MAX_CHARS);
 }
 
 export function assemblePackage(input: AssembleInput): AssembleResult {
@@ -312,5 +327,15 @@ export function assemblePackage(input: AssembleInput): AssembleResult {
       data: new TextEncoder().encode(serializeManifest(manifest)),
     },
   ]);
-  return { ok: true, findings, manifest, zip, sha256: sha256(zip) };
+  return {
+    ok: true,
+    findings,
+    manifest,
+    zip,
+    sha256: sha256(zip),
+    docs: {
+      prompt: docText(files, "PROMPT.md"),
+      tests: docText(files, "TESTS.md"),
+    },
+  };
 }
