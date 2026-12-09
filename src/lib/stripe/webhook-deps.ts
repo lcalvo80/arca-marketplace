@@ -99,18 +99,20 @@ export function webhookDeps(db: AdminClient, stripe: Stripe): WebhookDeps {
       });
       fail("Pago fallido", error);
     },
-    async chargeRefunded(paymentIntentId, fully) {
+    async chargeRefunded(paymentIntentId, fully, refundedCents) {
       const { error } = await db.rpc("stripe_charge_refunded", {
         payment_intent: paymentIntentId,
         fully,
+        refunded_total: refundedCents,
       });
       fail("Registrar reembolso", error);
     },
-    async disputeOpened(paymentIntentId, disputeId, amountCents) {
+    async disputeOpened(paymentIntentId, disputeId, amountCents, dueBy) {
       const { error } = await db.rpc("stripe_dispute_opened", {
         payment_intent: paymentIntentId,
         dispute: disputeId,
         amount: amountCents,
+        due_by: dueBy ?? undefined,
       });
       fail("Abrir disputa", error);
     },

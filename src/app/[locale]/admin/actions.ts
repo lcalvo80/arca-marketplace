@@ -8,10 +8,16 @@ import { isUuid } from "@/lib/creator/paths";
 import {
   notifyArtifactReviewed,
   notifyReport,
+  notifyTicket,
   notifyVersionReviewed,
 } from "@/lib/email/notify";
 import { decisionSchema, liftSchema } from "@/lib/moderation/reports";
 import { percentToBps } from "@/lib/fees";
+import {
+  parseEuros,
+  refundDecisionSchema,
+  remedyMovesMoney,
+} from "@/lib/purchase/refunds";
 import { rejectionSchema } from "@/lib/creator/schemas";
 import { EVENTS } from "@/lib/observability/events";
 import { trackServer } from "@/lib/observability/server-events";
@@ -631,4 +637,110 @@ export async function decideAdjustment(formData: FormData): Promise<void> {
   redirect(
     `/admin/contabilidad?${error ? "error=ajuste" : approve ? "aprobado=1" : "rechazado=1"}`,
   );
+}
+
+/**
+ * Decidir una solicitud de devolución (SUP-05). Soporte puede corregir o
+ * rechazar con motivo; las vías con dinero (rebaja, resolución, desistimiento)
+ * son de finanzas. La base de datos limita el importe a lo que queda por
+ * devolver; aquí se envía a Stripe con una clave propia de la solicitud y se
+ * recupera del creador solo su parte.
+ */
+export async function decideRefund(
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const parsed = refundDecisionSchema.safeParse({
+    target: formData.get("target"),
+    remedy: formData.get("remedy"),
+    amount: String(formData.get("amount") ?? ""),
+    note: String(formData.get("note") ?? ""),
+  });
+  if (!parsed.success)
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Datos no válidos.",
+    };
+  const d = parsed.data;
+  const ticket = String(formData.get("ticket") ?? "");
+  const moves = remedyMovesMoney(d.remedy);
+  const stripe = moves ? getStripe() : null;
+  if (moves && !stripe)
+    return {
+      ok: false,
+      error: "Los pagos están apagados: no se puede devolver dinero ahora.",
+    };
+
+  const supabase = await db();
+  const { data, error } = await supabase.rpc("admin_decide_refund", {
+    target: d.target,
+    choice: d.remedy,
+    amount:
+      d.remedy === "price_reduction"
+        ? (parseEuros(d.amount ?? "") ?? undefined)
+        : undefined,
+    note: d.note || undefined,
+  });
+  if (error)
+    return error.code === "42501"
+      ? { ok: false, error: "Solo finanzas puede devolver dinero." }
+      : fail(error.message);
+  const stamp = String(Date.now());
+  const decided = data[0];
+
+  if (stripe && decided) {
+    const admin = createAdminClient();
+    try {
+      const result = await stripeRefund(stripe, {
+        orderId: decided.order_id,
+        paymentIntentId: decided.payment_intent,
+        amountCents: decided.refund_cents,
+        reason: d.note || d.remedy,
+        // Una clave por aprobación: un doble clic no devuelve dos veces y un
+        // reintento tras un error de Stripe sale como envío nuevo.
+        key: `solicitud-${d.target}-${stamp}`,
+        reverseCapCents: decided.creator_share_cents,
+      });
+      await admin?.rpc("refund_request_sent", {
+        target: d.target,
+        refund: result.refundId,
+        ok: true,
+      });
+      if (result.reversedCents > 0) {
+        const { error: ledgerError } = (await admin?.rpc(
+          "ledger_transfer_reversed",
+          {
+            target: decided.order_id,
+            cents: result.reversedCents,
+            ref: result.refundId,
+          },
+        )) ?? { error: new Error("Falta la clave de servidor") };
+        if (ledgerError)
+          await reportError(ledgerError, "ledger-transfer-reversal", {
+            order_id: decided.order_id,
+          });
+      }
+    } catch (err) {
+      await reportError(err, "stripe-refund", { order_id: decided.order_id });
+      await admin?.rpc("refund_request_sent", {
+        target: d.target,
+        refund: "", // sin devolución en Stripe: se ignora
+        ok: false,
+      });
+      return {
+        ok: false,
+        error:
+          "Stripe no ha aceptado la devolución. La solicitud queda pendiente de volver a decidir (ver el runbook de reembolso manual).",
+      };
+    }
+  }
+
+  if (isUuid(ticket)) after(() => notifyTicket(ticket, "reply", stamp));
+  refresh();
+  return {
+    ok: true,
+    message: moves
+      ? "Devolución enviada a Stripe. Quien la pidió ya tiene la respuesta en su caso."
+      : "Decisión guardada. Quien la pidió ya tiene la respuesta en su caso.",
+  };
 }

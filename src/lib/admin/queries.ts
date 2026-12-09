@@ -563,3 +563,19 @@ export async function getLedger(): Promise<{
     adjustments: adjustments.data ?? [],
   };
 }
+
+/* ---------- Devoluciones (SUP-04, SUP-05) ---------- */
+
+export type AdminRefundRequest = Fn["admin_refund_requests"]["Returns"][number];
+
+/** Solicitudes de devolución: las abiertas (por plazo) o todas las recientes. */
+export async function listRefundRequests(
+  onlyOpen: boolean,
+): Promise<AdminRefundRequest[]> {
+  const supabase = await client();
+  const { data, error } = await supabase.rpc("admin_refund_requests", {
+    only_open: onlyOpen,
+  });
+  if (error) throw new Error(error.message);
+  return data;
+}

@@ -60,4 +60,26 @@ describe("refundOrder", () => {
     expect((await refundOrder(stripe, INPUT)).reversedCents).toBe(0);
     expect(client.transfers.createReversal).not.toHaveBeenCalled();
   });
+
+  it("en una devolución parcial recupera solo la parte del creador", async () => {
+    const { client, stripe } = fakeStripe({
+      transfer: { amount: 765, amount_reversed: 0 },
+    });
+    const result = await refundOrder(stripe, {
+      ...INPUT,
+      amountCents: 300,
+      key: "sol-1",
+      reverseCapCents: 198,
+    });
+    expect(result.reversedCents).toBe(198);
+    expect(client.refunds.create).toHaveBeenCalledWith(
+      expect.objectContaining({ amount: 300 }),
+      { idempotencyKey: "reembolso-sol-1" },
+    );
+    expect(client.transfers.createReversal).toHaveBeenCalledWith(
+      "tr_1",
+      expect.objectContaining({ amount: 198 }),
+      { idempotencyKey: "reembolso-transferencia-sol-1" },
+    );
+  });
 });

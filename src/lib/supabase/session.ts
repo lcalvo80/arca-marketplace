@@ -80,7 +80,7 @@ export async function getStaffAccess(): Promise<StaffAccess> {
  */
 export async function requireStaff(
   path: string,
-  permission: Permission,
+  permission: Permission | readonly Permission[],
 ): Promise<CurrentUser> {
   const user = await requireUser(path);
   const access = await getStaffAccess();

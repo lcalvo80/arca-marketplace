@@ -6,6 +6,8 @@
 
 En **`/admin/pedidos`**, busca el pedido (número, correo, usuario o artefacto) → **Reembolsar…** → escribe el motivo → confirma. Arca pide a Stripe el reembolso completo, recupera del creador lo que le quede de esa venta (la comisión la asume Arca) y anota el motivo en la auditoría (`order.refund_requested`). El resto (pasar a «Reembolsado» y retirar el acceso) llega con el webhook, como en el paso 3.
 
+Si la persona lo pidió desde su pedido, la solicitud está en **`/admin/devoluciones`**: ahí se decide con la vía que corresponda (corrección, rebaja del precio, resolución, desistimiento o rechazo motivado) y la respuesta le llega en su caso de soporte. Si Stripe rechaza el envío, la solicitud aparece como «Error de Stripe: volver a decidir».
+
 Usa los pasos de abajo solo si el botón falla o Stripe rechaza el reembolso.
 
 ## 1. Comprobar el pedido
@@ -29,7 +31,7 @@ Stripe envía `charge.refunded` al webhook y Arca, si el reembolso es **total**:
 - Resta la venta del contador del artefacto.
 - Lo registra en `/admin/auditoria` (`order.refunded`).
 
-Un reembolso **parcial** no retira el acceso: solo queda registrado (`order.partial_refund`).
+Un reembolso **parcial** no retira el acceso: suma lo devuelto al pedido y lo anota en el libro en proporción. Si se hace a mano en Stripe y luego otro total, el total cierra exactamente lo que quede.
 
 ## 4. Comprobar
 

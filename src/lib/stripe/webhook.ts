@@ -28,12 +28,19 @@ export type WebhookDeps = {
   checkoutProcessing(orderId: string, sessionId: string): Promise<void>;
   /** El pago diferido falló (ORD-04). */
   checkoutFailed(orderId: string): Promise<void>;
-  chargeRefunded(paymentIntentId: string, fully: boolean): Promise<void>;
+  /** Devolución confirmada; `refundedCents` es el total devuelto hasta ahora (SUP-05). */
+  chargeRefunded(
+    paymentIntentId: string,
+    fully: boolean,
+    refundedCents: number,
+  ): Promise<void>;
   /** Contracargo abierto: Stripe retiene el importe (PAY-03, FIN-01). */
   disputeOpened(
     paymentIntentId: string,
     disputeId: string,
     amountCents: number,
+    /** Fecha límite para enviar pruebas (ISO), si Stripe la da. */
+    dueBy: string | null,
   ): Promise<void>;
   /** Contracargo cerrado: ganado (vuelve el dinero) o perdido. */
   disputeClosed(
@@ -143,14 +150,24 @@ export async function handleStripeEvent(
       const charge = event.data.object;
       const paymentIntentId = idOf(charge.payment_intent);
       if (!paymentIntentId) return { status: "ignored", type: event.type };
-      await deps.chargeRefunded(paymentIntentId, charge.refunded);
+      await deps.chargeRefunded(
+        paymentIntentId,
+        charge.refunded,
+        charge.amount_refunded,
+      );
       break;
     }
     case "charge.dispute.created": {
       const dispute = event.data.object;
       const paymentIntentId = idOf(dispute.payment_intent);
       if (!paymentIntentId) return { status: "ignored", type: event.type };
-      await deps.disputeOpened(paymentIntentId, dispute.id, dispute.amount);
+      const dueBy = dispute.evidence_details?.due_by;
+      await deps.disputeOpened(
+        paymentIntentId,
+        dispute.id,
+        dispute.amount,
+        dueBy ? new Date(dueBy * 1000).toISOString() : null,
+      );
       break;
     }
     case "charge.dispute.closed": {

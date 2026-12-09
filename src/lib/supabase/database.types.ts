@@ -765,6 +765,8 @@ export type Database = {
           stripe_checkout_url: string | null;
           checkout_expires_at: string | null;
           status_changed_at: string;
+          refunded_cents: number;
+          dispute_due_by: string | null;
           order_transfer_reversal: number | null;
         };
         ComputedFields: "order_transfer_reversal";
@@ -791,6 +793,8 @@ export type Database = {
           stripe_checkout_url?: string | null;
           checkout_expires_at?: string | null;
           status_changed_at?: string;
+          refunded_cents?: number;
+          dispute_due_by?: string | null;
         };
         Update: {
           amount_cents?: number;
@@ -815,6 +819,8 @@ export type Database = {
           stripe_checkout_url?: string | null;
           checkout_expires_at?: string | null;
           status_changed_at?: string;
+          refunded_cents?: number;
+          dispute_due_by?: string | null;
         };
         Relationships: [
           {
@@ -990,6 +996,31 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      refund_requests: {
+        Row: {
+          id: string;
+          order_id: string;
+          buyer_id: string;
+          ticket_id: string | null;
+          reason: Database["public"]["Enums"]["refund_reason"];
+          description: string;
+          consent_given: boolean;
+          within_withdrawal_period: boolean;
+          status: Database["public"]["Enums"]["refund_request_status"];
+          remedy: Database["public"]["Enums"]["refund_remedy"] | null;
+          amount_cents: number | null;
+          decision_reason: string | null;
+          decided_by: string | null;
+          decided_at: string | null;
+          stripe_refund_id: string | null;
+          created_at: string;
+          due_at: string;
+          updated_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
       };
       reports: {
         Row: {
@@ -1604,6 +1635,74 @@ export type Database = {
         };
         Returns: string;
       };
+      request_refund: {
+        Args: {
+          target: string;
+          why: Database["public"]["Enums"]["refund_reason"];
+          details: string;
+        };
+        Returns: {
+          request_id: string;
+          ticket_id: string;
+          ticket_number: number;
+        }[];
+      };
+      my_refund_requests: {
+        Args: { target: string };
+        Returns: {
+          id: string;
+          reason: Database["public"]["Enums"]["refund_reason"];
+          status: Database["public"]["Enums"]["refund_request_status"];
+          remedy: Database["public"]["Enums"]["refund_remedy"] | null;
+          amount_cents: number | null;
+          decision_reason: string | null;
+          ticket_id: string | null;
+          created_at: string;
+          decided_at: string | null;
+        }[];
+      };
+      admin_refund_requests: {
+        Args: { only_open?: boolean };
+        Returns: {
+          id: string;
+          order_id: string;
+          buyer_username: string;
+          artifact_title: string;
+          reason: Database["public"]["Enums"]["refund_reason"];
+          description: string;
+          consent_given: boolean;
+          within_withdrawal_period: boolean;
+          status: Database["public"]["Enums"]["refund_request_status"];
+          remedy: Database["public"]["Enums"]["refund_remedy"] | null;
+          amount_cents: number | null;
+          refundable_cents: number;
+          currency: Database["public"]["Enums"]["currency_code"];
+          order_amount_cents: number;
+          ticket_id: string | null;
+          ticket_number: number | null;
+          created_at: string;
+          due_at: string;
+        }[];
+      };
+      admin_decide_refund: {
+        Args: {
+          target: string;
+          choice: Database["public"]["Enums"]["refund_remedy"];
+          amount?: number;
+          note?: string;
+        };
+        Returns: {
+          payment_intent: string;
+          refund_cents: number;
+          creator_share_cents: number;
+          currency: Database["public"]["Enums"]["currency_code"];
+          order_id: string;
+        }[];
+      };
+      refund_request_sent: {
+        Args: { target: string; refund: string; ok: boolean };
+        Returns: undefined;
+      };
       ledger_transfer_reversed: {
         Args: { target: string; cents: number; ref: string };
         Returns: boolean;
@@ -1624,7 +1723,12 @@ export type Database = {
         Returns: boolean;
       };
       stripe_dispute_opened: {
-        Args: { payment_intent: string; dispute: string; amount: number };
+        Args: {
+          payment_intent: string;
+          dispute: string;
+          amount: number;
+          due_by?: string;
+        };
         Returns: boolean;
       };
       attach_checkout_session: {
@@ -2044,7 +2148,11 @@ export type Database = {
         Returns: boolean;
       };
       stripe_charge_refunded: {
-        Args: { fully: boolean; payment_intent: string };
+        Args: {
+          fully: boolean;
+          payment_intent: string;
+          refunded_total?: number;
+        };
         Returns: boolean;
       };
       stripe_checkout_completed: {
@@ -2124,6 +2232,20 @@ export type Database = {
         | "canceled"
         | "refund_pending"
         | "disputed";
+      refund_reason:
+        | "not_supplied"
+        | "not_conforming"
+        | "incompatible"
+        | "withdrawal"
+        | "other";
+      refund_remedy:
+        | "correction"
+        | "price_reduction"
+        | "termination"
+        | "withdrawal"
+        | "rejected";
+      refund_request_status:
+        "open" | "correcting" | "approved" | "refunded" | "rejected" | "failed";
       report_status: "open" | "reviewing" | "resolved" | "dismissed";
       review_status:
         | "pending"
@@ -2314,6 +2436,28 @@ export const Constants = {
         "canceled",
         "refund_pending",
         "disputed",
+      ],
+      refund_reason: [
+        "not_supplied",
+        "not_conforming",
+        "incompatible",
+        "withdrawal",
+        "other",
+      ],
+      refund_remedy: [
+        "correction",
+        "price_reduction",
+        "termination",
+        "withdrawal",
+        "rejected",
+      ],
+      refund_request_status: [
+        "open",
+        "correcting",
+        "approved",
+        "refunded",
+        "rejected",
+        "failed",
       ],
       report_status: ["open", "reviewing", "resolved", "dismissed"],
       review_status: [
