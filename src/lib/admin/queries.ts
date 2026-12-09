@@ -345,7 +345,7 @@ export async function getSettings() {
   const { data, error } = await supabase
     .from("platform_settings")
     .select(
-      "default_fee_bps, founding_fee_bps, founding_creator_limit, founding_until",
+      "default_fee_bps, founding_fee_bps, founding_creator_limit, founding_until, updates_window_days",
     )
     .single();
   if (error) throw new Error(error.message);

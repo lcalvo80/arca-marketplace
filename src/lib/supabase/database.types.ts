@@ -119,10 +119,12 @@ export type Database = {
           instructions_md: string | null;
           is_current: boolean;
           manifest_json: Json | null;
+          prompt_md: string | null;
           rejection_reason: string | null;
           review_status: Database["public"]["Enums"]["review_status"];
           reviewed_at: string | null;
           sha256: string;
+          tests_md: string | null;
           version: string;
         };
         ComputedFields: never;
@@ -136,10 +138,12 @@ export type Database = {
           instructions_md?: string | null;
           is_current?: boolean;
           manifest_json?: Json | null;
+          prompt_md?: string | null;
           rejection_reason?: string | null;
           review_status?: Database["public"]["Enums"]["review_status"];
           reviewed_at?: string | null;
           sha256: string;
+          tests_md?: string | null;
           version: string;
         };
         Update: {
@@ -152,10 +156,12 @@ export type Database = {
           instructions_md?: string | null;
           is_current?: boolean;
           manifest_json?: Json | null;
+          prompt_md?: string | null;
           rejection_reason?: string | null;
           review_status?: Database["public"]["Enums"]["review_status"];
           reviewed_at?: string | null;
           sha256?: string;
+          tests_md?: string | null;
           version?: string;
         };
         Relationships: [
@@ -631,6 +637,34 @@ export type Database = {
           },
         ];
       };
+      install_reports: {
+        Row: {
+          artifact_id: string;
+          created_at: string;
+          result: Database["public"]["Enums"]["install_result"];
+          updated_at: string;
+          user_id: string;
+          version_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          artifact_id: string;
+          created_at?: string;
+          result: Database["public"]["Enums"]["install_result"];
+          updated_at?: string;
+          user_id: string;
+          version_id: string;
+        };
+        Update: {
+          artifact_id?: string;
+          created_at?: string;
+          result?: Database["public"]["Enums"]["install_result"];
+          updated_at?: string;
+          user_id?: string;
+          version_id?: string;
+        };
+        Relationships: [];
+      };
       platform_settings: {
         Row: {
           compat_max_age_days: number;
@@ -642,6 +676,7 @@ export type Database = {
           founding_until: string | null;
           id: boolean;
           updated_at: string;
+          updates_window_days: number | null;
         };
         ComputedFields: never;
         Insert: {
@@ -654,6 +689,7 @@ export type Database = {
           founding_until?: string | null;
           id?: boolean;
           updated_at?: string;
+          updates_window_days?: number | null;
         };
         Update: {
           compat_max_age_days?: number;
@@ -665,6 +701,7 @@ export type Database = {
           founding_until?: string | null;
           id?: boolean;
           updated_at?: string;
+          updates_window_days?: number | null;
         };
         Relationships: [];
       };
@@ -1084,10 +1121,12 @@ export type Database = {
           instructions_md: string | null;
           is_current: boolean;
           manifest_json: Json | null;
+          prompt_md: string | null;
           rejection_reason: string | null;
           review_status: Database["public"]["Enums"]["review_status"];
           reviewed_at: string | null;
           sha256: string;
+          tests_md: string | null;
           version: string;
         };
         SetofOptions: {
@@ -1145,6 +1184,10 @@ export type Database = {
       };
       admin_update_compat_settings: {
         Args: { max_age_days: number; required_for_sale: boolean };
+        Returns: undefined;
+      };
+      admin_update_library_settings: {
+        Args: { window_days: number | null };
         Returns: undefined;
       };
       artifact_has_valid_compat: { Args: { target: string }; Returns: boolean };
@@ -1235,6 +1278,15 @@ export type Database = {
         }[];
       };
       has_entitlement: { Args: { target: string }; Returns: boolean };
+      install_stats: {
+        Args: { target: string };
+        Returns: {
+          downloaders: number;
+          installed: number;
+          needs_help: number;
+          version: string;
+        }[];
+      };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_blocked: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_creator: { Args: Record<PropertyKey, never>; Returns: boolean };
@@ -1254,11 +1306,35 @@ export type Database = {
           last_downloaded_at: string;
           last_downloaded_version: string;
           license: Database["public"]["Enums"]["license_type"];
+          newer_not_included: boolean;
           order_id: string;
+          sha256: string;
           slug: string;
           status: Database["public"]["Enums"]["artifact_status"];
           tagline: string;
           title: string;
+          version_id: string;
+          withdrawn_reason: string;
+          withdrawn_version: string;
+        }[];
+      };
+      my_library_item: {
+        Args: { target: string };
+        Returns: {
+          access: string;
+          changelog_md: string;
+          downloaded: boolean;
+          file_size: number;
+          install_result: string;
+          instructions_md: string;
+          is_current: boolean;
+          prompt_md: string;
+          released_at: string;
+          review_status: Database["public"]["Enums"]["review_status"];
+          sha256: string;
+          tests_md: string;
+          version: string;
+          version_id: string;
         }[];
       };
       my_license: {
@@ -1305,11 +1381,19 @@ export type Database = {
         Args: { reply: string; target: string };
         Returns: undefined;
       };
+      report_install: {
+        Args: {
+          outcome: Database["public"]["Enums"]["install_result"];
+          target: string;
+        };
+        Returns: undefined;
+      };
       request_download: {
-        Args: { target: string };
+        Args: { target: string; wanted?: string };
         Returns: {
           file_path: string;
           file_size: number;
+          sha256: string;
           slug: string;
           version: string;
         }[];
@@ -1411,6 +1495,7 @@ export type Database = {
         "draft" | "pending_review" | "approved" | "rejected" | "archived";
       compat_result: "tested" | "failed";
       currency_code: "EUR" | "USD";
+      install_result: "installed" | "needs_help";
       license_type: "personal" | "commercial";
       media_type: "image" | "video";
       order_status: "pending" | "paid" | "refunded" | "failed";
@@ -1559,6 +1644,7 @@ export const Constants = {
       ],
       compat_result: ["tested", "failed"],
       currency_code: ["EUR", "USD"],
+      install_result: ["installed", "needs_help"],
       license_type: ["personal", "commercial"],
       media_type: ["image", "video"],
       order_status: ["pending", "paid", "refunded", "failed"],

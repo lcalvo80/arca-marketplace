@@ -361,6 +361,8 @@ export async function finalizeUpload(input: {
       file_size: assembled.zip.byteLength,
       sha256: assembled.sha256,
       manifest_json: assembled.manifest,
+      prompt_md: assembled.docs.prompt || null,
+      tests_md: assembled.docs.tests || null,
       changelog_md: changelogMd,
       instructions_md: instructionsMd,
     });

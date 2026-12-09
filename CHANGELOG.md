@@ -6,6 +6,14 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Biblioteca e instalación guiada de la V2.0 (V6; LIB-01, LIB-03, LIB-04, LIB-05, LIB-06, POR-03):
+  - Cada producto de la biblioteca tiene su guía en `/library/<id>`: pasos numerados, el prompt exacto de `PROMPT.md` para copiar, la prueba inicial de `TESTS.md`, combinaciones probadas, qué hacer si algo falla y contacto. Arca nunca pide credenciales de Claude.
+  - Se ve la huella SHA-256 del ZIP y cómo comprobarla en Windows, Mac o Linux.
+  - Lista de versiones con sus novedades: se puede descargar una anterior; una nueva nunca sustituye sola la instalada. Las versiones en cuarentena, rechazadas o retiradas no se descargan.
+  - Qué actualizaciones incluye la licencia es la decisión D04: ajuste en `/admin/ajustes`, vacío por defecto (todas, como hasta ahora).
+  - Si el comprador descargó una versión que después se retiró, la biblioteca le avisa con el motivo y le recuerda que Arca no puede borrar su copia local.
+  - Botones voluntarios «Instalado correctamente» / «Necesito ayuda», una respuesta por persona y versión que se puede cambiar. Descargar no cuenta como instalar. El creador ve por versión cuántos descargaron, instalaron, pidieron ayuda o no respondieron.
+
 - Matriz de compatibilidad de la V2.0 (V5; POR-02, MOD-03):
   - El admin define en `/admin/compatibilidad` las combinaciones a probar (cliente de Claude × plan × modo de importación). No viene ninguna de serie: la lista es la decisión D02.
   - En la revisión de cada versión se registra una prueba (funciona o falla, notas, evidencia y minutos). Queda guardada con la huella del paquete probado y no se puede editar.

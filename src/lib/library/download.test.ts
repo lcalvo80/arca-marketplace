@@ -25,6 +25,7 @@ describe("downloadErrorKey", () => {
     expect(downloadErrorKey("53400")).toBe("limite");
     expect(downloadErrorKey("42501")).toBe("acceso");
     expect(downloadErrorKey("P0002")).toBe("version");
+    expect(downloadErrorKey("AR403")).toBe("licencia");
     expect(downloadErrorKey(undefined)).toBe("otro");
     expect(DOWNLOAD_ERRORS.limite).toContain("20 por hora");
   });
