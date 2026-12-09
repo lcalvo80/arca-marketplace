@@ -12,6 +12,12 @@
       "timezone": "Europe/Madrid",
       "path": "/api/cron/soporte",
       "requestMethod": "GET"
+    },
+    "conciliacion": {
+      "schedule": "13 5 * * *",
+      "timezone": "Europe/Madrid",
+      "path": "/api/cron/conciliacion",
+      "requestMethod": "GET"
     }
   }
 }

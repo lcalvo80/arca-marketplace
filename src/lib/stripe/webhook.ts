@@ -78,7 +78,7 @@ function idOf(
   return typeof value === "string" ? value : value.id;
 }
 
-async function completeSession(
+export async function completeSession(
   session: Stripe.Checkout.Session,
   deps: WebhookDeps,
 ) {

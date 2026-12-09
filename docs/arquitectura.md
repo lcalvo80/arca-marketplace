@@ -16,7 +16,7 @@ flowchart LR
     SA["Acciones de servidor<br/>login · compra · subida · descarga"]
     API["Rutas API<br/>/api/search · /api/health"]
     WH["/api/webhooks/stripe"]
-    CRON["/api/cron/resumen-semanal<br/>(Vercel Schedules, lunes)"]
+    CRON["/api/cron/*<br/>(Vercel Schedules: resumen semanal,<br/>soporte cada hora, conciliación diaria)"]
     PRE["/preview<br/>HTML de creadores en sandbox"]
   end
 

@@ -4,6 +4,13 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Conciliación diaria con Stripe (PAY-05, ORD-04)
+
+- Cada día, una tarea compara los cobros, devoluciones, transferencias al creador, disputas y transferencias a tu banco de Stripe con los pedidos y el libro contable. Solo lee de Stripe y nunca corrige saldos: cada diferencia es una incidencia.
+- Antes, recupera los pagos atascados: si Stripe cobró y el aviso no llegó, confirma el pedido (acceso, libro y correos) y deja constancia; si la sesión caducó, caduca el pedido.
+- Admin → Contabilidad → «Conciliación con Stripe»: incidencias en espera (menos de 24 h) y abiertas, «Me la quedo», cierre con evidencia obligatoria (queda en la auditoría) e informe CSV.
+- Repetir la tarea no duplica nada, y lo que ya cuadra al volver a conciliar se resuelve solo. Si quedan incidencias abiertas, avisa a Sentry (área `reconciliation`).
+
 ### Alertas de errores (R4)
 
 - Admin → Ajustes → «Alertas de errores»: botón para enviar a Sentry un error de prueba y comprobar que el aviso llega por correo.
