@@ -4,6 +4,12 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Marketing: dos entradas y promoción del creador (V14; GTM-01, GTM-03)
+
+- La portada tiene dos entradas claras: «Busco herramientas» (catálogo) y «Creo con IA» (página para creadores).
+- Nueva página **Promoción** en el panel del creador: genera un enlace distinto por canal (X, LinkedIn, Instagram, YouTube, TikTok, newsletter, web o comunidad) con UTM y campaña opcional, para saber de dónde llegan las visitas sin cookies.
+- Kit de perfil: tarjeta del perfil descargable, textos para X y LinkedIn sin promesas de ingresos, e insignia «Disponible en Arca» con su código HTML y Markdown.
+
 ### Denuncias y contenido prohibido (V15; MOD-05, MOD-06)
 
 - «Denunciar este producto» en la ficha abre un formulario público (con o sin cuenta): motivo (incluidos derechos de autor y marca), qué pasa, enlace de prueba y, sin cuenta, un correo. Devuelve un número de denuncia y envía un acuse por correo.

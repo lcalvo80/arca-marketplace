@@ -1,8 +1,10 @@
 import {
+  ArrowRightIcon,
   DownloadIcon,
   EyeIcon,
   RefreshCwIcon,
   SearchIcon,
+  ShoppingBagIcon,
   SparklesIcon,
 } from "lucide-react";
 import type { Metadata } from "next";
@@ -123,6 +125,41 @@ export default async function Home() {
                 {t("search")}
               </Button>
             </Form>
+            <nav
+              aria-label={t("entriesLabel")}
+              className="grid w-full max-w-3xl gap-3 sm:grid-cols-2"
+            >
+              {(
+                [
+                  ["/explore", "buyerTitle", "buyerText", ShoppingBagIcon],
+                  ["/creators", "creatorTitle", "creatorText", SparklesIcon],
+                ] as const
+              ).map(([href, title, text, Icon]) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="bg-background/70 hover:border-ring group flex min-h-11 items-start gap-3 rounded-2xl border p-4 transition-colors"
+                >
+                  <Icon
+                    className="mt-0.5 size-5 shrink-0"
+                    strokeWidth={1.5}
+                    aria-hidden
+                  />
+                  <span className="space-y-0.5">
+                    <span className="flex items-center gap-1 font-semibold">
+                      {t(title)}
+                      <ArrowRightIcon
+                        className="size-4 transition-transform group-hover:translate-x-0.5"
+                        aria-hidden
+                      />
+                    </span>
+                    <span className="text-muted-foreground block text-sm">
+                      {t(text)}
+                    </span>
+                  </span>
+                </Link>
+              ))}
+            </nav>
           </div>
         </section>
 
