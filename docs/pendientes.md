@@ -48,7 +48,7 @@ Leyenda: ✅ ya cumple · ◐ cumple en parte · ✗ falta · 🔒 depende de un
 
 **Decisiones del responsable que bloquean partes de la V2.0** (sección 20 de la especificación): D01 marca y entidad · D02 compatibilidad (prueba de 10 muestras) · D03 fiscalidad y pagos · D04 oferta, licencias y comisión (la V2.0 propone 20 %) · D05 territorio y presupuesto · D06 seguridad y operaciones · D07 demanda.
 
-**Decididas el 9/12/2026** ([ADR 0009](decisiones/0009-decisiones-responsable.md)): comisión 20 %, licencias personal y comercial, todas las actualizaciones incluidas, devolución solo si no funciona, solo España y euros (web ES/EN), Arca como vendedora, compatibilidad en Claude.ai web y Claude Code con Free y Pro, soporte 24 h urgente / 72 h normal, copia diaria gratuita, catálogo piloto propio y categorías de alto riesgo (salud, finanzas, legal, datos personales). **Siguen abiertas:** D01 (falta la sociedad: bloquea pagos reales), el presupuesto mensual (D05) y la validación del asesor (R7) y del abogado (R6).
+**Decididas el 9/12/2026** ([ADR 0009](decisiones/0009-decisiones-responsable.md)): comisión 20 %, licencias personal y comercial, todas las actualizaciones incluidas, devolución solo si no funciona, solo España y euros (web ES/EN), Arca como vendedora, compatibilidad en Claude.ai web y Claude Code con Free y Pro, soporte 24 h urgente / 72 h normal, copia diaria gratuita, catálogo piloto propio y categorías de alto riesgo (salud, finanzas, legal, datos personales). **D01:** de momento el titular es el responsable como persona física (autónomo); falta el alta de autónomo y los datos del aviso legal. **Siguen abiertas:** el presupuesto mensual (D05) y la validación del asesor (R7) y del abogado (R6).
 
 ## 1. Código (lo hace el agente, rama y PR a `dev`)
 
