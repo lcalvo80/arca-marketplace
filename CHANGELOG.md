@@ -4,6 +4,10 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Prueba de publicación de principio a fin (C1)
+
+- Nueva prueba E2E con sesiones reales: el creador abre un borrador, sube el paquete y la portada al almacenamiento, rellena los detalles y lo envía a revisión; el admin lo aprueba y la ficha se ve sin sesión.
+
 ### Marketing: dos entradas y promoción del creador (V14; GTM-01, GTM-03)
 
 - La portada tiene dos entradas claras: «Busco herramientas» (catálogo) y «Creo con IA» (página para creadores).

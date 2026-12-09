@@ -750,3 +750,118 @@ test.describe("admin", () => {
     await admin().from("categories").delete().eq("slug", slug);
   });
 });
+
+// Portada de 1 × 1 píxel (PNG válido) para no depender de archivos externos.
+const PNG_1X1 = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+test.describe("publicar de principio a fin (C1)", () => {
+  test("el creador sube y envía un artefacto, el admin lo aprueba y la ficha es pública", async ({
+    page,
+    context,
+    request,
+  }, info) => {
+    test.slow();
+    const creatorEmail = uniqueEmail("creador-c1", info.project.name);
+    const adminEmail = uniqueEmail("admin-c1", info.project.name);
+    await ensureUser(creatorEmail, "creator");
+    await ensureUser(adminEmail, "admin");
+    const title = `Subir y aprobar ${info.project.name} ${Date.now() % 100000}`;
+
+    // 1. El creador abre un borrador desde su panel.
+    await signIn(context, creatorEmail, BASE);
+    await page.goto("/es/dashboard");
+    await page.getByRole("button", { name: "Nuevo artefacto" }).first().click();
+    await expect(page).toHaveURL(/\/dashboard\/artefactos\/[0-9a-f-]{36}/);
+    const id = page.url().match(/artefactos\/([0-9a-f-]{36})/)![1];
+
+    // 2. Sube el paquete (la plantilla oficial) y la portada al almacenamiento.
+    const template = await request.get(`${BASE}/plantilla-paquete.zip`);
+    await page.goto(`/es/dashboard/artefactos/${id}?paso=archivos`);
+    await page.waitForLoadState("networkidle");
+    await page.getByLabel("Sube el paquete").setInputFiles({
+      name: "c1-herramienta.zip",
+      mimeType: "application/zip",
+      buffer: await template.body(),
+    });
+    await expect(page.getByText("c1-herramienta.zip subido.")).toBeVisible({
+      timeout: 20_000,
+    });
+    await page.getByLabel("Sube la portada").setInputFiles({
+      name: "c1-portada.png",
+      mimeType: "image/png",
+      buffer: PNG_1X1,
+    });
+    await expect(page.getByText("c1-portada.png subido.")).toBeVisible({
+      timeout: 20_000,
+    });
+
+    // 3. Rellena los detalles.
+    await page.goto(`/es/dashboard/artefactos/${id}?paso=detalles`);
+    await page.waitForLoadState("networkidle");
+    await page.getByLabel("Título").fill(title);
+    await page.getByLabel("Frase corta").fill("Prueba completa de publicación");
+    await page
+      .getByLabel("Descripción")
+      .fill(
+        "Herramienta de prueba: recorre la subida, el envío a revisión y la aprobación.",
+      );
+    await page.getByLabel("Categoría").selectOption({ index: 1 });
+    await page.getByRole("button", { name: "Guardar ahora" }).click();
+    await expect(page.getByText(/Guardado a las/)).toBeVisible();
+
+    // 4. Lo envía a revisión.
+    await page.goto(`/es/dashboard/artefactos/${id}?paso=enviar`);
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: "Enviar a revisión" }).click();
+    await expect(page).toHaveURL(/enviado=1/);
+    const { data: sent } = await admin()
+      .from("artifacts")
+      .select("status, slug")
+      .eq("id", id)
+      .single();
+    expect(sent?.status).toBe("pending_review");
+    expect(sent?.slug).not.toMatch(/^borrador-/);
+
+    // 5. El admin revisa y aprueba. Otra prueba puede crear un momento una
+    // combinación de compatibilidad (MOD-03) que bloquea la aprobación; por
+    // eso se recarga hasta que el botón se puede pulsar.
+    await context.clearCookies();
+    await signIn(context, adminEmail, BASE);
+    const approve = page.getByRole("button", { name: "Aprobar y publicar" });
+    await expect(async () => {
+      await page.goto(`/es/admin/revision/${id}`);
+      for (const box of await page
+        .getByRole("group", { name: "Comprobaciones a mano" })
+        .getByRole("checkbox")
+        .all())
+        await box.check();
+      await expect(approve).toBeEnabled({ timeout: 2_000 });
+    }).toPass({ timeout: 45_000 });
+    await approve.click();
+    await expect(page).toHaveURL(/revisado=aprobado/);
+
+    const { data: done } = await admin()
+      .from("artifacts")
+      .select("status, slug")
+      .eq("id", id)
+      .single();
+    expect(done?.status).toBe("approved");
+    const { data: version } = await admin()
+      .from("artifact_versions")
+      .select("review_status, is_current")
+      .eq("artifact_id", id)
+      .single();
+    expect(version?.review_status).toBe("approved");
+    expect(version?.is_current).toBe(true);
+
+    // 6. La ficha ya es pública, también sin sesión.
+    await context.clearCookies();
+    await page.goto(`/es/a/${done!.slug}`);
+    await expect(
+      page.getByRole("heading", { level: 1, name: title }),
+    ).toBeVisible();
+  });
+});
