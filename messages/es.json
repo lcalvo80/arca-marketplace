@@ -45,7 +45,8 @@
     "becomeCreator": "Hazte creador",
     "dashboard": "Panel de creador",
     "admin": "Administración",
-    "signOut": "Cerrar sesión"
+    "signOut": "Cerrar sesión",
+    "settings": "Ajustes de la cuenta"
   },
   "theme": {
     "toggle": "Cambiar tema",
@@ -607,5 +608,43 @@
     "withdrawnBadge": "Retirada",
     "notIncludedBadge": "No incluida en tu licencia",
     "youDownloaded": "la descargaste"
+  },
+  "account": {
+    "title": "Ajustes de la cuenta",
+    "profileTitle": "Tus datos",
+    "displayName": "Nombre visible",
+    "country": "País (dos letras)",
+    "countryHint": "Lo usamos para los impuestos de tus compras. Déjalo vacío si prefieres no indicarlo.",
+    "language": "Idioma",
+    "save": "Guardar",
+    "username": "Tu usuario es @{username}. El rol y los datos de cobro no se cambian aquí.",
+    "emailTitle": "Correo",
+    "emailIntro": "Tu correo actual es {email}. Si lo cambias, te enviaremos un enlace al nuevo y un aviso al actual; hasta que lo confirmes, sigue valiendo el de siempre.",
+    "newEmail": "Correo nuevo",
+    "changeEmail": "Cambiar el correo",
+    "reauthNeeded": "Por seguridad, para cambiar el correo o cerrar la cuenta tienes que haber iniciado sesión en los últimos 15 minutos.",
+    "reauthButton": "Volver a iniciar sesión",
+    "prefsTitle": "Correos que recibes",
+    "prefUpdates": "Novedades de lo que tienes",
+    "prefUpdatesHint": "Versiones nuevas y avisos de seguridad de tus productos. Los avisos de seguridad importantes te llegarán igualmente.",
+    "prefWeekly": "Resumen semanal de ventas",
+    "prefWeeklyHint": "Solo para creadores: ventas, descargas y valoraciones de la semana.",
+    "prefMarketing": "Novedades de Arca",
+    "prefMarketingHint": "Lanzamientos, selecciones y ofertas. Puedes darte de baja cuando quieras.",
+    "prefTransactional": "Los correos de tus pedidos, facturas y seguridad de la cuenta se envían siempre.",
+    "dataTitle": "Tus datos personales",
+    "dataIntro": "Descarga en un archivo todo lo que Arca guarda de ti: cuenta, pedidos, biblioteca, descargas, valoraciones y preferencias. No incluye datos de otras personas.",
+    "exportButton": "Descargar mis datos (JSON)",
+    "closeTitle": "Cerrar la cuenta",
+    "closeProfile": "Tu perfil público se anonimiza y no podrás volver a entrar.",
+    "closeSales": "Si vendes, tus productos dejan de venderse; quien los compró los conserva.",
+    "closeKept": "Guardamos tus pedidos y facturas el tiempo que obliga la ley, y nada más.",
+    "closeLibrary": "Perderás el acceso a tu biblioteca: descarga antes lo que quieras conservar.",
+    "closeConfirm": "Escribe {word} para confirmar",
+    "closeButton": "Cerrar mi cuenta",
+    "suspendedTitle": "Tu cuenta está suspendida",
+    "suspendedReason": "Motivo: {reason}",
+    "suspendedRights": "No puedes vender ni publicar mientras dure. Conservas tus compras.",
+    "suspendedAppeal": "Si crees que es un error, escríbenos desde el centro de ayuda"
   }
 }

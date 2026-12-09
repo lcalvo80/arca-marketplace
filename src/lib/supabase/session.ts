@@ -29,6 +29,9 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     .eq("id", claims.sub)
     .maybeSingle();
   if (!profile) return null;
+  // Una cuenta cerrada no vuelve a entrar (IAM-06), aunque su token siga vivo.
+  const { data: closed } = await supabase.rpc("my_account").maybeSingle();
+  if (closed?.closed_at) return null;
 
   return {
     id: claims.sub,

@@ -45,7 +45,8 @@
     "becomeCreator": "Become a creator",
     "dashboard": "Creator dashboard",
     "admin": "Admin",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "settings": "Account settings"
   },
   "theme": {
     "toggle": "Change theme",
@@ -607,5 +608,43 @@
     "withdrawnBadge": "Withdrawn",
     "notIncludedBadge": "Not included in your licence",
     "youDownloaded": "you downloaded it"
+  },
+  "account": {
+    "title": "Account settings",
+    "profileTitle": "Your details",
+    "displayName": "Display name",
+    "country": "Country (two letters)",
+    "countryHint": "We use it for the taxes on your purchases. Leave it empty if you'd rather not say.",
+    "language": "Language",
+    "save": "Save",
+    "username": "Your username is @{username}. Your role and payout details aren't changed here.",
+    "emailTitle": "Email",
+    "emailIntro": "Your current email is {email}. If you change it, we'll send a link to the new one and a notice to the current one; until you confirm, the old one keeps working.",
+    "newEmail": "New email",
+    "changeEmail": "Change email",
+    "reauthNeeded": "For your security, to change your email or close your account you must have signed in within the last 15 minutes.",
+    "reauthButton": "Sign in again",
+    "prefsTitle": "Emails you receive",
+    "prefUpdates": "Updates to what you own",
+    "prefUpdatesHint": "New versions and security notices for your products. Important security notices will reach you anyway.",
+    "prefWeekly": "Weekly sales summary",
+    "prefWeeklyHint": "Creators only: the week's sales, downloads and reviews.",
+    "prefMarketing": "Arca news",
+    "prefMarketingHint": "Launches, picks and offers. You can unsubscribe at any time.",
+    "prefTransactional": "Emails about your orders, invoices and account security are always sent.",
+    "dataTitle": "Your personal data",
+    "dataIntro": "Download a file with everything Arca stores about you: account, orders, library, downloads, reviews and preferences. It contains no data about other people.",
+    "exportButton": "Download my data (JSON)",
+    "closeTitle": "Close account",
+    "closeProfile": "Your public profile is anonymised and you won't be able to sign in again.",
+    "closeSales": "If you sell, your products stop being sold; people who bought them keep them.",
+    "closeKept": "We keep your orders and invoices for as long as the law requires, and nothing else.",
+    "closeLibrary": "You'll lose access to your library: download anything you want to keep first.",
+    "closeConfirm": "Type {word} to confirm",
+    "closeButton": "Close my account",
+    "suspendedTitle": "Your account is suspended",
+    "suspendedReason": "Reason: {reason}",
+    "suspendedRights": "You can't sell or publish while it lasts. You keep your purchases.",
+    "suspendedAppeal": "If you think this is a mistake, write to us from the help centre"
   }
 }

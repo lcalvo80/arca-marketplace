@@ -4,6 +4,7 @@ import {
   LayoutDashboardIcon,
   LibraryIcon,
   LogOutIcon,
+  SettingsIcon,
   HeartIcon,
   ReceiptIcon,
   ShieldIcon,
@@ -88,6 +89,11 @@ export function UserMenuDropdown({ name, username, avatarUrl, role }: Props) {
             </Link>
           </DropdownMenuItem>
         ) : null}
+        <DropdownMenuItem asChild>
+          <Link href="/account/settings">
+            <SettingsIcon strokeWidth={1.5} /> {t("settings")}
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <form action={signOut}>
           <DropdownMenuItem asChild>

@@ -6,6 +6,14 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ### Añadido
 
+- Ajustes de cuenta de la V2.0 (V7; IAM-02, IAM-06):
+  - `/account/settings`, enlazado desde el menú de usuario: nombre visible, país, idioma (la página se abre en el elegido), correo y preferencias de correo (novedades de versiones, resumen semanal para creadores y comunicaciones comerciales, apagadas por defecto y con fecha de consentimiento).
+  - Cambiar el correo o cerrar la cuenta exige haber iniciado sesión en los últimos 15 minutos; si no, se pide volver a entrar.
+  - «Descargar mis datos»: un JSON con cuenta, pedidos, biblioteca, descargas, valoraciones, favoritos y preferencias. De las ventas solo van importes; nunca datos de quien compró.
+  - Cerrar la cuenta: hay que escribir CERRAR. El perfil se anonimiza, lo que vendía deja de venderse (quien lo compró lo conserva) y se conservan pedidos y facturas por obligación legal. No se puede volver a entrar.
+  - El admin suspende una cuenta con motivo obligatorio, que la persona ve en sus ajustes; reactivar la deja como estaba. Todo queda en la auditoría. Una cuenta suspendida o cerrada no vende ni regala productos; sus compradores conservan lo que tienen.
+  - El menú del admin «Comisiones» pasa a «Ajustes».
+
 - Biblioteca e instalación guiada de la V2.0 (V6; LIB-01, LIB-03, LIB-04, LIB-05, LIB-06, POR-03):
   - Cada producto de la biblioteca tiene su guía en `/library/<id>`: pasos numerados, el prompt exacto de `PROMPT.md` para copiar, la prueba inicial de `TESTS.md`, combinaciones probadas, qué hacer si algo falla y contacto. Arca nunca pide credenciales de Claude.
   - Se ve la huella SHA-256 del ZIP y cómo comprobarla en Windows, Mac o Linux.

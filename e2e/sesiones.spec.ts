@@ -146,6 +146,101 @@ test.describe("comprador", () => {
   });
 });
 
+test.describe("cuenta (IAM-02, IAM-06)", () => {
+  test("edita sus datos, exporta lo suyo y cierra la cuenta", async ({
+    page,
+    context,
+  }, info) => {
+    const email = uniqueEmail("cuenta", info.project.name);
+    await ensureUser(email);
+    await signIn(context, email, BASE);
+
+    await page.goto("/es/account/settings");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Ajustes de la cuenta" }),
+    ).toBeVisible();
+    await page.getByLabel("Nombre visible").fill("Persona de prueba");
+    await page.getByLabel("País (dos letras)").fill("es");
+    await page
+      .getByRole("region", { name: "Tus datos", exact: true })
+      .getByRole("button", { name: "Guardar" })
+      .click();
+    await expect(page.getByText("Guardado.").first()).toBeVisible();
+
+    await page.getByLabel(/^Novedades de Arca/).check();
+    await page
+      .getByRole("region", { name: "Correos que recibes" })
+      .getByRole("button", { name: "Guardar" })
+      .click();
+    await expect(
+      page
+        .getByRole("region", { name: "Correos que recibes" })
+        .getByText("Guardado."),
+    ).toBeVisible();
+
+    // La exportación es un JSON con sus datos y nada de terceros.
+    const res = await page.request.get("/es/account/settings/export");
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-disposition"]).toContain("attachment");
+    const data = await res.json();
+    expect(data.account.email).toBe(email);
+    expect(data.account.display_name).toBe("Persona de prueba");
+    expect(data.account.country).toBe("ES");
+    expect(data.email_preferences.marketing).toBe(true);
+    expect(data.email_preferences.marketing_consent_at).toBeTruthy();
+
+    // Cierre: sin la palabra no se cierra; con ella, se pierde el acceso.
+    const close = page.getByRole("region", { name: "Cerrar la cuenta" });
+    await close.getByLabel("Escribe CERRAR para confirmar").fill("cerrar no");
+    await close.getByRole("button", { name: "Cerrar mi cuenta" }).click();
+    await expect(
+      close.getByText("Escribe CERRAR para confirmar."),
+    ).toBeVisible();
+    await close.getByLabel("Escribe CERRAR para confirmar").fill("CERRAR");
+    await close.getByRole("button", { name: "Cerrar mi cuenta" }).click();
+    await expect(page).toHaveURL(/cuenta=cerrada/);
+    await page.goto("/es/account/settings");
+    await expect(page).toHaveURL(/\/login/);
+  });
+
+  test("el admin suspende con motivo y la persona lo ve (IAM-06)", async ({
+    page,
+    context,
+    browser,
+  }, info) => {
+    const adminEmail = uniqueEmail("admin-susp", info.project.name);
+    const creatorEmail = uniqueEmail("susp", info.project.name);
+    await ensureUser(adminEmail, "admin");
+    const creatorId = await ensureUser(creatorEmail, "creator");
+    const { data: profile } = await admin()
+      .from("profiles")
+      .select("username")
+      .eq("id", creatorId)
+      .single();
+    await signIn(context, adminEmail, BASE);
+
+    await page.goto(`/es/admin/usuarios?q=${profile!.username}`);
+    await page.getByText("Suspender", { exact: true }).click();
+    await page
+      .getByLabel("Motivo de la suspensión (lo verá la persona)")
+      .fill("Reseñas falsas en investigación.");
+    await page.getByRole("button", { name: "Suspender la cuenta" }).click();
+    await expect(page.getByText("Cuenta suspendida.")).toBeVisible();
+
+    const other = await browser.newContext();
+    await signIn(other, creatorEmail, BASE);
+    const creatorPage = await other.newPage();
+    await creatorPage.goto("/es/account/settings");
+    await expect(
+      creatorPage.getByText("Tu cuenta está suspendida"),
+    ).toBeVisible();
+    await expect(
+      creatorPage.getByText("Motivo: Reseñas falsas en investigación."),
+    ).toBeVisible();
+    await other.close();
+  });
+});
+
 test.describe("creador", () => {
   test("acepta el acuerdo y llega a su panel", async ({
     page,
