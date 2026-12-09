@@ -579,3 +579,14 @@ export async function listRefundRequests(
   if (error) throw new Error(error.message);
   return data;
 }
+
+/* ---------- Recursos de moderación (MOD-05) ---------- */
+
+export type AdminAppeal = Fn["admin_report_appeals"]["Returns"][number];
+
+export async function listAppeals(): Promise<AdminAppeal[]> {
+  const supabase = await client();
+  const { data, error } = await supabase.rpc("admin_report_appeals");
+  if (error) throw new Error(error.message);
+  return data;
+}

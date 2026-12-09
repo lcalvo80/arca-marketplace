@@ -127,8 +127,13 @@ async function Reports() {
             {r.decision ? (
               <p className="text-sm whitespace-pre-line">{r.decision}</p>
             ) : null}
-            {r.status === "resolved" || r.status === "dismissed" ? (
-              <p className="text-muted-foreground text-xs">{t("appeal")}</p>
+            {r.status === "dismissed" ? (
+              <Link
+                href={`/recurso/${r.id}`}
+                className="text-link inline-flex min-h-11 items-center text-sm underline-offset-4 hover:underline"
+              >
+                {t("appeal")}
+              </Link>
             ) : null}
           </li>
         ))}

@@ -4,8 +4,10 @@ import { createAdminClient, type AdminClient } from "@/lib/supabase/admin";
 import type { Database } from "@/lib/supabase/database.types";
 import { readEmailConfig, type EmailConfig } from "./config";
 import {
+  appealEmail,
   newVersionEmail,
   reportEmail,
+  suspendedBuyerEmail,
   reviewResultEmail,
   saleEmail,
   ticketEmail,
@@ -273,6 +275,7 @@ export function notifyReport(
         ? data.status
         : null;
     const common = {
+      reportId,
       number: Number(data.number),
       artifactTitle: data.artifact_title,
       reason: data.reason,
@@ -307,4 +310,57 @@ export async function escalateOverdueTickets(): Promise<number> {
   const { data, error } = await db.rpc("escalate_overdue_tickets");
   if (error) throw new Error(`Escalado de casos: ${error.message}`);
   return data;
+}
+
+/**
+ * Avisa a quienes tienen en su biblioteca un producto suspendido por una
+ * denuncia (MOD-05). Sin revelar quién denunció. Un aviso por denuncia.
+ */
+export function notifyAffectedBuyers(reportId: string): Promise<void> {
+  return safely("compradores afectados", async ({ config, db }) => {
+    const { data, error } = await db.rpc("report_affected_buyers", {
+      target: reportId,
+    });
+    if (error) throw new Error(error.message);
+    const first = data[0];
+    if (!first) return;
+    await sendEmailBatch(
+      config,
+      [...new Set(data.map((b) => b.email))],
+      await suspendedBuyerEmail({
+        artifactTitle: first.artifact_title,
+        reason: first.reason,
+        siteUrl: siteConfig.url,
+      }),
+      { idempotencyKey: `suspension-${reportId}` },
+    );
+  });
+}
+
+/** Recurso (MOD-05): acuse al presentarlo y decisión a quien recurrió. */
+export function notifyAppeal(
+  appealId: string,
+  kind: "received" | "decided",
+): Promise<void> {
+  return safely("recurso", async ({ config, db }) => {
+    const { data, error } = await db
+      .rpc("appeal_notify_target", { target: appealId })
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!data?.email) return;
+    await sendEmail(
+      config,
+      data.email,
+      await appealEmail({
+        reportId: data.report_id,
+        number: Number(data.number),
+        kind,
+        artifactTitle: data.artifact_title ?? "",
+        overturned: data.status === "overturned",
+        decision: data.decision,
+        siteUrl: siteConfig.url,
+      }),
+      { idempotencyKey: `recurso-${appealId}-${kind}` },
+    );
+  });
 }

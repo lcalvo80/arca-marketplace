@@ -6,6 +6,8 @@ import { after } from "next/server";
 import { CATALOG_TAG } from "@/lib/catalog/queries";
 import { isUuid } from "@/lib/creator/paths";
 import {
+  notifyAffectedBuyers,
+  notifyAppeal,
   notifyArtifactReviewed,
   notifyReport,
   notifyTicket,
@@ -388,6 +390,8 @@ export async function decideReport(formData: FormData): Promise<void> {
   if (d.suspend) updateTag(CATALOG_TAG);
   if (d.status !== "reviewing")
     after(() => notifyReport(d.reportId, "decided"));
+  // Quien ya lo tiene recibe un aviso (MOD-05); uno por denuncia.
+  if (d.suspend) after(() => notifyAffectedBuyers(d.reportId));
   redirect(`/admin/reportes?ok=${d.suspend ? "suspendido" : "1"}`);
 }
 
@@ -743,4 +747,29 @@ export async function decideRefund(
       ? "Devolución enviada a Stripe. Quien la pidió ya tiene la respuesta en su caso."
       : "Decisión guardada. Quien la pidió ya tiene la respuesta en su caso.",
   };
+}
+
+/**
+ * Decidir un recurso (MOD-05). La base de datos exige que lo decida otra
+ * persona distinta de la que tomó la decisión recurrida.
+ */
+export async function decideAppeal(formData: FormData): Promise<void> {
+  const target = String(formData.get("target") ?? "");
+  const overturn = formData.get("overturn") === "1";
+  const note = String(formData.get("note") ?? "").trim();
+  if (!isUuid(target) || note.length < 10)
+    redirect("/admin/reportes?error=nota");
+  const supabase = await db();
+  const { error } = await supabase.rpc("admin_decide_appeal", {
+    target,
+    overturn,
+    note,
+  });
+  if (error)
+    redirect(
+      `/admin/reportes?error=${error.code === "42501" ? "recurso-permiso" : "1"}`,
+    );
+  if (overturn) updateTag(CATALOG_TAG);
+  after(() => notifyAppeal(target, "decided"));
+  redirect("/admin/reportes?ok=recurso");
 }

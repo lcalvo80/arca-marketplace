@@ -1635,6 +1635,69 @@ export type Database = {
         };
         Returns: string;
       };
+      my_appeal: {
+        Args: { target: string };
+        Returns: {
+          number: number;
+          artifact_title: string | null;
+          status: Database["public"]["Enums"]["report_status"];
+          decision: string | null;
+          decided_at: string | null;
+          suspended: boolean;
+          can_appeal: boolean;
+          role: string | null;
+          appeal_status: Database["public"]["Enums"]["appeal_status"] | null;
+          appeal_decision: string | null;
+          appeal_due_at: string | null;
+        }[];
+      };
+      appeal_report: {
+        Args: { target: string; msg: string };
+        Returns: string;
+      };
+      admin_report_appeals: {
+        Args: never;
+        Returns: {
+          id: string;
+          report_id: string;
+          report_number: number;
+          artifact_title: string | null;
+          appellant_role: string;
+          message: string;
+          report_reason: string;
+          report_decision: string | null;
+          suspended: boolean;
+          status: Database["public"]["Enums"]["appeal_status"];
+          created_at: string;
+          due_at: string;
+        }[];
+      };
+      admin_decide_appeal: {
+        Args: { target: string; overturn: boolean; note: string };
+        Returns: undefined;
+      };
+      appeal_notify_target: {
+        Args: { target: string };
+        Returns: {
+          report_id: string;
+          number: number;
+          artifact_title: string | null;
+          status: Database["public"]["Enums"]["appeal_status"];
+          decision: string | null;
+          role: string;
+          email: string | null;
+        }[];
+      };
+      report_affected_buyers: {
+        Args: { target: string };
+        Returns: {
+          user_id: string;
+          email: string;
+          order_id: string | null;
+          artifact_title: string;
+          reason: string;
+        }[];
+      };
       request_refund: {
         Args: {
           target: string;
@@ -2198,6 +2261,7 @@ export type Database = {
       };
     };
     Enums: {
+      appeal_status: "open" | "upheld" | "overturned";
       artifact_status:
         "draft" | "pending_review" | "approved" | "rejected" | "archived";
       compat_result: "tested" | "failed";
@@ -2395,6 +2459,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      appeal_status: ["open", "upheld", "overturned"],
       artifact_status: [
         "draft",
         "pending_review",

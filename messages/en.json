@@ -811,7 +811,7 @@
       "resolved": "Action taken",
       "dismissed": "No violation found"
     },
-    "appeal": "Disagree? Ask for a new review from the help page with the report number."
+    "appeal": "Appeal the decision"
   },
   "refunds": {
     "title": "Request a refund",
@@ -849,5 +849,24 @@
       "failed": "Under review"
     },
     "amount": "Amount: {amount}"
+  },
+  "appeal": {
+    "title": "Appeal",
+    "lead": "Report #{number} about “{title}”.",
+    "decision": "Decision",
+    "resolved": "Action was taken on the product.",
+    "dismissed": "No breach was found.",
+    "pending": "The report is under review.",
+    "suspended": "The product is suspended.",
+    "yours": "Your appeal",
+    "open": "Another person on the team is reviewing it. We'll reply before {date}.",
+    "overturned": "We agree with you and have changed the decision.",
+    "upheld": "We have kept the decision.",
+    "how": "If you disagree, tell us why. A different person from the one who decided will review it and we'll reply within 72 hours. You have six months from the decision.",
+    "message": "Why you disagree",
+    "hint": "Add what we didn't take into account: evidence, links or steps to check it. At least 10 characters.",
+    "send": "Send the appeal",
+    "sent": "We've received your appeal. We'll reply within 72 hours.",
+    "cannot": "This decision can't be appealed from here: six months have passed or the decision doesn't affect you. If you think this is a mistake, write to us from the help page."
   }
 }
