@@ -4,6 +4,11 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### PostHog solo mide lo declarado (SEC-05)
+
+- PostHog activado en dev y producción con un proyecto de la UE.
+- Se apagan en el código las capturas que PostHog enciende por defecto (clics sin efecto, mapas de calor, velocidad de carga y errores), que la política de cookies no menciona.
+
 ### Titular persona física (D01)
 
 - De momento el titular de Arca es el responsable como persona física (autónomo). El aviso legal pide nombre y apellidos en lugar de razón social y ya no pide datos registrales.
