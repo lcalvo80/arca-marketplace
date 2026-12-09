@@ -195,6 +195,10 @@ async function Dashboard({
             <Link href="/dashboard/ventas" className="text-link underline">
               Ver ventas e ingresos
             </Link>
+            {" · "}
+            <Link href="/dashboard/soporte" className="text-link underline">
+              Casos de soporte
+            </Link>
           </p>
         </div>
         {!blocked ? (

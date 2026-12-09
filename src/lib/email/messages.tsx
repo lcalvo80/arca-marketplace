@@ -6,6 +6,7 @@ import {
   ReviewResult,
   Sale,
   SignInLink,
+  TicketUpdate,
   WeeklySummary,
   Welcome,
 } from "@/emails/templates";
@@ -164,6 +165,31 @@ export function weeklySummaryEmail(data: {
       reviews={data.reviews}
       dashboardUrl={`${site}/dashboard`}
       settingsUrl={`${site}/dashboard#avisos`}
+    />,
+  );
+}
+
+export function ticketEmail(data: {
+  number: number;
+  kind: "opened" | "reply" | "shared";
+  ticketId: string | null;
+  siteUrl: string;
+}) {
+  const site = base(data.siteUrl);
+  const subject =
+    data.kind === "opened"
+      ? `Hemos recibido tu caso #${data.number}`
+      : data.kind === "shared"
+        ? `Caso #${data.number}: te pedimos ayuda`
+        : `Respuesta en tu caso #${data.number}`;
+  return build(
+    subject,
+    <TicketUpdate
+      number={data.number}
+      kind={data.kind}
+      ticketUrl={
+        data.ticketId ? `${site}/account/tickets/${data.ticketId}` : null
+      }
     />,
   );
 }

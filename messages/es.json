@@ -46,7 +46,8 @@
     "dashboard": "Panel de creador",
     "admin": "Administración",
     "signOut": "Cerrar sesión",
-    "settings": "Ajustes de la cuenta"
+    "settings": "Ajustes de la cuenta",
+    "tickets": "Mis casos de soporte"
   },
   "theme": {
     "toggle": "Cambiar tema",
@@ -364,7 +365,8 @@
     "vat": "De ello, IVA",
     "number": "Número de pedido",
     "waiver": "Solicitaste acceso inmediato al contenido digital y aceptaste la pérdida del derecho de desistimiento el {date}. Si el artefacto no funciona por un fallo técnico que no podamos resolver, te devolvemos el dinero. Stripe te envía el recibo por correo.",
-    "goLibrary": "Ir a mi biblioteca"
+    "goLibrary": "Ir a mi biblioteca",
+    "support": "¿Algún problema con este pedido? Abre un caso"
   },
   "favorites": {
     "title": "Mis favoritos",
@@ -646,5 +648,70 @@
     "suspendedReason": "Motivo: {reason}",
     "suspendedRights": "No puedes vender ni publicar mientras dure. Conservas tus compras.",
     "suspendedAppeal": "Si crees que es un error, escríbenos desde el centro de ayuda"
+  },
+  "support": {
+    "title": "Mis casos de soporte",
+    "lead": "Aquí ves los casos que has abierto y las respuestas de soporte.",
+    "newTicket": "Abrir un caso",
+    "newTitle": "Abrir un caso de soporte",
+    "newLead": "Cuéntanos qué pasa. Te responderemos en este mismo hilo y te avisaremos por correo.",
+    "empty": "No tienes casos abiertos.",
+    "category": "Tema",
+    "subject": "Asunto",
+    "message": "Qué pasa",
+    "messageHint": "No incluyas contraseñas, claves de API ni datos de pago.",
+    "email": "Tu correo",
+    "send": "Enviar",
+    "linkedTo": "Sobre: {title}",
+    "number": "Caso #{number}",
+    "updated": "Actualizado",
+    "statusLabel": "Estado",
+    "created": "Hemos recibido tu caso. Te avisaremos por correo cuando respondamos.",
+    "contactDone": "Hemos recibido tu caso #{number}. Guarda el número: te escribiremos a tu correo.",
+    "reply": "Responder",
+    "replyLabel": "Tu mensaje",
+    "closedNote": "Este caso está cerrado. Si necesitas algo más, abre uno nuevo.",
+    "resolvedNote": "Lo dimos por resuelto. Si sigue pasando, responde y lo reabrimos.",
+    "back": "Volver a mis casos",
+    "productLink": "Ver el artefacto",
+    "orderLink": "Ver el pedido",
+    "internal": "Nota interna (solo soporte)",
+    "internalBadge": "Interna",
+    "you": "Tú",
+    "help": "Abrir un caso",
+    "securityTitle": "¿Has encontrado un problema de seguridad?",
+    "securityText": "Si un artefacto pide claves, contraseñas o datos de pago, o hace algo que no dice, abre un caso con el tema «Seguridad». Lo atendemos con prioridad alta.",
+    "contactTitle": "Escríbenos",
+    "contactLead": "Si no encuentras la respuesta, abre un caso y te daremos un número para seguirlo.",
+    "contactSignedIn": "Con tu cuenta puedes ver y responder tus casos en un solo sitio.",
+    "myTickets": "Ver mis casos",
+    "categories": {
+      "purchase": "Compra o pago",
+      "download": "Descarga",
+      "compatibility": "Instalación y compatibilidad",
+      "security": "Seguridad",
+      "tax": "Facturas e impuestos",
+      "withdrawal": "Desistimiento",
+      "refund": "Reembolso",
+      "other": "Otro tema"
+    },
+    "statuses": {
+      "open": "Abierto",
+      "assigned": "En curso",
+      "waiting": "Esperando tu respuesta",
+      "resolved": "Resuelto",
+      "closed": "Cerrado"
+    },
+    "roles": {
+      "requester": "Cliente",
+      "creator": "Creador",
+      "support": "Soporte de Arca",
+      "system": "Arca"
+    },
+    "creatorTitle": "Casos de soporte",
+    "creatorLead": "Soporte te comparte un caso cuando hace falta tu ayuda con un artefacto tuyo. No verás el nombre, el correo ni el pedido del cliente.",
+    "creatorEmpty": "No hay casos compartidos contigo.",
+    "creatorDue": "Responde antes del {date}",
+    "creatorDueLabel": "Plazo"
   }
 }

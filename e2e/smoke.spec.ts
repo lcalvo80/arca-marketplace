@@ -138,6 +138,10 @@ test.describe("acceso", () => {
     "/admin/pedidos",
     "/admin/categorias",
     "/onboarding/creador",
+    "/account/tickets",
+    "/account/tickets/nuevo",
+    "/dashboard/soporte",
+    "/admin/soporte",
   ]) {
     test(`${path} sin sesión redirige al login y recuerda la ruta`, async ({
       page,

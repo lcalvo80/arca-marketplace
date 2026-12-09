@@ -109,6 +109,15 @@ async function Order({
           <Link href="/library">{t("goLibrary")}</Link>
         </Button>
       ) : null}
+
+      <p>
+        <Link
+          href={`/account/tickets/nuevo?tema=purchase&order=${order.id}`}
+          className="text-link inline-flex min-h-11 items-center text-sm underline-offset-4 hover:underline"
+        >
+          {t("support")}
+        </Link>
+      </p>
     </section>
   );
 }

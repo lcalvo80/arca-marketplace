@@ -5,6 +5,7 @@ import {
   purchaseEmail,
   reviewResultEmail,
   saleEmail,
+  ticketEmail,
   weeklySummaryEmail,
   welcomeEmail,
 } from "./messages";
@@ -135,6 +136,25 @@ describe("resto de correos", () => {
     });
     expect(e.text).toMatch(/7,26\s€/);
     expect(e.html).toContain(`href="${site}/dashboard#avisos"`);
+  });
+
+  it("caso de soporte: solo el número y el enlace, nunca el contenido", async () => {
+    const e = await ticketEmail({
+      number: 42,
+      kind: "reply",
+      ticketId: "t-1",
+      siteUrl: site,
+    });
+    expect(e.subject).toBe("Respuesta en tu caso #42");
+    expect(e.html).toContain(`href="${site}/account/tickets/t-1"`);
+    const anon = await ticketEmail({
+      number: 7,
+      kind: "opened",
+      ticketId: null,
+      siteUrl: site,
+    });
+    expect(anon.html).not.toContain("/account/tickets");
+    expect(anon.text).toContain("Guarda este número");
   });
 
   it("todos llevan el aviso sobre Anthropic", async () => {
