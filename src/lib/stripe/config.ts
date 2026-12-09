@@ -8,6 +8,10 @@ export type StripeConfig = {
   webhookSecrets: string[];
   /** Stripe Tax calcula el IVA (requiere activarlo y registrarse en Stripe). */
   automaticTax: boolean;
+  /** Checkout emite factura en PDF de cada compra (PAY-06, depende de D03). */
+  invoices: boolean;
+  /** Secreto del destino de eventos v2 (cuentas de creadores), si existe. */
+  v2WebhookSecret: string | null;
 };
 
 type Env = Record<string, string | undefined>;
@@ -18,6 +22,8 @@ function serverEnv(): Env {
     STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
     STRIPE_CONNECT_WEBHOOK_SECRET: process.env.STRIPE_CONNECT_WEBHOOK_SECRET,
     STRIPE_AUTOMATIC_TAX: process.env.STRIPE_AUTOMATIC_TAX,
+    STRIPE_INVOICE_CREATION: process.env.STRIPE_INVOICE_CREATION,
+    STRIPE_V2_WEBHOOK_SECRET: process.env.STRIPE_V2_WEBHOOK_SECRET,
     SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
     CHECKOUT_ENABLED: process.env.CHECKOUT_ENABLED,
   };
@@ -38,6 +44,10 @@ export function readStripeConfig(env: Env = serverEnv()): StripeConfig | null {
       ? [webhookSecret, connectSecret]
       : [webhookSecret],
     automaticTax: env.STRIPE_AUTOMATIC_TAX?.trim() === "1",
+    invoices: env.STRIPE_INVOICE_CREATION?.trim() === "1",
+    v2WebhookSecret: env.STRIPE_V2_WEBHOOK_SECRET?.trim().startsWith("whsec_")
+      ? env.STRIPE_V2_WEBHOOK_SECRET.trim()
+      : null,
   };
 }
 

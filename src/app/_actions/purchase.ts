@@ -118,6 +118,7 @@ export async function startCheckout(
         {
           siteUrl: siteConfig.url,
           automaticTax: config.automaticTax,
+          invoices: config.invoices,
           locale: toLocale(await getLocale()),
         },
       ),

@@ -69,20 +69,20 @@ Leyenda: ✅ ya cumple · ◐ cumple en parte · ✗ falta · 🔒 depende de un
 
 Ninguna clave se pega en el chat ni en el código: van a Vercel, Supabase o GitHub.
 
-| #   | Qué                                                                     | Prio | Desbloquea                          | Guía                                                                |
-| --- | ----------------------------------------------------------------------- | ---- | ----------------------------------- | ------------------------------------------------------------------- |
-| R1  | Claves de Stripe en modo test (y Connect activado)                      | P1   | Pagos en `dev`, C2                  | [activar-stripe](runbooks/activar-stripe.md)                        |
-| R2  | Proyecto Supabase `arca-prod` y sus secretos en GitHub                  | P1   | Publicar en producción              | [supabase](runbooks/supabase.md)                                    |
-| R3  | Upstash Redis (gratis): dos variables en Vercel                         | P1   | Checklist 6                         | [ADR 0007](decisiones/0007-cabeceras-y-limites.md)                  |
-| R4  | Sentry y PostHog (gratis, región UE) y sus alertas                      | P1   | Checklist 7                         | [activar-observabilidad](runbooks/activar-observabilidad.md)        |
-| R5  | Plan de copias de `arca-prod` (Supabase Pro o copia semanal gratis)     | P1   | Checklist 8                         | [copias-de-seguridad](runbooks/copias-de-seguridad.md)              |
-| R6  | Revisión del abogado: textos legales y condiciones de Anthropic         | P2   | Lanzamiento público                 | [checklist 10](checklist-produccion.md)                             |
-| R7  | Asesor fiscal: IVA y papel de Arca como vendedor                        | P2   | Lanzamiento público                 | [ADR 0005](decisiones/0005-iva-y-comision.md)                       |
-| R8  | Nombre y dominio: comprobar «Arca» (dominio, marcas, redes) y comprarlo | P2   | HSTS, correos, vista previa aislada | SPEC Anexo A.1, [ADR 0004](decisiones/0004-vista-previa-aislada.md) |
-| R9  | Dominio separado para la vista previa (p. ej. `arca-usercontent.com`)   | P2   | Quitar la solución provisional      | [ADR 0004](decisiones/0004-vista-previa-aislada.md)                 |
-| R10 | Resend con dominio verificado                                           | P2   | Envío real de correos               | [activar-correos](runbooks/activar-correos.md)                      |
-| R11 | Login con Google y GitHub (opcional)                                    | P3   | Más formas de entrar                | [supabase §5](runbooks/supabase.md)                                 |
-| R12 | Cuentas de redes, Discord y Product Hunt                                | P2   | Plan de lanzamiento                 | SPEC Anexo B                                                        |
+| #   | Qué                                                                                                                                                 | Prio | Desbloquea                          | Guía                                                                |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ----------------------------------- | ------------------------------------------------------------------- |
+| R1  | ◐ Claves de Stripe test en Vercel (Preview). Falta: activar Connect (marketplace) en Stripe, clave restringida y cambiar la clave pegada en el chat | P1   | Pagos en `dev`, C2                  | [activar-stripe](runbooks/activar-stripe.md)                        |
+| R2  | Proyecto Supabase `arca-prod` y sus secretos en GitHub                                                                                              | P1   | Publicar en producción              | [supabase](runbooks/supabase.md)                                    |
+| R3  | Upstash Redis (gratis): dos variables en Vercel                                                                                                     | P1   | Checklist 6                         | [ADR 0007](decisiones/0007-cabeceras-y-limites.md)                  |
+| R4  | Sentry y PostHog (gratis, región UE) y sus alertas                                                                                                  | P1   | Checklist 7                         | [activar-observabilidad](runbooks/activar-observabilidad.md)        |
+| R5  | Plan de copias de `arca-prod` (Supabase Pro o copia semanal gratis)                                                                                 | P1   | Checklist 8                         | [copias-de-seguridad](runbooks/copias-de-seguridad.md)              |
+| R6  | Revisión del abogado: textos legales y condiciones de Anthropic                                                                                     | P2   | Lanzamiento público                 | [checklist 10](checklist-produccion.md)                             |
+| R7  | Asesor fiscal: IVA y papel de Arca como vendedor                                                                                                    | P2   | Lanzamiento público                 | [ADR 0005](decisiones/0005-iva-y-comision.md)                       |
+| R8  | Nombre y dominio: comprobar «Arca» (dominio, marcas, redes) y comprarlo                                                                             | P2   | HSTS, correos, vista previa aislada | SPEC Anexo A.1, [ADR 0004](decisiones/0004-vista-previa-aislada.md) |
+| R9  | Dominio separado para la vista previa (p. ej. `arca-usercontent.com`)                                                                               | P2   | Quitar la solución provisional      | [ADR 0004](decisiones/0004-vista-previa-aislada.md)                 |
+| R10 | Resend con dominio verificado                                                                                                                       | P2   | Envío real de correos               | [activar-correos](runbooks/activar-correos.md)                      |
+| R11 | Login con Google y GitHub (opcional)                                                                                                                | P3   | Más formas de entrar                | [supabase §5](runbooks/supabase.md)                                 |
+| R12 | Cuentas de redes, Discord y Product Hunt                                                                                                            | P2   | Plan de lanzamiento                 | SPEC Anexo B                                                        |
 
 ## 3. Ajustes de cuentas y limpieza
 

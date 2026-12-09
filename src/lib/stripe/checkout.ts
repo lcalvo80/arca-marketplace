@@ -15,6 +15,9 @@ export type CheckoutOrder = {
   slug: string;
 };
 
+/** Etiqueta de este flujo de pago en el panel de Stripe (8 letras al final). */
+export const CHECKOUT_INTEGRATION_ID = "arca-checkout-ficha-qzmvtrkp";
+
 /** Caduca la sesión de pago a los 30 minutos (el mínimo de Stripe). */
 export const CHECKOUT_TTL_SECONDS = 30 * 60;
 
@@ -28,6 +31,8 @@ export function checkoutSessionParams(
   options: {
     siteUrl: string;
     automaticTax: boolean;
+    /** Factura en PDF de la compra (PAY-06; apagada hasta decidir D03). */
+    invoices?: boolean;
     /** Idioma de la página de pago y de las URL de vuelta. */
     locale?: Locale;
     now?: Date;
@@ -50,10 +55,12 @@ export function checkoutSessionParams(
 
   return {
     mode: "payment",
+    integration_identifier: CHECKOUT_INTEGRATION_ID,
     client_reference_id: order.orderId,
     customer_email: order.buyerEmail ?? undefined,
     // Para guardar el NIF de empresa, Stripe necesita crear el cliente.
-    customer_creation: options.automaticTax ? "always" : "if_required",
+    customer_creation:
+      options.automaticTax || options.invoices ? "always" : "if_required",
     locale,
     line_items: [
       {
@@ -76,6 +83,14 @@ export function checkoutSessionParams(
       metadata,
     },
     automatic_tax: { enabled: options.automaticTax },
+    ...(options.invoices
+      ? {
+          invoice_creation: {
+            enabled: true,
+            invoice_data: { metadata },
+          },
+        }
+      : {}),
     ...(options.automaticTax
       ? {
           tax_id_collection: { enabled: true },
