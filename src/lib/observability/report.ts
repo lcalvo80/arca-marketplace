@@ -1,23 +1,42 @@
 import { sentryDsn } from "./config";
 
 /**
+ * Áreas de los errores que la aplicación captura (R4). Cada una es una etiqueta
+ * `area` en Sentry y tiene su alerta en docs/runbooks/activar-observabilidad.md:
+ * si añades una, añádela aquí y en la guía (un test lo comprueba).
+ */
+export const ALERT_AREAS = {
+  "webhook-stripe": "Un evento de Stripe no se ha podido procesar.",
+  "stripe-checkout": "No se ha podido abrir el pago de un pedido.",
+  "stripe-checkout-attach":
+    "El pago se abrió, pero no se pudo enlazar con el pedido.",
+  "stripe-refund": "Una devolución no se ha podido enviar a Stripe.",
+  "ledger-transfer-reversal":
+    "Se recuperó dinero de un creador, pero no se anotó en el libro.",
+  "alert-test": "Prueba de alertas desde Admin → Ajustes.",
+} as const;
+
+export type AlertArea = keyof typeof ALERT_AREAS;
+
+/**
  * Registra un error que la aplicación ha capturado (y por eso Next.js no ve):
- * en el log siempre y en Sentry si está activo. `area` agrupa las alertas
- * (p. ej. «webhook-stripe»). Nunca pases datos personales en `tags`.
+ * en el log siempre y en Sentry si está activo. `area` agrupa las alertas.
+ * Nunca pases datos personales en `tags`. Devuelve si llegó a Sentry.
  */
 export async function reportError(
   error: unknown,
-  area: string,
+  area: AlertArea,
   tags: Record<string, string> = {},
-): Promise<void> {
+): Promise<boolean> {
   const message = error instanceof Error ? error.message : String(error);
   console.error(`[${area}]`, message, tags);
-  if (!sentryDsn()) return;
+  if (!sentryDsn()) return false;
   try {
     const Sentry = await import("@sentry/nextjs");
     Sentry.captureException(error, { tags: { area, ...tags } });
-    await Sentry.flush(2000);
+    return await Sentry.flush(2000);
   } catch {
     // Sentry no disponible: ya está en el log.
+    return false;
   }
 }

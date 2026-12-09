@@ -23,11 +23,13 @@ import {
 import { rejectionSchema } from "@/lib/creator/schemas";
 import { EVENTS } from "@/lib/observability/events";
 import { trackServer } from "@/lib/observability/server-events";
+import { sentryDsn } from "@/lib/observability/config";
 import { reportError } from "@/lib/observability/report";
 import { getStripe } from "@/lib/stripe/client";
 import { refundOrder as stripeRefund } from "@/lib/stripe/refund";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { requireStaff } from "@/lib/supabase/session";
 
 /*
  * Acciones de administración. Cada una llama a una función de la base de datos
@@ -586,6 +588,30 @@ export async function setStaffMfa(
       ? "Exigida: el equipo necesita la verificación en dos pasos."
       : "Ya no se exige.",
   };
+}
+
+/**
+ * Envía a Sentry un error de prueba (área `alert-test`) para comprobar que las
+ * alertas llegan (R4). Solo admin; no toca datos.
+ */
+export async function sendTestAlert(): Promise<ActionResult> {
+  await requireStaff("/admin/ajustes", "admin");
+  if (!sentryDsn())
+    return fail(
+      "Sentry no está activo: falta NEXT_PUBLIC_SENTRY_DSN en Vercel.",
+    );
+  const stamp = new Date().toISOString();
+  const sent = await reportError(
+    new Error(`Prueba de alerta de Arca (${stamp})`),
+    "alert-test",
+  );
+  return sent
+    ? {
+        ok: true,
+        message:
+          "Enviado a Sentry. Si la alerta está bien configurada, te llega un correo en unos minutos.",
+      }
+    : fail("No se ha podido enviar a Sentry. Revisa el DSN y vuelve a probar.");
 }
 
 /** Propone un ajuste manual del saldo de un creador (PAY-04): lo aprueba otra persona. */

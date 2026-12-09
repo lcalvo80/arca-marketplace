@@ -3,6 +3,8 @@ import { AdminPage } from "@/components/admin/admin-page";
 import { getSettings } from "@/lib/admin/queries";
 import { requireStaff } from "@/lib/supabase/session";
 import { Link } from "@/i18n/navigation";
+import { sentryDsn } from "@/lib/observability/config";
+import { AlertTestForm } from "./alert-test-form";
 import { StaffMfaForm } from "./mfa-form";
 import { SettingsForm } from "./settings-form";
 import { UpdatesForm } from "./updates-form";
@@ -16,7 +18,7 @@ export default function SettingsPage() {
   return (
     <AdminPage
       title="Ajustes"
-      description="Comisiones, actualizaciones incluidas y seguridad del equipo. Los cambios valen para las ventas nuevas, no para las ya hechas."
+      description="Comisiones, actualizaciones incluidas, seguridad del equipo y alertas. Los cambios valen para las ventas nuevas, no para las ya hechas."
     >
       <Settings />
     </AdminPage>
@@ -64,6 +66,15 @@ async function Settings() {
           key={String(s.staff_mfa_required)}
           required={s.staff_mfa_required}
         />
+      </section>
+      <section className="space-y-4">
+        <h2 className="text-lg font-semibold">Alertas de errores</h2>
+        <p className="text-muted-foreground text-sm">
+          {sentryDsn()
+            ? "Sentry está activo. Envía un error de prueba para comprobar que te llega el aviso por correo (ver la guía «Activar Sentry y PostHog»)."
+            : "Sentry no está activo: falta NEXT_PUBLIC_SENTRY_DSN en Vercel. Sin él, los errores solo quedan en el registro de Vercel."}
+        </p>
+        {sentryDsn() ? <AlertTestForm /> : null}
       </section>
     </div>
   );

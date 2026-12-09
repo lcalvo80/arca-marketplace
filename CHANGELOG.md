@@ -4,6 +4,12 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Alertas de errores (R4)
+
+- Admin → Ajustes → «Alertas de errores»: botón para enviar a Sentry un error de prueba y comprobar que el aviso llega por correo.
+- La guía de observabilidad detalla las tres reglas de alerta (dinero al momento, errores nuevos y picos) y qué hacer con cada tipo de error.
+- Un test comprueba que cada tipo de error del código tiene su alerta documentada.
+
 ### Panel del creador en inglés (C9)
 
 - Todo el panel del creador (`/en/dashboard`: artefactos, versiones, kit de lanzamiento, ventas, cobros y promoción) está en inglés, con importes, fechas y meses en el formato del idioma.
