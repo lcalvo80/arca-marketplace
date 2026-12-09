@@ -10,7 +10,12 @@ export type CreatorAccountInput = {
   profileId: string;
   email: string;
   displayName: string | null;
+  /** País del creador (ISO 3166-1, minúsculas). Por defecto España (D05). */
+  country?: string;
 };
+
+/** País por defecto de los creadores mientras D05 solo abre España. */
+export const DEFAULT_CREATOR_COUNTRY = "es";
 
 /** Parámetros para crear la cuenta de cobros de un creador. */
 export function recipientAccountParams(
@@ -21,6 +26,10 @@ export function recipientAccountParams(
   const name = input.displayName?.trim();
   return {
     contact_email: email,
+    // Stripe exige el país antes de pedir la configuración recipient.
+    identity: {
+      country: (input.country ?? DEFAULT_CREATOR_COUNTRY).toLowerCase(),
+    },
     ...(name ? { display_name: name.slice(0, 100) } : {}),
     dashboard: "express",
     defaults: {
