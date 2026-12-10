@@ -16,9 +16,16 @@ Rol del canal (manual §13): catálogo visual y descubrimiento. Enseña resultad
 | Carrusel         | 4:5, 1080×1350 (`/brand/social/portrait`) | 5 láminas (manual §10). **Todas se recortan como la primera:** misma proporción en todas.                                    |
 | Story            | 9:16, 1080×1920 (`/brand/social/story`)   | Con etiqueta de enlace a la web.                                                                                             |
 
+## Lo que hace que funcione en Instagram
+
+- **Reel:** el resultado (o la situación reconocible) se ve antes de los 3 s; nada de logo ni presentación al principio. Un texto en pantalla por plano, de 5–9 palabras.
+- **Carrusel:** se mide sobre todo en **guardados** y compartidos. Hazlo útil de guardar (pasos, lista o respuestas a dudas). Como mucho 25 palabras por lámina; la lámina 1 es el gancho y la última, la CTA.
+- **Pie:** primera línea con el gancho reformulado; 2–5 frases (manual §13); una CTA, la misma que en el brief.
+- **Hashtags:** 3–5 de la tarea o del público. Nunca marcas ajenas (`#ClaudeAI`, `#Anthropic`): el control automático lo bloquea.
+
 ## Estructura del carrusel
 
-1. Portada: problema o promesa en 5–8 palabras.
+1. Portada: gancho (problema o promesa) en 5–8 palabras.
 2. Primer paso o beneficio, con captura real y «datos de ejemplo».
 3. Segundo paso o beneficio.
 4. Tercer paso o beneficio.

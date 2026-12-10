@@ -20,7 +20,24 @@ Música: solo con licencia comercial; en Shorts de más de 60 s la música con d
 
 **Consumidores:** gancho con la tarea (0–5 s) → resultado final en pantalla (5–15 s) → demo real con un artefacto piloto y datos de ejemplo → qué recibes (ZIP, instrucciones, licencia) → cómo se reconstruye en Claude → CTA (lista de espera o catálogo, según la fase).
 
-**Creadores:** gancho («Has hecho una herramienta con Claude que te funciona…») → qué es Glivik → cómo se publica (paquete, revisión, ficha) → comisión y Creadores Fundadores → CTA «Solicitar publicar».
+**Creadores:** gancho con la situación del creador → resultado (una herramienta convertida en paquete y ficha, con datos de ejemplo) antes de los 15 s → **una** idea desarrollada (cómo se prepara el paquete, o qué recibe el creador, o la comisión: no todas) → respuesta a su objeción principal → CTA de la fase (habilidad `estrategia-contenido`, §7).
+
+## Retención
+
+- Promesa en los 5 primeros segundos y resultado visible antes de los 15 s. Si hay abandono antes del resultado, adelántalo (manual §12).
+- Cambio visual cada 20–30 s (plano nuevo, zoom, rótulo) y nada de introducciones de marca largas.
+- Di solo lo que se ve: si la voz dice «sin cuenta», la imagen no puede estar dentro del panel.
+- El Short sale de un tramo que se entienda solo, con su propio gancho y su contexto (por ejemplo, «aún no se vende»).
+
+## Títulos
+
+Escribe tres variantes, de 60 caracteres como máximo, con distinto enfoque:
+
+1. **Búsqueda:** lo que alguien escribiría en YouTube («Cómo vender una herramienta hecha con Claude»).
+2. **Resultado:** el resultado delante («De chat a producto: tu herramienta de Claude con licencia»).
+3. **Curiosidad honesta:** una pregunta o un contraste que el vídeo responde.
+
+La miniatura no repite el título: lo completa (3–5 palabras y el resultado visible).
 
 Cada bloque lleva texto en pantalla de 5–9 palabras. Cursor visible. Nada de notificaciones, correos ni datos personales en pantalla.
 

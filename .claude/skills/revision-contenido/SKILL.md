@@ -6,7 +6,7 @@ user-invocable: false
 
 # Revisión de una pieza de contenido
 
-Marca cada punto como ✓ o ✗. Un solo ✗ de los bloques A–D significa **CAMBIOS**.
+Marca cada punto como ✓ o ✗. Un solo ✗ de los bloques A–D, F o G significa **CAMBIOS**.
 
 ## A. Alcance
 
@@ -48,3 +48,21 @@ Marca cada punto como ✓ o ✗. Un solo ✗ de los bloques A–D significa **CA
 - [ ] Todos los enlaces a glivik.com con `utm_source=<red>&utm_medium=brand&utm_campaign=<ID>`.
 
 El control automático (`scripts/contenido/validar.mjs`) ya se ejecutó al guardar cada archivo. El agente creador debe incluir su resultado («✓ contenido/<ID>») en la entrega: si no está, márcalo como problema.
+
+## F. Eficacia de marketing (habilidad `estrategia-contenido`)
+
+Un ✗ en F también significa **CAMBIOS**: una pieza verdadera pero que no va a mover a nadie no está lista.
+
+- [ ] La etapa del embudo encaja con la fase y con el público (en G0, nada de conversión sin confirmación escrita del responsable).
+- [ ] Hay un insight y una objeción, y la pieza responde a esa objeción.
+- [ ] **Una sola idea:** se puede resumir en 15 palabras. Si mezcla proceso, comisión, oferta y país, son varias piezas.
+- [ ] El gancho habla de quien lee (no de Glivik), es concreto y es cierto; en el brief hay al menos 5 variantes puntuadas.
+- [ ] La prueba se enseña (grabación o captura) en vez de solo contarse; lo que dice la voz coincide con lo que se ve.
+- [ ] La CTA es la misma en todas las redes y **coincide con el botón o formulario del destino** (compruébalo en `messages/es.json` o `messages/en.json` y en `src/app/[locale]/`).
+- [ ] Cada red tiene su versión nativa (no el mismo texto pegado) y solo están las redes que sirven a la etapa.
+- [ ] Hay KPI principal medible en la web, hipótesis y regla de decisión.
+- [ ] La autoevaluación del brief existe, ningún criterio baja de 4 y tus notas no difieren en más de un punto (si difieren, explica por qué).
+
+## G. Comprobación de hechos contra el código
+
+Para cada afirmación sobre el producto (archivos, pasos, botones, plazos, condiciones), comprueba `.claude/skills/voz-glivik/hechos.md` y, si no está ahí o hay duda, el código con `Grep`. Una afirmación que el código contradice es un problema bloqueante, aunque un documento la apoye.

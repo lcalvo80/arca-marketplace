@@ -4,6 +4,7 @@ import {
   bloquesTexto,
   camposBrief,
   enlacesSinUtm,
+  filasTabla,
   longitudX,
   validarArchivo,
   validarCarpeta,
@@ -11,15 +12,44 @@ import {
 
 const UTM = "utm_source=x&utm_medium=brand&utm_campaign=2026-12-convocatoria";
 
-const brief = (publico = "creadores") => `# Brief
+const autoevaluacion = (nota = "5") => `
+## Autoevaluación
+
+| Criterio | Nota (1–5) | Por qué |
+| -------- | ---------- | ------- |
+| Claridad | ${nota} | Se entiende en 10 s |
+| Gancho | 5 | Concreto |
+`;
+
+const brief = (publico = "creadores", extra = "") => `# Brief
 - **ID:** 2026-12-convocatoria
 - **Público:** ${publico}
-- **Objetivo:** solicitudes de creador
+- **Segmento:** C1
+- **Etapa:** consideración
+- **Pilar:** creadores-proceso
+- **Objetivo:** apuntarse a la lista de espera de creadores
 - **Fase:** G0
 - **Redes:** x, instagram
-- **CTA:** Solicitar publicar
+- **CTA:** «Apúntate como creador»
 - **Destino:** https://glivik.com/es/creators?${UTM}
+- **KPI:** altas en la lista de espera con el UTM de la pieza
 - **Demo:** no
+${extra}
+## Ganchos
+
+| # | Gancho | Concreto | Su lenguaje | Tensión | Verdad | Total |
+| - | ------ | -------- | ----------- | ------- | ------ | ----- |
+| 1 | Tu herramienta vive en un chat | 3 | 3 | 2 | 3 | 11 |
+| 2 | ¿Se puede cobrar por algo hecho con Claude? | 2 | 3 | 3 | 3 | 11 |
+| 3 | No vendes un chat | 2 | 2 | 3 | 3 | 10 |
+| 4 | De conversación a ficha | 2 | 2 | 2 | 3 | 9 |
+| 5 | El error al compartir herramientas | 2 | 3 | 2 | 3 | 10 |
+
+## Fuentes de cada afirmación
+
+| Afirmación | Fuente |
+| ---------- | ------ |
+| Comisión del 20 % | hechos.md · Dinero |
 `;
 
 describe("longitudX", () => {
@@ -71,7 +101,55 @@ describe("validarArchivo", () => {
     expect(p.join()).toMatch(/no válido/);
   });
   it("avisa de los campos que faltan en el brief", () => {
-    expect(validarArchivo("brief.md", "- **ID:** a\n")).toHaveLength(7);
+    const p = validarArchivo("brief.md", "- **ID:** a\n").join("\n");
+    for (const campo of ["Público", "Segmento", "Etapa", "Pilar", "KPI", "CTA"])
+      expect(p).toContain(`«${campo}»`);
+  });
+  it("exige etapa y pilar válidos, cinco ganchos y fuentes", () => {
+    const md = brief()
+      .replace("consideración", "viralidad")
+      .replace("creadores-proceso", "memes")
+      .replace(/\| 5 \|.*\n/, "")
+      .replace(/\| Comisión.*\n/, "");
+    const p = validarArchivo("brief.md", md).join("\n");
+    expect(p).toMatch(/Etapa «viralidad» no válida/);
+    expect(p).toMatch(/Pilar «memes» no válido/);
+    expect(p).toMatch(/hay 4 y hacen falta al menos 5/);
+    expect(p).toMatch(/Fuentes/);
+  });
+  it("acepta la etapa sin acento", () => {
+    const md = brief().replace("consideración", "consideracion");
+    expect(validarArchivo("brief.md", md)).toEqual([]);
+  });
+  it("en revisión exige autoevaluación con notas de 4 o más", () => {
+    const enRevision = "- **Estado:** En revisión\n";
+    expect(
+      validarArchivo("brief.md", brief("creadores", enRevision)).join(),
+    ).toMatch(/falta la tabla/);
+    expect(
+      validarArchivo(
+        "brief.md",
+        brief("creadores", enRevision) + autoevaluacion(),
+      ),
+    ).toEqual([]);
+    expect(
+      validarArchivo(
+        "brief.md",
+        brief("creadores", enRevision) + autoevaluacion("3"),
+      ).join(),
+    ).toMatch(/«Claridad» tiene 3/);
+    expect(
+      validarArchivo(
+        "brief.md",
+        brief("creadores", enRevision) + autoevaluacion(""),
+      ).join(),
+    ).toMatch(/falta la nota de «Claridad»/);
+  });
+  it("no pide autoevaluación mientras la pieza se prepara", () => {
+    const preparando = "- **Estado:** Preparando\n";
+    expect(validarArchivo("brief.md", brief("creadores", preparando))).toEqual(
+      [],
+    );
   });
 
   it("detecta frases prohibidas en español e inglés", () => {
@@ -131,6 +209,46 @@ describe("validarArchivo", () => {
   it("no revisa archivos que no son .md ni copys de otras redes", () => {
     expect(validarArchivo("subtitulos-es.srt", "revoluciona")).toEqual([]);
     expect(validarArchivo("notas.md", "texto libre")).toEqual([]);
+  });
+});
+
+describe("filasTabla", () => {
+  it("lee las filas de la tabla bajo un título y para en el siguiente", () => {
+    const md =
+      "## Fuentes\n\n| A | B |\n| - | - |\n| x | y |\n\n## Otra\n| z | w |\n";
+    expect(filasTabla(md, /^fuentes/i)).toEqual([["x", "y"]]);
+    expect(filasTabla(md, /^nada/i)).toEqual([]);
+  });
+});
+
+describe("CTA y hashtags", () => {
+  const cta = "«Apúntate como creador»";
+  it("exige la CTA del brief en cada red", () => {
+    const sin = validarArchivo(
+      "x.md",
+      "## Post principal\n\n```text\nHola\n```\n",
+      { cta },
+    );
+    expect(sin.join()).toMatch(/no usa la CTA del brief/);
+    const con = validarArchivo(
+      "x.md",
+      "## Post principal\n\n```text\nApúntate como creador\n```\n",
+      { cta },
+    );
+    expect(con).toEqual([]);
+  });
+  it("rechaza hashtags con marcas ajenas", () => {
+    const p = validarArchivo(
+      "instagram.md",
+      "#productosdigitales #ClaudeAI\n## Texto alternativo\n",
+    );
+    expect(p.join()).toMatch(/Frase prohibida «#ClaudeAI»/);
+    expect(
+      validarArchivo(
+        "instagram.md",
+        "#productosdigitales\n## Texto alternativo\n",
+      ),
+    ).toEqual([]);
   });
 });
 

@@ -12,12 +12,14 @@ Glivik es un marketplace independiente de artefactos de IA descargables: herrami
 
 ## Mensajes centrales (manual §04; no los reescribas, adáptalos)
 
-| Público             | ES                                                                               | EN                                                                     |
-| ------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Consumidores        | «Herramientas descargables para resolver tareas reales con tu cuenta de Claude.» | "Downloadable tools for real tasks in your Claude workspace."          |
-| Creadores           | «Convierte tu herramienta en un producto y véndelo desde tus canales.»           | "Turn your tool into a product and sell it through your own channels." |
-| Lema de la web      | «Artefactos de IA, listos para usar.»                                            | —                                                                      |
-| Lema para creadores | «Construye una vez. Vende para siempre.»                                         | —                                                                      |
+| Público      | ES                                                                               | EN                                                                     |
+| ------------ | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Consumidores | «Herramientas descargables para resolver tareas reales con tu cuenta de Claude.» | "Downloadable tools for real tasks in your Claude workspace."          |
+| Creadores    | «Convierte tu herramienta en un producto y véndelo desde tus canales.»           | "Turn your tool into a product and sell it through your own channels." |
+
+Para creadores, la promesa fuerte es **«desde tus canales»**: el creador conserva su audiencia y Glivik se ocupa del cobro, la entrega, las licencias y las actualizaciones. Cuéntalo como lo que se quitan de encima, no como un proceso que tienen que seguir.
+| Lema de la web | «Artefactos de IA, listos para usar.» | — |
+| Lema para creadores | «Construye una vez. Vende para siempre.» | — |
 
 ## Tono
 
@@ -43,14 +45,15 @@ Explica qué es un artefacto antes de hablar del modelo de IA. Di que se **desca
 - Venta solo en España y en euros (ADR 0009). El inglés amplía audiencia, no territorio: no invites a comprar desde fuera de España.
 - Ningún creador ni artefacto de un creador concreto (alcance del agente).
 
-## Datos que sí se pueden usar (comprueba que siguen vigentes)
+## Datos que sí se pueden usar
 
-- Comisión de Glivik: **20 %** del precio sin IVA; el IVA lo declara Glivik (ADR 0005 y 0009).
-- **Creadores Fundadores:** los 50 primeros pagan un 0 % durante 90 días (ajustable en `/admin/ajustes`).
-- Licencias **personal** y **comercial**; quien compra recibe todas las versiones futuras.
-- Si el producto no funciona o no hace lo que promete, se devuelve el dinero.
-- Paquete: ZIP con `artifact.html`, `INSTALL.md`, `PROMPT.md`, `LICENSE.md` y `TESTS.md`; Glivik genera el manifiesto con huellas.
-- Soporte: primera respuesta en 24 h si es urgente y en 72 h si es normal.
+**Fuente única: [hechos.md](hechos.md)**, comprobada contra el código. Ningún dato entra en una pieza si no está ahí o si no lo has comprobado tú en el código o en los documentos (y entonces lo añades). Resumen de lo más usado:
+
+- Comisión de Glivik: **20 %** del precio sin IVA, sin cuotas ni permanencia.
+- **Creadores Fundadores:** los 50 primeros pagan un 0 % durante 90 días, **contados desde que activan la cuenta de creador**. En G0 no empujes a activar la cuenta sin la confirmación del responsable.
+- Paquete: **5 archivos obligatorios** (`artifact.html`, `INSTALL.md`, `PROMPT.md`, `LICENSE.md`, `TESTS.md`). La plantilla trae 7, porque añade un `manifest.json` de ejemplo y un `README.md`.
+- Licencias **personal** y **comercial**; quien compra recibe las versiones nuevas.
+- Venta y creadores: solo en España y en euros.
 
 ## Enlaces
 
@@ -66,6 +69,12 @@ Siempre con prefijo de idioma y UTM de marca:
 | Categorías      | `/categories`   |
 
 Mientras la web pública no esté en producción, pregunta al responsable qué destino usar.
+
+La CTA tiene que decir lo mismo que el botón o el formulario del destino. La tabla de CTA por fase está en la habilidad `estrategia-contenido` (§7).
+
+## Hashtags y menciones
+
+Ningún hashtag con marcas ajenas (`#Claude`, `#ClaudeAI`, `#Anthropic`…): pueden parecer una asociación con Anthropic. Usa hashtags de la tarea o del público (`#productosdigitales`, `#automatización`). Tampoco etiquetes cuentas de Anthropic.
 
 ## Marca visual
 

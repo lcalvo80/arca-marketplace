@@ -43,12 +43,14 @@ function validarPieza(dir) {
   const brief = archivos.includes("brief.md")
     ? readFileSync(join(dir, "brief.md"), "utf8")
     : "";
-  const demo = /^s[ií]/i.test(camposBrief(brief)["Demo"] ?? "");
+  const campos = camposBrief(brief);
+  const demo = /^s[ií]/i.test(campos["Demo"] ?? "");
+  const cta = campos["CTA"] ?? "";
   for (const archivo of archivos.filter((a) => !a.includes("/")))
     for (const p of validarArchivo(
       archivo,
       readFileSync(join(dir, archivo), "utf8"),
-      { demo },
+      { demo, cta },
     ))
       problemas.push(`${archivo}: ${p}`);
   return problemas;

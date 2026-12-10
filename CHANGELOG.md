@@ -12,6 +12,13 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 - Control automático al guardar (`scripts/contenido/validar.mjs`): largo de los posts de X, enlaces con UTM de marca, frases prohibidas, aviso de independencia, capítulos, texto alternativo, «datos de ejemplo» y subtítulos. Reglas con pruebas en `src/lib/contenido/`.
 - Carpeta `contenido/` con plantillas y guía. Los vídeos y capturas no se suben a git. Investigación y configuración en `docs/producto/agente-contenido.md`.
 
+### Agente de contenido: estrategia y comprobación de hechos (GTM-01, GTM-03)
+
+- El agente `contenido-glivik` trabaja ahora como un equipo de marketing. Antes de escribir hace un diagnóstico (fase, decisiones abiertas, destino publicado) y un brief estratégico: etapa del embudo, insight, objeción, idea única, ángulo, 5 ganchos puntuados, prueba, CTA por fase, KPI e hipótesis. Al terminar se autoevalúa con nota mínima de 4.
+- Nueva habilidad `estrategia-contenido` (con fórmulas de gancho) y hoja `hechos.md`: cada dato del producto comprobado contra el código, con su fuente. Corrige errores de la primera pieza: la plantilla trae 7 archivos (5 obligatorios), la CTA tiene que existir en la web y el plazo de Fundador empieza al activar la cuenta.
+- El revisor suma dos bloques: eficacia de marketing y comprobación de hechos contra el código.
+- El control automático exige el brief estratégico y la misma CTA en todas las redes, y bloquea hashtags con marcas ajenas. Las reglas nuevas tienen pruebas.
+
 ### Alta de creador en inglés (C9)
 
 - `/en/onboarding/creador` sale entera en inglés: ventajas, resumen del acuerdo, comisión con el formato del idioma, errores y botones. Con esto, C9 queda completa.

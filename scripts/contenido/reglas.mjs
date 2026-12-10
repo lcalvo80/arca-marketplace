@@ -22,7 +22,28 @@ export const CAMPOS_BRIEF = [
   "CTA",
   "Destino",
   "Demo",
+  "Segmento",
+  "Etapa",
+  "Pilar",
+  "KPI",
 ];
+
+/** Etapas del embudo (habilidad estrategia-contenido, §1). */
+export const ETAPAS = ["descubrimiento", "consideración", "conversión"];
+/** Pilares de la matriz editorial (manual §10). */
+export const PILARES = [
+  "problema-solución",
+  "educación-confianza",
+  "creadores-proceso",
+  "descubrimiento",
+];
+/** Mínimo de ganchos alternativos en el brief (estrategia-contenido, §5). */
+export const MIN_GANCHOS = 5;
+/** Nota mínima de cada criterio de la autoevaluación (estrategia-contenido, §9). */
+export const NOTA_MINIMA = 4;
+/** Estados del brief a partir de los cuales la autoevaluación es obligatoria. */
+const ESTADOS_CON_AUTOEVALUACION =
+  /^(en revisi[oó]n|aprobado|programado|publicado|medido)/i;
 
 /** Promesas y afirmaciones que el plan prohíbe (manual §4, GTM-01, ADR 0009). */
 export const FRASES_PROHIBIDAS = [
@@ -59,6 +80,11 @@ export const FRASES_PROHIBIDAS = [
   {
     re: /la mejor (herramienta|plataforma|tienda) del mundo|the best (tool|platform|marketplace) in the world/i,
     motivo: "Superlativo sin prueba",
+  },
+  {
+    re: /(?<![\w#])#(claude|anthropic)\w*/i,
+    motivo:
+      "Hashtag con una marca ajena: puede parecer una asociación con Anthropic (manual §04, R02)",
   },
   {
     re: /\b(rese[nñ]as?|valoraciones|testimonios?) de (clientes|usuarios) satisfechos\b/i,
@@ -119,6 +145,94 @@ export function camposBrief(md) {
   return campos;
 }
 
+/** Quita acentos y pasa a minúsculas para comparar valores del brief. */
+const normalizar = (t) =>
+  t
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+
+/**
+ * Filas de la primera tabla bajo un título «## …» (sin cabecera ni separador).
+ * @param {string} md
+ * @param {RegExp} titulo expresión que debe cumplir el texto del título
+ * @returns {string[][]} celdas de cada fila, ya recortadas
+ */
+export function filasTabla(md, titulo) {
+  const lineas = md.split("\n");
+  const i = lineas.findIndex(
+    (l) => /^#{2,4} /.test(l) && titulo.test(l.replace(/^#+ /, "")),
+  );
+  if (i < 0) return [];
+  const filas = [];
+  let enTabla = false;
+  for (const l of lineas.slice(i + 1)) {
+    if (/^#{1,4} /.test(l)) break;
+    if (!l.trim().startsWith("|")) {
+      if (enTabla) break;
+      continue;
+    }
+    enTabla = true;
+    filas.push(
+      l
+        .trim()
+        .replace(/^\||\|$/g, "")
+        .split("|")
+        .map((c) => c.trim()),
+    );
+  }
+  // Fuera la cabecera y la línea separadora.
+  return filas.slice(2);
+}
+
+/** Problemas de estrategia del brief (secciones Ganchos, Fuentes y Autoevaluación). */
+function validarEstrategiaBrief(md, campos) {
+  const problemas = [];
+  if (
+    campos["Etapa"] &&
+    !ETAPAS.map(normalizar).includes(normalizar(campos["Etapa"]))
+  )
+    problemas.push(
+      `Etapa «${campos["Etapa"]}» no válida: ${ETAPAS.join(", ")}.`,
+    );
+  if (
+    campos["Pilar"] &&
+    !PILARES.map(normalizar).includes(normalizar(campos["Pilar"]))
+  )
+    problemas.push(
+      `Pilar «${campos["Pilar"]}» no válido: ${PILARES.join(", ")}.`,
+    );
+
+  const ganchos = filasTabla(md, /^ganchos/i).filter((f) => f[1]);
+  if (ganchos.length < MIN_GANCHOS)
+    problemas.push(
+      `Ganchos: hay ${ganchos.length} y hacen falta al menos ${MIN_GANCHOS} variantes puntuadas.`,
+    );
+
+  const fuentes = filasTabla(md, /^fuentes/i).filter((f) => f[0] && f[1]);
+  if (!fuentes.length)
+    problemas.push(
+      "Fuentes: cada afirmación de la pieza necesita su fuente en la tabla (hechos.md, código o documento).",
+    );
+
+  if (ESTADOS_CON_AUTOEVALUACION.test(campos["Estado"] ?? "")) {
+    const notas = filasTabla(md, /^autoevaluaci[oó]n/i).filter((f) => f[0]);
+    if (!notas.length)
+      problemas.push("Autoevaluación: falta la tabla con las notas.");
+    for (const [criterio, nota] of notas) {
+      const n = Number(nota);
+      if (!nota || !Number.isFinite(n))
+        problemas.push(`Autoevaluación: falta la nota de «${criterio}».`);
+      else if (n < NOTA_MINIMA)
+        problemas.push(
+          `Autoevaluación: «${criterio}» tiene ${n}; con menos de ${NOTA_MINIMA} se reescribe antes de entregar.`,
+        );
+    }
+  }
+  return problemas;
+}
+
 function frasesProhibidas(texto) {
   return FRASES_PROHIBIDAS.filter(({ re }) => re.test(texto)).map(
     ({ re, motivo }) => `Frase prohibida «${texto.match(re)[0]}»: ${motivo}.`,
@@ -129,7 +243,7 @@ function frasesProhibidas(texto) {
  * Comprueba un archivo de una pieza.
  * @param {string} nombre nombre del archivo dentro de la carpeta de la pieza (p. ej. "x.md")
  * @param {string} texto contenido del archivo
- * @param {{ demo?: boolean }} [contexto] datos del brief de la pieza
+ * @param {{ demo?: boolean, cta?: string }} [contexto] datos del brief de la pieza
  * @returns {string[]} problemas; vacío si todo está bien
  */
 export function validarArchivo(nombre, texto, contexto = {}) {
@@ -153,6 +267,7 @@ export function validarArchivo(nombre, texto, contexto = {}) {
       problemas.push(
         `Público «${campos["Público"]}» no válido: solo «creadores» o «consumidores» (el agente no hace contenido para un creador concreto).`,
       );
+    problemas.push(...validarEstrategiaBrief(texto, campos));
     return problemas;
   }
 
@@ -165,6 +280,12 @@ export function validarArchivo(nombre, texto, contexto = {}) {
   )
     problemas.push(
       "La pieza enseña una demo: falta el aviso «datos de ejemplo» / «sample data».",
+    );
+
+  const cta = (contexto.cta ?? "").replace(/[«»"“”]/g, "").trim();
+  if (cta && !normalizar(texto).includes(normalizar(cta)))
+    problemas.push(
+      `${red}.md no usa la CTA del brief («${cta}»): la llamada a la acción tiene que ser la misma en todas las redes y coincidir con el destino.`,
     );
 
   if (red === "x") {

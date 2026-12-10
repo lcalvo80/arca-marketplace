@@ -62,8 +62,12 @@ Motivos, según la documentación de Claude Code:
 ├─ skills/
 │  ├─ voz-glivik/                  voz, glosario ES/EN, mensajes centrales, frases prohibidas, avisos
 │  │  ├─ SKILL.md
+│  │  ├─ hechos.md                 hechos del producto comprobados contra el código, con su fuente
 │  │  ├─ glosario.md
 │  │  └─ ejemplos-aprobados.md     se llena con piezas aprobadas por ti
+│  ├─ estrategia-contenido/        embudo, insight y objeción, idea única, ángulos, ganchos, CTA por fase, KPI, autoevaluación
+│  │  ├─ SKILL.md
+│  │  └─ ganchos.md                fórmulas de gancho y ejemplos buenos y malos
 │  ├─ youtube-glivik/              tutorial 16:9 + Shorts; título, descripción, capítulos, miniatura, SRT
 │  ├─ x-glivik/                    post, hilo, vídeo nativo; enlace en respuesta
 │  ├─ instagram-glivik/            Reel, carrusel, portada 3:4, alt text, pie
@@ -79,10 +83,10 @@ contenido/<ID>/                    una carpeta por pieza maestra (estructura del
 
 ### 3.1 Agentes
 
-| Archivo                               | Modelo y razonamiento                     | Herramientas                                                 | Habilidades precargadas                        |
-| ------------------------------------- | ----------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------- |
-| `.claude/agents/contenido-glivik.md`  | `opus`, `effort: high`, `memory: project` | Todas las de la sesión (así llega a Canva si está conectado) | `voz-glivik`; carga las de cada red al usarlas |
-| `.claude/agents/revisor-contenido.md` | `opus`, `effort: high`                    | Solo `Read`, `Glob`, `Grep`                                  | `voz-glivik`, `revision-contenido`             |
+| Archivo                               | Modelo y razonamiento                     | Herramientas                                                 | Habilidades precargadas                                                |
+| ------------------------------------- | ----------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| `.claude/agents/contenido-glivik.md`  | `opus`, `effort: high`, `memory: project` | Todas las de la sesión (así llega a Canva si está conectado) | `voz-glivik`, `estrategia-contenido`; carga las de cada red al usarlas |
+| `.claude/agents/revisor-contenido.md` | `opus`, `effort: high`                    | Solo `Read`, `Glob`, `Grep`                                  | `voz-glivik`, `estrategia-contenido`, `revision-contenido`             |
 
 Por qué cada ajuste:
 
@@ -101,9 +105,26 @@ Un hook `PostToolUse` sobre `Write|Edit` que ejecuta `scripts/contenido/validar.
 - «datos de ejemplo» en las piezas con demo;
 - enlace con `utm_source`, `utm_medium` y `utm_campaign`;
 - subtítulos `.srt` en español e inglés en cada vídeo;
-- texto alternativo en cada imagen.
+- texto alternativo en cada imagen;
+- brief estratégico: segmento, etapa, pilar y KPI; al menos 5 ganchos puntuados; tabla de fuentes; y, desde «En revisión», autoevaluación con todas las notas de 4 o más;
+- la misma CTA del brief en cada red;
+- hashtags sin marcas ajenas (`#ClaudeAI`, `#Anthropic`).
 
 Si algo falla, el agente lo ve en el momento y lo corrige.
+
+### 3.3 Segunda versión: del «qué decir» al «por qué funcionaría» (10/12/2026)
+
+La primera pieza (`2026-12-creadores-fundadores`) cumplía las normas de formato y de marca, pero el revisor la devolvió con 8 problemas. El análisis de marketing encontró cinco causas de fondo, y cada una tiene ahora una pieza en el agente:
+
+| Causa                                                                                                                                                 | Qué se ha cambiado                                                                                                                                                                                        |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Etapa equivocada:** un tutorial de alta para un público que aún no conoce la categoría, y en G0                                                     | Diagnóstico obligatorio (fase, decisiones abiertas, destino publicado) y tabla de etapa del embudo por fase en `estrategia-contenido`                                                                     |
+| **Sin insight ni objeción:** explicaba el proceso en lugar de responder a la duda del creador («¿qué comisión y qué derechos? ¿me copian el código?») | Banco de insights y objeciones por segmento (manual §03) y campos obligatorios en el brief                                                                                                                |
+| **Demasiadas ideas por pieza:** proceso, comisión, Fundadores y país a la vez; el gancho hablaba de Glivik y no de quien lee                          | Idea única en 15 palabras, 5 ganchos puntuados (concreto, su lenguaje, tensión, verdad) y `ganchos.md` con ejemplos buenos y malos                                                                        |
+| **Datos que el código contradice:** 7 archivos y no 5, CTA que no existe en la web, plazo de Fundador que empieza al activar la cuenta                | `hechos.md` con la fuente en el código de cada dato; tabla de CTA por fase con el texto real de los botones; comprobación de hechos en el creador y en el revisor (bloque G)                              |
+| **Sin medición ni listón de calidad:** sin KPI, hipótesis ni nota mínima                                                                              | KPI medido en la web (los UTM ya se guardan en la lista de espera y en el alta), hipótesis, regla de decisión y autoevaluación con nota mínima de 4; el revisor añade el bloque F (eficacia de marketing) |
+
+Además, cada red tiene reglas nativas nuevas: primera línea que se sostiene sola y pregunta final en X; carrusel pensado para guardados y con 25 palabras por lámina como máximo en Instagram; y tres tipos de título (búsqueda, resultado y curiosidad) más reglas de retención en YouTube.
 
 ## 4. Qué exige cada red y qué produce el agente
 

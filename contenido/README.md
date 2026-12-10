@@ -16,7 +16,7 @@ En Claude Code, dentro de este repositorio:
 contenido/
 ├─ _plantillas/            brief.md, youtube.md, x.md, instagram.md
 └─ AAAA-MM-tema-corto/
-   ├─ brief.md             público, objetivo, fase, CTA, destino, fuentes, resultados
+   ├─ brief.md             diagnóstico, estrategia, ganchos, CTA, destino, fuentes, KPI, autoevaluación, resultados
    ├─ youtube.md           guion, títulos, descripción, capítulos, miniatura
    ├─ x.md                 posts en bloques ```text
    ├─ instagram.md         Reel, carrusel, pie, texto alternativo
@@ -38,6 +38,9 @@ Al guardar un archivo de una pieza, Claude Code ejecuta `scripts/contenido/valid
 - falta del texto alternativo en Instagram;
 - falta de «datos de ejemplo» en piezas con demo;
 - brief incompleto o con un público que no sea `creadores` o `consumidores`;
+- brief sin estrategia: segmento, etapa, pilar, KPI, 5 ganchos puntuados y fuentes; y, desde «En revisión», sin autoevaluación o con alguna nota por debajo de 4;
+- una red que no usa la CTA del brief;
+- hashtags con marcas ajenas (`#ClaudeAI`, `#Anthropic`);
 - vídeo maestro sin subtítulos en español e inglés.
 
 A mano: `node scripts/contenido/validar.mjs` (todas las piezas) o `node scripts/contenido/validar.mjs contenido/<ID>`.
