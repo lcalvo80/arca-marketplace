@@ -28,6 +28,13 @@ export async function GET(request: NextRequest) {
     if (ref) after(() => recordReferral(userId, ref));
   }
 
+  // Enlace ya usado, caducado o abierto en otro navegador, pero este navegador
+  // ya tiene sesión: no tiene sentido mostrar el error; seguimos adelante.
+  if (!ok && supabase) {
+    const { data } = await supabase.auth.getUser();
+    if (data.user) return NextResponse.redirect(new URL(next, request.url));
+  }
+
   // Si falla, al login en el idioma de la ruta pedida (o en el del visitante, vía proxy).
   const { locale } = splitLocale(next);
   const failure = "/login?error=callback";
