@@ -10,7 +10,9 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 - Todos tienen ES/EN, datos de ejemplo, exportación e importación JSON validada (schemaVersion 1), reinicio con confirmación, diseño para 390 y 1440 px y ninguna petición de red.
 - Cada paquete trae `INSTALL.md`, `PROMPT.md`, `LICENSE.md`, `TESTS.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, `manifest.json` y ejemplos. `pnpm demos:zip` genera los ZIP y sus huellas SHA-256.
 - Pruebas automáticas: los 25 casos D01-01…D05-05 y los comunes C01, C03, C04 y C05 más accesibilidad (axe), en escritorio y móvil (`pnpm demos:test`); y los cinco paquetes pasan la validación de subida de Glivik (`pnpm test`).
-- Pendiente: reconstrucción en Claude con otra cuenta (C02), aprobación legal de la licencia, capturas y vídeo, y publicación en staging (E01–E10).
+- Escenarios del marketplace E01–E10 del documento de demos con los cinco ZIP reales (`e2e/catalogo-piloto.spec.ts`, en CI dentro de `e2e-sesiones`): alta y envío a revisión, rechazo de paquetes con `../` o sin `TESTS.md`, catálogo con búsqueda y filtros, compra y devolución con avisos de Stripe firmados en local, gratis, descarga segura, versión 1.0.1 y fichas sin HTML ejecutable. Todos pasan salvo E07, que es manual.
+- Encontrado: los paquetes rechazados no dejan registro de huella ni motivo (lo pide E02). Queda como tarea C35.
+- Pendiente: reconstrucción en Claude con otra cuenta (C02 y E07), compra real (C2), aprobación legal de la licencia, captura móvil y vídeo, y publicación de las fichas en staging (C36).
 
 ### Alta de creador en inglés (C9)
 

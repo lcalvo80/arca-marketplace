@@ -86,7 +86,7 @@ jobs:
   e2e-sesiones:
     name: e2e-sesiones
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     env:
       CI: true
     steps:
@@ -118,6 +118,15 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm build
       - run: pnpm exec playwright test e2e/sesiones.spec.ts --trace off
+      # Catálogo piloto (V13, E01–E10) con los paquetes reales de demos/. Los
+      # avisos de Stripe se firman en la prueba con un secreto local de
+      # pruebas: no es una clave real y no sale nada a internet.
+      - name: Catálogo piloto (E01–E10)
+        env:
+          STRIPE_SECRET_KEY: sk_test_e2e_local_sin_red
+          STRIPE_WEBHOOK_SECRET: whsec_e2e_local_pruebas
+          E2E_STRIPE_WEBHOOK_SECRET: whsec_e2e_local_pruebas
+        run: pnpm exec playwright test e2e/catalogo-piloto.spec.ts --trace off
       - name: Subir informe y capturas si falla
         if: failure()
         uses: actions/upload-artifact@v4
