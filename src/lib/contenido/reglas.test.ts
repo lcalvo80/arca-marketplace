@@ -30,7 +30,7 @@ const brief = (publico = "creadores", extra = "") => `# Brief
 - **Objetivo:** apuntarse a la lista de espera de creadores
 - **Fase:** G0
 - **Redes:** x, instagram
-- **CTA:** «Apúntate como creador»
+- **CTA:** «Avisadme»
 - **Destino:** https://glivik.com/es/creators?${UTM}
 - **KPI:** altas en la lista de espera con el UTM de la pieza
 - **Demo:** no
@@ -222,7 +222,7 @@ describe("filasTabla", () => {
 });
 
 describe("CTA y hashtags", () => {
-  const cta = "«Apúntate como creador»";
+  const cta = "«Avisadme»";
   it("exige la CTA del brief en cada red", () => {
     const sin = validarArchivo(
       "x.md",
@@ -232,7 +232,7 @@ describe("CTA y hashtags", () => {
     expect(sin.join()).toMatch(/no usa la CTA del brief/);
     const con = validarArchivo(
       "x.md",
-      "## Post principal\n\n```text\nApúntate como creador\n```\n",
+      "## Post principal\n\n```text\nDeja tu email y pulsa Avisadme\n```\n",
       { cta },
     );
     expect(con).toEqual([]);

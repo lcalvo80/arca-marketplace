@@ -80,15 +80,15 @@ No hay testimonios ni cifras de usuarios hasta que existan de verdad. Cuando hay
 
 La CTA tiene que coincidir **palabra por palabra** con lo que la persona encuentra al llegar (botón, formulario o título). Comprueba el texto real en `messages/es.json` o `messages/en.json` y la ruta en `src/app/[locale]/`.
 
-| Fase                          | Público                     | CTA recomendada                 | Destino y texto real que verá                                                                    |
-| ----------------------------- | --------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------ |
-| G0                            | Creadores                   | «Apúntate como creador»         | `/creators`, bloque «¿Aún no es el momento?», formulario con «Vender» marcado y botón «Avisadme» |
-| G0                            | Consumidores                | «Apúntate a la lista de espera» | `/waitlist`, botón «Avisadme»                                                                    |
-| G0                            | Cualquiera (descubrimiento) | «Mira cómo funciona»            | `/how-it-works`                                                                                  |
-| G1–G2                         | Consumidores                | «Mira la herramienta»           | Ficha del artefacto piloto o `/explore`                                                          |
-| Solo con confirmación escrita | Creadores                   | «Empieza a vender»              | `/creators`, botón «Empieza a vender» (lleva al alta y activa el plazo de Fundador)              |
+| Fase                          | Público                     | CTA recomendada                                                        | Destino y texto real que verá                                                                    |
+| ----------------------------- | --------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| G0                            | Creadores                   | «Avisadme» (con contexto: «deja tu email en “¿Aún no es el momento?”») | `/creators`, bloque «¿Aún no es el momento?», formulario con «Vender» marcado y botón «Avisadme» |
+| G0                            | Consumidores                | «Avisadme» (con contexto: «apúntate a la lista de espera»)             | `/waitlist`, botón «Avisadme»                                                                    |
+| G0                            | Cualquiera (descubrimiento) | «Mira cómo funciona»                                                   | `/how-it-works`                                                                                  |
+| G1–G2                         | Consumidores                | «Mira la herramienta»                                                  | Ficha del artefacto piloto o `/explore`                                                          |
+| Solo con confirmación escrita | Creadores                   | «Empieza a vender»                                                     | `/creators`, botón «Empieza a vender» (lleva al alta y activa el plazo de Fundador)              |
 
-No uses verbos que no existan en el destino («solicita», «reserva tu plaza») ni prometas plazas si el contador no es visible.
+La CTA del brief es el texto del botón; el contexto que la acompaña puede variar, pero el botón se nombra igual que en la web. No uses verbos que no existan en el destino («solicita», «reserva tu plaza») ni prometas plazas si el contador no es visible.
 
 ## 8. Medición
 
