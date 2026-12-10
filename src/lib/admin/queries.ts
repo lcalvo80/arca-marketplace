@@ -139,6 +139,10 @@ export type ReviewItem = {
   versions: ReviewVersion[];
 };
 
+function fileNameOf(path: string) {
+  return path.split("/").pop()?.replace(/^\d+-/, "") ?? path;
+}
+
 export async function getReviewItem(id: string): Promise<ReviewItem | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const supabase = await client();
@@ -150,8 +154,8 @@ export async function getReviewItem(id: string): Promise<ReviewItem | null> {
        category:categories (name_es),
        creator:profiles!artifacts_creator_id_fkey (id, username, display_name),
        media:artifact_media (id, type, path, sort_order),
-       versions:artifact_versions (id, version, review_status, is_current, file_path, file_size, sha256,
-         changelog_md, instructions_md, rejection_reason, created_at)`,
+       versions:artifact_versions (id, version, review_status, is_current, file_size, sha256,
+         changelog_md, rejection_reason, created_at)`,
     )
     .eq("id", id)
     .maybeSingle();
@@ -165,6 +169,13 @@ export async function getReviewItem(id: string): Promise<ReviewItem | null> {
     .eq("artifact_id", id)
     .order("id");
   if (eventsError) throw new Error(eventsError.message);
+  // Ruta del paquete e instrucciones: no son públicas (C26), van por función.
+  const { data: privateFields, error: privateError } = await supabase.rpc(
+    "version_private_fields",
+    { artifacts: [id] },
+  );
+  if (privateError) throw new Error(privateError.message);
+  const privateById = new Map(privateFields.map((p) => [p.id, p]));
   // blocked_at no se puede leer de la tabla: solo a través de la función del admin.
   const { data: users } = data.creator
     ? await supabase.rpc("admin_list_users", {
@@ -208,13 +219,12 @@ export async function getReviewItem(id: string): Promise<ReviewItem | null> {
         version: v.version,
         reviewStatus: v.review_status,
         isCurrent: v.is_current,
-        filePath: v.file_path,
-        fileName:
-          v.file_path.split("/").pop()?.replace(/^\d+-/, "") ?? v.file_path,
+        filePath: privateById.get(v.id)?.file_path ?? "",
+        fileName: fileNameOf(privateById.get(v.id)?.file_path ?? ""),
         fileSize: v.file_size,
         sha256: v.sha256,
         changelogMd: v.changelog_md,
-        instructionsMd: v.instructions_md,
+        instructionsMd: privateById.get(v.id)?.instructions_md ?? null,
         rejectionReason: v.rejection_reason,
         createdAt: v.created_at,
         events: events

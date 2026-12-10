@@ -4,6 +4,12 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Revisión de seguridad antes de publicar (C26, D06)
+
+- **Corregido:** el contenido del paquete de un artefacto de pago (guías PROMPT.md y TESTS.md, instrucciones, manifiesto y ruta del ZIP) se podía leer sin cuenta por la API pública. Ahora solo lo ven el creador, moderación y quien lo compró.
+- Los visitantes sin cuenta ya no pueden llamar a las funciones de administración.
+- Informe completo en `docs/revision-seguridad-2026-12.md`.
+
 ### Avisos de cambios de permisos y verificación para los cobros (IAM-04)
 
 - Al conceder o retirar un rol interno, la persona afectada y todos los admins reciben un correo (en su idioma). También al exigir o dejar de exigir la verificación en dos pasos al equipo.
