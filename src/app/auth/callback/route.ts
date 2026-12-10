@@ -6,18 +6,34 @@ import { recordReferral } from "@/lib/growth/referral";
 import { splitLocale, withLocale } from "@/lib/i18n/locale";
 import { createClient } from "@/lib/supabase/server";
 
+/** Tipos de enlace por correo que aceptamos (acceso y confirmación de alta). */
+const EMAIL_TYPES = ["email", "magiclink", "signup"] as const;
+type EmailType = (typeof EMAIL_TYPES)[number];
+function emailType(value: string | null): EmailType {
+  return EMAIL_TYPES.find((t) => t === value) ?? "email";
+}
+
 /**
- * Vuelta del login (enlace mágico u OAuth, ambos con PKCE). Supabase valida el
- * código; si es válido crea la sesión y redirigimos a la ruta interna pedida.
+ * Vuelta del login. Dos formas:
+ * - Enlace del correo con `token_hash`: funciona en cualquier navegador o
+ *   dispositivo (en el móvil, el correo suele abrirlo en otro navegador).
+ * - OAuth (y enlaces antiguos) con `code` PKCE: solo en el navegador que lo pidió.
+ * Si es válido, crea la sesión y redirigimos a la ruta interna pedida.
  */
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const next = safeNextPath(searchParams.get("next"));
+  const tokenHash = searchParams.get("token_hash");
 
   const supabase = await createClient();
-  const result = await supabase?.auth.exchangeCodeForSession(
-    searchParams.get("code") ?? "",
-  );
+  const result = tokenHash
+    ? await supabase?.auth.verifyOtp({
+        token_hash: tokenHash,
+        type: emailType(searchParams.get("type")),
+      })
+    : await supabase?.auth.exchangeCodeForSession(
+        searchParams.get("code") ?? "",
+      );
   const ok = result !== undefined && result.error === null;
   const userId = result?.data.user?.id;
   // Bienvenida la primera vez que alguien entra (después de responder).

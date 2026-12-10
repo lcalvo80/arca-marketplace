@@ -19,7 +19,9 @@ describe("plantillas de Supabase Auth", () => {
   for (const { file, firstTime } of FILES) {
     it(`${file} está al día`, async () => {
       const { html } = await signInTemplate(firstTime);
-      expect(html).toContain('href="{{ .ConfirmationURL }}"');
+      expect(html).toContain(
+        'href="{{ .RedirectTo }}&amp;token_hash={{ .TokenHash }}&amp;type=email"',
+      );
       const path = join(DIR, file);
       if (process.env.UPDATE_TEMPLATES === "1" || !existsSync(path))
         writeFileSync(path, `${html}\n`);

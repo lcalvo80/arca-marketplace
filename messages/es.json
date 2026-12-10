@@ -302,7 +302,7 @@
   "login": {
     "metaTitle": "Entrar",
     "metaDescription": "Entra en Arca con un enlace mágico en tu correo.",
-    "errorCallback": "El enlace no es válido, ha caducado o se abrió en otro navegador. Pide uno nuevo y ábrelo en el mismo navegador en el que lo pediste.",
+    "errorCallback": "El enlace no es válido o ha caducado (cada enlace sirve una sola vez). Pide uno nuevo.",
     "errorProvider": "No hemos podido conectar con ese proveedor. Prueba con el email.",
     "errorConfig": "El acceso aún no está disponible en este entorno.",
     "title": "Entra en Arca",
@@ -310,7 +310,7 @@
     "or": "o",
     "google": "Continuar con Google",
     "github": "Continuar con GitHub",
-    "sent": "Te hemos enviado un enlace a <strong>{email}</strong>. Ábrelo en este mismo navegador para entrar. Si no llega en un par de minutos, mira en spam.",
+    "sent": "Te hemos enviado un enlace a <strong>{email}</strong>. Ábrelo para entrar. Si no llega en un par de minutos, mira en spam.",
     "email": "Email",
     "placeholder": "tu@email.com",
     "sending": "Enviando…",

@@ -302,7 +302,7 @@
   "login": {
     "metaTitle": "Sign in",
     "metaDescription": "Sign in to Arca with a magic link sent to your email.",
-    "errorCallback": "The link is invalid, has expired or was opened in another browser. Request a new one and open it in the same browser you requested it from.",
+    "errorCallback": "The link is invalid or has expired (each link works only once). Request a new one.",
     "errorProvider": "We could not connect to that provider. Try with your email.",
     "errorConfig": "Sign-in is not available in this environment yet.",
     "title": "Sign in to Arca",
@@ -310,7 +310,7 @@
     "or": "or",
     "google": "Continue with Google",
     "github": "Continue with GitHub",
-    "sent": "We have sent a link to <strong>{email}</strong>. Open it in this same browser to sign in. If it does not arrive in a couple of minutes, check your spam folder.",
+    "sent": "We have sent a link to <strong>{email}</strong>. Open it to sign in. If it does not arrive in a couple of minutes, check your spam folder.",
     "email": "Email",
     "placeholder": "you@email.com",
     "sending": "Sending…",
