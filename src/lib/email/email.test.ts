@@ -68,6 +68,54 @@ describe("purchaseEmail", async () => {
   });
 });
 
+describe("purchaseEmail: confirmación de la renuncia (D04, art. 98.7 TRLGDCU)", () => {
+  const consent = {
+    waiverAcceptedAt: "2026-12-09T10:30:00Z",
+    termsVersion: "terminos@2026-12-09",
+    refundsVersion: "reembolsos@2026-12-09",
+  };
+  const base = {
+    title: "Panel",
+    amountCents: 900,
+    currency: "EUR",
+    orderId: "pedido-1",
+    siteUrl: "https://glivik.test",
+  } as const;
+
+  it("confirma fecha, pérdida del desistimiento, versiones y garantía", async () => {
+    const e = await purchaseEmail({ ...base, locale: "es", consent });
+    expect(e.text).toContain("Confirmación de tu pedido");
+    expect(e.text).toContain("9 de diciembre de 2026");
+    expect(e.text).toContain("11:30");
+    expect(e.text).toContain("pierdes el derecho de desistimiento de 14 días");
+    expect(e.text).toContain("versión del 2026-12-09");
+    expect(e.text).toContain("garantía legal");
+  });
+
+  it("en inglés", async () => {
+    const e = await purchaseEmail({ ...base, locale: "en", consent });
+    expect(e.text).toContain("Your order confirmation");
+    expect(e.text).toContain("9 December 2026");
+    expect(e.text).toContain("you lose the 14-day right of withdrawal");
+    expect(e.text).toContain("legal guarantee");
+  });
+
+  it("sin consentimiento guardado no afirma nada", async () => {
+    const e = await purchaseEmail({ ...base, locale: "es" });
+    expect(e.text).not.toContain("desistimiento");
+  });
+
+  it("si falta la fecha de renuncia no la inventa", async () => {
+    const e = await purchaseEmail({
+      ...base,
+      locale: "es",
+      consent: { ...consent, waiverAcceptedAt: null },
+    });
+    expect(e.text).not.toContain("desistimiento");
+    expect(e.text).toContain("versión del 2026-12-09");
+  });
+});
+
 const site = "https://glivik.test";
 
 describe("correos en inglés (C9)", () => {

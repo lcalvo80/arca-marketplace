@@ -18,15 +18,32 @@ La especificación V2.0 (sección 20, anexo J) deja siete decisiones al responsa
 | D04 | Devoluciones               | Se renuncia al desistimiento al descargar, pero **se devuelve si el producto no funciona** o no hace lo que promete.                                             | Ya estaba así · a validar con el abogado (R6)                     |
 | D05 | Territorio                 | Lanzamiento **solo en España**.                                                                                                                                  | Ya estaba así (país del creador ES)                               |
 | D05 | Idiomas y moneda           | Web en **español e inglés**, precios **solo en euros**.                                                                                                          | Aplicada (el creador ya no elige dólares)                         |
-| D05 | Presupuesto                | Sin decidir. Mientras tanto, solo planes gratuitos (ADR 0003).                                                                                                   | Pendiente                                                         |
+| D05 | Presupuesto                | **0 € al mes** por ahora: solo planes gratuitos (ADR 0003). Ver consecuencias abajo.                                                                             | Decidida (9/12)                                                   |
 | D03 | Quién vende                | **Glivik es la vendedora**: cobra, factura con IVA y paga al creador su parte.                                                                                   | Ya estaba así · a validar con el asesor fiscal (R7)               |
 | D01 | Marca y entidad            | Por ahora el titular es **el responsable como persona física** (autónomo). Más adelante puede pasar a una sociedad. El nombre «Glivik» sigue sin comprobar (R8). | Decidida · faltan el alta de autónomo y los datos del aviso legal |
 | D02 | Compatibilidad             | Se prueba en **Claude.ai web** y **Claude Code**, con los planes **Free** y **Pro** (cuatro combinaciones).                                                      | Aplicada                                                          |
 | D06 | Soporte                    | Primera respuesta: **urgente 24 h, normal 72 h**. Por coherencia: alta 48 h y baja 5 días.                                                                       | Aplicada                                                          |
 | D06 | Copias de seguridad        | **Copia diaria gratuita** (se pierde como mucho un día; los pagos se recuperan de Stripe).                                                                       | Aplicar al crear `arca-prod` (R5)                                 |
 | D07 | Catálogo piloto            | El **responsable prepara los 3–5 primeros artefactos** antes de invitar a otros creadores.                                                                       | Pendiente de hacer (V13)                                          |
+| D06 | Región de los datos        | Producción en la **UE, Frankfurt** (Supabase y funciones de Vercel).                                                                                             | Aplicar al crear `arca-prod` (R2)                                 |
+| D06 | Prueba de seguridad        | **Revisión de seguridad por el agente** (código, base de datos y permisos), gratuita, antes de publicar.                                                         | Pendiente de hacer                                                |
+| —   | Reservas (PAY-04)          | **Sin reserva** al empezar: el creador cobra al momento y se recupera de Stripe si hay devolución o disputa. Se revisa al crecer.                                | Ya estaba así                                                     |
+| —   | Saldo negativo del creador | Si un creador debe dinero a Glivik, **se descuenta de sus próximas ventas**. Si no vuelve a vender, Glivik asume la pérdida.                                     | Pendiente de programar                                            |
+| D07 | Demanda y precio           | **Encuesta corta en la lista de espera** (qué buscan y cuánto pagarían).                                                                                         | Pendiente de programar                                            |
+| D07 | Catálogo piloto (cómo)     | El agente **propone ideas** y los artefactos se preparan juntos.                                                                                                 | En curso                                                          |
+| D01 | Nombre                     | Buscar **alternativas a «Glivik» con dominio .com barato**; el responsable elige.                                                                                | En curso (R8)                                                     |
 | —   | Categorías de alto riesgo  | **Salud, finanzas, legal y datos personales**: se publican con revisión reforzada y aviso visible de sus límites.                                                | Aplicada                                                          |
 | —   | Ajustes de cuentas (A1–A5) | El responsable los hace con una guía paso a paso.                                                                                                                | [Guía](../runbooks/ajustes-de-cuentas.md)                         |
+
+## Segunda ronda (9/12/2026): presupuesto, reservas, región y demanda
+
+Respuestas del responsable a preguntas cerradas con opciones, en la misma conversación.
+
+- **Presupuesto 0 €.** Consecuencia: con los planes gratuitos se puede preparar y probar todo, pero **no abrir a ventas reales**. Las condiciones del plan gratuito de Vercel (Hobby) solo permiten uso personal y no comercial, y el plan gratuito de Supabase pausa los proyectos sin actividad y no incluye copias gestionadas. Antes de la primera venta real hay que revisar esta decisión (D05).
+- **Sin reservas** y **saldo negativo descontado de las ventas siguientes.** Hoy el libro ya refleja el saldo negativo del creador (V11); falta que la transferencia de la venta siguiente lo descuente.
+- **Región UE (Frankfurt)** para `arca-prod`.
+- **Seguridad:** revisión completa por el agente antes de publicar; un auditor externo queda para cuando haya presupuesto.
+- **Demanda:** encuesta corta en la lista de espera.
 
 ## D01: titular persona física (9/12/2026)
 

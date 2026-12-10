@@ -12,6 +12,37 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 - El remitente de los mensajes de soporte pasa a «Soporte de Glivik» (migración nueva; las antiguas no se tocan).
 - Las descargas (exportación de datos, conciliación, kit de perfil) y la cookie de consentimiento usan el prefijo `glivik`. Quien ya eligió sus cookies verá el aviso una vez más.
 
+### Revisión de seguridad antes de publicar (C26, D06)
+
+- **Corregido:** el contenido del paquete de un artefacto de pago (guías PROMPT.md y TESTS.md, instrucciones, manifiesto y ruta del ZIP) se podía leer sin cuenta por la API pública. Ahora solo lo ven el creador, moderación y quien lo compró.
+- Los visitantes sin cuenta ya no pueden llamar a las funciones de administración.
+- Informe completo en `docs/revision-seguridad-2026-12.md`.
+
+### Saldo negativo del creador tras una disputa perdida (C25, PAY-04)
+
+- Al perder una disputa, Arca recupera del creador su parte de esa venta (en proporción a lo disputado). Antes el libro lo anotaba como deuda, pero no se le pedía a Stripe.
+- Si la cuenta del creador no tiene saldo, se queda en negativo y Stripe lo descuenta de sus próximas ventas. No hay reservas (ADR 0009).
+- Si Stripe repite el aviso, no se recupera dos veces. Lo recuperado queda en el libro y en la auditoría, y la conciliación diaria lo cuadra con Stripe.
+
+### Textos legales: desistimiento, garantía y acuerdo del creador (D03, D04, SUP-04)
+
+- El correo de compra confirma lo que aceptó el comprador: la fecha en que pidió el acceso inmediato y perdió el desistimiento, las versiones de los términos y de la política de reembolsos y que conserva la garantía legal. En español y en inglés.
+- La política de reembolsos ya no limita las reclamaciones a 14 días: garantía legal de 2 años, con arreglo, rebaja o devolución.
+- El acuerdo del creador dice que Arca vende en nombre propio y por cuenta del creador, cómo se reparte cada venta, la autofacturación, la licencia a Arca y a los compradores, la garantía del creador, el preaviso de 15 días y cómo se ordenan los artefactos.
+- Los términos de uso se ajustan a lo anterior. Los tres textos pasan a la versión del 2026-12-09.
+- Nuevo documento con las preguntas para el abogado y el asesor fiscal: `docs/producto/preguntas-abogado-asesor.md`.
+
+### Cierre de meses del libro contable (PAY-03)
+
+- Admin → Contabilidad → «Cierre de meses»: finanzas cierra cada mes terminado, en orden, cuando no quedan ajustes por decidir ni incidencias de conciliación de ese mes. Se guarda una foto de los movimientos y de los saldos.
+- Un mes cerrado no se reabre ni admite asientos con su fecha: lo que llega tarde se anota en el mes abierto. El cierre queda en la auditoría.
+
+### Pruebas de las disputas (SUP-05)
+
+- Cuando un banco abre una disputa, Arca deja en Stripe un borrador de pruebas con lo que consta del pedido: producto, fecha, textos aceptados, acceso inmediato, descargas y devoluciones. No se envía solo.
+- Admin → Disputas: disputas pendientes ordenadas por fecha límite, aviso si vencen en menos de 3 días, vista de las pruebas y envío único tras marcar que se han revisado (queda en la auditoría).
+- Si Stripe no acepta el borrador, se avisa a Sentry (área `stripe-dispute-evidence`). Guía: `docs/runbooks/disputas.md`.
+
 ### Avisos de cambios de permisos y verificación para los cobros (IAM-04)
 
 - Al conceder o retirar un rol interno, la persona afectada y todos los admins reciben un correo (en su idioma). También al exigir o dejar de exigir la verificación en dos pasos al equipo.

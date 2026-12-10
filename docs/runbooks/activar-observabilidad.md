@@ -25,6 +25,7 @@ Cada error que la aplicación captura lleva la etiqueta `area`. Crea estas tres 
 | `stripe-checkout-attach`   | El pago se abrió, pero no se pudo enlazar con el pedido.        | El webhook lo concilia; si no, [webhook caído](webhook-caido.md).                     |
 | `stripe-refund`            | Una devolución no se ha podido enviar a Stripe.                 | [Reembolso manual](reembolso-manual.md)                                               |
 | `ledger-transfer-reversal` | Se recuperó dinero de un creador, pero no se anotó en el libro. | Anótalo con un ajuste en Admin → Contabilidad.                                        |
+| `stripe-dispute-evidence`  | No se pudieron preparar las pruebas de una disputa.             | [Disputas](disputas.md): revisa el borrador y envíalo desde Admin → Disputas.         |
 | `reconciliation`           | La conciliación diaria con Stripe encontró diferencias o falló. | [Conciliación](conciliacion.md): revisa las incidencias en Admin → Contabilidad.      |
 | `alert-test`               | Prueba desde Admin → Ajustes → «Enviar un error de prueba».     | Nada: confirma que la alerta llega.                                                   |
 

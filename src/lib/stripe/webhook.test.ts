@@ -43,6 +43,7 @@ function fakeDeps(overrides: Partial<WebhookDeps> = {}) {
     disputeClosed: vi.fn(async () => {}),
     accountUpdated: vi.fn(async () => {}),
     payoutFailed: vi.fn(async () => {}),
+    disputeLost: vi.fn(async () => {}),
     reverseTransfer: vi.fn(async () => {}),
     ...overrides,
   } satisfies WebhookDeps;
@@ -260,6 +261,9 @@ describe("handleStripeEvent", () => {
       );
       expect(deps.disputeClosed).toHaveBeenLastCalledWith("pi_test_1", id, won);
     }
+    // Solo la perdida recupera la parte del creador (C25).
+    expect(deps.disputeLost).toHaveBeenCalledTimes(1);
+    expect(deps.disputeLost).toHaveBeenCalledWith("pi_test_1", "dp_1");
   });
 
   it("disputa sin pago asociado: se ignora", async () => {
