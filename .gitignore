@@ -50,5 +50,6 @@ next-env.d.ts
 /contenido/**/capturas/
 /contenido/**/master/
 /contenido/**/exports/
+/contenido/**/vista-previa/
 /contenido/_video/node_modules/
 /contenido/_video/out/
