@@ -27,6 +27,13 @@ const es = {
     library: "Ir a mi biblioteca",
     order: "Detalles del pedido:",
     receipt: "Stripe te envía el recibo en un correo aparte.",
+    confirmation: "Confirmación de tu pedido",
+    waiver: (date: string) =>
+      `El ${date} pediste expresamente acceder de inmediato a este contenido digital y aceptaste que, por eso, pierdes el derecho de desistimiento de 14 días (artículo 103.m de la Ley General para la Defensa de los Consumidores y Usuarios).`,
+    accepted: (terms: string, refunds: string) =>
+      `Aceptaste los términos de uso (versión del ${terms}) y la política de reembolsos (versión del ${refunds}).`,
+    guarantee:
+      "Esto no afecta a tu garantía legal: si el artefacto no funciona como dice su ficha, puedes pedir desde tu pedido que se arregle, una rebaja o la devolución del dinero.",
   },
   sale: {
     subject: (title: string) => `Has vendido ${title}`,
@@ -217,6 +224,13 @@ const en: EmailCopy = {
     library: "Go to my library",
     order: "Order details:",
     receipt: "Stripe sends you the receipt in a separate email.",
+    confirmation: "Your order confirmation",
+    waiver: (date) =>
+      `On ${date} you expressly asked for immediate access to this digital content and accepted that, as a result, you lose the 14-day right of withdrawal (article 103.m of the Spanish General Law for the Defence of Consumers and Users).`,
+    accepted: (terms, refunds) =>
+      `You accepted the terms of use (version of ${terms}) and the refund policy (version of ${refunds}).`,
+    guarantee:
+      "This does not affect your legal guarantee: if the artifact does not work as its page says, you can ask from your order for a fix, a price reduction or your money back.",
   },
   sale: {
     subject: (title) => `You sold ${title}`,

@@ -24,7 +24,7 @@ export const LEGAL_DOCS: readonly LegalDoc[] = [
     slug: "terminos",
     title: "Términos de uso",
     summary: "Las normas para usar Arca, comprar y vender artefactos.",
-    updated: "2026-12-07",
+    updated: "2026-12-09",
     body: `## 1. Qué es Arca
 
 Arca es un mercado en línea donde creadores independientes publican y venden artefactos digitales hechos con ayuda de IA (aplicaciones, paneles, plantillas y herramientas) y donde cualquier persona puede probarlos, conseguirlos gratis o comprarlos.
@@ -45,7 +45,9 @@ ${TITULAR}
 
 - El precio que ves incluye el IVA aplicable. El pago lo procesa Stripe; Arca no guarda los datos de tu tarjeta.
 - Cada artefacto se entrega como contenido digital descargable desde tu biblioteca, con la licencia que indica su ficha (uso personal o comercial).
-- Al comprar aceptas expresamente recibir el contenido de inmediato y, por eso, pierdes el derecho de desistimiento de 14 días (artículo 103.m de la Ley General para la Defensa de los Consumidores y Usuarios). Consulta la [política de reembolsos](/legal/reembolsos) para los casos de fallo técnico.
+- Al comprar pides expresamente recibir el contenido de inmediato y aceptas que, por eso, pierdes el derecho de desistimiento de 14 días (artículo 103.m de la Ley General para la Defensa de los Consumidores y Usuarios). Te lo confirmamos en el correo de compra, con la fecha y las versiones de estos términos y de la política de reembolsos que aceptaste.
+- Perder el desistimiento no afecta a tu garantía legal: si el artefacto no funciona como dice su ficha, tienes los remedios de la [política de reembolsos](/legal/reembolsos).
+- [PENDIENTE: por ahora solo se venden a compradores con dirección en España; confirmar con el asesor fiscal antes de abrir otros países].
 
 ## 5. Vender
 
@@ -64,7 +66,9 @@ El detalle está en la [política de contenido prohibido](/legal/contenido-prohi
 
 ## 7. Contenido de los creadores
 
-Los artefactos son obra de sus creadores. Arca los revisa antes de publicarlos, pero no garantiza que funcionen para un fin concreto. La vista previa se muestra aislada del resto de la web por seguridad.
+Los artefactos son obra de sus creadores. Arca los vende en su propio nombre y por cuenta de cada creador, y los revisa antes de publicarlos. Arca responde ante ti de que el artefacto sea conforme con lo que dice su ficha (garantía legal); no garantiza que sirva para un fin que la ficha no menciona. La vista previa se muestra aislada del resto de la web por seguridad.
+
+Las actualizaciones que publique el creador te llegan sin coste a tu biblioteca, donde también puedes descargar las versiones anteriores, salvo las que se retiren por seguridad (en ese caso te avisamos).
 
 ## 8. Responsabilidad
 
@@ -152,7 +156,7 @@ Puedes cambiarla cuando quieras con el botón de abajo o desde el enlace «Cooki
     slug: "acuerdo-creador",
     title: "Acuerdo del creador",
     summary: "Las condiciones para vender artefactos en Arca.",
-    updated: "2026-12-07",
+    updated: "2026-12-09",
     body: `## 1. Lo que publicas
 
 - Publicas solo lo que has creado tú o tienes derecho a vender, incluidos los recursos que uses (fuentes, imágenes, librerías) y las condiciones de la herramienta de IA con la que lo hiciste.
@@ -166,25 +170,44 @@ Arca revisa cada artefacto y cada versión antes de publicarlos. Puede rechazarl
 
 Si alguien denuncia tu artefacto y la denuncia es grave (código dañino, datos personales o contenido ilegal), Arca puede suspenderlo de forma cautelar mientras lo revisa. Te avisamos de la decisión y de su motivo, nunca de quién denunció, y puedes pedir que la revise otra persona del equipo.
 
-## 3. Precio, comisión e IVA
+## 3. Quién vende y cómo se reparte
 
+- Arca vende tus artefactos **en su propio nombre y por tu cuenta** (comisionista). Por eso Arca factura al comprador, cobra el IVA y lo ingresa a Hacienda.
 - Tú pones el precio (o lo ofreces gratis). El precio que ve el comprador incluye el IVA.
-- Arca cobra una comisión sobre el importe sin IVA de cada venta. La comisión vigente se muestra al hacerte creador y en tu panel de cobros.
-- Arca liquida el IVA de las ventas a consumidores de la UE como plataforma [PENDIENTE: confirmar el régimen con el asesor fiscal].
+- De cada venta te corresponde el importe sin IVA menos la comisión de Arca. La comisión vigente se muestra al hacerte creador y en tu panel de cobros.
+- Si tú tienes que repercutir IVA por lo que cobras de Arca, se te suma a tu parte. [PENDIENTE: confirmar con el asesor fiscal el tratamiento del IVA y de la retención de IRPF de los creadores].
+- Arca emite en tu nombre la factura de lo que te paga (autofacturación). Al aceptar este acuerdo la autorizas, y puedes rechazar cada factura en los [PENDIENTE: plazo] días siguientes a recibirla. Para eso necesitamos tu nombre o razón social, tu NIF y tu domicilio fiscal.
+- [PENDIENTE: por ahora Arca solo vende a compradores con dirección en España].
 
 ## 4. Cobros
 
 Cobras a través de Stripe Connect. Tienes que completar la verificación de Stripe para recibir pagos. Stripe te ingresa el dinero según tu calendario de pagos.
 
-## 5. Reembolsos
+## 5. Reembolsos y garantía
 
-Si Arca reembolsa una compra por un fallo técnico de tu artefacto (ver la [política de reembolsos](/legal/reembolsos)), la venta se descuenta de tus ingresos.
+Arca responde ante el comprador de que tu artefacto funcione como dice su ficha, durante el plazo de la garantía legal. Si hay que arreglarlo, rebajar el precio o devolver el dinero por un fallo de tu artefacto (ver la [política de reembolsos](/legal/reembolsos)), Arca te lo pide primero y, si no se resuelve, descuenta de tus ingresos la parte que te correspondía de esa venta.
 
-## 6. Licencia a Arca
+## 6. Licencias
 
-Nos das permiso para alojar, mostrar en vista previa y distribuir tu artefacto a quienes lo consigan, y para usar su título, portada y capturas para promocionarlo en Arca y sus redes.
+- **A Arca.** Nos das una licencia mundial, no exclusiva y gratuita, durante todo el tiempo que duren tus derechos, para alojar, reproducir, mostrar en vista previa, distribuir y vender tu artefacto, y para usar su título, portada y capturas para promocionarlo en Arca y sus redes. Arca puede encargar estas tareas a sus proveedores (alojamiento, pagos, correo).
+- **A cada comprador.** Cada venta concede al comprador una licencia mundial, no exclusiva e indefinida, del tipo que indica la ficha:
+  - **Uso personal:** usar y modificar el artefacto para sí, sin revenderlo ni redistribuirlo.
+  - **Uso comercial:** además, usarlo en su trabajo o con sus clientes, sin revender ni redistribuir el artefacto como tal.
+- Las licencias de los compradores no terminan aunque retires el artefacto o te des de baja.
 
-## 7. Baja
+## 7. Lo que garantizas
+
+Garantizas que tienes los derechos para publicar y vender lo que subes. Si un tercero reclama a Arca por algo que hayas subido sin derecho, nos ayudarás a defendernos y nos compensarás los daños que esa reclamación nos cause, salvo que Arca haya actuado con culpa.
+
+## 8. Cambios en este acuerdo
+
+Te avisaremos por correo de cualquier cambio con al menos 15 días de antelación, salvo que una ley nos obligue a cambiarlo antes. Si no estás de acuerdo, puedes darte de baja antes de que entre en vigor.
+
+## 9. Cómo ordenamos los artefactos
+
+Por defecto, Arca ordena los artefactos así: primero, lo bien que encajan con lo que se busca; después, los destacados que elige el equipo; después, los más vendidos, y por último, los más recientes. Quien compra puede ordenar también por novedad, ventas, valoración o precio. Nadie paga por aparecer más arriba.
+
+## 10. Baja
 
 Puedes retirar tus artefactos cuando quieras. Quien ya los compró los conserva.`,
   },
@@ -192,24 +215,39 @@ Puedes retirar tus artefactos cuando quieras. Quien ya los compró los conserva.
     slug: "reembolsos",
     title: "Política de reembolsos",
     summary: "Cuándo devolvemos el dinero de una compra.",
-    updated: "2026-12-07",
+    updated: "2026-12-09",
     body: `## Desistimiento
 
-Al comprar pides el acceso inmediato al contenido digital y aceptas que pierdes el derecho de desistimiento de 14 días. Por eso, en general, no hay devolución por cambiar de opinión.
+Al comprar pides el acceso inmediato al contenido digital y aceptas que pierdes el derecho de desistimiento de 14 días. Te lo confirmamos en el correo de compra. Por eso no hay devolución solo por cambiar de opinión.
 
-## Cuándo sí devolvemos el dinero
+Si al comprar no diste ese consentimiento, puedes desistir en los 14 días siguientes a la compra sin dar explicaciones.
 
-- El archivo no se puede descargar o llega dañado y no se soluciona.
-- El artefacto no hace lo que dice su ficha de forma clara y comprobable.
-- Se te ha cobrado dos veces por error.
+## Garantía legal
+
+Perder el desistimiento no afecta a tu garantía legal. Arca responde de que el artefacto que compras:
+
+- se pueda descargar y llegue completo;
+- funcione como dice su ficha;
+- sea compatible con lo que la ficha dice que necesita.
+
+Tienes esta garantía durante **2 años** desde la compra. Si el fallo aparece durante el primer año, se presume que ya existía al comprar, salvo que Arca demuestre lo contrario.
+
+## Qué podemos hacer
+
+1. **Arreglarlo:** que el creador corrija el artefacto, sin coste para ti y en un plazo razonable.
+2. Si no se puede arreglar, no se arregla a tiempo o el fallo es grave: **rebajar el precio** o **devolverte el dinero**, a tu elección.
+
+Si se te ha cobrado dos veces por error, te devolvemos el cobro duplicado.
 
 ## Cómo pedirlo
 
-Escribe a [PENDIENTE: correo de soporte] en los 14 días siguientes a la compra, con el número de pedido (lo tienes en «Mis pedidos») y qué ha fallado. Respondemos en [PENDIENTE: plazo de respuesta].
+Desde «Mis pedidos», abre el pedido y pulsa «Solicitar una devolución». Indica qué ha fallado. Respondemos en un máximo de 72 horas.
+
+También puedes escribir a [PENDIENTE: correo de soporte] con el número de pedido.
 
 ## Qué pasa después
 
-Si se aprueba, devolvemos el importe completo por el mismo medio de pago y el artefacto deja de estar en tu biblioteca.`,
+Si se devuelve el dinero, lo devolvemos por el mismo medio de pago y el artefacto deja de estar en tu biblioteca. Si se rebaja el precio, te devolvemos la diferencia y conservas el artefacto.`,
   },
   {
     slug: "aviso-legal",

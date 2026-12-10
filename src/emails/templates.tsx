@@ -65,12 +65,15 @@ export function Purchase({
   price,
   libraryUrl,
   orderUrl,
+  consent,
 }: {
   locale: Locale;
   title: string;
   price: string;
   libraryUrl: string;
   orderUrl: string;
+  /** Lo que aceptó al pagar, para confirmarlo en soporte duradero (art. 98.7 TRLGDCU). */
+  consent: PurchaseConsent | null;
 }) {
   const c = emailCopy(locale).purchase;
   return (
@@ -84,10 +87,31 @@ export function Purchase({
       <Text muted>
         {c.order} <A href={orderUrl}>{orderUrl}</A>
       </Text>
+      {consent ? (
+        <>
+          <Text>
+            <strong>{c.confirmation}</strong>
+          </Text>
+          {consent.waiverAt ? (
+            <Text muted>{c.waiver(consent.waiverAt)}</Text>
+          ) : null}
+          {consent.terms && consent.refunds ? (
+            <Text muted>{c.accepted(consent.terms, consent.refunds)}</Text>
+          ) : null}
+          <Text muted>{c.guarantee}</Text>
+        </>
+      ) : null}
       <Text muted>{c.receipt}</Text>
     </EmailLayout>
   );
 }
+
+/** Consentimientos del pedido, ya formateados para el correo. */
+export type PurchaseConsent = {
+  waiverAt: string | null;
+  terms: string | null;
+  refunds: string | null;
+};
 
 export function Sale({
   locale,
