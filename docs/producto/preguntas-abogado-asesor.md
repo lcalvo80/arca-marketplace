@@ -8,7 +8,7 @@ Los textos legales están en `src/lib/legal/documents.ts` y se ven en `/legal/<d
 
 ## Contexto que hay que darles
 
-- Titular: persona física, dada de alta como autónomo [pendiente de confirmar], residente en España.
+- Titular: persona física, residente en España. El responsable ha decidido no darse de alta como autónomo.
 - Glivik es un mercado de artefactos digitales (aplicaciones, paneles, plantillas) hechos por creadores independientes.
 - Cobros con Stripe (Stripe Payments Europe, Irlanda). Los creadores cobran con Stripe Connect; Glivik se queda una comisión del 20 % sobre el importe sin IVA.
 - Precio con IVA incluido. Al principio solo vendemos a compradores con dirección en España.
@@ -53,7 +53,7 @@ Los textos legales están en `src/lib/legal/documents.ts` y se ven en `/legal/<d
 ### IRPF y obligaciones formales
 
 7. **Retenciones.** ¿Hay que retener IRPF a los creadores (15 % o 7 %) por lo que les pagamos? Si es así, modelos 111 y 190.
-8. **Alta del titular.** ¿Epígrafe del IAE y régimen (estimación directa simplificada)? ¿Qué cuota de autónomo nos corresponde?
+8. **Titular sin alta de autónomo.** El responsable no quiere darse de alta como autónomo. ¿Puede vender así a través de Glivik? ¿Cómo se declaran entonces el IVA de las ventas y la comisión en el IRPF? ¿A partir de qué volumen o habitualidad haría falta el alta?
 9. **Facturación verificable (Veri\*factu).** ¿Desde qué fecha nos aplica y qué tiene que cumplir el programa de facturación de Glivik?
 10. **DAC7.** ¿Glivik es «operador de plataforma» obligado a informar de los vendedores (modelo 238)? Creemos que no porque Glivik vende en nombre propio, pero queremos confirmarlo.
 11. **Saldo negativo de un creador.** Si una devolución deja al creador en negativo, lo descontamos de sus próximas ventas. ¿Cómo se refleja en las facturas y en el IVA?
