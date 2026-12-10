@@ -4,6 +4,12 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Saldo negativo del creador tras una disputa perdida (C25, PAY-04)
+
+- Al perder una disputa, Arca recupera del creador su parte de esa venta (en proporción a lo disputado). Antes el libro lo anotaba como deuda, pero no se le pedía a Stripe.
+- Si la cuenta del creador no tiene saldo, se queda en negativo y Stripe lo descuenta de sus próximas ventas. No hay reservas (ADR 0009).
+- Si Stripe repite el aviso, no se recupera dos veces. Lo recuperado queda en el libro y en la auditoría, y la conciliación diaria lo cuadra con Stripe.
+
 ### Textos legales: desistimiento, garantía y acuerdo del creador (D03, D04, SUP-04)
 
 - El correo de compra confirma lo que aceptó el comprador: la fecha en que pidió el acceso inmediato y perdió el desistimiento, las versiones de los términos y de la política de reembolsos y que conserva la garantía legal. En español y en inglés.

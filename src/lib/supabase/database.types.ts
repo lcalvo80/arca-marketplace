@@ -1918,6 +1918,14 @@ export type Database = {
         Args: { target: string; refund: string; ok: boolean };
         Returns: undefined;
       };
+      dispute_recovery: {
+        Args: { dispute: string };
+        Returns: { order_id: string; cents: number }[];
+      };
+      ledger_dispute_reversed: {
+        Args: { dispute: string; cents: number };
+        Returns: boolean;
+      };
       ledger_transfer_reversed: {
         Args: { target: string; cents: number; ref: string };
         Returns: boolean;
