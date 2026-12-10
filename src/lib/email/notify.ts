@@ -2,10 +2,15 @@ import "server-only";
 import { siteConfig } from "@/config/site";
 import { createAdminClient, type AdminClient } from "@/lib/supabase/admin";
 import type { Database } from "@/lib/supabase/database.types";
+import { isLocale, type Locale } from "@/lib/i18n/locale";
 import { readEmailConfig, type EmailConfig } from "./config";
+import type { Email, RoleChange } from "./messages";
 import {
+  appealEmail,
   newVersionEmail,
   reportEmail,
+  securityAlertEmail,
+  suspendedBuyerEmail,
   reviewResultEmail,
   saleEmail,
   ticketEmail,
@@ -52,6 +57,50 @@ async function emailOf(
   return data.user?.email ?? null;
 }
 
+/**
+ * Idioma de cada destinatario (C9), por correo. Quien no tiene cuenta recibe
+ * el español, el idioma por defecto.
+ */
+export async function localesOf(
+  db: AdminClient,
+  emails: readonly string[],
+): Promise<(email: string) => Locale> {
+  const map = new Map<string, Locale>();
+  if (emails.length > 0) {
+    const { data, error } = await db.rpc("email_locales", {
+      emails: [...emails],
+    });
+    if (error) throw new Error(`Idiomas: ${error.message}`);
+    for (const row of data)
+      if (isLocale(row.locale)) map.set(row.email, row.locale);
+  }
+  return (email) => map.get(email.toLowerCase()) ?? "es";
+}
+
+async function localeOf(db: AdminClient, email: string): Promise<Locale> {
+  return (await localesOf(db, [email]))(email);
+}
+
+/** Envía el mismo correo, uno por idioma, a una lista de destinatarios. */
+async function sendByLocale(
+  ctx: Ctx,
+  emails: readonly string[],
+  build: (locale: Locale) => Promise<Email>,
+  idempotencyKey: string,
+) {
+  const unique = [...new Set(emails)];
+  const localeFor = await localesOf(ctx.db, unique);
+  const groups = new Map<Locale, string[]>();
+  for (const e of unique) {
+    const l = localeFor(e);
+    groups.set(l, [...(groups.get(l) ?? []), e]);
+  }
+  for (const [locale, list] of groups)
+    await sendEmailBatch(ctx.config, list, await build(locale), {
+      idempotencyKey: `${idempotencyKey}-${locale}`,
+    });
+}
+
 /** Bienvenida, una sola vez por persona (la base de datos lo garantiza). */
 export function notifyWelcome(userId: string): Promise<void> {
   return safely("bienvenida", async ({ config, db }) => {
@@ -73,7 +122,11 @@ export function notifyWelcome(userId: string): Promise<void> {
     await sendEmail(
       config,
       email,
-      await welcomeEmail({ name, siteUrl: siteConfig.url }),
+      await welcomeEmail({
+        name,
+        siteUrl: siteConfig.url,
+        locale: await localeOf(db, email),
+      }),
       { idempotencyKey: `bienvenida-${userId}` },
     );
   });
@@ -101,6 +154,7 @@ export function notifySale(orderId: string): Promise<void> {
         netCents: data.amount_cents - data.tax_cents - data.platform_fee_cents,
         currency: data.currency,
         siteUrl: siteConfig.url,
+        locale: await localeOf(db, email),
       }),
       { idempotencyKey: `venta-${orderId}` },
     );
@@ -126,6 +180,7 @@ export function notifyArtifactReviewed(artifact: ArtifactRow): Promise<void> {
         approved,
         reason: artifact.rejection_reason,
         siteUrl: siteConfig.url,
+        locale: await localeOf(db, email),
       }),
       { idempotencyKey: `revision-${artifact.id}-${artifact.updated_at}` },
     );
@@ -158,6 +213,7 @@ export function notifyVersionReviewed(version: VersionRow): Promise<void> {
           approved,
           reason: version.rejection_reason,
           siteUrl: siteConfig.url,
+          locale: await localeOf(db, creatorEmail),
         }),
         { idempotencyKey: `revision-version-${version.id}` },
       );
@@ -169,17 +225,19 @@ export function notifyVersionReviewed(version: VersionRow): Promise<void> {
     if (rError) throw new Error(rError.message);
     const recipients = rows.map((r) => r.email);
     if (recipients.length === 0) return;
-    await sendEmailBatch(
-      config,
+    await sendByLocale(
+      { config, db },
       recipients,
-      await newVersionEmail({
-        title: artifact.title,
-        slug: artifact.slug,
-        version: version.version,
-        changelog: version.changelog_md,
-        siteUrl: siteConfig.url,
-      }),
-      { idempotencyKey: `version-${version.id}` },
+      (locale) =>
+        newVersionEmail({
+          title: artifact.title,
+          slug: artifact.slug,
+          version: version.version,
+          changelog: version.changelog_md,
+          siteUrl: siteConfig.url,
+          locale,
+        }),
+      `version-${version.id}`,
     );
   });
 }
@@ -194,6 +252,10 @@ export async function sendWeeklySummaries(now = new Date()): Promise<number> {
   });
   if (error) throw new Error(`Resumen semanal: ${error.message}`);
   const week = now.toISOString().slice(0, 10);
+  const localeFor = await localesOf(
+    ctx.db,
+    data.map((r) => r.email),
+  );
   let sent = 0;
   for (const row of data) {
     try {
@@ -206,6 +268,7 @@ export async function sendWeeklySummaries(now = new Date()): Promise<number> {
           net: parseNetByCurrency(row.net_by_currency),
           reviews: Number(row.reviews),
           siteUrl: siteConfig.url,
+          locale: localeFor(row.email),
         }),
         { idempotencyKey: `resumen-${row.creator_id}-${week}` },
       );
@@ -247,6 +310,7 @@ export function notifyTicket(
         kind,
         ticketId: kind === "shared" || data.has_account ? ticketId : null,
         siteUrl: siteConfig.url,
+        locale: await localeOf(db, email),
       }),
       { idempotencyKey: `caso-${ticketId}-${kind}-${stamp}` },
     );
@@ -273,6 +337,7 @@ export function notifyReport(
         ? data.status
         : null;
     const common = {
+      reportId,
       number: Number(data.number),
       artifactTitle: data.artifact_title,
       reason: data.reason,
@@ -286,7 +351,11 @@ export function notifyReport(
         await sendEmail(
           config,
           data.reporter_email,
-          await reportEmail({ ...common, kind }),
+          await reportEmail({
+            ...common,
+            kind,
+            locale: await localeOf(db, data.reporter_email),
+          }),
           { idempotencyKey: `denuncia-${reportId}-${kind}` },
         );
     }
@@ -294,7 +363,11 @@ export function notifyReport(
       await sendEmail(
         config,
         data.creator_email,
-        await reportEmail({ ...common, kind: "creator" }),
+        await reportEmail({
+          ...common,
+          kind: "creator",
+          locale: await localeOf(db, data.creator_email),
+        }),
         { idempotencyKey: `denuncia-${reportId}-creador` },
       );
   });
@@ -307,4 +380,145 @@ export async function escalateOverdueTickets(): Promise<number> {
   const { data, error } = await db.rpc("escalate_overdue_tickets");
   if (error) throw new Error(`Escalado de casos: ${error.message}`);
   return data;
+}
+
+/**
+ * Avisa a quienes tienen en su biblioteca un producto suspendido por una
+ * denuncia (MOD-05). Sin revelar quién denunció. Un aviso por denuncia.
+ */
+export function notifyAffectedBuyers(reportId: string): Promise<void> {
+  return safely("compradores afectados", async ({ config, db }) => {
+    const { data, error } = await db.rpc("report_affected_buyers", {
+      target: reportId,
+    });
+    if (error) throw new Error(error.message);
+    const first = data[0];
+    if (!first) return;
+    await sendByLocale(
+      { config, db },
+      data.map((b) => b.email),
+      (locale) =>
+        suspendedBuyerEmail({
+          artifactTitle: first.artifact_title,
+          reason: first.reason,
+          siteUrl: siteConfig.url,
+          locale,
+        }),
+      `suspension-${reportId}`,
+    );
+  });
+}
+
+/** Recurso (MOD-05): acuse al presentarlo y decisión a quien recurrió. */
+export function notifyAppeal(
+  appealId: string,
+  kind: "received" | "decided",
+): Promise<void> {
+  return safely("recurso", async ({ config, db }) => {
+    const { data, error } = await db
+      .rpc("appeal_notify_target", { target: appealId })
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!data?.email) return;
+    await sendEmail(
+      config,
+      data.email,
+      await appealEmail({
+        reportId: data.report_id,
+        number: Number(data.number),
+        kind,
+        artifactTitle: data.artifact_title ?? "",
+        overturned: data.status === "overturned",
+        decision: data.decision,
+        siteUrl: siteConfig.url,
+        locale: await localeOf(db, data.email),
+      }),
+      { idempotencyKey: `recurso-${appealId}-${kind}` },
+    );
+  });
+}
+
+/**
+ * Cambio de permisos del equipo (IAM-04): avisa a la persona afectada y a
+ * todos los administradores (también a quien lo hizo, como acuse). Los
+ * nombres son @usuario; nunca correos de terceros.
+ */
+export function notifyRoleChange(
+  change:
+    | {
+        kind: "granted" | "revoked";
+        role: string;
+        actorId: string;
+        targetId: string;
+        expiresAt: string | null;
+      }
+    | { kind: "mfa"; required: boolean; actorId: string },
+): Promise<void> {
+  return safely("cambio de permisos", async (ctx) => {
+    const { db } = ctx;
+    const ids = [
+      change.actorId,
+      ...("targetId" in change ? [change.targetId] : []),
+    ];
+    const [{ data: people, error }, { data: admins, error: adminsError }] =
+      await Promise.all([
+        db.from("profiles").select("id, username").in("id", ids),
+        db
+          .from("profiles")
+          .select("id")
+          .eq("role", "admin")
+          .is("closed_at", null),
+      ]);
+    if (error) throw new Error(error.message);
+    if (adminsError) throw new Error(adminsError.message);
+    const name = (id: string) =>
+      people?.find((p) => p.id === id)?.username ?? "?";
+    const full: RoleChange =
+      change.kind === "mfa"
+        ? {
+            kind: "mfa",
+            required: change.required,
+            actor: name(change.actorId),
+          }
+        : {
+            kind: change.kind,
+            role: change.role,
+            actor: name(change.actorId),
+            target: name(change.targetId),
+            expiresAt: change.expiresAt,
+          };
+    const key = `permisos-${change.kind}-${"targetId" in change ? `${change.targetId}-${change.role}` : String(change.required)}-${Date.now()}`;
+
+    if ("targetId" in change) {
+      const email = await emailOf(db, change.targetId);
+      if (email)
+        await sendEmail(
+          ctx.config,
+          email,
+          await securityAlertEmail({
+            change: full,
+            to: "target",
+            siteUrl: siteConfig.url,
+            locale: await localeOf(db, email),
+          }),
+          { idempotencyKey: `${key}-afectado` },
+        );
+    }
+    const adminEmails = (
+      await Promise.all((admins ?? []).map((a) => emailOf(db, a.id)))
+    ).filter((e): e is string => Boolean(e));
+    if (adminEmails.length > 0)
+      await sendByLocale(
+        ctx,
+        adminEmails,
+        (locale) =>
+          securityAlertEmail({
+            change: full,
+            to: "admin",
+            siteUrl: siteConfig.url,
+            locale,
+          }),
+        `${key}-admin`,
+      );
+  });
 }

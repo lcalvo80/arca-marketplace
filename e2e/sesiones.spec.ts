@@ -105,7 +105,7 @@ test.describe("comprador", () => {
       }),
     ).toBeVisible();
     await expect(
-      page.getByText("Arca nunca te pedirá tu contraseña"),
+      page.getByText("Glivik nunca te pedirá tu contraseña"),
     ).toBeVisible();
     await expect(page.getByText(/^Cuando hayas descargado/)).toBeVisible();
     await expect(
@@ -168,7 +168,7 @@ test.describe("cuenta (IAM-02, IAM-06)", () => {
       .click();
     await expect(page.getByText("Guardado.").first()).toBeVisible();
 
-    await page.getByLabel(/^Novedades de Arca/).check();
+    await page.getByLabel(/^Novedades de Glivik/).check();
     await page
       .getByRole("region", { name: "Correos que recibes" })
       .getByRole("button", { name: "Guardar" })
@@ -247,7 +247,7 @@ test.describe("soporte (SUP-02, SUP-03, VEN-06)", () => {
     await page.goto("/es/help");
     await page.getByLabel("Tu correo").fill("visitante-e2e@example.com");
     await page.getByLabel("Tema", { exact: true }).selectOption("other");
-    await page.getByLabel("Asunto").fill("Quiero vender en Arca");
+    await page.getByLabel("Asunto").fill("Quiero vender en Glivik");
     await page
       .getByLabel("Qué pasa")
       .fill("¿Qué necesito para publicar mi primer artefacto?");
@@ -438,10 +438,32 @@ test.describe("creador", () => {
     await expect(page).toHaveURL(/\/dashboard/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
+
+  test("el alta de creador está en inglés en /en (C9)", async ({
+    page,
+    context,
+  }, info) => {
+    const email = uniqueEmail("new-creator-en", info.project.name);
+    await ensureUser(email);
+    await signIn(context, email, BASE);
+
+    await page.goto("/en/onboarding/creador");
+    await expect(
+      page.getByRole("heading", { name: "Creator agreement" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "full creator agreement" }),
+    ).toHaveAttribute("href", "/en/legal/acuerdo-creador");
+    await page
+      .getByRole("button", { name: "Activate my creator account" })
+      .click();
+    // Sin marcar la casilla, el navegador no envía el formulario.
+    await expect(page).toHaveURL(/\/en\/onboarding\/creador/);
+  });
 });
 
 test.describe("paquete V2.0 (PKG-01, PKG-02)", () => {
-  test("el creador sube la plantilla y Arca guarda el ZIP final con su manifiesto", async ({
+  test("el creador sube la plantilla y Glivik guarda el ZIP final con su manifiesto", async ({
     page,
     context,
     request,

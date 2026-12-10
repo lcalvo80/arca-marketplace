@@ -1,6 +1,6 @@
 # Catálogo piloto · artefactos demo D01–D05
 
-Los cinco productos del documento [artefactos-demo-v1.md](../docs/producto/artefactos-demo-v1.md), construidos y empaquetados para subirlos a Arca como cualquier creador.
+Los cinco productos del documento [artefactos-demo-v1.md](../docs/producto/artefactos-demo-v1.md), construidos y empaquetados para subirlos a Glivik como cualquier creador.
 
 | ID  | Producto               | Carpeta                                           | Precio piloto\* |
 | --- | ---------------------- | ------------------------------------------------- | --------------- |
@@ -10,7 +10,7 @@ Los cinco productos del documento [artefactos-demo-v1.md](../docs/producto/artef
 | D04 | Trip Planner Studio    | [trip-planner-studio](trip-planner-studio/)       | 9 €             |
 | D05 | Quiz Studio            | [quiz-studio](quiz-studio/)                       | Gratis          |
 
-\* Precios de referencia propuestos en el documento, **no aprobados**. Se fijan en la ficha de Arca.
+\* Precios de referencia propuestos en el documento, **no aprobados**. Se fijan en la ficha de Glivik.
 
 ## Estado
 
@@ -20,10 +20,10 @@ Los cinco productos del documento [artefactos-demo-v1.md](../docs/producto/artef
 | -------------------------------------------------------- | ----------------------------------------------------------- |
 | Código, ES/EN, ejemplo, exportar/importar, 390 y 1440 px | Hecho                                                       |
 | Casos D01-01…D05-05 y comunes C01, C03, C04, C05 + axe   | PASS en Chromium (ver «Evidencias»)                         |
-| Paquete válido para Arca (PKG-01, 02, 03, 05; SEC-02)    | PASS (`src/lib/package/demos.test.ts`)                      |
+| Paquete válido para Glivik (PKG-01, 02, 03, 05; SEC-02)    | PASS (`src/lib/package/demos.test.ts`)                      |
 | C02 · reconstrucción en Claude con cuenta independiente  | Pendiente (manual)                                          |
 | Matriz Claude web Free / Pro / móvil                     | Pendiente (manual; no se anuncia compatibilidad sin prueba) |
-| Texto de licencia `arca-personal-v1`                     | Pendiente de aprobación legal                               |
+| Texto de licencia `glivik-personal-v1`                     | Pendiente de aprobación legal                               |
 | Capturas 1440×900, captura móvil 390 px y vídeo 30–60 s  | Pendiente                                                   |
 | Publicación en staging y escenarios E01–E10              | Pendiente                                                   |
 
@@ -43,7 +43,7 @@ demos/
 └─ dist/             ZIP y HUELLAS.md (generados, no se suben al repositorio)
 ```
 
-El `manifest.json` del paquete solo lleva lo que sabe el autor. Arca asigna `productId`, versión y licencia y calcula las huellas al subirlo (PKG-02).
+El `manifest.json` del paquete solo lleva lo que sabe el autor. Glivik asigna `productId`, versión y licencia y calcula las huellas al subirlo (PKG-02).
 
 ## Comandos
 
@@ -70,6 +70,6 @@ Ejecución automatizada del 9 de diciembre de 2026 (UTC), entorno de desarrollo 
 
 - Navegador: Chromium 158.0.8127.88 (Playwright 1.65.2), vistas 1440×900 y 390×844.
 - `pnpm demos:test`: 88 pruebas, 88 PASS (44 por vista): casos D01-01…D05-05, C01, C03, C04, C05 y axe sin fallos graves.
-- `pnpm test` (`src/lib/package/demos.test.ts`): los cinco paquetes pasan la validación de subida de Arca sin bloqueos ni avisos.
+- `pnpm test` (`src/lib/package/demos.test.ts`): los cinco paquetes pasan la validación de subida de Glivik sin bloqueos ni avisos.
 
 Esto **no** cubre C02 ni ningún plan o cliente de Claude: hay que registrar esas ejecuciones por separado (versión, huella del ZIP, cuenta anonimizada, plan, fecha, resultado) antes de anunciar compatibilidad.

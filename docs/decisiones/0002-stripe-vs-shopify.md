@@ -5,7 +5,7 @@
 
 ## Contexto
 
-Arca cobra al comprador, retiene una comisión (15 % por defecto, configurable) y paga el resto a cada creador. Se valoró Shopify como alternativa.
+Glivik cobra al comprador, retiene una comisión (15 % por defecto, configurable) y paga el resto a cada creador. Se valoró Shopify como alternativa.
 
 ## Decisión
 
@@ -20,5 +20,5 @@ Arca cobra al comprador, retiene una comisión (15 % por defecto, configurable) 
 
 ## Consecuencias
 
-- La lógica de catálogo, biblioteca y entregas digitales se construye en Arca.
+- La lógica de catálogo, biblioteca y entregas digitales se construye en Glivik.
 - Si en el futuro se venden productos físicos de marca (merch), se valorará Shopify por separado, sin mezclarlo con el marketplace.

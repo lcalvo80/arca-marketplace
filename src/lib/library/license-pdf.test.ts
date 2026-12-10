@@ -16,7 +16,7 @@ const data: LicenseData = {
   license: "commercial",
   grantedAt: "2026-12-07T10:00:00Z",
   orderId: "11111111-1111-4111-8111-111111111111",
-  siteUrl: "https://arca.test/",
+  siteUrl: "https://glivik.test/",
 };
 
 describe("licensePdf", () => {
@@ -26,7 +26,7 @@ describe("licensePdf", () => {
     const doc = await PDFDocument.load(bytes);
     expect(doc.getPageCount()).toBe(1);
     expect(doc.getTitle()).toBe("Licencia · Panel de gastos ¿mensual? ?");
-    expect(doc.getAuthor()).toBe("Arca");
+    expect(doc.getAuthor()).toBe("Glivik");
     expect(doc.getSubject()).toBe("Uso comercial");
   });
 

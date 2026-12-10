@@ -8,7 +8,7 @@ import {
 } from "./accounts";
 
 describe("recipientAccountParams (VEN-01)", () => {
-  it("crea una cuenta que solo recibe transferencias, con panel Express y riesgos de Arca", () => {
+  it("crea una cuenta que solo recibe transferencias, con panel Express y riesgos de Glivik", () => {
     const p = recipientAccountParams({
       profileId: "u1",
       email: " ana@example.com ",

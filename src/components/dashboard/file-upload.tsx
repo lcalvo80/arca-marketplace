@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckCircle2Icon, UploadCloudIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { useId, useRef, useState } from "react";
 import {
@@ -67,6 +68,7 @@ export function FileUpload({
   disabled,
   onUploaded,
 }: Props) {
+  const t = useTranslations("dashboardUpload");
   const router = useRouter();
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -93,8 +95,7 @@ export function FileUpload({
     if (!sent) {
       setState({
         phase: "error",
-        message:
-          "La subida se ha interrumpido. Comprueba tu conexión e inténtalo de nuevo.",
+        message: t("interrupted"),
       });
       return;
     }
@@ -153,9 +154,7 @@ export function FileUpload({
         />
         <span className="font-medium">{label}</span>
         <span className="text-muted-foreground text-sm">{hint}</span>
-        <span className="text-muted-foreground text-xs">
-          Arrástralo aquí o haz clic para elegirlo.
-        </span>
+        <span className="text-muted-foreground text-xs">{t("drop")}</span>
         <input
           ref={inputRef}
           id={inputId}
@@ -171,18 +170,20 @@ export function FileUpload({
         {state.phase === "uploading" ? (
           <div className="space-y-1">
             <p>
-              Subiendo {state.name}… {state.progress} %
+              {t("uploading", { name: state.name, progress: state.progress })}
             </p>
             <progress
               className="accent-primary h-2 w-full"
               max={100}
               value={state.progress}
             >
-              {state.progress} %
+              {t("progress", { progress: state.progress })}
             </progress>
           </div>
         ) : null}
-        {state.phase === "checking" ? <p>Revisando {state.name}…</p> : null}
+        {state.phase === "checking" ? (
+          <p>{t("checking", { name: state.name })}</p>
+        ) : null}
         {state.phase === "done" ? (
           <div className="space-y-2">
             <p className="flex items-center gap-2">
@@ -191,10 +192,8 @@ export function FileUpload({
                 strokeWidth={1.5}
                 aria-hidden
               />
-              {state.name} subido.
-              {state.findings.length > 0
-                ? " Lo revisaremos con atención por esto:"
-                : ""}
+              {t("done", { name: state.name })}
+              {state.findings.length > 0 ? t("watch") : ""}
             </p>
             <FindingsList findings={state.findings} />
           </div>

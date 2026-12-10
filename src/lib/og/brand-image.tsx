@@ -1,5 +1,13 @@
 import { ImageResponse } from "next/og";
 import { siteConfig } from "@/config/site";
+import {
+  LOGO_WIDTH,
+  MARK_TILE_RADIUS,
+  MARK_TILES,
+  MARK_WIDTH,
+  WORDMARK,
+  WORDMARK_STROKE,
+} from "@/lib/brand-mark";
 import { socialFormats, type SocialFormat } from "./social-formats";
 
 const INK = "#0B0B0F";
@@ -8,26 +16,34 @@ const SIGNAL = "#C8F25A";
 const MUTED = "#A8A29E";
 
 function Mark({ size, withWord = true }: { size: number; withWord?: boolean }) {
-  const width = withWord ? (size * 110) / 32 : size;
+  const viewWidth = withWord ? LOGO_WIDTH : MARK_WIDTH;
   return (
-    <svg width={width} height={size} viewBox={`0 0 ${withWord ? 110 : 32} 32`}>
-      <path
-        d={
-          "M6 28 13.2 10.5M26 28 18.8 10.5M9.6 20.5h12.8" +
-          (withWord
-            ? "M56 12v14M56 19a7 7 0 1 1-14 0 7 7 0 0 1 14 0M62 26V18a6 6 0 0 1 6-6h1.5M87.95 14.05a7 7 0 1 0 0 9.9M107 12v14M107 19a7 7 0 1 1-14 0 7 7 0 0 1 14 0"
-            : "")
-        }
-        fill="none"
-        stroke={PAPER}
-        strokeWidth={3.2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M16 1.2 17.15 4.35 20.3 5.5 17.15 6.65 16 9.8 14.85 6.65 11.7 5.5 14.85 4.35Z"
-        fill={SIGNAL}
-      />
+    <svg
+      width={(size * viewWidth) / 32}
+      height={size}
+      viewBox={`0 0 ${viewWidth} 32`}
+    >
+      {MARK_TILES.map(({ x, y, width, height, opacity }) => (
+        <rect
+          key={`${x}-${y}`}
+          x={x}
+          y={y}
+          width={width}
+          height={height}
+          rx={MARK_TILE_RADIUS}
+          fill={SIGNAL}
+          fillOpacity={opacity}
+        />
+      ))}
+      {withWord ? (
+        <path
+          d={WORDMARK}
+          fill="none"
+          stroke={PAPER}
+          strokeWidth={WORDMARK_STROKE}
+          strokeLinejoin="miter"
+        />
+      ) : null}
     </svg>
   );
 }
@@ -44,7 +60,7 @@ export function brandImage({
   format = "og",
   title = siteConfig.tagline,
   subtitle = "Herramientas descargables para Claude.",
-  eyebrow = "arca",
+  eyebrow = "glivik",
 }: BrandImageOptions = {}) {
   const { width, height } = socialFormats[format];
   const base = Math.min(width, height);

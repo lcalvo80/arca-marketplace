@@ -1,7 +1,22 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import type { Database } from "@/lib/supabase/database.types";
 
-export type OrderStatus = "pending" | "paid" | "refunded" | "failed";
+export type OrderStatus = Database["public"]["Enums"]["order_status"];
+
+/** Pagos que no llegaron a cobrarse: no salen en «Mis pedidos». */
+const ABANDONED = "(failed,expired,canceled)";
+
+/** Se puede volver a intentar el pago desde el pedido (ORD-04). */
+export function canRetry(status: OrderStatus): boolean {
+  return [
+    "pending",
+    "requires_action",
+    "failed",
+    "expired",
+    "canceled",
+  ].includes(status);
+}
 
 export type BuyerOrder = {
   id: string;
@@ -11,18 +26,16 @@ export type BuyerOrder = {
   currency: "EUR" | "USD";
   createdAt: string;
   waiverAcceptedAt: string | null;
+  /** Versiones de los términos y de la política de reembolsos aceptadas (ORD-01). */
+  termsVersion: string | null;
+  refundsVersion: string | null;
+  /** Lo devuelto hasta ahora (SUP-05). */
+  refundedCents: number;
   artifact: { title: string; slug: string } | null;
 };
 
-export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
-  pending: "Pendiente de pago",
-  paid: "Pagado",
-  refunded: "Reembolsado",
-  failed: "No completado",
-};
-
 const COLUMNS =
-  "id, status, amount_cents, tax_cents, currency, created_at, withdrawal_waiver_accepted_at, artifact:artifacts (title, slug)";
+  "id, status, amount_cents, tax_cents, currency, created_at, withdrawal_waiver_accepted_at, terms_version, refunds_version, refunded_cents, artifact:artifacts (title, slug)";
 
 type Row = {
   id: string;
@@ -32,6 +45,9 @@ type Row = {
   currency: "EUR" | "USD";
   created_at: string;
   withdrawal_waiver_accepted_at: string | null;
+  terms_version: string | null;
+  refunds_version: string | null;
+  refunded_cents: number;
   artifact: { title: string; slug: string } | null;
 };
 
@@ -44,6 +60,9 @@ function toOrder(r: Row): BuyerOrder {
     currency: r.currency,
     createdAt: r.created_at,
     waiverAcceptedAt: r.withdrawal_waiver_accepted_at,
+    termsVersion: r.terms_version,
+    refundsVersion: r.refunds_version,
+    refundedCents: r.refunded_cents,
     artifact: r.artifact,
   };
 }
@@ -56,7 +75,7 @@ export async function getMyOrders(userId: string): Promise<BuyerOrder[]> {
     .from("orders")
     .select(COLUMNS)
     .eq("buyer_id", userId)
-    .neq("status", "failed")
+    .not("status", "in", ABANDONED)
     .order("created_at", { ascending: false })
     .limit(100);
   return (data ?? []).map((r) => toOrder(r as Row));
@@ -76,4 +95,29 @@ export async function getMyOrder(
     .eq("buyer_id", userId)
     .maybeSingle();
   return data ? toOrder(data as Row) : null;
+}
+
+export type MyRefundRequest =
+  Database["public"]["Functions"]["my_refund_requests"]["Returns"][number];
+
+/** Solicitudes de devolución de un pedido propio, de la más reciente a la más antigua. */
+export async function getMyRefundRequests(
+  orderId: string,
+): Promise<MyRefundRequest[]> {
+  const supabase = await createClient();
+  if (!supabase) return [];
+  const { data } = await supabase.rpc("my_refund_requests", {
+    target: orderId,
+  });
+  return data ?? [];
+}
+
+/** Se puede pedir una devolución: pagado (o en disputa) y con algo por devolver. */
+export function canRequestRefund(
+  order: Pick<BuyerOrder, "status" | "amountCents" | "refundedCents">,
+): boolean {
+  return (
+    (order.status === "paid" || order.status === "disputed") &&
+    order.amountCents - order.refundedCents > 0
+  );
 }

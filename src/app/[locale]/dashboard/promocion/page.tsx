@@ -1,5 +1,6 @@
 import { DownloadIcon } from "lucide-react";
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { CopyText } from "@/components/dashboard/copy-text";
 import {
@@ -16,12 +17,19 @@ import {
   badgeSnippets,
   profileTexts,
 } from "@/lib/growth/creator-links";
+import { toLocale } from "@/lib/i18n/locale";
 import { requireUser } from "@/lib/supabase/session";
 
-export const metadata: Metadata = {
-  title: "Promoción",
-  robots: { index: false },
-};
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/dashboard/promocion">): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({
+    locale: toLocale(locale),
+    namespace: "dashboardPromo",
+  });
+  return { title: t("title"), robots: { index: false } };
+}
 
 /** Kit de promoción del creador (V14; GTM-03): enlaces con UTM, perfil e insignia. */
 export default function PromotionPage() {
@@ -50,13 +58,17 @@ function Snippet({ label, text }: { label: string; text: string }) {
 
 async function Promotion() {
   const user = await requireUser("/dashboard/promocion", ["creator", "admin"]);
-  const artifacts = await getMyArtifacts();
+  const [artifacts, t, locale] = await Promise.all([
+    getMyArtifacts(),
+    getTranslations("dashboardPromo"),
+    getLocale(),
+  ]);
   const published = artifacts.filter((a) => a.status === "approved");
   const site = siteConfig.url;
   const targets: BuilderTarget[] = [
     {
       value: "perfil",
-      label: "Mi perfil",
+      label: t("myProfile"),
       target: { kind: "profile", username: user.username },
     },
     ...published.map((a) => ({
@@ -69,6 +81,7 @@ async function Promotion() {
     siteUrl: site,
     username: user.username,
     published: published.length,
+    locale: toLocale(locale),
   });
   const badge = badgeSnippets({ siteUrl: site, username: user.username });
   const profileImage = `/c/${encodeURIComponent(user.username)}/opengraph-image`;
@@ -76,37 +89,30 @@ async function Promotion() {
   return (
     <div className="space-y-12">
       <header className="space-y-2">
-        <h1 className="text-4xl font-semibold">Promoción</h1>
-        <p className="text-muted-foreground max-w-2xl text-lg">
-          Enlaces, textos e insignia para dar a conocer tu perfil y tus
-          productos. Cada enlace indica en qué canal lo compartiste, así sabes
-          de dónde llegan las visitas.
-        </p>
+        <h1 className="text-4xl font-semibold">{t("title")}</h1>
+        <p className="text-muted-foreground max-w-2xl text-lg">{t("lead")}</p>
       </header>
 
       <section aria-labelledby="enlaces-title" className="space-y-4">
         <div className="space-y-1">
           <h2 id="enlaces-title" className="text-2xl font-semibold">
-            Enlaces para compartir
+            {t("linksTitle")}
           </h2>
-          <p className="text-muted-foreground">
-            Usa un enlace distinto en cada sitio. No guarda cookies: solo añade
-            al enlace el canal y la campaña.
-          </p>
+          <p className="text-muted-foreground">{t("linksLead")}</p>
         </div>
         <LinkBuilder siteUrl={site} targets={targets} />
         {published.length === 0 ? (
           <p className="text-muted-foreground text-sm">
-            Cuando se publique tu primer producto, podrás crear enlaces para él
-            aquí. Cada producto publicado tiene además su{" "}
-            <strong>kit de lanzamiento</strong> con imágenes, en el panel.
+            {t.rich("noProducts", {
+              strong: (chunks) => <strong>{chunks}</strong>,
+            })}
           </p>
         ) : null}
       </section>
 
       <section aria-labelledby="perfil-title" className="space-y-4">
         <h2 id="perfil-title" className="text-2xl font-semibold">
-          Tu perfil
+          {t("profileTitle")}
         </h2>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="space-y-3 rounded-2xl border p-4">
@@ -114,23 +120,20 @@ async function Promotion() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={profileImage}
-              alt={`Tarjeta del perfil de ${user.displayName ?? user.username} en Arca`}
+              alt={t("cardAlt", { name: user.displayName ?? user.username })}
               loading="lazy"
               className="bg-muted w-full rounded-lg border"
             />
-            <p className="text-muted-foreground text-sm">
-              Tarjeta de tu perfil (1200 × 630). Es la que ven las redes al
-              pegar el enlace.
-            </p>
+            <p className="text-muted-foreground text-sm">{t("cardHint")}</p>
             <Button asChild variant="outline" size="sm">
-              <a href={profileImage} download={`arca-${user.username}.png`}>
-                <DownloadIcon aria-hidden /> Descargar PNG
+              <a href={profileImage} download={`glivik-${user.username}.png`}>
+                <DownloadIcon aria-hidden /> {t("download")}
               </a>
             </Button>
           </div>
           <div className="space-y-4">
-            <Snippet label="Post para X" text={texts.x} />
-            <Snippet label="Post para LinkedIn" text={texts.linkedin} />
+            <Snippet label={t("postX")} text={texts.x} />
+            <Snippet label={t("postLinkedin")} text={texts.linkedin} />
           </div>
         </div>
       </section>
@@ -138,27 +141,15 @@ async function Promotion() {
       <section aria-labelledby="insignia-title" className="space-y-4">
         <div className="space-y-1">
           <h2 id="insignia-title" className="text-2xl font-semibold">
-            Insignia «Disponible en Arca»
+            {t("badgeTitle")}
           </h2>
-          <p className="text-muted-foreground">
-            Para tu web, tu blog o el README de un repositorio. Enlaza a tu
-            perfil.
-          </p>
+          <p className="text-muted-foreground">{t("badgeLead")}</p>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={BADGE_PATH}
-          alt="Disponible en Arca"
-          width={180}
-          height={48}
-        />
+        <img src={BADGE_PATH} alt={t("badgeAlt")} width={180} height={48} />
         <Snippet label="HTML" text={badge.html} />
         <Snippet label="Markdown" text={badge.markdown} />
-        <p className="text-muted-foreground text-sm">
-          Usa la insignia tal cual, sin cambiar colores ni texto. Arca no está
-          afiliada ni respaldada por Anthropic: no presentes tus productos como
-          oficiales de Claude.
-        </p>
+        <p className="text-muted-foreground text-sm">{t("badgeRules")}</p>
       </section>
 
       <p>
@@ -166,7 +157,7 @@ async function Promotion() {
           href="/dashboard"
           className="text-link inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"
         >
-          Volver al panel
+          {t("back")}
         </Link>
       </p>
     </div>

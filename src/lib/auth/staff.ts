@@ -32,13 +32,24 @@ export const STAFF_ROLE_LABEL: Record<StaffRole, string> = {
 export const ADMIN_AREAS: readonly {
   href: string;
   label: string;
-  permission: Permission;
+  permission: Permission | readonly Permission[];
 }[] = [
   { href: "/admin", label: "Revisión", permission: "moderator" },
   { href: "/admin/reportes", label: "Reportes", permission: "moderator" },
   { href: "/admin/soporte", label: "Soporte", permission: "support" },
   { href: "/admin/usuarios", label: "Usuarios", permission: "admin" },
+  {
+    href: "/admin/devoluciones",
+    label: "Devoluciones",
+    permission: ["support", "finance"],
+  },
   { href: "/admin/pedidos", label: "Pedidos", permission: "finance" },
+  { href: "/admin/disputas", label: "Disputas", permission: "finance" },
+  {
+    href: "/admin/contabilidad",
+    label: "Contabilidad",
+    permission: "finance",
+  },
   { href: "/admin/categorias", label: "Categorías", permission: "admin" },
   { href: "/admin/destacados", label: "Destacados", permission: "admin" },
   {
@@ -50,10 +61,18 @@ export const ADMIN_AREAS: readonly {
   { href: "/admin/auditoria", label: "Auditoría", permission: "admin" },
 ];
 
-/** Tiene el permiso (el admin los tiene todos), sin mirar la verificación. */
-export function holds(access: StaffAccess, permission: Permission): boolean {
+/**
+ * Tiene el permiso (el admin los tiene todos), sin mirar la verificación. Con
+ * una lista, basta con uno de ellos.
+ */
+export function holds(
+  access: StaffAccess,
+  permission: Permission | readonly Permission[],
+): boolean {
   if (access.isAdmin) return true;
-  return permission !== "admin" && access.roles.includes(permission);
+  const any: readonly Permission[] =
+    typeof permission === "string" ? [permission] : permission;
+  return any.some((p) => p !== "admin" && access.roles.includes(p));
 }
 
 /** Forma parte del equipo interno (admin o algún rol). */

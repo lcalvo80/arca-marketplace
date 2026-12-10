@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { useState } from "react";
 import { FieldError } from "@/components/dashboard/autosave-form";
@@ -18,6 +19,7 @@ export function VersionForm({
   suggested: string;
   instructions: string | null;
 }) {
+  const t = useTranslations("dashboardVersion");
   const router = useRouter();
   const [version, setVersion] = useState(suggested);
   const [changelogMd, setChangelog] = useState("");
@@ -36,7 +38,7 @@ export function VersionForm({
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <Label htmlFor="version">Número de versión</Label>
+        <Label htmlFor="version">{t("number")}</Label>
         <Input
           id="version"
           value={version}
@@ -46,12 +48,12 @@ export function VersionForm({
           aria-describedby="version-help version-error"
         />
         <p id="version-help" className="text-muted-foreground text-sm">
-          Tiene que ser mayor que la última. Sugerimos {suggested}.
+          {t("numberHelp", { suggested })}
         </p>
         <FieldError id="version-error" message={errors.version} />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="changelog">Qué cambia</Label>
+        <Label htmlFor="changelog">{t("changelog")}</Label>
         <Textarea
           id="changelog"
           value={changelogMd}
@@ -66,7 +68,7 @@ export function VersionForm({
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="instructions">Instrucciones de uso (opcional)</Label>
+        <Label htmlFor="instructions">{t("instructions")}</Label>
         <Textarea
           id="instructions"
           value={instructionsMd}
@@ -79,12 +81,8 @@ export function VersionForm({
       <FileUpload
         artifactId={artifactId}
         purpose="package"
-        label="Sube el paquete de la versión nueva"
-        hint={
-          parsed.success
-            ? ".zip con la estructura de la plantilla · máximo 25 MB"
-            : "Rellena antes la versión y qué cambia"
-        }
+        label={t("upload")}
+        hint={parsed.success ? t("hint") : t("fillFirst")}
         accept=".zip"
         disabled={!parsed.success}
         version={

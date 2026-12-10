@@ -8,7 +8,13 @@ import { PageShell, PageSkeleton } from "@/components/layout/page-shell";
 import { PriceTag } from "@/components/marketplace/price-tag";
 import { Button } from "@/components/ui/button";
 import { isUuid } from "@/lib/creator/paths";
-import { getMyOrder } from "@/lib/purchase/orders";
+import {
+  canRequestRefund,
+  canRetry,
+  getMyOrder,
+  getMyRefundRequests,
+} from "@/lib/purchase/orders";
+import { isRefundOpen } from "@/lib/purchase/refunds";
 import { requireUser } from "@/lib/supabase/session";
 
 export async function generateMetadata({
@@ -42,10 +48,18 @@ async function Order({
   const { id } = await params;
   const user = await requireUser(`/pedidos/${id}`);
   if (!isUuid(id)) notFound();
-  const order = await getMyOrder(user.id, id);
+  const [order, requests] = await Promise.all([
+    getMyOrder(user.id, id),
+    getMyRefundRequests(id),
+  ]);
   if (!order) notFound();
-  const justPaid = (await searchParams).pagado === "1";
+  const sp = await searchParams;
+  const justPaid = sp.pagado === "1";
+  const refundSent = sp.devolucion === "1";
+  // La solicitud más reciente (SUP-04): su estado y la conversación.
+  const request = requests[0] ?? null;
   const t = await getTranslations("orders");
+  const r = await getTranslations("refunds");
   const status = await getTranslations("orderStatus");
   const format = await getFormatter();
   const dateTime = (iso: string) =>
@@ -64,9 +78,19 @@ async function Order({
         </h1>
       </header>
 
-      {order.status === "pending" ? (
+      {order.status !== "paid" && order.status !== "refunded" ? (
         <p role="status" className="bg-muted rounded-xl border p-4 text-sm">
-          {justPaid ? t("confirming") : t("incomplete")}
+          {order.status === "processing"
+            ? t("processing")
+            : order.status === "refund_pending"
+              ? t("refundPending")
+              : order.status === "disputed"
+                ? t("disputed")
+                : (order.status === "pending" ||
+                      order.status === "requires_action") &&
+                    justPaid
+                  ? t("confirming")
+                  : t("incomplete")}
         </p>
       ) : null}
 
@@ -88,6 +112,14 @@ async function Order({
         <Row label={t("total")}>
           <PriceTag amountCents={order.amountCents} currency={order.currency} />
         </Row>
+        {order.refundedCents > 0 ? (
+          <Row label={t("refunded")}>
+            <PriceTag
+              amountCents={order.refundedCents}
+              currency={order.currency}
+            />
+          </Row>
+        ) : null}
         {order.taxCents > 0 ? (
           <Row label={t("vat")}>
             <PriceTag amountCents={order.taxCents} currency={order.currency} />
@@ -98,9 +130,60 @@ async function Order({
         </Row>
       </dl>
 
+      {refundSent ? (
+        <p role="status" className="bg-muted rounded-xl border p-4 text-sm">
+          {t("refundSent")}
+        </p>
+      ) : null}
+
+      {request ? (
+        <section className="space-y-2 rounded-2xl border p-4">
+          <h2 className="font-semibold">{t("refundTitle")}</h2>
+          <p className="text-sm">
+            {r(`reasons.${request.reason}`)} · {r(`statuses.${request.status}`)}
+          </p>
+          {request.remedy && request.status !== "failed" ? (
+            <p className="text-sm">
+              {r(`remedies.${request.remedy}`)}
+              {request.amount_cents ? (
+                <>
+                  {" · "}
+                  <PriceTag
+                    amountCents={request.amount_cents}
+                    currency={order.currency}
+                  />
+                </>
+              ) : null}
+            </p>
+          ) : null}
+          {request.decision_reason && request.status !== "failed" ? (
+            <p className="text-muted-foreground text-sm">
+              {request.decision_reason}
+            </p>
+          ) : null}
+          {request.ticket_id ? (
+            <Link
+              href={`/account/tickets/${request.ticket_id}`}
+              className="text-link inline-flex min-h-11 items-center text-sm underline-offset-4 hover:underline"
+            >
+              {t("refundCase")}
+            </Link>
+          ) : null}
+        </section>
+      ) : null}
+
       {order.waiverAcceptedAt ? (
         <p className="text-muted-foreground text-sm">
           {t("waiver", { date: dateTime(order.waiverAcceptedAt) })}
+        </p>
+      ) : null}
+
+      {order.termsVersion && order.refundsVersion ? (
+        <p className="text-muted-foreground text-sm">
+          {t("accepted", {
+            terms: order.termsVersion,
+            refunds: order.refundsVersion,
+          })}
         </p>
       ) : null}
 
@@ -108,6 +191,25 @@ async function Order({
         <Button asChild size="lg">
           <Link href="/library">{t("goLibrary")}</Link>
         </Button>
+      ) : null}
+
+      {/* Reintentar crea un intento nuevo; si el anterior sigue abierto, se continúa ese (ORD-04). */}
+      {canRetry(order.status) && order.artifact && !justPaid ? (
+        <Button asChild size="lg">
+          <Link href={`/comprar/${order.artifact.slug}`}>{t("retry")}</Link>
+        </Button>
+      ) : null}
+
+      {canRequestRefund(order) &&
+      !requests.some((x) => isRefundOpen(x.status)) ? (
+        <p>
+          <Link
+            href={`/pedidos/${order.id}/devolucion`}
+            className="text-link inline-flex min-h-11 items-center text-sm underline-offset-4 hover:underline"
+          >
+            {t("requestRefund")}
+          </Link>
+        </p>
       ) : null}
 
       <p>

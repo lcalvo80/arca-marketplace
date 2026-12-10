@@ -1,6 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
+import { creatorErrorText } from "@/lib/creator/error-text";
 import { submitForReview } from "@/app/[locale]/dashboard/actions";
 import { Button } from "@/components/ui/button";
 
@@ -11,6 +13,8 @@ export function SubmitPanel({
   artifactId: string;
   missing: string[];
 }) {
+  const t = useTranslations("dashboardForm");
+  const te = useTranslations("creatorErrors");
   const [pending, start] = useTransition();
   const [errors, setErrors] = useState<string[]>([]);
   const list = errors.length ? errors : missing;
@@ -18,18 +22,15 @@ export function SubmitPanel({
     <div className="space-y-4">
       {list.length > 0 ? (
         <div role={errors.length ? "alert" : undefined} className="space-y-2">
-          <p className="font-medium">Antes de enviarlo te falta:</p>
+          <p className="font-medium">{t("missingTitle")}</p>
           <ul className="text-muted-foreground list-disc space-y-1 pl-5 text-sm">
             {list.map((m) => (
-              <li key={m}>{m}</li>
+              <li key={m}>{creatorErrorText(te, m)}</li>
             ))}
           </ul>
         </div>
       ) : (
-        <p className="text-muted-foreground text-sm">
-          Todo listo. Lo revisaremos y te avisaremos en tu panel cuando esté
-          publicado o si hay que cambiar algo.
-        </p>
+        <p className="text-muted-foreground text-sm">{t("ready")}</p>
       )}
       <Button
         type="button"
@@ -43,7 +44,7 @@ export function SubmitPanel({
           })
         }
       >
-        {pending ? "Enviando…" : "Enviar a revisión"}
+        {pending ? t("sending") : t("submit")}
       </Button>
     </div>
   );

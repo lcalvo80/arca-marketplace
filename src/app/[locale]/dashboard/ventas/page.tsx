@@ -1,5 +1,6 @@
 import { ArrowLeftIcon } from "lucide-react";
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -12,18 +13,24 @@ import {
   type Bucket,
   type Period,
 } from "@/lib/creator/sales";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, formatSignedPrice } from "@/lib/format";
+import { intlLocale, toLocale } from "@/lib/i18n/locale";
 import { requireUser } from "@/lib/supabase/session";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Ventas", robots: { index: false } };
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/dashboard/ventas">): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({
+    locale: toLocale(locale),
+    namespace: "dashboardSales",
+  });
+  return { title: t("title"), robots: { index: false } };
+}
 
-const STATUS: Record<string, string> = {
-  pending: "Pendiente",
-  paid: "Pagado",
-  refunded: "Reembolsado",
-  failed: "Fallido",
-};
+type T = Awaited<ReturnType<typeof getTranslations<"dashboardSales">>>;
+const STATUSES = ["pending", "paid", "refunded", "failed"] as const;
 
 export default function SalesPage({
   searchParams,
@@ -37,7 +44,17 @@ export default function SalesPage({
   );
 }
 
-function Chart({ buckets, period }: { buckets: Bucket[]; period: Period }) {
+function Chart({
+  buckets,
+  period,
+  t,
+  money,
+}: {
+  buckets: Bucket[];
+  period: Period;
+  t: T;
+  money: (cents: number) => string;
+}) {
   const max = Math.max(...buckets.map((b) => b.netCents), 1);
   const width = 720;
   const height = 200;
@@ -49,7 +66,7 @@ function Chart({ buckets, period }: { buckets: Bucket[]; period: Period }) {
       <svg
         viewBox={`0 0 ${width} ${height + 24}`}
         role="img"
-        aria-label="Ingresos netos por periodo"
+        aria-label={t("chartLabel")}
         className="h-auto w-full"
       >
         {buckets.map((b, i) => {
@@ -65,7 +82,13 @@ function Chart({ buckets, period }: { buckets: Bucket[]; period: Period }) {
                 rx={2}
                 className={b.netCents > 0 ? "fill-primary" : "fill-muted"}
               >
-                <title>{`${b.label}: ${formatPrice(b.netCents, "EUR", "es-ES", "0 €")} · ${b.count} ventas`}</title>
+                <title>
+                  {t("chartBar", {
+                    label: b.label,
+                    net: money(b.netCents),
+                    count: b.count,
+                  })}
+                </title>
               </rect>
               {i % step === 0 ? (
                 <text
@@ -82,7 +105,7 @@ function Chart({ buckets, period }: { buckets: Bucket[]; period: Period }) {
         })}
       </svg>
       <figcaption className="text-muted-foreground text-sm">
-        Ingresos netos (lo que te queda tras la comisión), en euros.
+        {t("chartCaption")}
       </figcaption>
     </figure>
   );
@@ -97,8 +120,20 @@ async function Sales({
   const { periodo } = await searchParams;
   const period: Period = periodo === "12m" ? "12m" : "30d";
   const now = new Date();
-  const orders = await getMyOrders(periodStart(period, now));
-  const summary = summarizeSales(orders, period, now);
+  const [orders, t, locale] = await Promise.all([
+    getMyOrders(periodStart(period, now)),
+    getTranslations("dashboardSales"),
+    getLocale(),
+  ]);
+  const nf = intlLocale(toLocale(locale));
+  const summary = summarizeSales(orders, period, now, nf);
+  const zero = formatSignedPrice(0, "EUR", nf);
+  const money = (cents: number, currency: "EUR" | "USD" = "EUR") =>
+    formatPrice(cents, currency, nf, zero);
+  const statusLabel = (status: string) =>
+    (STATUSES as readonly string[]).includes(status)
+      ? t(`status.${status as (typeof STATUSES)[number]}`)
+      : status;
 
   return (
     <div className="space-y-10">
@@ -108,16 +143,13 @@ async function Sales({
           className="text-muted-foreground inline-flex items-center gap-1 text-sm hover:underline"
         >
           <ArrowLeftIcon className="size-4" strokeWidth={1.5} aria-hidden />
-          Panel
+          {t("back")}
         </Link>
-        <h1 className="text-4xl font-semibold">Ventas e ingresos</h1>
-        <p className="text-muted-foreground text-sm">
-          Los cobros con Stripe se activarán más adelante. Cuando estén listos,
-          desde aquí podrás ir a tu cuenta de cobros.
-        </p>
+        <h1 className="text-4xl font-semibold">{t("heading")}</h1>
+        <p className="text-muted-foreground text-sm">{t("lead")}</p>
       </div>
 
-      <nav aria-label="Periodo" className="flex gap-2">
+      <nav aria-label={t("period")} className="flex gap-2">
         {(["30d", "12m"] as const).map((p) => (
           <Link
             key={p}
@@ -130,26 +162,17 @@ async function Sales({
                 : "text-muted-foreground hover:bg-muted",
             )}
           >
-            {p === "30d" ? "Últimos 30 días" : "Últimos 12 meses"}
+            {p === "30d" ? t("last30") : t("last12")}
           </Link>
         ))}
       </nav>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {[
-          ["Ventas", String(summary.count)],
-          [
-            "Cobrado (IVA incl.)",
-            formatPrice(summary.grossCents, "EUR", "es-ES", "0 €"),
-          ],
-          [
-            "Comisión de Arca",
-            formatPrice(summary.feeCents, "EUR", "es-ES", "0 €"),
-          ],
-          [
-            "Ingresos netos",
-            formatPrice(summary.netCents, "EUR", "es-ES", "0 €"),
-          ],
+          [t("stats.sales"), String(summary.count)],
+          [t("stats.gross"), money(summary.grossCents)],
+          [t("stats.fee"), money(summary.feeCents)],
+          [t("stats.net"), money(summary.netCents)],
         ].map(([label, value]) => (
           <div key={label} className="bg-card rounded-2xl border p-5">
             <p className="text-muted-foreground text-sm">{label}</p>
@@ -159,43 +182,38 @@ async function Sales({
       </div>
       {summary.taxCents > 0 ? (
         <p className="text-muted-foreground -mt-4 text-sm">
-          Del importe cobrado,{" "}
-          {formatPrice(summary.taxCents, "EUR", "es-ES", "0 €")} son IVA: lo
-          declara e ingresa Arca. Tus ingresos netos ya lo descuentan.
+          {t("tax", { tax: money(summary.taxCents) })}
         </p>
       ) : null}
 
       {summary.count > 0 ? (
-        <Chart buckets={summary.buckets} period={period} />
+        <Chart buckets={summary.buckets} period={period} t={t} money={money} />
       ) : null}
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-semibold">Pedidos</h2>
+        <h2 className="text-2xl font-semibold">{t("orders")}</h2>
         {orders.length === 0 ? (
-          <EmptyState
-            title="Sin pedidos en este periodo"
-            description="Cuando alguien compre, lo verás aquí."
-          />
+          <EmptyState title={t("emptyTitle")} description={t("emptyLead")} />
         ) : (
           <div className="overflow-x-auto rounded-2xl border">
             <table className="w-full text-sm">
-              <caption className="sr-only">Pedidos del periodo</caption>
+              <caption className="sr-only">{t("table.caption")}</caption>
               <thead className="bg-muted/50 text-left">
                 <tr>
                   <th scope="col" className="px-4 py-3 font-medium">
-                    Fecha
+                    {t("table.date")}
                   </th>
                   <th scope="col" className="px-4 py-3 font-medium">
-                    Artefacto
+                    {t("table.artifact")}
                   </th>
                   <th scope="col" className="px-4 py-3 font-medium">
-                    Estado
+                    {t("table.status")}
                   </th>
                   <th scope="col" className="px-4 py-3 text-right font-medium">
-                    Importe
+                    {t("table.amount")}
                   </th>
                   <th scope="col" className="px-4 py-3 text-right font-medium">
-                    Neto
+                    {t("table.net")}
                   </th>
                 </tr>
               </thead>
@@ -203,19 +221,17 @@ async function Sales({
                 {orders.slice(0, 100).map((o) => (
                   <tr key={o.id}>
                     <td className="px-4 py-3 tabular-nums">
-                      {new Intl.DateTimeFormat("es-ES", {
+                      {new Intl.DateTimeFormat(nf, {
                         dateStyle: "medium",
                       }).format(new Date(o.createdAt))}
                     </td>
                     <td className="px-4 py-3">{o.artifactTitle}</td>
-                    <td className="px-4 py-3">
-                      {STATUS[o.status] ?? o.status}
+                    <td className="px-4 py-3">{statusLabel(o.status)}</td>
+                    <td className="px-4 py-3 text-right tabular-nums">
+                      {money(o.amountCents, o.currency)}
                     </td>
                     <td className="px-4 py-3 text-right tabular-nums">
-                      {formatPrice(o.amountCents, o.currency, "es-ES", "0 €")}
-                    </td>
-                    <td className="px-4 py-3 text-right tabular-nums">
-                      {formatPrice(o.netCents, o.currency, "es-ES", "0 €")}
+                      {money(o.netCents, o.currency)}
                     </td>
                   </tr>
                 ))}

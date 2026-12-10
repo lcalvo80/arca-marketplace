@@ -11,6 +11,7 @@ import type { Metadata } from "next";
 import Form from "next/form";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { HeroBlocks } from "@/components/brand/hero-blocks";
 import { Logo } from "@/components/brand/logo";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -93,8 +94,9 @@ export default async function Home() {
     <>
       <SiteHeader />
       <main className="flex-1">
-        <section className="bg-hero-grain border-b">
-          <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-20 sm:px-6 sm:py-28">
+        <section className="bg-hero-grain relative overflow-hidden border-b">
+          <HeroBlocks />
+          <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-20 sm:px-6 sm:py-28">
             <Badge variant="outline" className="h-7 px-3">
               <Logo variant="symbol" className="size-3.5" title="" animated />{" "}
               {t("earlyAccess")}

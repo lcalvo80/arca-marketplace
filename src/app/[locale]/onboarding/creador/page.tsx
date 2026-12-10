@@ -1,67 +1,79 @@
 import { CheckIcon } from "lucide-react";
 import type { Metadata } from "next";
-import { Link } from "@/i18n/navigation";
-import { formatBps } from "@/lib/fees";
+import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageShell, PageSkeleton } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
-import { siteConfig } from "@/config/site";
-import { requireUser } from "@/lib/supabase/session";
+import { Link } from "@/i18n/navigation";
+import { formatBps } from "@/lib/fees";
 import { getPublicFees } from "@/lib/growth/queries";
+import { intlLocale, toLocale } from "@/lib/i18n/locale";
+import { requireUser } from "@/lib/supabase/session";
 import { acceptCreatorAgreement } from "./actions";
 
-export const metadata: Metadata = {
-  title: "Hazte creador",
-  robots: { index: false },
-};
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/onboarding/creador">): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({
+    locale: toLocale(locale),
+    namespace: "creatorOnboarding",
+  });
+  return { title: t("title"), robots: { index: false } };
+}
 
-const points = [
-  "Sube tus herramientas como paquete, con versiones, instrucciones, capturas y vídeo.",
-  "Tú pones el precio, o lo ofreces gratis.",
-  "Cada artefacto pasa una revisión antes de publicarse.",
-];
+const POINTS = ["point1", "point2", "point3"] as const;
+const RULES = ["rule1", "rule2", "rule3"] as const;
 
 export default function BecomeCreatorPage({
+  params,
   searchParams,
 }: PageProps<"/[locale]/onboarding/creador">) {
   return (
     <PageShell>
       <Suspense fallback={<PageSkeleton />}>
-        <BecomeCreator searchParams={searchParams} />
+        <BecomeCreator params={params} searchParams={searchParams} />
       </Suspense>
     </PageShell>
   );
 }
 
 async function BecomeCreator({
+  params,
   searchParams,
-}: Pick<PageProps<"/[locale]/onboarding/creador">, "searchParams">) {
+}: PageProps<"/[locale]/onboarding/creador">) {
   const user = await requireUser("/onboarding/creador");
   if (user.role === "admin" || user.creatorAgreementAccepted) {
     redirect("/dashboard");
   }
-  const { error } = await searchParams;
-  const fees = await getPublicFees();
+  const [{ locale }, { error }, fees] = await Promise.all([
+    params,
+    searchParams,
+    getPublicFees(),
+  ]);
+  const lang = toLocale(locale);
+  const numberLocale = intlLocale(lang);
+  const [t, tSite] = await Promise.all([
+    getTranslations({ locale: lang, namespace: "creatorOnboarding" }),
+    getTranslations({ locale: lang, namespace: "site" }),
+  ]);
 
   return (
     <section className="mx-auto max-w-xl space-y-8">
       <div className="space-y-3">
-        <h1 className="text-4xl font-semibold">{siteConfig.creatorTagline}</h1>
-        <p className="text-muted-foreground text-lg">
-          Convierte tu cuenta en cuenta de creador. Podrás seguir comprando
-          igual que ahora.
-        </p>
+        <h1 className="text-4xl font-semibold">{tSite("creatorTagline")}</h1>
+        <p className="text-muted-foreground text-lg">{t("lead")}</p>
       </div>
       <ul className="space-y-3">
-        {points.map((point) => (
-          <li key={point} className="flex gap-3">
+        {POINTS.map((key) => (
+          <li key={key} className="flex gap-3">
             <CheckIcon
               className="text-link mt-0.5 size-5 shrink-0"
               strokeWidth={1.5}
               aria-hidden
             />
-            <span>{point}</span>
+            <span>{t(key)}</span>
           </li>
         ))}
       </ul>
@@ -71,38 +83,37 @@ async function BecomeCreator({
           className="bg-card space-y-3 rounded-2xl border p-6"
         >
           <h2 id="acuerdo-title" className="text-xl font-semibold">
-            Acuerdo de creador
+            {t("agreementTitle")}
           </h2>
           <ul className="text-muted-foreground list-disc space-y-2 pl-5 text-sm">
-            <li>Publico solo lo que he creado yo o tengo derecho a vender.</li>
-            <li>
-              No subo código dañino: nada que robe datos, mine criptomonedas o
-              engañe a quien lo usa.
-            </li>
-            <li>
-              Arca revisa cada artefacto y cada versión antes de publicarlos, y
-              puede retirarlos si incumplen estas normas.
-            </li>
+            {RULES.map((key) => (
+              <li key={key}>{t(key)}</li>
+            ))}
             {fees ? (
               <li>
-                Arca se queda una comisión del {formatBps(fees.default)} de cada
-                venta.
+                {t("fee", { fee: formatBps(fees.default, numberLocale) })}
                 {fees.foundingLimit > 0
-                  ? ` Los ${fees.foundingLimit} primeros creadores (Creadores Fundadores) pagan un ${formatBps(fees.founding)} durante ${fees.foundingDays} días.`
+                  ? ` ${t("founding", {
+                      limit: fees.foundingLimit,
+                      fee: formatBps(fees.founding, numberLocale),
+                      days: fees.foundingDays,
+                    })}`
                   : null}
               </li>
             ) : null}
           </ul>
           <p className="text-muted-foreground text-xs">
-            Esto es un resumen. Lee el{" "}
-            <Link
-              href="/legal/acuerdo-creador"
-              target="_blank"
-              className="text-link underline"
-            >
-              acuerdo del creador completo
-            </Link>{" "}
-            (borrador pendiente de revisión legal).
+            {t.rich("summary", {
+              link: (chunks) => (
+                <Link
+                  href="/legal/acuerdo-creador"
+                  target="_blank"
+                  className="text-link underline"
+                >
+                  {chunks}
+                </Link>
+              ),
+            })}
           </p>
           <label className="flex items-start gap-3 pt-2">
             <input
@@ -111,22 +122,16 @@ async function BecomeCreator({
               required
               className="accent-primary mt-1 size-4"
             />
-            <span className="text-sm font-medium">
-              He leído y acepto el acuerdo de creador.
-            </span>
+            <span className="text-sm font-medium">{t("accept")}</span>
           </label>
         </section>
         {error ? (
           <p role="alert" className="text-destructive text-sm">
-            {error === "agreement"
-              ? "Para continuar, acepta el acuerdo de creador."
-              : "No hemos podido activar tu cuenta de creador. Inténtalo de nuevo."}
+            {error === "agreement" ? t("errorAgreement") : t("errorGeneric")}
           </p>
         ) : null}
         <Button type="submit" variant="signal" size="lg">
-          {user.role === "buyer"
-            ? "Activar mi cuenta de creador"
-            : "Aceptar y continuar"}
+          {user.role === "buyer" ? t("submitBuyer") : t("submit")}
         </Button>
       </form>
     </section>

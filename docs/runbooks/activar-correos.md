@@ -1,6 +1,6 @@
 # Activar los correos
 
-Arca tiene preparados estos correos. Sin configurar, se omiten sin errores y la web funciona igual.
+Glivik tiene preparados estos correos. Sin configurar, se omiten sin errores y la web funciona igual.
 
 | Correo                                | Cuándo sale                                                          | A quién                                     |
 | ------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------- |
@@ -12,7 +12,7 @@ Arca tiene preparados estos correos. Sin configurar, se omiten sin errores y la 
 | Versión nueva                         | Cuando se aprueba una versión                                        | A quien pulsó «Avísame de versiones nuevas» |
 | Resumen semanal                       | Los lunes a las 7:00 (hora de Madrid), si hubo ventas o valoraciones | Al creador (puede desactivarlo en su panel) |
 
-Las plantillas están en `src/emails/` (React Email) y llevan el aviso «Arca no está afiliada ni respaldada por Anthropic».
+Las plantillas están en `src/emails/` (React Email) y llevan el aviso «Glivik no está afiliada ni respaldada por Anthropic».
 
 **Requisito:** un dominio propio. Resend solo envía desde dominios verificados, así que esto va después de comprar el dominio (ver [ADR 0003](../decisiones/0003-costes-minimos.md)).
 
@@ -29,7 +29,7 @@ En Vercel → **Settings → Environment Variables** (Preview y Development; Pro
 | Nombre                | Valor                                                                                               |
 | --------------------- | --------------------------------------------------------------------------------------------------- |
 | `RESEND_API_KEY`      | La clave `re_…`                                                                                     |
-| `EMAIL_FROM`          | `Arca <hola@tudominio.com>`                                                                         |
+| `EMAIL_FROM`          | `Glivik <hola@glivik.com>`                                                                          |
 | `SUPABASE_SECRET_KEY` | La clave secreta de Supabase (la misma que usan los pagos). Sirve para saber a qué correo escribir. |
 | `CRON_SECRET`         | Una cadena aleatoria de 32 caracteres o más. Protege la ruta del resumen semanal.                   |
 
@@ -40,9 +40,11 @@ Vuelve a desplegar.
 Supabase envía los correos de acceso. Por defecto usa su propio servidor, que solo permite **2 correos por hora**: suficiente para probar, no para lanzar.
 
 1. Supabase → **Authentication → Emails → SMTP Settings** → activa _Custom SMTP_ con los datos de Resend: host `smtp.resend.com`, puerto `465`, usuario `resend`, contraseña la clave `re_…`, remitente el mismo de `EMAIL_FROM`.
-2. **Authentication → Emails → Templates**: pega en «Magic Link» el contenido de `supabase/templates/magic-link.html` (asunto «Tu enlace para entrar en Arca») y en «Confirm signup» el de `supabase/templates/confirmation.html` (asunto «Confirma tu correo en Arca»). Supabase solo deja cambiar las plantillas después del paso 1 (en el plan gratuito con su servidor por defecto no se puede).
+2. **Authentication → Emails → Templates**: pega en «Magic Link» el contenido de `supabase/templates/magic-link.html` (asunto «Tu enlace para entrar en Glivik») y en «Confirm signup» el de `supabase/templates/confirmation.html` (asunto «Confirma tu correo en Glivik»). Supabase solo deja cambiar las plantillas después del paso 1 (en el plan gratuito con su servidor por defecto no se puede).
 
 Si cambias el diseño de esas plantillas, regenera los archivos con `pnpm email:templates`.
+
+El enlace de las plantillas va directo a `/auth/confirm` con un `token_hash` (no usa `{{ .ConfirmationURL }}`). Así funciona aunque el correo se abra en otro navegador distinto del que pidió el enlace, como pasa a menudo en el móvil. Si Supabase sigue con su plantilla por defecto, el enlace solo funciona en el mismo navegador.
 
 ## 4. Resumen semanal
 

@@ -33,7 +33,14 @@ export function Analytics() {
             api_host: config.host,
             capture_pageview: "history_change",
             capture_pageleave: false,
+            // Solo lo que explica la política de cookies (SEC-05). PostHog
+            // activa desde su panel otras capturas por defecto; aquí se
+            // apagan en el código para no depender de esos ajustes.
             autocapture: false,
+            capture_dead_clicks: false,
+            capture_heatmaps: false,
+            capture_performance: false,
+            capture_exceptions: false,
             disable_session_recording: true,
             disable_surveys: true,
             person_profiles: "identified_only",

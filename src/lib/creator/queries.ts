@@ -61,11 +61,16 @@ const SELECT = `id, slug, title, tagline, description_md, category_id, tags, pri
   license_type, requirements_md, status, rejection_reason, cover_path, demo_path, claude_share_url,
   rating_avg, rating_count, sales_count, published_at, updated_at,
   versions:artifact_versions (id, version, review_status, is_current, rejection_reason, changelog_md,
-    instructions_md, file_path, file_size, created_at),
+    file_size, created_at),
   media:artifact_media (id, type, path, alt, sort_order)`;
 
+type VersionRow = Omit<
+  Database["public"]["Tables"]["artifact_versions"]["Row"],
+  "file_path" | "instructions_md"
+> & { file_path: string; instructions_md: string | null };
+
 type Row = Database["public"]["Tables"]["artifacts"]["Row"] & {
-  versions: Database["public"]["Tables"]["artifact_versions"]["Row"][];
+  versions: VersionRow[];
   media: Database["public"]["Tables"]["artifact_media"]["Row"][];
 };
 
@@ -127,6 +132,31 @@ async function currentUserId() {
   return id ? { supabase, id } : null;
 }
 
+/**
+ * La ruta del paquete y las instrucciones no se leen de la tabla (C26: no son
+ * públicas). Se piden aparte con version_private_fields y se unen a cada versión.
+ */
+async function withPrivateFields(
+  supabase: NonNullable<Awaited<ReturnType<typeof createClient>>>,
+  rows: Row[],
+): Promise<Row[]> {
+  if (rows.length === 0) return rows;
+  const { data, error } = await supabase.rpc("version_private_fields", {
+    artifacts: rows.map((r) => r.id),
+  });
+  if (error)
+    throw new Error(`No se pudieron leer tus versiones: ${error.message}`);
+  const byId = new Map(data.map((v) => [v.id, v]));
+  return rows.map((r) => ({
+    ...r,
+    versions: r.versions.map((v) => ({
+      ...v,
+      file_path: byId.get(v.id)?.file_path ?? "",
+      instructions_md: byId.get(v.id)?.instructions_md ?? null,
+    })),
+  }));
+}
+
 export async function getMyArtifacts(): Promise<CreatorArtifact[]> {
   const session = await currentUserId();
   if (!session) return [];
@@ -137,7 +167,11 @@ export async function getMyArtifacts(): Promise<CreatorArtifact[]> {
     .order("updated_at", { ascending: false });
   if (error)
     throw new Error(`No se pudieron leer tus artefactos: ${error.message}`);
-  return (data as unknown as Row[]).map(toArtifact);
+  const rows = await withPrivateFields(
+    session.supabase,
+    data as unknown as Row[],
+  );
+  return rows.map(toArtifact);
 }
 
 /** Un artefacto propio, para editarlo. null si no existe o no es tuyo. */
@@ -153,7 +187,11 @@ export async function getMyArtifact(
     .eq("creator_id", session.id)
     .maybeSingle();
   if (error) throw new Error(`No se pudo leer el artefacto: ${error.message}`);
-  return data ? toArtifact(data as unknown as Row) : null;
+  if (!data) return null;
+  const [row] = await withPrivateFields(session.supabase, [
+    data as unknown as Row,
+  ]);
+  return toArtifact(row);
 }
 
 export type CreatorOrder = {
@@ -234,5 +272,31 @@ export async function getPayoutStatus(): Promise<PayoutStatus | null> {
     chargesEnabled: data.charges_enabled,
     payoutsEnabled: data.payouts_enabled,
     feeBps: data.fee_bps,
+  };
+}
+
+/** Saldo del creador según el libro contable (PAY-04). Importes en céntimos. */
+export type LedgerSummary = {
+  salesNetCents: number;
+  transferredCents: number;
+  recoveredCents: number;
+  refundedCents: number;
+  adjustmentsCents: number;
+  /** Positivo: Glivik te debe; negativo: debes a Glivik. */
+  balanceCents: number;
+};
+
+export async function getLedgerSummary(): Promise<LedgerSummary | null> {
+  const supabase = await createClient();
+  if (!supabase) return null;
+  const { data } = await supabase.rpc("my_ledger_summary").maybeSingle();
+  if (!data) return null;
+  return {
+    salesNetCents: data.sales_net_cents,
+    transferredCents: data.transferred_cents,
+    recoveredCents: data.recovered_cents,
+    refundedCents: data.refunded_cents,
+    adjustmentsCents: data.adjustments_cents,
+    balanceCents: data.balance_cents,
   };
 }

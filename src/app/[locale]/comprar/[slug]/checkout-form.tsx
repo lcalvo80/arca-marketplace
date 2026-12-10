@@ -2,16 +2,22 @@
 
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { useActionState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect } from "react";
 import { startCheckout, type CheckoutState } from "@/app/_actions/purchase";
 import { Button } from "@/components/ui/button";
 
 export function CheckoutForm({
   artifactId,
   slug,
+  quoteId,
+  total,
 }: {
   artifactId: string;
   slug: string;
+  quoteId: string;
+  /** Importe ya formateado: el botón dice exactamente lo que se paga (ORD-01). */
+  total: string;
 }) {
   // Texto exigido para contenido digital (UE): se guarda la aceptación con fecha.
   const t = useTranslations("checkout");
@@ -19,10 +25,17 @@ export function CheckoutForm({
     startCheckout,
     null,
   );
+  const router = useRouter();
+  const requote = state?.requote === true;
+  // Precio caducado o cambiado: se pide una cotización nueva y se muestra.
+  useEffect(() => {
+    if (requote) router.refresh();
+  }, [requote, state, router]);
   return (
     <form action={action} className="space-y-5">
       <input type="hidden" name="artifactId" value={artifactId} />
       <input type="hidden" name="slug" value={slug} />
+      <input type="hidden" name="quoteId" value={quoteId} />
       <label className="flex items-start gap-3">
         <input
           type="checkbox"
@@ -52,7 +65,7 @@ export function CheckoutForm({
         })}
       </p>
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
-        {pending ? t("opening") : t("pay")}
+        {pending ? t("opening") : t("pay", { total })}
       </Button>
     </form>
   );

@@ -1,5 +1,6 @@
 import { PlusIcon } from "lucide-react";
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -26,24 +27,25 @@ import {
 } from "@/lib/creator/queries";
 import { siteConfig } from "@/config/site";
 import { inviteUrl } from "@/lib/attribution";
-import { formatPrice, formatRating } from "@/lib/format";
+import { formatPrice, formatRating, formatSignedPrice } from "@/lib/format";
 import { getMyReferrals } from "@/lib/growth/queries";
+import { intlLocale, toLocale } from "@/lib/i18n/locale";
 import { requireUser } from "@/lib/supabase/session";
 
-export const metadata: Metadata = {
-  title: "Panel de creador",
-  robots: { index: false },
-};
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/dashboard">): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({
+    locale: toLocale(locale),
+    namespace: "dashboard",
+  });
+  return { title: t("title"), robots: { index: false } };
+}
 
-const NOTICES: Record<string, string> = {
-  enviado:
-    "Enviado a revisión. Te avisaremos aquí cuando esté publicado o si hay que cambiar algo.",
-  borrado: "Borrador eliminado.",
-  archivado:
-    "Artefacto archivado. Ya no aparece en el catálogo; quien lo compró lo sigue teniendo.",
-  version:
-    "Versión nueva enviada a revisión. La actual sigue a la venta mientras tanto.",
-};
+const NOTICES = ["enviado", "borrado", "archivado", "version"] as const;
+
+type T = Awaited<ReturnType<typeof getTranslations<"dashboard">>>;
 
 export default function DashboardPage({
   searchParams,
@@ -87,39 +89,41 @@ function Stat({
 function ArtifactActions({
   a,
   pendingVersion,
+  t,
 }: {
   a: CreatorArtifact;
   pendingVersion: boolean;
+  t: T;
 }) {
   return (
     <div className="flex flex-wrap gap-2 md:justify-end">
       {a.status === "archived" ? (
         <form action={restoreArtifact.bind(null, a.id)}>
           <Button type="submit" variant="outline" size="sm">
-            Restaurar
+            {t("actions.restore")}
           </Button>
         </form>
       ) : (
         <Button asChild variant="outline" size="sm">
           <Link
             href={`/dashboard/artefactos/${a.id}`}
-            aria-label={`Editar ${a.title}`}
+            aria-label={t("actions.editLabel", { title: a.title })}
           >
-            Editar
+            {t("actions.edit")}
           </Link>
         </Button>
       )}
       {a.status === "approved" ? (
         <Button asChild variant="outline" size="sm">
           <Link href={`/dashboard/artefactos/${a.id}/kit`}>
-            Kit de lanzamiento
+            {t("actions.kit")}
           </Link>
         </Button>
       ) : null}
       {a.status === "approved" && !pendingVersion ? (
         <Button asChild variant="outline" size="sm">
           <Link href={`/dashboard/artefactos/${a.id}/version`}>
-            Nueva versión
+            {t("actions.newVersion")}
           </Link>
         </Button>
       ) : null}
@@ -128,9 +132,9 @@ function ArtifactActions({
           <ConfirmSubmit
             variant="outline"
             size="sm"
-            message={`¿Borrar «${a.title}»? Se eliminan también sus archivos.`}
+            message={t("actions.deleteConfirm", { title: a.title })}
           >
-            Borrar
+            {t("actions.delete")}
           </ConfirmSubmit>
         </form>
       ) : a.status !== "archived" ? (
@@ -138,9 +142,9 @@ function ArtifactActions({
           <ConfirmSubmit
             variant="outline"
             size="sm"
-            message={`¿Archivar «${a.title}»? Dejará de verse en el catálogo.`}
+            message={t("actions.archiveConfirm", { title: a.title })}
           >
-            Archivar
+            {t("actions.archive")}
           </ConfirmSubmit>
         </form>
       ) : null}
@@ -155,6 +159,12 @@ async function Dashboard({
   if (user.role === "creator" && !user.creatorAgreementAccepted)
     redirect("/onboarding/creador");
   const params = await searchParams;
+  const [t, locale] = await Promise.all([
+    getTranslations("dashboard"),
+    getLocale(),
+  ]);
+  const nf = intlLocale(toLocale(locale));
+  const zero = formatSignedPrice(0, "EUR", nf);
   const [artifacts, orders, blocked, payout, weeklySummary, referrals] =
     await Promise.all([
       getMyArtifacts(),
@@ -184,24 +194,24 @@ async function Dashboard({
       a.status === "approved" &&
       a.versions.some((v) => v.reviewStatus === "pending"),
   }));
-  const notice = Object.keys(NOTICES).find((k) => params[k] === "1");
+  const notice = NOTICES.find((k) => params[k] === "1");
 
   return (
     <div className="space-y-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-semibold">Panel de creador</h1>
+          <h1 className="text-4xl font-semibold">{t("title")}</h1>
           <p className="text-muted-foreground mt-2">
             <Link href="/dashboard/ventas" className="text-link underline">
-              Ver ventas e ingresos
+              {t("links.sales")}
             </Link>
             {" · "}
             <Link href="/dashboard/soporte" className="text-link underline">
-              Casos de soporte
+              {t("links.support")}
             </Link>
             {" · "}
             <Link href="/dashboard/promocion" className="text-link underline">
-              Promoción
+              {t("links.promotion")}
             </Link>
           </p>
         </div>
@@ -209,7 +219,7 @@ async function Dashboard({
           <form action={createDraft}>
             <Button type="submit" variant="signal" size="lg">
               <PlusIcon strokeWidth={1.5} aria-hidden />
-              Nuevo artefacto
+              {t("newArtifact")}
             </Button>
           </form>
         ) : null}
@@ -217,7 +227,7 @@ async function Dashboard({
 
       {notice ? (
         <p role="status" className="bg-card rounded-2xl border p-4 text-sm">
-          {NOTICES[notice]}
+          {t(`notices.${notice}`)}
         </p>
       ) : null}
       {params.error ? (
@@ -225,7 +235,7 @@ async function Dashboard({
           role="alert"
           className="border-destructive/40 bg-destructive/5 rounded-2xl border p-4 text-sm"
         >
-          No se ha podido completar la acción. Inténtalo de nuevo.
+          {t("actionError")}
         </p>
       ) : null}
       {blocked ? (
@@ -233,38 +243,34 @@ async function Dashboard({
           role="alert"
           className="border-destructive/40 bg-destructive/5 rounded-2xl border p-4 text-sm"
         >
-          Tu cuenta está bloqueada: no puedes publicar ni editar artefactos.
-          Escríbenos si crees que es un error.
+          {t("blocked")}
         </p>
       ) : null}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="Publicados" value={String(published)} />
-        <Stat label="Ventas" value={String(paid.length)} />
+        <Stat label={t("stats.published")} value={String(published)} />
+        <Stat label={t("stats.sales")} value={String(paid.length)} />
         <Stat
-          label="Ingresos netos"
-          value={formatPrice(netTotal, "EUR", "es-ES", "0 €")}
+          label={t("stats.net")}
+          value={formatPrice(netTotal, "EUR", nf, zero)}
         />
         <Stat
-          label="Cobros"
+          label={t("stats.payouts")}
           value={
             payout?.chargesEnabled
-              ? "Activos"
+              ? t("stats.payoutsOn")
               : payout?.hasAccount
-                ? "A medias"
-                : "Sin configurar"
+                ? t("stats.payoutsHalf")
+                : t("stats.payoutsOff")
           }
           href="/dashboard/cobros"
         />
       </div>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-semibold">Mis artefactos</h2>
+        <h2 className="text-2xl font-semibold">{t("mine")}</h2>
         {artifacts.length === 0 ? (
-          <EmptyState
-            title="Aún no tienes artefactos"
-            description="Pulsa «Nuevo artefacto» y sigue los cuatro pasos: archivos, detalles, precio y envío a revisión."
-          />
+          <EmptyState title={t("emptyTitle")} description={t("emptyLead")} />
         ) : (
           <>
             <ul className="space-y-3 md:hidden">
@@ -277,63 +283,68 @@ async function Dashboard({
                     <div>
                       <p className="font-medium">{a.title}</p>
                       <p className="text-muted-foreground text-sm">
-                        {formatPrice(a.priceCents, a.currency)} · versión{" "}
-                        {version ?? "—"}
+                        {formatPrice(a.priceCents, a.currency, nf, t("free"))} ·{" "}
+                        {t("version", { version: version ?? "—" })}
                       </p>
                     </div>
                     <StatusBadge status={a.status} />
                   </div>
                   {pendingVersion ? (
                     <p className="text-muted-foreground text-xs">
-                      Versión nueva en revisión
+                      {t("pendingVersion")}
                     </p>
                   ) : null}
                   <p className="text-muted-foreground text-sm tabular-nums">
-                    {stats.count} ventas ·{" "}
-                    {formatPrice(stats.netCents, a.currency, "es-ES", "0 €")}{" "}
-                    netos
+                    {t("rowStats", {
+                      count: stats.count,
+                      net: formatPrice(stats.netCents, a.currency, nf, zero),
+                    })}
                     {a.ratingCount > 0
-                      ? ` · ${formatRating(a.ratingAvg)} (${a.ratingCount})`
+                      ? ` · ${formatRating(a.ratingAvg, nf)} (${a.ratingCount})`
                       : ""}
                   </p>
-                  <ArtifactActions a={a} pendingVersion={pendingVersion} />
+                  <ArtifactActions
+                    a={a}
+                    pendingVersion={pendingVersion}
+                    t={t}
+                  />
                 </li>
               ))}
             </ul>
             <div className="hidden overflow-x-auto rounded-2xl border md:block">
               <table className="w-full text-sm">
-                <caption className="sr-only">Tus artefactos</caption>
+                <caption className="sr-only">{t("table.caption")}</caption>
                 <thead className="bg-muted/50 text-left">
                   <tr>
                     <th scope="col" className="px-4 py-3 font-medium">
-                      Artefacto
+                      {t("table.artifact")}
                     </th>
                     <th scope="col" className="px-4 py-3 font-medium">
-                      Estado
+                      {t("table.status")}
                     </th>
                     <th scope="col" className="px-4 py-3 font-medium">
-                      Versión
+                      {t("table.version")}
                     </th>
                     <th
                       scope="col"
                       className="px-4 py-3 text-right font-medium"
                     >
-                      Ventas
+                      {t("table.sales")}
                     </th>
                     <th
                       scope="col"
                       className="px-4 py-3 text-right font-medium"
                     >
-                      Ingresos
+                      {t("table.revenue")}
                     </th>
                     <th
                       scope="col"
                       className="px-4 py-3 text-right font-medium"
                     >
-                      Valoración
+                      {t("table.rating")}
                     </th>
                     <th scope="col" className="px-4 py-3 font-medium">
-                      <span className="sr-only">Acciones</span>
+                      <span className="sr-only">{t("table.actions")}</span>
                     </th>
                   </tr>
                 </thead>
@@ -362,14 +373,19 @@ async function Dashboard({
                             <span className="font-medium">{a.title}</span>
                           )}
                           <span className="text-muted-foreground block">
-                            {formatPrice(a.priceCents, a.currency)}
+                            {formatPrice(
+                              a.priceCents,
+                              a.currency,
+                              nf,
+                              t("free"),
+                            )}
                           </span>
                         </td>
                         <td className="px-4 py-3">
                           <StatusBadge status={a.status} />
                           {pendingVersion ? (
                             <span className="text-muted-foreground block text-xs">
-                              Versión nueva en revisión
+                              {t("pendingVersion")}
                             </span>
                           ) : null}
                         </td>
@@ -380,22 +396,18 @@ async function Dashboard({
                           {stats.count}
                         </td>
                         <td className="px-4 py-3 text-right tabular-nums">
-                          {formatPrice(
-                            stats.netCents,
-                            a.currency,
-                            "es-ES",
-                            "—",
-                          )}
+                          {formatPrice(stats.netCents, a.currency, nf, "—")}
                         </td>
                         <td className="px-4 py-3 text-right tabular-nums">
                           {a.ratingCount > 0
-                            ? `${formatRating(a.ratingAvg)} (${a.ratingCount})`
+                            ? `${formatRating(a.ratingAvg, nf)} (${a.ratingCount})`
                             : "—"}
                         </td>
                         <td className="px-4 py-3">
                           <ArtifactActions
                             a={a}
                             pendingVersion={pendingVersion}
+                            t={t}
                           />
                         </td>
                       </tr>
@@ -413,26 +425,27 @@ async function Dashboard({
         className="space-y-3 rounded-2xl border p-4"
       >
         <h2 id="invitar-title" className="font-semibold">
-          Invita a otros creadores
+          {t("invite.title")}
         </h2>
         <p className="text-muted-foreground text-sm">
-          Comparte tu enlace. Contamos quién llega con él. Para promocionar tu
-          perfil y tus productos, tienes enlaces por canal, textos e insignia en{" "}
-          <Link href="/dashboard/promocion" className="text-link underline">
-            Promoción
-          </Link>
-          .
+          {t.rich("invite.lead", {
+            link: (chunks) => (
+              <Link href="/dashboard/promocion" className="text-link underline">
+                {chunks}
+              </Link>
+            ),
+          })}
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <code className="bg-muted rounded px-2 py-1 text-sm break-all">
             {invite}
           </code>
-          <CopyText label="Enlace de invitación" text={invite} />
+          <CopyText label={t("invite.copyLabel")} text={invite} />
         </div>
         <p className="text-sm">
-          Cuentas creadas con tu enlace:{" "}
-          <strong className="tabular-nums">{referrals.signups}</strong> ·
-          Apuntados a la lista de espera:{" "}
+          {t("invite.signups")}{" "}
+          <strong className="tabular-nums">{referrals.signups}</strong> ·{" "}
+          {t("invite.waitlist")}{" "}
           <strong className="tabular-nums">{referrals.waitlist}</strong>
         </p>
       </section>
@@ -443,12 +456,9 @@ async function Dashboard({
         className="space-y-3 rounded-2xl border p-4"
       >
         <h2 id="avisos-title" className="font-semibold">
-          Avisos por correo
+          {t("emails.title")}
         </h2>
-        <p className="text-muted-foreground text-sm">
-          Te avisamos de cada venta y de cada revisión. Además, los lunes te
-          enviamos un resumen de la semana si has tenido ventas o valoraciones.
-        </p>
+        <p className="text-muted-foreground text-sm">{t("emails.lead")}</p>
         <form action={setWeeklySummary}>
           <input
             type="hidden"
@@ -456,9 +466,7 @@ async function Dashboard({
             value={weeklySummary ? "0" : "1"}
           />
           <Button type="submit" variant="outline" size="sm">
-            {weeklySummary
-              ? "Desactivar el resumen semanal"
-              : "Activar el resumen semanal"}
+            {weeklySummary ? t("emails.off") : t("emails.on")}
           </Button>
         </form>
       </section>

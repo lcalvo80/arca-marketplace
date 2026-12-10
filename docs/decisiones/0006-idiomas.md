@@ -23,10 +23,21 @@ Traducido al inglés: todo lo que ve un visitante o un comprador (portada, catá
 
 Sigue solo en español, de momento:
 
-- Panel del creador (`/dashboard`, alta de creador, kit de lanzamiento) y panel de administración.
+- Alta de creador (`/onboarding/creador`): resume el acuerdo del creador, así que espera a la revisión legal (R6). Y el panel de administración.
 - Manual de marca (`/brand`).
-- Correos (Resend).
 - Textos legales: en `/en` muestran el aviso «This legal text is only available in Spanish». Traducirlos requiere revisión legal.
+
+## Correos (C9)
+
+Cada correo sale en el idioma de la cuenta de quien lo recibe (`profiles.locale`). `email_locales(emails[])`, solo para el servicio, da el idioma de una lista de correos; quien no tiene cuenta lo recibe en español. Los textos están en `src/emails/copy.ts` (el inglés tiene el mismo tipo que el español, así que no puede faltar ninguno) y los enlaces en inglés llevan `/en`. Un envío a varias personas sale en un lote por idioma, cada uno con su clave de idempotencia. El enlace de acceso de Supabase sigue en español.
+
+## Panel del creador (C9)
+
+`/dashboard` y todas sus páginas (artefactos, versiones, kit, ventas, cobros, promoción) siguen el idioma de la URL. Los textos que se generan fuera de la interfaz se traducen por código:
+
+- Errores de los formularios (`src/lib/creator/schemas.ts`): el esquema devuelve un código («titleMin», «maxChars:80») y `creatorErrorText` lo traduce con el espacio `creatorErrors`.
+- Avisos del análisis de archivos (`Finding`): se generan y guardan en español con un `code` único y, si hace falta, `params`. En inglés `FindingsList` los muestra por su código; en español, el texto guardado tal cual.
+- Los textos para redes (`launchTexts`, `profileTexts`) aceptan `locale`.
 
 ## Cómo añadir o cambiar un texto
 

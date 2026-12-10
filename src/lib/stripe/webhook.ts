@@ -24,7 +24,30 @@ export type WebhookDeps = {
   /** Pago confirmado por primera vez: correos al comprador (si hay correo) y al creador. */
   purchaseConfirmed(orderId: string, email: string | null): Promise<void>;
   checkoutExpired(orderId: string): Promise<void>;
-  chargeRefunded(paymentIntentId: string, fully: boolean): Promise<void>;
+  /** Pago diferido iniciado (p. ej., adeudo SEPA): aún sin dinero ni acceso (ORD-04). */
+  checkoutProcessing(orderId: string, sessionId: string): Promise<void>;
+  /** El pago diferido falló (ORD-04). */
+  checkoutFailed(orderId: string): Promise<void>;
+  /** Devolución confirmada; `refundedCents` es el total devuelto hasta ahora (SUP-05). */
+  chargeRefunded(
+    paymentIntentId: string,
+    fully: boolean,
+    refundedCents: number,
+  ): Promise<void>;
+  /** Contracargo abierto: Stripe retiene el importe (PAY-03, FIN-01). */
+  disputeOpened(
+    paymentIntentId: string,
+    disputeId: string,
+    amountCents: number,
+    /** Fecha límite para enviar pruebas (ISO), si Stripe la da. */
+    dueBy: string | null,
+  ): Promise<void>;
+  /** Contracargo cerrado: ganado (vuelve el dinero) o perdido. */
+  disputeClosed(
+    paymentIntentId: string,
+    disputeId: string,
+    won: boolean,
+  ): Promise<void>;
   accountUpdated(
     accountId: string,
     charges: boolean,
@@ -35,6 +58,12 @@ export type WebhookDeps = {
     payoutId: string,
     reason: string,
   ): Promise<void>;
+  /**
+   * Disputa perdida: recupera la parte del creador de su transferencia. Si su
+   * cuenta de Stripe se queda en negativo, Stripe lo compensa con sus
+   * siguientes ventas (C25, sin reservas).
+   */
+  disputeLost(paymentIntentId: string, disputeId: string): Promise<void>;
   /** Recupera `amountCents` de la transferencia al creador de ese pago (sin pasarse de lo ya recuperado). */
   reverseTransfer(
     paymentIntentId: string,
@@ -55,7 +84,7 @@ function idOf(
   return typeof value === "string" ? value : value.id;
 }
 
-async function completeSession(
+export async function completeSession(
   session: Stripe.Checkout.Session,
   deps: WebhookDeps,
 ) {
@@ -99,25 +128,63 @@ export async function handleStripeEvent(
     case "checkout.session.completed":
     case "checkout.session.async_payment_succeeded": {
       const session = event.data.object;
-      // Con métodos de pago diferidos, el dinero llega después: se espera a async_payment_succeeded.
+      // Con métodos de pago diferidos, el dinero llega después: el pedido queda
+      // «en proceso» hasta async_payment_succeeded o async_payment_failed.
       if (session.payment_status === "unpaid") {
-        return { status: "ignored", type: event.type };
+        const orderId =
+          session.metadata?.order_id ?? session.client_reference_id;
+        if (!orderId) return { status: "ignored", type: event.type };
+        await deps.checkoutProcessing(orderId, session.id);
+        break;
       }
       await completeSession(session, deps);
       break;
     }
-    case "checkout.session.expired":
-    case "checkout.session.async_payment_failed": {
+    case "checkout.session.expired": {
       const session = event.data.object;
       const orderId = session.metadata?.order_id ?? session.client_reference_id;
       if (orderId) await deps.checkoutExpired(orderId);
+      break;
+    }
+    case "checkout.session.async_payment_failed": {
+      const session = event.data.object;
+      const orderId = session.metadata?.order_id ?? session.client_reference_id;
+      if (orderId) await deps.checkoutFailed(orderId);
       break;
     }
     case "charge.refunded": {
       const charge = event.data.object;
       const paymentIntentId = idOf(charge.payment_intent);
       if (!paymentIntentId) return { status: "ignored", type: event.type };
-      await deps.chargeRefunded(paymentIntentId, charge.refunded);
+      await deps.chargeRefunded(
+        paymentIntentId,
+        charge.refunded,
+        charge.amount_refunded,
+      );
+      break;
+    }
+    case "charge.dispute.created": {
+      const dispute = event.data.object;
+      const paymentIntentId = idOf(dispute.payment_intent);
+      if (!paymentIntentId) return { status: "ignored", type: event.type };
+      const dueBy = dispute.evidence_details?.due_by;
+      await deps.disputeOpened(
+        paymentIntentId,
+        dispute.id,
+        dispute.amount,
+        dueBy ? new Date(dueBy * 1000).toISOString() : null,
+      );
+      break;
+    }
+    case "charge.dispute.closed": {
+      const dispute = event.data.object;
+      const paymentIntentId = idOf(dispute.payment_intent);
+      if (!paymentIntentId) return { status: "ignored", type: event.type };
+      // «warning_closed»: era solo una consulta y el dinero no se retiró.
+      const won =
+        dispute.status === "won" || dispute.status === "warning_closed";
+      await deps.disputeClosed(paymentIntentId, dispute.id, won);
+      if (!won) await deps.disputeLost(paymentIntentId, dispute.id);
       break;
     }
     case "account.updated": {

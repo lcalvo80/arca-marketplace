@@ -76,16 +76,17 @@ const optionalText = (max: number) =>
   z
     .string()
     .trim()
-    .max(max, `Como mucho ${max} caracteres.`)
+    .max(max, `maxChars:${max}`)
     .optional()
     .transform((v) => v || null);
 
+/*
+ * Los mensajes de error de estos esquemas son códigos (C9): cada idioma los
+ * traduce en el espacio «creatorErrors» con `creatorErrorText`. «maxChars:80»
+ * lleva el límite tras los dos puntos.
+ */
 export const detailsSchema = z.object({
-  title: z
-    .string()
-    .trim()
-    .min(3, "El título necesita al menos 3 caracteres.")
-    .max(80, "Como mucho 80 caracteres."),
+  title: z.string().trim().min(3, "titleMin").max(80, "maxChars:80"),
   tagline: optionalText(140),
   descriptionMd: optionalText(20000),
   categoryId: z.coerce.number().int().positive().nullable().catch(null),
@@ -95,10 +96,7 @@ export const detailsSchema = z.object({
     .string()
     .trim()
     .max(500)
-    .refine(
-      (v) => v === "" || /^https:\/\/\S+$/i.test(v),
-      "El enlace debe empezar por https://.",
-    )
+    .refine((v) => v === "" || /^https:\/\/\S+$/i.test(v), "httpsLink")
     .transform((v) => v || null),
   instructionsMd: optionalText(20000),
 });
@@ -113,17 +111,14 @@ export const pricingSchema = z.object({
       if (cents === null) {
         ctx.addIssue({
           code: "custom",
-          message: "Escribe un importe como 12 o 12,50.",
+          message: "priceFormat",
         });
         return z.NEVER;
       }
       return cents;
     })
-    .refine(
-      (c) => c === 0 || c >= MIN_PAID_CENTS,
-      "El precio mínimo es 1 €, o 0 para ofrecerlo gratis.",
-    )
-    .refine((c) => c <= MAX_PRICE_CENTS, "El precio es demasiado alto."),
+    .refine((c) => c === 0 || c >= MIN_PAID_CENTS, "priceMin")
+    .refine((c) => c <= MAX_PRICE_CENTS, "priceMax"),
   // D05: en el lanzamiento solo se vende en euros.
   currency: z.literal("EUR").catch("EUR"),
   license: z.enum(["personal", "commercial"]).catch("personal"),
@@ -131,12 +126,12 @@ export const pricingSchema = z.object({
 export type Pricing = z.output<typeof pricingSchema>;
 
 export const versionSchema = z.object({
-  version: z.string().trim().refine(isSemver, "Usa el formato 1.2.0."),
+  version: z.string().trim().refine(isSemver, "versionFormat"),
   changelogMd: z
     .string()
     .trim()
-    .min(3, "Cuenta qué cambia en esta versión.")
-    .max(5000, "Como mucho 5000 caracteres."),
+    .min(3, "changelogMin")
+    .max(5000, "maxChars:5000"),
   instructionsMd: optionalText(20000),
 });
 
@@ -146,7 +141,7 @@ export const rejectionSchema = z
   .min(10, "Explica el motivo con al menos 10 caracteres.")
   .max(1000, "Como mucho 1000 caracteres.");
 
-/** Qué le falta a un artefacto para poder enviarlo a revisión. */
+/** Qué le falta a un artefacto para poder enviarlo a revisión (códigos de «creatorErrors»). */
 export type ReadinessInput = {
   title: string;
   tagline: string | null;
@@ -158,13 +153,13 @@ export type ReadinessInput = {
 
 export function missingForReview(a: ReadinessInput): string[] {
   const missing: string[] = [];
-  if (!a.hasPackage) missing.push("Sube el paquete del artefacto.");
+  if (!a.hasPackage) missing.push("needPackage");
   if (a.title.trim() === PLACEHOLDER_TITLE || a.title.trim().length < 3)
-    missing.push("Ponle un título.");
-  if (!a.tagline?.trim()) missing.push("Escribe una frase que lo resuma.");
+    missing.push("needTitle");
+  if (!a.tagline?.trim()) missing.push("needTagline");
   if ((a.descriptionMd?.trim().length ?? 0) < 30)
-    missing.push("Describe el artefacto (al menos 30 caracteres).");
-  if (a.categoryId === null) missing.push("Elige una categoría.");
-  if (!a.coverPath) missing.push("Sube una portada.");
+    missing.push("needDescription");
+  if (a.categoryId === null) missing.push("needCategory");
+  if (!a.coverPath) missing.push("needCover");
   return missing;
 }

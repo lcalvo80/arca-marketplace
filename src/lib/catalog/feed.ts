@@ -26,7 +26,7 @@ function summary(a: ArtifactSummary): string {
 export function buildJsonFeed(items: ArtifactSummary[], siteUrl: string) {
   return {
     version: "https://jsonfeed.org/version/1.1",
-    title: "Arca · Nuevos artefactos",
+    title: "Glivik · Nuevos artefactos",
     home_page_url: new URL("/es/explore?sort=new", siteUrl).toString(),
     feed_url: new URL("/api/feed/new-artifacts.json", siteUrl).toString(),
     language: "es",
@@ -45,7 +45,7 @@ export function buildJsonFeed(items: ArtifactSummary[], siteUrl: string) {
         },
       ],
       tags: a.categoryName ? [a.categoryName] : [],
-      _arca: {
+      _glivik: {
         slug: a.slug,
         price_cents: a.priceCents,
         currency: a.currency,
@@ -95,9 +95,9 @@ export function buildRss(items: ArtifactSummary[], siteUrl: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Arca · Nuevos artefactos</title>
+    <title>Glivik · Nuevos artefactos</title>
     <link>${escapeXml(home)}</link>
-    <description>Los últimos artefactos de IA publicados en Arca.</description>
+    <description>Los últimos artefactos de IA publicados en Glivik.</description>
     <language>es</language>
     <atom:link href="${escapeXml(self)}" rel="self" type="application/rss+xml"/>
 ${entries}

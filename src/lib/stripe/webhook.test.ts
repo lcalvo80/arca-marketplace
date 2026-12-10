@@ -36,9 +36,14 @@ function fakeDeps(overrides: Partial<WebhookDeps> = {}) {
     })),
     purchaseConfirmed: vi.fn(async () => {}),
     checkoutExpired: vi.fn(async () => {}),
+    checkoutProcessing: vi.fn(async () => {}),
+    checkoutFailed: vi.fn(async () => {}),
     chargeRefunded: vi.fn(async () => {}),
+    disputeOpened: vi.fn(async () => {}),
+    disputeClosed: vi.fn(async () => {}),
     accountUpdated: vi.fn(async () => {}),
     payoutFailed: vi.fn(async () => {}),
+    disputeLost: vi.fn(async () => {}),
     reverseTransfer: vi.fn(async () => {}),
     ...overrides,
   } satisfies WebhookDeps;
@@ -149,15 +154,19 @@ describe("handleStripeEvent", () => {
     expect(deps.markProcessed).not.toHaveBeenCalled();
   });
 
-  it("pago diferido aún sin cobrar: espera", async () => {
+  it("pago diferido aún sin cobrar: queda en proceso (ORD-04)", async () => {
     const e = event("checkout.session.completed", {
       ...session,
       payment_status: "unpaid",
     });
     await expect(handleStripeEvent(e, deps)).resolves.toMatchObject({
-      status: "ignored",
+      status: "processed",
     });
     expect(deps.checkoutCompleted).not.toHaveBeenCalled();
+    expect(deps.checkoutProcessing).toHaveBeenCalledWith(
+      "pedido-1",
+      session.id,
+    );
     await handleStripeEvent(
       event("checkout.session.async_payment_succeeded", session),
       deps,
@@ -174,14 +183,16 @@ describe("handleStripeEvent", () => {
     await expect(handleStripeEvent(e, deps)).rejects.toThrow();
   });
 
-  it("sesión caducada o pago diferido fallido: pedido fallido", async () => {
+  it("sesión caducada: pedido caducado; pago diferido fallido: fallido", async () => {
     await handleStripeEvent(event("checkout.session.expired", session), deps);
     await handleStripeEvent(
       event("checkout.session.async_payment_failed", session),
       deps,
     );
-    expect(deps.checkoutExpired).toHaveBeenCalledTimes(2);
+    expect(deps.checkoutExpired).toHaveBeenCalledTimes(1);
     expect(deps.checkoutExpired).toHaveBeenCalledWith("pedido-1");
+    expect(deps.checkoutFailed).toHaveBeenCalledTimes(1);
+    expect(deps.checkoutFailed).toHaveBeenCalledWith("pedido-1");
   });
 
   it("reembolso total o parcial", async () => {
@@ -190,6 +201,7 @@ describe("handleStripeEvent", () => {
         id: "ch_1",
         payment_intent: "pi_test_1",
         refunded: true,
+        amount_refunded: 900,
       }),
       deps,
     );
@@ -198,11 +210,73 @@ describe("handleStripeEvent", () => {
         id: "ch_2",
         payment_intent: { id: "pi_test_2" },
         refunded: false,
+        amount_refunded: 300,
       }),
       deps,
     );
-    expect(deps.chargeRefunded).toHaveBeenNthCalledWith(1, "pi_test_1", true);
-    expect(deps.chargeRefunded).toHaveBeenNthCalledWith(2, "pi_test_2", false);
+    expect(deps.chargeRefunded).toHaveBeenNthCalledWith(
+      1,
+      "pi_test_1",
+      true,
+      900,
+    );
+    expect(deps.chargeRefunded).toHaveBeenNthCalledWith(
+      2,
+      "pi_test_2",
+      false,
+      300,
+    );
+  });
+
+  it("disputa abierta y cerrada (PAY-03, FIN-01)", async () => {
+    await handleStripeEvent(
+      event("charge.dispute.created", {
+        id: "dp_1",
+        payment_intent: "pi_test_1",
+        amount: 900,
+        status: "needs_response",
+        evidence_details: { due_by: 1_800_000_000 },
+      }),
+      deps,
+    );
+    expect(deps.disputeOpened).toHaveBeenCalledWith(
+      "pi_test_1",
+      "dp_1",
+      900,
+      new Date(1_800_000_000_000).toISOString(),
+    );
+    for (const [id, status, won] of [
+      ["dp_1", "lost", false],
+      ["dp_2", "won", true],
+      ["dp_3", "warning_closed", true],
+    ] as const) {
+      await handleStripeEvent(
+        event("charge.dispute.closed", {
+          id,
+          payment_intent: { id: "pi_test_1" },
+          amount: 900,
+          status,
+        }),
+        deps,
+      );
+      expect(deps.disputeClosed).toHaveBeenLastCalledWith("pi_test_1", id, won);
+    }
+    // Solo la perdida recupera la parte del creador (C25).
+    expect(deps.disputeLost).toHaveBeenCalledTimes(1);
+    expect(deps.disputeLost).toHaveBeenCalledWith("pi_test_1", "dp_1");
+  });
+
+  it("disputa sin pago asociado: se ignora", async () => {
+    await expect(
+      handleStripeEvent(
+        event("charge.dispute.created", {
+          id: "dp_x",
+          payment_intent: null,
+          amount: 900,
+        }),
+        deps,
+      ),
+    ).resolves.toMatchObject({ status: "ignored" });
   });
 
   it("cuenta del creador actualizada", async () => {

@@ -31,7 +31,7 @@ export async function GET(
   if (new URL(request.url).searchParams.get("descargar") === "1")
     image.headers.set(
       "Content-Disposition",
-      `attachment; filename="arca-${slug}-${format}.png"`,
+      `attachment; filename="glivik-${slug}-${format}.png"`,
     );
   return image;
 }

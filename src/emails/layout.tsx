@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { emailCopy } from "./copy";
+import type { Locale } from "@/lib/i18n/locale";
 
 /*
  * Plantilla común de los correos: cabecera con la marca, cuerpo y pie con el
@@ -22,15 +24,19 @@ export function EmailLayout({
   preview,
   children,
   footer,
+  locale = "es",
 }: {
+  /** Idioma de quien lo recibe (C9). */
+  locale?: Locale;
   /** Texto que muestran los clientes de correo junto al asunto. */
   preview: string;
   children: ReactNode;
   /** Línea extra del pie (p. ej. cómo dejar de recibir el correo). */
   footer?: ReactNode;
 }) {
+  const c = emailCopy(locale);
   return (
-    <html lang="es">
+    <html lang={c.lang}>
       {/* Correo, no página de Next: aquí sí va <head> a mano. */}
       {/* eslint-disable-next-line @next/next/no-head-element */}
       <head>
@@ -68,7 +74,7 @@ export function EmailLayout({
                           fontWeight: "bold",
                         }}
                       >
-                        arca
+                        glivik
                       </td>
                     </tr>
                     <tr>
@@ -85,10 +91,7 @@ export function EmailLayout({
                         {footer ? (
                           <p style={{ margin: "0 0 8px" }}>{footer}</p>
                         ) : null}
-                        <p style={{ margin: 0 }}>
-                          Arca no está afiliada ni respaldada por Anthropic.
-                          Claude es una marca de Anthropic.
-                        </p>
+                        <p style={{ margin: 0 }}>{c.footer}</p>
                       </td>
                     </tr>
                   </tbody>

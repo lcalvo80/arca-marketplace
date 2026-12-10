@@ -1,4 +1,4 @@
-# Arquitectura de Arca
+# Arquitectura de Glivik
 
 Resumen de cómo encajan las piezas. Los motivos de cada elección están en las [decisiones (ADR)](decisiones/).
 
@@ -16,7 +16,7 @@ flowchart LR
     SA["Acciones de servidor<br/>login · compra · subida · descarga"]
     API["Rutas API<br/>/api/search · /api/health"]
     WH["/api/webhooks/stripe"]
-    CRON["/api/cron/resumen-semanal<br/>(Vercel Schedules, lunes)"]
+    CRON["/api/cron/*<br/>(Vercel Schedules: resumen semanal,<br/>soporte cada hora, conciliación diaria)"]
     PRE["/preview<br/>HTML de creadores en sandbox"]
   end
 
@@ -68,10 +68,10 @@ flowchart LR
 ```mermaid
 sequenceDiagram
   actor C as Comprador
-  participant A as Arca (acción de servidor)
+  participant A as Glivik (acción de servidor)
   participant DB as Supabase
   participant S as Stripe
-  participant W as Webhook de Arca
+  participant W as Webhook de Glivik
 
   C->>A: «Comprar» (acepta la renuncia al desistimiento)
   A->>DB: create_checkout_order (pedido pendiente)

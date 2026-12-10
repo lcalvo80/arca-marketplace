@@ -12,6 +12,14 @@ export type RefundInput = {
   paymentIntentId: string;
   amountCents: number;
   reason: string;
+  /** Clave única de esta devolución; por defecto, una por pedido (reembolso total). */
+  key?: string;
+  /**
+   * Lo máximo que se recupera del creador. Sin límite, todo lo que quede de la
+   * transferencia (reembolso total). En una devolución parcial, su parte
+   * proporcional.
+   */
+  reverseCapCents?: number;
 };
 
 export type RefundResult = {
@@ -21,9 +29,10 @@ export type RefundResult = {
 };
 
 /**
- * Reembolso total de un pedido. Arca devuelve el pago completo al comprador y
- * recupera del creador lo que aún tenga de esa venta (la transferencia menos lo
- * ya revertido por el ajuste de IVA). La comisión de Arca no se le cobra al
+ * Reembolso de un pedido, total o parcial (SUP-05). Glivik devuelve el importe
+ * al comprador y recupera del creador su parte: en un reembolso total, lo que
+ * aún tenga de esa venta (la transferencia menos lo ya revertido); en uno
+ * parcial, como mucho `reverseCapCents`. La comisión de Glivik no se le cobra al
  * creador: la asume la plataforma.
  *
  * Las claves de idempotencia hacen que repetir el botón no reembolse dos veces.
@@ -33,6 +42,7 @@ export async function refundOrder(
   stripe: RefundClient,
   input: RefundInput,
 ): Promise<RefundResult> {
+  const key = input.key ?? input.orderId;
   const refund = await stripe.refunds.create(
     {
       payment_intent: input.paymentIntentId,
@@ -40,7 +50,7 @@ export async function refundOrder(
       reason: "requested_by_customer",
       metadata: { order_id: input.orderId, motivo: input.reason.slice(0, 450) },
     },
-    { idempotencyKey: `reembolso-${input.orderId}` },
+    { idempotencyKey: `reembolso-${key}` },
   );
 
   const intent = await stripe.paymentIntents.retrieve(input.paymentIntentId, {
@@ -56,7 +66,11 @@ export async function refundOrder(
   if (!transferId) return { refundId: refund.id, reversedCents: 0 };
 
   const transfer = await stripe.transfers.retrieve(transferId);
-  const pending = transfer.amount - transfer.amount_reversed;
+  const left = transfer.amount - transfer.amount_reversed;
+  const pending =
+    input.reverseCapCents === undefined
+      ? left
+      : Math.min(left, input.reverseCapCents);
   if (pending <= 0) return { refundId: refund.id, reversedCents: 0 };
   await stripe.transfers.createReversal(
     transferId,
@@ -64,7 +78,7 @@ export async function refundOrder(
       amount: pending,
       metadata: { order_id: input.orderId, motivo: "reembolso" },
     },
-    { idempotencyKey: `reembolso-transferencia-${input.orderId}` },
+    { idempotencyKey: `reembolso-transferencia-${key}` },
   );
   return { refundId: refund.id, reversedCents: pending };
 }

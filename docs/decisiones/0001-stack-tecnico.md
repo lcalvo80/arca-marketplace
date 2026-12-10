@@ -5,7 +5,7 @@
 
 ## Contexto
 
-Arca es un marketplace con tres roles (comprador, creador y admin), pagos repartidos entre la plataforma y los creadores, archivos privados y contenido de terceros no confiable. Lo mantiene un equipo muy pequeño y se prefiere no gestionar servidores.
+Glivik es un marketplace con tres roles (comprador, creador y admin), pagos repartidos entre la plataforma y los creadores, archivos privados y contenido de terceros no confiable. Lo mantiene un equipo muy pequeño y se prefiere no gestionar servidores.
 
 ## Decisión
 

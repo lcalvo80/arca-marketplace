@@ -347,6 +347,57 @@ export type Database = {
         };
         Relationships: [];
       };
+      checkout_quotes: {
+        Row: {
+          id: string;
+          buyer_id: string;
+          artifact_id: string;
+          version_id: string | null;
+          version: string | null;
+          license: Database["public"]["Enums"]["license_type"];
+          seller_id: string;
+          country: string;
+          amount_cents: number;
+          currency: Database["public"]["Enums"]["currency_code"];
+          fee_bps: number;
+          created_at: string;
+          expires_at: string;
+          order_id: string | null;
+        };
+        Insert: {
+          id?: string;
+          buyer_id: string;
+          artifact_id: string;
+          version_id?: string | null;
+          version?: string | null;
+          license: Database["public"]["Enums"]["license_type"];
+          seller_id: string;
+          country?: string;
+          amount_cents: number;
+          currency: Database["public"]["Enums"]["currency_code"];
+          fee_bps: number;
+          created_at?: string;
+          expires_at?: string;
+          order_id?: string | null;
+        };
+        Update: {
+          id?: string;
+          buyer_id?: string;
+          artifact_id?: string;
+          version_id?: string | null;
+          version?: string | null;
+          license?: Database["public"]["Enums"]["license_type"];
+          seller_id?: string;
+          country?: string;
+          amount_cents?: number;
+          currency?: Database["public"]["Enums"]["currency_code"];
+          fee_bps?: number;
+          created_at?: string;
+          expires_at?: string;
+          order_id?: string | null;
+        };
+        Relationships: [];
+      };
       compatibility_targets: {
         Row: {
           active: boolean;
@@ -587,6 +638,109 @@ export type Database = {
           },
         ];
       };
+      ledger_adjustments: {
+        Row: {
+          id: string;
+          creator_id: string;
+          amount_cents: number;
+          reason: string;
+          order_id: string | null;
+          requested_by: string;
+          requested_at: string;
+          decided_by: string | null;
+          decided_at: string | null;
+          approved: boolean | null;
+        };
+        Insert: {
+          id?: string;
+          creator_id: string;
+          amount_cents: number;
+          reason: string;
+          order_id?: string | null;
+          requested_by: string;
+          requested_at?: string;
+          decided_by?: string | null;
+          decided_at?: string | null;
+          approved?: boolean | null;
+        };
+        Update: {
+          id?: string;
+          creator_id?: string;
+          amount_cents?: number;
+          reason?: string;
+          order_id?: string | null;
+          requested_by?: string;
+          requested_at?: string;
+          decided_by?: string | null;
+          decided_at?: string | null;
+          approved?: boolean | null;
+        };
+        Relationships: [];
+      };
+      ledger_entries: {
+        Row: {
+          id: number;
+          event_key: string;
+          kind: Database["public"]["Enums"]["ledger_kind"];
+          order_id: string | null;
+          creator_id: string | null;
+          currency: Database["public"]["Enums"]["currency_code"];
+          memo: string;
+          provider_ref: string | null;
+          created_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          event_key: string;
+          kind: Database["public"]["Enums"]["ledger_kind"];
+          order_id?: string | null;
+          creator_id?: string | null;
+          currency?: Database["public"]["Enums"]["currency_code"];
+          memo?: string;
+          provider_ref?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: number;
+          event_key?: string;
+          kind?: Database["public"]["Enums"]["ledger_kind"];
+          order_id?: string | null;
+          creator_id?: string | null;
+          currency?: Database["public"]["Enums"]["currency_code"];
+          memo?: string;
+          provider_ref?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      ledger_lines: {
+        Row: {
+          id: number;
+          entry_id: number;
+          account: Database["public"]["Enums"]["ledger_account"];
+          creator_id: string | null;
+          debit_cents: number;
+          credit_cents: number;
+        };
+        Insert: {
+          entry_id: number;
+          account: Database["public"]["Enums"]["ledger_account"];
+          creator_id?: string | null;
+          debit_cents?: number;
+          credit_cents?: number;
+        };
+        Update: {
+          id?: number;
+          entry_id?: number;
+          account?: Database["public"]["Enums"]["ledger_account"];
+          creator_id?: string | null;
+          debit_cents?: number;
+          credit_cents?: number;
+        };
+        Relationships: [];
+      };
       orders: {
         Row: {
           amount_cents: number;
@@ -602,6 +756,17 @@ export type Database = {
           stripe_payment_intent_id: string | null;
           tax_cents: number;
           withdrawal_waiver_accepted_at: string | null;
+          quote_id: string | null;
+          version_id: string | null;
+          license: Database["public"]["Enums"]["license_type"] | null;
+          terms_version: string | null;
+          refunds_version: string | null;
+          consented_at: string | null;
+          stripe_checkout_url: string | null;
+          checkout_expires_at: string | null;
+          status_changed_at: string;
+          refunded_cents: number;
+          dispute_due_by: string | null;
           order_transfer_reversal: number | null;
         };
         ComputedFields: "order_transfer_reversal";
@@ -619,6 +784,17 @@ export type Database = {
           stripe_payment_intent_id?: string | null;
           tax_cents?: number;
           withdrawal_waiver_accepted_at?: string | null;
+          quote_id?: string | null;
+          version_id?: string | null;
+          license?: Database["public"]["Enums"]["license_type"] | null;
+          terms_version?: string | null;
+          refunds_version?: string | null;
+          consented_at?: string | null;
+          stripe_checkout_url?: string | null;
+          checkout_expires_at?: string | null;
+          status_changed_at?: string;
+          refunded_cents?: number;
+          dispute_due_by?: string | null;
         };
         Update: {
           amount_cents?: number;
@@ -634,6 +810,17 @@ export type Database = {
           stripe_payment_intent_id?: string | null;
           tax_cents?: number;
           withdrawal_waiver_accepted_at?: string | null;
+          quote_id?: string | null;
+          version_id?: string | null;
+          license?: Database["public"]["Enums"]["license_type"] | null;
+          terms_version?: string | null;
+          refunds_version?: string | null;
+          consented_at?: string | null;
+          stripe_checkout_url?: string | null;
+          checkout_expires_at?: string | null;
+          status_changed_at?: string;
+          refunded_cents?: number;
+          dispute_due_by?: string | null;
         };
         Relationships: [
           {
@@ -809,6 +996,31 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      refund_requests: {
+        Row: {
+          id: string;
+          order_id: string;
+          buyer_id: string;
+          ticket_id: string | null;
+          reason: Database["public"]["Enums"]["refund_reason"];
+          description: string;
+          consent_given: boolean;
+          within_withdrawal_period: boolean;
+          status: Database["public"]["Enums"]["refund_request_status"];
+          remedy: Database["public"]["Enums"]["refund_remedy"] | null;
+          amount_cents: number | null;
+          decision_reason: string | null;
+          decided_by: string | null;
+          decided_at: string | null;
+          stripe_refund_id: string | null;
+          created_at: string;
+          due_at: string;
+          updated_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
       };
       reports: {
         Row: {
@@ -1271,6 +1483,17 @@ export type Database = {
         Args: { blocked: boolean; fee_bps: number; target: string };
         Returns: undefined;
       };
+      version_private_fields: {
+        Args: { artifacts: string[] };
+        Returns: {
+          file_path: string;
+          id: string;
+          instructions_md: string | null;
+          manifest_json: Json | null;
+          prompt_md: string | null;
+          tests_md: string | null;
+        }[];
+      };
       version_compatibility: {
         Args: { target: string };
         Returns: {
@@ -1374,8 +1597,391 @@ export type Database = {
         };
       };
       claim_welcome_email: { Args: { target: string }; Returns: boolean };
+      admin_decide_adjustment: {
+        Args: { target: string; approve: boolean };
+        Returns: undefined;
+      };
+      admin_ledger_balances: {
+        Args: never;
+        Returns: {
+          account: Database["public"]["Enums"]["ledger_account"];
+          currency: Database["public"]["Enums"]["currency_code"];
+          balance_cents: number;
+        }[];
+      };
+      admin_ledger_entries: {
+        Args: { max_count?: number };
+        Returns: {
+          id: number;
+          created_at: string;
+          kind: Database["public"]["Enums"]["ledger_kind"];
+          event_key: string;
+          memo: string;
+          order_id: string | null;
+          creator_username: string | null;
+          currency: Database["public"]["Enums"]["currency_code"];
+          amount_cents: number;
+        }[];
+      };
+      admin_list_adjustments: {
+        Args: never;
+        Returns: {
+          id: string;
+          creator_username: string;
+          amount_cents: number;
+          reason: string;
+          requested_by: string;
+          requested_at: string;
+          decided_by: string | null;
+          approved: boolean | null;
+          mine: boolean;
+        }[];
+      };
+      admin_request_adjustment: {
+        Args: {
+          creator: string;
+          amount: number;
+          reason: string;
+          target_order?: string;
+        };
+        Returns: string;
+      };
+      reconciliation_start: {
+        Args: { since: string };
+        Returns: string;
+      };
+      reconciliation_stuck_orders: {
+        Args: { max_count?: number };
+        Returns: {
+          id: string;
+          status: Database["public"]["Enums"]["order_status"];
+          session_id: string | null;
+          status_changed_at: string;
+        }[];
+      };
+      reconciliation_refs: {
+        Args: { since: string };
+        Returns: string[];
+      };
+      reconciliation_orders: {
+        Args: { refs: string[] };
+        Returns: {
+          order_id: string;
+          payment_intent: string;
+          status: Database["public"]["Enums"]["order_status"];
+          amount_cents: number;
+          currency: Database["public"]["Enums"]["currency_code"];
+          refunded_cents: number;
+          status_changed_at: string;
+          ledger_sale_cents: number;
+          ledger_refund_cents: number;
+          ledger_transfer_cents: number;
+          ledger_disputes: string[];
+        }[];
+      };
+      reconciliation_finish: {
+        Args: {
+          run: string;
+          findings: Json;
+          checked_refs: string[];
+          recovered_count?: number;
+          failure?: string;
+        };
+        Returns: number;
+      };
+      admin_reconciliation: {
+        Args: { only_active?: boolean };
+        Returns: {
+          id: string;
+          kind: string;
+          status: Database["public"]["Enums"]["reconciliation_status"];
+          order_id: string | null;
+          provider_ref: string;
+          expected_cents: number | null;
+          actual_cents: number | null;
+          detail: string;
+          first_seen_at: string;
+          last_seen_at: string;
+          assigned_to: string | null;
+          assigned_to_me: boolean;
+          resolved_at: string | null;
+          closed_by: string | null;
+          resolution: string | null;
+        }[];
+      };
+      admin_reconciliation_runs: {
+        Args: { max_count?: number };
+        Returns: {
+          id: string;
+          started_at: string;
+          finished_at: string | null;
+          window_start: string;
+          checked: number;
+          recovered: number;
+          found_count: number;
+          error: string | null;
+        }[];
+      };
+      admin_assign_reconciliation: {
+        Args: { target: string };
+        Returns: undefined;
+      };
+      admin_close_reconciliation: {
+        Args: { target: string; evidence: string };
+        Returns: undefined;
+      };
+      admin_ledger_periods: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          period: string;
+          closed_at: string;
+          closed_by: string | null;
+          entries: number;
+          totals: Json;
+        }[];
+      };
+      admin_next_ledger_period: {
+        Args: Record<PropertyKey, never>;
+        Returns: { period: string; entries: number; blockers: string[] }[];
+      };
+      admin_close_ledger_period: {
+        Args: { target: string };
+        Returns: undefined;
+      };
+      dispute_facts: {
+        Args: { dispute: string };
+        Returns: Json;
+      };
+      dispute_case_open: {
+        Args: {
+          dispute: string;
+          payment_intent: string;
+          amount: number;
+          due_by?: string;
+        };
+        Returns: boolean;
+      };
+      dispute_case_prepared: {
+        Args: { dispute: string; failure?: string };
+        Returns: undefined;
+      };
+      dispute_case_closed: {
+        Args: { dispute: string; won: boolean };
+        Returns: undefined;
+      };
+      admin_disputes: {
+        Args: { only_active?: boolean };
+        Returns: {
+          dispute_id: string;
+          order_id: string;
+          status: string;
+          amount_cents: number;
+          currency: Database["public"]["Enums"]["currency_code"];
+          due_by: string | null;
+          prepared_at: string | null;
+          submitted_at: string | null;
+          submitted_by: string | null;
+          error: string | null;
+          created_at: string;
+          facts: Json;
+        }[];
+      };
+      admin_dispute_to_submit: {
+        Args: { dispute: string };
+        Returns: Json;
+      };
+      admin_dispute_submitted: {
+        Args: { dispute: string };
+        Returns: undefined;
+      };
+      email_locales: {
+        Args: { emails: string[] };
+        Returns: { email: string; locale: string }[];
+      };
+      my_appeal: {
+        Args: { target: string };
+        Returns: {
+          number: number;
+          artifact_title: string | null;
+          status: Database["public"]["Enums"]["report_status"];
+          decision: string | null;
+          decided_at: string | null;
+          suspended: boolean;
+          can_appeal: boolean;
+          role: string | null;
+          appeal_status: Database["public"]["Enums"]["appeal_status"] | null;
+          appeal_decision: string | null;
+          appeal_due_at: string | null;
+        }[];
+      };
+      appeal_report: {
+        Args: { target: string; msg: string };
+        Returns: string;
+      };
+      admin_report_appeals: {
+        Args: never;
+        Returns: {
+          id: string;
+          report_id: string;
+          report_number: number;
+          artifact_title: string | null;
+          appellant_role: string;
+          message: string;
+          report_reason: string;
+          report_decision: string | null;
+          suspended: boolean;
+          status: Database["public"]["Enums"]["appeal_status"];
+          created_at: string;
+          due_at: string;
+        }[];
+      };
+      admin_decide_appeal: {
+        Args: { target: string; overturn: boolean; note: string };
+        Returns: undefined;
+      };
+      appeal_notify_target: {
+        Args: { target: string };
+        Returns: {
+          report_id: string;
+          number: number;
+          artifact_title: string | null;
+          status: Database["public"]["Enums"]["appeal_status"];
+          decision: string | null;
+          role: string;
+          email: string | null;
+        }[];
+      };
+      report_affected_buyers: {
+        Args: { target: string };
+        Returns: {
+          user_id: string;
+          email: string;
+          order_id: string | null;
+          artifact_title: string;
+          reason: string;
+        }[];
+      };
+      request_refund: {
+        Args: {
+          target: string;
+          why: Database["public"]["Enums"]["refund_reason"];
+          details: string;
+        };
+        Returns: {
+          request_id: string;
+          ticket_id: string;
+          ticket_number: number;
+        }[];
+      };
+      my_refund_requests: {
+        Args: { target: string };
+        Returns: {
+          id: string;
+          reason: Database["public"]["Enums"]["refund_reason"];
+          status: Database["public"]["Enums"]["refund_request_status"];
+          remedy: Database["public"]["Enums"]["refund_remedy"] | null;
+          amount_cents: number | null;
+          decision_reason: string | null;
+          ticket_id: string | null;
+          created_at: string;
+          decided_at: string | null;
+        }[];
+      };
+      admin_refund_requests: {
+        Args: { only_open?: boolean };
+        Returns: {
+          id: string;
+          order_id: string;
+          buyer_username: string;
+          artifact_title: string;
+          reason: Database["public"]["Enums"]["refund_reason"];
+          description: string;
+          consent_given: boolean;
+          within_withdrawal_period: boolean;
+          status: Database["public"]["Enums"]["refund_request_status"];
+          remedy: Database["public"]["Enums"]["refund_remedy"] | null;
+          amount_cents: number | null;
+          refundable_cents: number;
+          currency: Database["public"]["Enums"]["currency_code"];
+          order_amount_cents: number;
+          ticket_id: string | null;
+          ticket_number: number | null;
+          created_at: string;
+          due_at: string;
+        }[];
+      };
+      admin_decide_refund: {
+        Args: {
+          target: string;
+          choice: Database["public"]["Enums"]["refund_remedy"];
+          amount?: number;
+          note?: string;
+        };
+        Returns: {
+          payment_intent: string;
+          refund_cents: number;
+          creator_share_cents: number;
+          currency: Database["public"]["Enums"]["currency_code"];
+          order_id: string;
+        }[];
+      };
+      refund_request_sent: {
+        Args: { target: string; refund: string; ok: boolean };
+        Returns: undefined;
+      };
+      dispute_recovery: {
+        Args: { dispute: string };
+        Returns: { order_id: string; cents: number }[];
+      };
+      ledger_dispute_reversed: {
+        Args: { dispute: string; cents: number };
+        Returns: boolean;
+      };
+      ledger_transfer_reversed: {
+        Args: { target: string; cents: number; ref: string };
+        Returns: boolean;
+      };
+      my_ledger_summary: {
+        Args: never;
+        Returns: {
+          sales_net_cents: number;
+          transferred_cents: number;
+          recovered_cents: number;
+          refunded_cents: number;
+          adjustments_cents: number;
+          balance_cents: number;
+        }[];
+      };
+      stripe_dispute_closed: {
+        Args: { payment_intent: string; dispute: string; won: boolean };
+        Returns: boolean;
+      };
+      stripe_dispute_opened: {
+        Args: {
+          payment_intent: string;
+          dispute: string;
+          amount: number;
+          due_by?: string;
+        };
+        Returns: boolean;
+      };
+      attach_checkout_session: {
+        Args: {
+          target: string;
+          session_id: string;
+          url: string;
+          expires: string;
+        };
+        Returns: undefined;
+      };
       create_checkout_order: {
-        Args: { buyer: string; target: string; waiver_accepted: boolean };
+        Args: {
+          buyer: string;
+          quote: string;
+          waiver_accepted: boolean;
+          terms: string;
+          refunds: string;
+        };
         Returns: {
           amount_cents: number;
           currency: Database["public"]["Enums"]["currency_code"];
@@ -1385,6 +1991,20 @@ export type Database = {
           slug: string;
           tagline: string;
           title: string;
+          checkout_url: string | null;
+          checkout_expires_at: string | null;
+        }[];
+      };
+      create_checkout_quote: {
+        Args: { buyer: string; target: string };
+        Returns: {
+          quote_id: string;
+          amount_cents: number;
+          currency: Database["public"]["Enums"]["currency_code"];
+          license: Database["public"]["Enums"]["license_type"];
+          version: string | null;
+          expires_at: string;
+          open_order_id: string | null;
         }[];
       };
       creator_fee_bps: { Args: { creator: string }; Returns: number };
@@ -1762,7 +2382,11 @@ export type Database = {
         Returns: boolean;
       };
       stripe_charge_refunded: {
-        Args: { fully: boolean; payment_intent: string };
+        Args: {
+          fully: boolean;
+          payment_intent: string;
+          refunded_total?: number;
+        };
         Returns: boolean;
       };
       stripe_checkout_completed: {
@@ -1779,6 +2403,11 @@ export type Database = {
         }[];
       };
       stripe_checkout_expired: { Args: { target: string }; Returns: boolean };
+      stripe_checkout_failed: { Args: { target: string }; Returns: boolean };
+      stripe_checkout_processing: {
+        Args: { target: string; session_id: string };
+        Returns: boolean;
+      };
       stripe_payout_failed: {
         Args: { account: string; payout: string; reason: string };
         Returns: undefined;
@@ -1803,6 +2432,7 @@ export type Database = {
       };
     };
     Enums: {
+      appeal_status: "open" | "upheld" | "overturned";
       artifact_status:
         "draft" | "pending_review" | "approved" | "rejected" | "archived";
       compat_result: "tested" | "failed";
@@ -1810,7 +2440,48 @@ export type Database = {
       install_result: "installed" | "needs_help";
       license_type: "personal" | "commercial";
       media_type: "image" | "video";
-      order_status: "pending" | "paid" | "refunded" | "failed";
+      ledger_account:
+        | "stripe_balance"
+        | "vat_payable"
+        | "fee_revenue"
+        | "creator_payable"
+        | "dispute_hold"
+        | "adjustments";
+      ledger_kind:
+        | "sale"
+        | "transfer"
+        | "refund"
+        | "transfer_reversal"
+        | "dispute_opened"
+        | "dispute_won"
+        | "dispute_lost"
+        | "adjustment";
+      order_status:
+        | "pending"
+        | "paid"
+        | "refunded"
+        | "failed"
+        | "requires_action"
+        | "processing"
+        | "expired"
+        | "canceled"
+        | "refund_pending"
+        | "disputed";
+      refund_reason:
+        | "not_supplied"
+        | "not_conforming"
+        | "incompatible"
+        | "withdrawal"
+        | "other";
+      refund_remedy:
+        | "correction"
+        | "price_reduction"
+        | "termination"
+        | "withdrawal"
+        | "rejected";
+      reconciliation_status: "pending" | "open" | "resolved" | "closed";
+      refund_request_status:
+        "open" | "correcting" | "approved" | "refunded" | "rejected" | "failed";
       report_status: "open" | "reviewing" | "resolved" | "dismissed";
       review_status:
         | "pending"
@@ -1960,6 +2631,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      appeal_status: ["open", "upheld", "overturned"],
       artifact_status: [
         "draft",
         "pending_review",
@@ -1972,7 +2644,59 @@ export const Constants = {
       install_result: ["installed", "needs_help"],
       license_type: ["personal", "commercial"],
       media_type: ["image", "video"],
-      order_status: ["pending", "paid", "refunded", "failed"],
+      ledger_account: [
+        "stripe_balance",
+        "vat_payable",
+        "fee_revenue",
+        "creator_payable",
+        "dispute_hold",
+        "adjustments",
+      ],
+      ledger_kind: [
+        "sale",
+        "transfer",
+        "refund",
+        "transfer_reversal",
+        "dispute_opened",
+        "dispute_won",
+        "dispute_lost",
+        "adjustment",
+      ],
+      order_status: [
+        "pending",
+        "paid",
+        "refunded",
+        "failed",
+        "requires_action",
+        "processing",
+        "expired",
+        "canceled",
+        "refund_pending",
+        "disputed",
+      ],
+      refund_reason: [
+        "not_supplied",
+        "not_conforming",
+        "incompatible",
+        "withdrawal",
+        "other",
+      ],
+      refund_remedy: [
+        "correction",
+        "price_reduction",
+        "termination",
+        "withdrawal",
+        "rejected",
+      ],
+      reconciliation_status: ["pending", "open", "resolved", "closed"],
+      refund_request_status: [
+        "open",
+        "correcting",
+        "approved",
+        "refunded",
+        "rejected",
+        "failed",
+      ],
       report_status: ["open", "reviewing", "resolved", "dismissed"],
       review_status: [
         "pending",

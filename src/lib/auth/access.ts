@@ -69,8 +69,8 @@ export function safeNextPath(value: unknown, fallback = "/"): string {
   }
   if (/[\u0000-\u001f]/.test(value)) return fallback;
   try {
-    const url = new URL(value, "http://arca.local");
-    if (url.origin !== "http://arca.local") return fallback;
+    const url = new URL(value, "http://glivik.local");
+    if (url.origin !== "http://glivik.local") return fallback;
     return `${url.pathname}${url.search}${url.hash}`;
   } catch {
     return fallback;

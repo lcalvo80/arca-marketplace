@@ -24,16 +24,18 @@ Escribe siempre el **motivo de la decisión**: lo recibe por correo quien denunc
 | Incumplimiento leve que el creador puede corregir | Hemos actuado | No; pide el cambio al creador por soporte   |
 | Riesgo para quien lo usa o infracción clara       | Hemos actuado | Sí: sale del catálogo y no se puede comprar |
 
-Quien ya compró el producto lo conserva. Hoy **no** se avisa automáticamente a los compradores: si el riesgo lo exige (por ejemplo, código dañino), escríbeles desde soporte.
+Quien ya compró el producto lo conserva. Al suspender, Glivik avisa por correo a quienes lo tienen en su biblioteca (sin decir quién denunció). Si el motivo es código dañino, datos personales o contenido ilegal, el aviso les recomienda dejar de usarlo; a todos les recuerda que pueden pedir una devolución desde el pedido.
 
 ## 4. Recurso y levantamiento
 
-- Denunciante o creador pueden pedir otra revisión desde la ayuda con el número de denuncia. La revisa otra persona del equipo.
-- Si se acepta, en **Todas** pulsa **Levantar** en la denuncia y explica el motivo: el producto vuelve al catálogo.
+- **Recurso formal** en `/recurso/<id>` (enlazado desde los correos de decisión y desde «Mis denuncias»): el creador recurre una denuncia resuelta contra su producto y quien denunció (con cuenta) una descartada. Hay **seis meses** desde la decisión y un recurso por persona.
+- Los recursos abiertos salen arriba en `/admin/reportes`, con **72 horas** para responder. Los decide **otra persona**: el sistema no deja hacerlo a quien tomó la decisión ni al creador del producto. La decisión se motiva y le llega por correo a quien recurrió.
+- Si gana el creador, se levanta la suspensión sola. Si gana quien denunció, la denuncia vuelve a «En revisión» para decidirla de nuevo.
+- Quien denunció sin cuenta sigue pidiendo otra revisión desde la ayuda con el número de denuncia.
+- Para levantar una suspensión sin recurso, en **Todas** pulsa **Levantar** y explica el motivo.
 - Si un creador reincide, bloquéalo en **Usuarios** (suspensión de cuenta revisable).
 
 ## 5. Pendiente
 
-- Aviso automático a los compradores afectados.
-- Flujo formal de recurso con plazos (a revisar con el abogado).
-- Lista cerrada de categorías de alto riesgo (decisión del responsable).
+- Validar con el abogado los plazos y textos del recurso (R6).
+- Corpus de moderación (casos permitido, infractor y ambiguo) para formar al equipo.

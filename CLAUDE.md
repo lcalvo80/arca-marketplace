@@ -1,4 +1,4 @@
-# Arca · Instrucciones para agentes
+# Glivik · Instrucciones para agentes
 
 @AGENTS.md
 

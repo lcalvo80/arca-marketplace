@@ -9,8 +9,126 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 - Construidos los cinco productos del documento de demos, cada uno en un solo `artifact.html` que funciona sin conexión: Project Control Studio (D01), Automation ROI Lab (D02), CSV Insight Studio (D03), Trip Planner Studio (D04) y Quiz Studio (D05).
 - Todos tienen ES/EN, datos de ejemplo, exportación e importación JSON validada (schemaVersion 1), reinicio con confirmación, diseño para 390 y 1440 px y ninguna petición de red.
 - Cada paquete trae `INSTALL.md`, `PROMPT.md`, `LICENSE.md`, `TESTS.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, `manifest.json` y ejemplos. `pnpm demos:zip` genera los ZIP y sus huellas SHA-256.
-- Pruebas automáticas: los 25 casos D01-01…D05-05 y los comunes C01, C03, C04 y C05 más accesibilidad (axe), en escritorio y móvil (`pnpm demos:test`); y los cinco paquetes pasan la validación de subida de Arca (`pnpm test`).
+- Pruebas automáticas: los 25 casos D01-01…D05-05 y los comunes C01, C03, C04 y C05 más accesibilidad (axe), en escritorio y móvil (`pnpm demos:test`); y los cinco paquetes pasan la validación de subida de Glivik (`pnpm test`).
 - Pendiente: reconstrucción en Claude con otra cuenta (C02), aprobación legal de la licencia, capturas y vídeo, y publicación en staging (E01–E10).
+
+### Alta de creador en inglés (C9)
+
+- `/en/onboarding/creador` sale entera en inglés: ventajas, resumen del acuerdo, comisión con el formato del idioma, errores y botones. Con esto, C9 queda completa.
+- El acuerdo completo sigue solo en español, como el resto de textos legales; el enlace lo indica. Su traducción se hará cuando el abogado apruebe la versión española (R6).
+
+### Enlace de acceso que funciona en cualquier navegador (IAM-01)
+
+- El enlace del correo de acceso ya no depende del navegador en el que se pidió: vuelve por `/auth/confirm` con un `token_hash` que comprueba Supabase. Google y GitHub siguen volviendo por `/auth/callback`.
+- Si el enlace ya se usó pero el navegador tiene sesión, se entra sin mostrar error.
+
+### Nueva marca: Glivik (D01, ADR 0010)
+
+- Arca pasa a llamarse **Glivik**, con dominio `glivik.com`. Textos, correos, documentos legales, plantillas de acceso y metadatos usan el nuevo nombre.
+- Logotipo nuevo, adaptado del mock de marca: tres piezas apiladas (lima sobre oscuro, laguna sobre claro) y «GLIVIK» en mayúsculas. Se regeneran iconos, favicon, imágenes para redes y el distintivo «Disponible en Glivik».
+- Los titulares pasan a Inter (Semibold y Bold), la misma familia que el texto. Los colores no cambian.
+- El remitente de los mensajes de soporte pasa a «Soporte de Glivik» (migración nueva; las antiguas no se tocan).
+- Las descargas (exportación de datos, conciliación, kit de perfil) y la cookie de consentimiento usan el prefijo `glivik`. Quien ya eligió sus cookies verá el aviso una vez más.
+
+### Revisión de seguridad antes de publicar (C26, D06)
+
+- **Corregido:** el contenido del paquete de un artefacto de pago (guías PROMPT.md y TESTS.md, instrucciones, manifiesto y ruta del ZIP) se podía leer sin cuenta por la API pública. Ahora solo lo ven el creador, moderación y quien lo compró.
+- Los visitantes sin cuenta ya no pueden llamar a las funciones de administración.
+- Informe completo en `docs/revision-seguridad-2026-12.md`.
+
+### Saldo negativo del creador tras una disputa perdida (C25, PAY-04)
+
+- Al perder una disputa, Arca recupera del creador su parte de esa venta (en proporción a lo disputado). Antes el libro lo anotaba como deuda, pero no se le pedía a Stripe.
+- Si la cuenta del creador no tiene saldo, se queda en negativo y Stripe lo descuenta de sus próximas ventas. No hay reservas (ADR 0009).
+- Si Stripe repite el aviso, no se recupera dos veces. Lo recuperado queda en el libro y en la auditoría, y la conciliación diaria lo cuadra con Stripe.
+
+### Textos legales: desistimiento, garantía y acuerdo del creador (D03, D04, SUP-04)
+
+- El correo de compra confirma lo que aceptó el comprador: la fecha en que pidió el acceso inmediato y perdió el desistimiento, las versiones de los términos y de la política de reembolsos y que conserva la garantía legal. En español y en inglés.
+- La política de reembolsos ya no limita las reclamaciones a 14 días: garantía legal de 2 años, con arreglo, rebaja o devolución.
+- El acuerdo del creador dice que Arca vende en nombre propio y por cuenta del creador, cómo se reparte cada venta, la autofacturación, la licencia a Arca y a los compradores, la garantía del creador, el preaviso de 15 días y cómo se ordenan los artefactos.
+- Los términos de uso se ajustan a lo anterior. Los tres textos pasan a la versión del 2026-12-09.
+- Nuevo documento con las preguntas para el abogado y el asesor fiscal: `docs/producto/preguntas-abogado-asesor.md`.
+
+### Cierre de meses del libro contable (PAY-03)
+
+- Admin → Contabilidad → «Cierre de meses»: finanzas cierra cada mes terminado, en orden, cuando no quedan ajustes por decidir ni incidencias de conciliación de ese mes. Se guarda una foto de los movimientos y de los saldos.
+- Un mes cerrado no se reabre ni admite asientos con su fecha: lo que llega tarde se anota en el mes abierto. El cierre queda en la auditoría.
+
+### Pruebas de las disputas (SUP-05)
+
+- Cuando un banco abre una disputa, Arca deja en Stripe un borrador de pruebas con lo que consta del pedido: producto, fecha, textos aceptados, acceso inmediato, descargas y devoluciones. No se envía solo.
+- Admin → Disputas: disputas pendientes ordenadas por fecha límite, aviso si vencen en menos de 3 días, vista de las pruebas y envío único tras marcar que se han revisado (queda en la auditoría).
+- Si Stripe no acepta el borrador, se avisa a Sentry (área `stripe-dispute-evidence`). Guía: `docs/runbooks/disputas.md`.
+
+### Avisos de cambios de permisos y verificación para los cobros (IAM-04)
+
+- Al conceder o retirar un rol interno, la persona afectada y todos los admins reciben un correo (en su idioma). También al exigir o dejar de exigir la verificación en dos pasos al equipo.
+- Si un creador tiene la verificación en dos pasos activada, Arca se la pide antes de abrir su alta o su panel de cobros en Stripe.
+
+### Conciliación diaria con Stripe (PAY-05, ORD-04)
+
+- Cada día, una tarea compara los cobros, devoluciones, transferencias al creador, disputas y transferencias a tu banco de Stripe con los pedidos y el libro contable. Solo lee de Stripe y nunca corrige saldos: cada diferencia es una incidencia.
+- Antes, recupera los pagos atascados: si Stripe cobró y el aviso no llegó, confirma el pedido (acceso, libro y correos) y deja constancia; si la sesión caducó, caduca el pedido.
+- Admin → Contabilidad → «Conciliación con Stripe»: incidencias en espera (menos de 24 h) y abiertas, «Me la quedo», cierre con evidencia obligatoria (queda en la auditoría) e informe CSV.
+- Repetir la tarea no duplica nada, y lo que ya cuadra al volver a conciliar se resuelve solo. Si quedan incidencias abiertas, avisa a Sentry (área `reconciliation`).
+
+### Alertas de errores (R4)
+
+- Admin → Ajustes → «Alertas de errores»: botón para enviar a Sentry un error de prueba y comprobar que el aviso llega por correo.
+- La guía de observabilidad detalla las tres reglas de alerta (dinero al momento, errores nuevos y picos) y qué hacer con cada tipo de error.
+- Un test comprueba que cada tipo de error del código tiene su alerta documentada.
+
+### Panel del creador en inglés (C9)
+
+- Todo el panel del creador (`/en/dashboard`: artefactos, versiones, kit de lanzamiento, ventas, cobros y promoción) está en inglés, con importes, fechas y meses en el formato del idioma.
+- Los errores de los formularios y los avisos del análisis de archivos también salen en inglés. Los textos para redes del kit y de Promoción se generan en el idioma del panel.
+- El alta de creador siguió en español hasta el cambio «Alta de creador en inglés (C9)».
+
+### Correos en el idioma de cada cuenta (C9)
+
+- Todos los correos (bienvenida, compra, venta, revisión, versión nueva, resumen semanal, soporte, denuncias, recursos y avisos de suspensión) salen en inglés a quien tiene la cuenta en inglés, con enlaces a `/en`. Quien no tiene cuenta los recibe en español.
+
+### Recurso de moderación y aviso a compradores (MOD-05, MOD-06)
+
+- Recurso formal en `/recurso/<id>`: el creador recurre una denuncia resuelta contra su producto y quien denunció una descartada, durante seis meses. Un recurso por persona, con acuse y respuesta en 72 horas.
+- Lo decide otra persona del equipo, nunca quien tomó la decisión ni el creador. Si gana el creador, se levanta la suspensión; si gana quien denunció, la denuncia vuelve a revisión.
+- Al suspender un producto, quienes lo tienen reciben un aviso por correo (sin saber quién denunció), con la recomendación de dejar de usarlo si el motivo es de seguridad y el recordatorio de que pueden pedir una devolución.
+- Los correos de decisión enlazan al recurso; «Mis denuncias» también.
+
+### Devoluciones, desistimiento y conformidad (SUP-04, SUP-05)
+
+- Desde el pedido, quien compró pide una devolución eligiendo el motivo (no recibido, no funciona como se describe, no es compatible, desistimiento u otro). Se guarda si consintió el acceso inmediato y si está dentro de los 14 días, y se abre un caso de soporte como acuse, con respuesta en 72 horas.
+- Si no consintió el acceso inmediato y está en plazo, el acuse le confirma que su desistimiento es válido. Haber descargado no impide pedir una devolución si el producto no funciona.
+- `/admin/devoluciones` (soporte y finanzas): soporte corrige o rechaza con motivo (y el rechazo indica cómo reclamar); finanzas aprueba rebaja del precio (devolución parcial), resolución o desistimiento. Nunca se devuelve más de lo cobrado.
+- Las devoluciones parciales se envían a Stripe con una clave propia, recuperan del creador solo su parte y se anotan en el libro en proporción (IVA, comisión y parte del creador). Una rebaja conserva el acceso; la devolución total lo retira.
+- Si Stripe rechaza la devolución, la solicitud vuelve a quedar pendiente y el pedido sigue pagado.
+- Las disputas guardan la fecha límite para enviar pruebas.
+
+### Libro contable (PAY-03, PAY-04, FIN-01)
+
+- Cada cobro, comisión, IVA, transferencia al creador, reembolso y disputa queda anotado en un libro de solo anotación: los asientos cuadran siempre y nada se edita ni se borra. Un aviso repetido de Stripe no duplica asientos.
+- Disputas (contracargos): el pedido pasa a «En reclamación»; si se pierde, se compensa la venta y se retira el acceso; si se gana, vuelve a «Pagado». Hay que añadir `charge.dispute.created` y `charge.dispute.closed` al webhook de Stripe.
+- `/admin/contabilidad` (finanzas): saldos por cuenta, aviso si el libro no cuadra, últimos asientos y ajustes manuales con doble aprobación (quien propone no aprueba).
+- En «Cobros», el creador ve el saldo de sus ventas: su parte, lo transferido, devoluciones, ajustes y lo pendiente. Sin prometer fechas de llegada al banco.
+- Los pedidos pagados o reembolsados anteriores se anotan al aplicar la migración.
+
+### Cotización, resumen y estados del pedido (ORD-01, ORD-02, ORD-04)
+
+- La página de compra pide al servidor una cotización que mantiene el precio, la versión y la licencia 15 minutos. Lo que envía el navegador no cambia el precio; si caduca o cambia, se muestra el nuevo antes de cobrar.
+- Resumen antes de pagar: vendedor (Arca), versión, dónde está probado, total con IVA, entrega, garantía y plazos de soporte. El botón dice «Comprar y pagar {importe}».
+- El pedido guarda qué versión de los términos y de la política de reembolsos se aceptó, y cuándo.
+- Pulsar dos veces o pagar desde otra pestaña continúa el mismo pedido y la misma sesión de Stripe: no hay doble cargo.
+- Estados nuevos: en proceso (pago diferido), caducado, fallido, falta confirmar, cancelado, reembolso en trámite y en reclamación. Un pago que llega tarde sobre una sesión caducada se respeta. Desde el pedido se puede volver a intentar el pago.
+
+### Errores legibles en Sentry (NFR-04)
+
+- Al construir en Vercel se suben a Sentry los mapas del código, así los errores muestran el archivo y la línea reales. Solo con `SENTRY_AUTH_TOKEN`; los mapas no se publican en la web.
+
+### PostHog solo mide lo declarado (SEC-05)
+
+- PostHog activado en dev y producción con un proyecto de la UE.
+- Se apagan en el código las capturas que PostHog enciende por defecto (clics sin efecto, mapas de calor, velocidad de carga y errores), que la política de cookies no menciona.
 
 ### Titular persona física (D01)
 

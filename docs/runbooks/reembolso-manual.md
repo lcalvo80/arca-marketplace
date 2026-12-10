@@ -4,7 +4,9 @@
 
 ## 0. Lo normal: desde el admin
 
-En **`/admin/pedidos`**, busca el pedido (número, correo, usuario o artefacto) → **Reembolsar…** → escribe el motivo → confirma. Arca pide a Stripe el reembolso completo, recupera del creador lo que le quede de esa venta (la comisión la asume Arca) y anota el motivo en la auditoría (`order.refund_requested`). El resto (pasar a «Reembolsado» y retirar el acceso) llega con el webhook, como en el paso 3.
+En **`/admin/pedidos`**, busca el pedido (número, correo, usuario o artefacto) → **Reembolsar…** → escribe el motivo → confirma. Glivik pide a Stripe el reembolso completo, recupera del creador lo que le quede de esa venta (la comisión la asume Glivik) y anota el motivo en la auditoría (`order.refund_requested`). El resto (pasar a «Reembolsado» y retirar el acceso) llega con el webhook, como en el paso 3.
+
+Si la persona lo pidió desde su pedido, la solicitud está en **`/admin/devoluciones`**: ahí se decide con la vía que corresponda (corrección, rebaja del precio, resolución, desistimiento o rechazo motivado) y la respuesta le llega en su caso de soporte. Si Stripe rechaza el envío, la solicitud aparece como «Error de Stripe: volver a decidir».
 
 Usa los pasos de abajo solo si el botón falla o Stripe rechaza el reembolso.
 
@@ -17,19 +19,19 @@ Usa los pasos de abajo solo si el botón falla o Stripe rechaza el reembolso.
 
 1. Abre el pago → **Refund** (Reembolsar).
 2. Importe completo (para retirar el acceso tiene que ser total).
-3. Marca **revertir la transferencia** al creador y **devolver la comisión de la plataforma**, para que el dinero salga de quien lo recibió y no del bolsillo de Arca.
+3. Marca **revertir la transferencia** al creador y **devolver la comisión de la plataforma**, para que el dinero salga de quien lo recibió y no del bolsillo de Glivik.
 4. Motivo: el que corresponda.
 
-## 3. Qué hace Arca sola
+## 3. Qué hace Glivik sola
 
-Stripe envía `charge.refunded` al webhook y Arca, si el reembolso es **total**:
+Stripe envía `charge.refunded` al webhook y Glivik, si el reembolso es **total**:
 
 - Pasa el pedido a «Reembolsado».
 - Retira el artefacto de la biblioteca del comprador.
 - Resta la venta del contador del artefacto.
 - Lo registra en `/admin/auditoria` (`order.refunded`).
 
-Un reembolso **parcial** no retira el acceso: solo queda registrado (`order.partial_refund`).
+Un reembolso **parcial** no retira el acceso: suma lo devuelto al pedido y lo anota en el libro en proporción. Si se hace a mano en Stripe y luego otro total, el total cierra exactamente lo que quede.
 
 ## 4. Comprobar
 

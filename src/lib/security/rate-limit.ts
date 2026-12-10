@@ -105,7 +105,7 @@ export async function rateLimit(
 ): Promise<RateLimitResult> {
   const now = options.now ?? Date.now();
   const window = Math.floor(now / 1000 / rule.windowSeconds);
-  const key = `arca:rl:${rule.name}:${id}:${window}`;
+  const key = `glivik:rl:${rule.name}:${id}:${window}`;
   const retryAfterSeconds = Math.max(
     1,
     (window + 1) * rule.windowSeconds - Math.floor(now / 1000),

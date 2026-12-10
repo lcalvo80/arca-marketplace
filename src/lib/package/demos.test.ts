@@ -43,7 +43,7 @@ describe.each(SLUGS)("paquete %s", (slug) => {
     files.find((f) => f.name === "artifact.html")!.data,
   );
 
-  it("pasa la validación de Arca sin bloqueos ni avisos", () => {
+  it("pasa la validación de Glivik sin bloqueos ni avisos", () => {
     const result = assemblePackage({
       bytes: createZip(files),
       productId: PRODUCT,
@@ -55,7 +55,7 @@ describe.each(SLUGS)("paquete %s", (slug) => {
     if (!result.ok) return;
     expect(result.manifest.locales).toEqual(["es", "en"]);
     expect(result.manifest.dependencies).toEqual([]);
-    expect(result.manifest.licenseId).toBe("arca-personal-v1");
+    expect(result.manifest.licenseId).toBe("glivik-personal-v1");
     expect(result.docs.prompt).toContain("Adjunto artifact.html");
   });
 

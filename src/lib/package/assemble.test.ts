@@ -57,7 +57,7 @@ describe("assemblePackage (PKG-01, PKG-02)", () => {
     if (!r.ok) return;
     expect(manifestSchema.safeParse(r.manifest).success).toBe(true);
     expect(r.manifest.productId).toBe(PRODUCT);
-    expect(r.manifest.licenseId).toBe("arca-personal-v1");
+    expect(r.manifest.licenseId).toBe("glivik-personal-v1");
     expect(r.manifest.compatibility).toEqual([]);
     expect(r.manifest.files.map((f) => f.path)).toEqual(
       Object.keys(VALID).sort(),
@@ -151,10 +151,10 @@ describe("assemblePackage (PKG-01, PKG-02)", () => {
     const dup = { ...good, files: [...good.files, good.files[0]] };
     expect(
       codes(run({ ...VALID, "manifest.json": JSON.stringify(dup) })),
-    ).toContain("manifest-files");
+    ).toContain("manifest-files-repeated");
   });
 
-  it("usa lo que declara el autor y avisa de lo que asigna Arca", () => {
+  it("usa lo que declara el autor y avisa de lo que asigna Glivik", () => {
     const r = run({
       ...VALID,
       "manifest.json": JSON.stringify({
@@ -174,7 +174,11 @@ describe("assemblePackage (PKG-01, PKG-02)", () => {
     expect(r.manifest.compatibility).toEqual([]);
     expect(r.manifest.dependencies).toHaveLength(1);
     expect(codes(r)).toEqual(
-      expect.arrayContaining(["manifest-assigned", "manifest-compatibility"]),
+      expect.arrayContaining([
+        "manifest-assigned",
+        "manifest-version",
+        "manifest-compatibility",
+      ]),
     );
   });
 

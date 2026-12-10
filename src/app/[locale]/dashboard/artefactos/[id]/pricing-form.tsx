@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { savePricing } from "@/app/[locale]/dashboard/actions";
 import { AutosaveForm, FieldError } from "@/components/dashboard/autosave-form";
 import { Input } from "@/components/ui/input";
@@ -25,19 +26,21 @@ export function PricingForm({
   initial,
   feeLabel,
 }: Props) {
+  const t = useTranslations("dashboardPricing");
+  const decimal = useLocale() === "en" ? "." : ",";
   return (
     <AutosaveForm
       save={(v) => savePricing(artifactId, v)}
       autosave={autosave}
-      submitLabel={autosave ? "Guardar ahora" : "Guardar precio y licencia"}
-      warning="El precio y la licencia se cambian sin pasar por revisión."
+      submitLabel={autosave ? t("saveNow") : t("save")}
+      warning={t("warning")}
       className="space-y-6"
     >
       {(e) => (
         <>
           <div className="grid gap-6 sm:grid-cols-[1fr_10rem]">
             <div className="space-y-1.5">
-              <Label htmlFor="price">Precio</Label>
+              <Label htmlFor="price">{t("price")}</Label>
               <Input
                 id="price"
                 name="price"
@@ -45,19 +48,21 @@ export function PricingForm({
                 defaultValue={
                   initial.priceCents === 0
                     ? "0"
-                    : (initial.priceCents / 100).toFixed(2).replace(".", ",")
+                    : (initial.priceCents / 100)
+                        .toFixed(2)
+                        .replace(".", decimal)
                 }
                 aria-describedby="price-hint"
                 aria-invalid={e.price ? true : undefined}
               />
               <p id="price-hint" className="text-muted-foreground text-xs">
-                Escribe 0 para ofrecerlo gratis. El mínimo de pago es 1.
-                {feeLabel ? ` Arca se queda el ${feeLabel} de cada venta.` : ""}
+                {t("priceHint")}
+                {feeLabel ? t("fee", { fee: feeLabel }) : ""}
               </p>
               <FieldError id="price-error" message={e.price} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="currency">Moneda</Label>
+              <Label htmlFor="currency">{t("currency")}</Label>
               {/* D05: en el lanzamiento solo se vende en euros. */}
               <select
                 id="currency"
@@ -66,27 +71,19 @@ export function PricingForm({
                 className={selectClass}
                 aria-describedby="currency-help"
               >
-                <option value="EUR">Euro (€)</option>
+                <option value="EUR">{t("euro")}</option>
               </select>
               <p id="currency-help" className="text-muted-foreground text-sm">
-                De momento Arca solo vende en euros y en España.
+                {t("currencyHelp")}
               </p>
             </div>
           </div>
           <fieldset className="space-y-3">
-            <legend className="text-sm font-medium">Licencia</legend>
+            <legend className="text-sm font-medium">{t("license")}</legend>
             {(
               [
-                [
-                  "personal",
-                  "Uso personal",
-                  "Quien lo compra puede usarlo para sí, no revenderlo ni usarlo con clientes.",
-                ],
-                [
-                  "commercial",
-                  "Uso comercial",
-                  "Quien lo compra también puede usarlo en proyectos de pago o con clientes.",
-                ],
+                ["personal", t("personal"), t("personalText")],
+                ["commercial", t("commercial"), t("commercialText")],
               ] as const
             ).map(([value, title, text]) => (
               <label

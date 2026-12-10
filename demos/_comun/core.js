@@ -1,4 +1,4 @@
-/* Base común de los artefactos demo de Arca. Se incrusta en cada artifact.html.
+/* Base común de los artefactos demo de Glivik. Se incrusta en cada artifact.html.
  * Sin red, sin eval, sin almacenamiento del navegador: todo el estado vive en memoria.
  * Todo texto variable se pinta con textContent, nunca como HTML. */
 "use strict";

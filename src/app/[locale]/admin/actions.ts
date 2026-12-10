@@ -6,19 +6,34 @@ import { after } from "next/server";
 import { CATALOG_TAG } from "@/lib/catalog/queries";
 import { isUuid } from "@/lib/creator/paths";
 import {
+  notifyAffectedBuyers,
+  notifyAppeal,
   notifyArtifactReviewed,
   notifyReport,
+  notifyTicket,
+  notifyRoleChange,
   notifyVersionReviewed,
 } from "@/lib/email/notify";
 import { decisionSchema, liftSchema } from "@/lib/moderation/reports";
 import { percentToBps } from "@/lib/fees";
+import {
+  parseEuros,
+  refundDecisionSchema,
+  remedyMovesMoney,
+} from "@/lib/purchase/refunds";
 import { rejectionSchema } from "@/lib/creator/schemas";
 import { EVENTS } from "@/lib/observability/events";
 import { trackServer } from "@/lib/observability/server-events";
+import { sentryDsn } from "@/lib/observability/config";
 import { reportError } from "@/lib/observability/report";
 import { getStripe } from "@/lib/stripe/client";
 import { refundOrder as stripeRefund } from "@/lib/stripe/refund";
+import { saveDisputeEvidence } from "@/lib/stripe/dispute";
+import { isDisputeId } from "@/lib/stripe/dispute-evidence";
+import { siteConfig } from "@/config/site";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { requireStaff } from "@/lib/supabase/session";
 
 /*
  * Acciones de administración. Cada una llama a una función de la base de datos
@@ -32,6 +47,14 @@ async function db() {
   const supabase = await createClient();
   if (!supabase) redirect("/login?error=config");
   return supabase;
+}
+
+/** Quién hace el cambio (para los avisos de permisos). */
+async function actorId(
+  supabase: Awaited<ReturnType<typeof db>>,
+): Promise<string | null> {
+  const { data } = await supabase.auth.getClaims();
+  return typeof data?.claims?.sub === "string" ? data.claims.sub : null;
 }
 
 function fail(message: string | undefined): ActionResult {
@@ -310,12 +333,29 @@ export async function refundOrder(
   const order = data[0];
   if (!order) return { ok: false, error: "Pedido no encontrado." };
   try {
-    await stripeRefund(stripe, {
+    const result = await stripeRefund(stripe, {
       orderId: target,
       paymentIntentId: order.payment_intent,
       amountCents: order.amount_cents,
       reason,
     });
+    // Libro contable (PAY-03): lo recuperado del creador. Si falla, el
+    // reembolso ya está hecho: se avisa para anotarlo a mano.
+    if (result.reversedCents > 0) {
+      const { error: ledgerError } = (await createAdminClient()?.rpc(
+        "ledger_transfer_reversed",
+        {
+          target,
+          cents: result.reversedCents,
+          ref: result.refundId,
+        },
+      )) ?? { error: new Error("Falta la clave de servidor") };
+      if (ledgerError) {
+        await reportError(ledgerError, "ledger-transfer-reversal", {
+          order_id: target,
+        });
+      }
+    }
   } catch (err) {
     await reportError(err, "stripe-refund", { order_id: target });
     return {
@@ -364,6 +404,8 @@ export async function decideReport(formData: FormData): Promise<void> {
   if (d.suspend) updateTag(CATALOG_TAG);
   if (d.status !== "reviewing")
     after(() => notifyReport(d.reportId, "decided"));
+  // Quien ya lo tiene recibe un aviso (MOD-05); uno por denuncia.
+  if (d.suspend) after(() => notifyAffectedBuyers(d.reportId));
   redirect(`/admin/reportes?ok=${d.suspend ? "suspendido" : "1"}`);
 }
 
@@ -519,12 +561,23 @@ export async function grantStaff(
   if (expires && Number.isNaN(expires.getTime()))
     return { ok: false, error: "La fecha de caducidad no es válida." };
   const supabase = await db();
-  const { error } = await supabase.rpc("admin_grant_staff", {
+  const { data: who, error } = await supabase.rpc("admin_grant_staff", {
     target,
     wanted: role,
     expires: expires?.toISOString() ?? null,
   });
   if (error) return fail(error.message);
+  const actor = await actorId(supabase);
+  if (who && actor)
+    after(() =>
+      notifyRoleChange({
+        kind: "granted",
+        role,
+        actorId: actor,
+        targetId: who,
+        expiresAt: expires?.toISOString() ?? null,
+      }),
+    );
   refresh();
   return { ok: true, message: "Rol concedido." };
 }
@@ -539,6 +592,17 @@ export async function revokeStaff(formData: FormData): Promise<void> {
     wanted: role,
   });
   if (error) throw new Error(error.message);
+  const actor = await actorId(supabase);
+  if (actor)
+    after(() =>
+      notifyRoleChange({
+        kind: "revoked",
+        role,
+        actorId: actor,
+        targetId: target,
+        expiresAt: null,
+      }),
+    );
   refresh();
 }
 
@@ -551,6 +615,9 @@ export async function setStaffMfa(
   const supabase = await db();
   const { error } = await supabase.rpc("admin_set_staff_mfa", { required });
   if (error) return fail(error.message);
+  const actor = await actorId(supabase);
+  if (actor)
+    after(() => notifyRoleChange({ kind: "mfa", required, actorId: actor }));
   refresh();
   return {
     ok: true,
@@ -558,4 +625,295 @@ export async function setStaffMfa(
       ? "Exigida: el equipo necesita la verificación en dos pasos."
       : "Ya no se exige.",
   };
+}
+
+/**
+ * Envía a Sentry un error de prueba (área `alert-test`) para comprobar que las
+ * alertas llegan (R4). Solo admin; no toca datos.
+ */
+export async function sendTestAlert(): Promise<ActionResult> {
+  await requireStaff("/admin/ajustes", "admin");
+  if (!sentryDsn())
+    return fail(
+      "Sentry no está activo: falta NEXT_PUBLIC_SENTRY_DSN en Vercel.",
+    );
+  const stamp = new Date().toISOString();
+  const sent = await reportError(
+    new Error(`Prueba de alerta de Glivik (${stamp})`),
+    "alert-test",
+  );
+  return sent
+    ? {
+        ok: true,
+        message:
+          "Enviado a Sentry. Si la alerta está bien configurada, te llega un correo en unos minutos.",
+      }
+    : fail("No se ha podido enviar a Sentry. Revisa el DSN y vuelve a probar.");
+}
+
+/** Propone un ajuste manual del saldo de un creador (PAY-04): lo aprueba otra persona. */
+export async function requestAdjustment(
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const username = String(formData.get("username") ?? "")
+    .trim()
+    .replace(/^@/, "");
+  const euros = Number(String(formData.get("amount") ?? "").replace(",", "."));
+  const reason = String(formData.get("reason") ?? "").trim();
+  const cents = Math.round(euros * 100);
+  if (!username || !Number.isFinite(euros) || cents === 0) {
+    return {
+      ok: false,
+      error: "Indica el creador y un importe distinto de 0.",
+    };
+  }
+  if (reason.length < 10) {
+    return { ok: false, error: "Explica el motivo (al menos 10 caracteres)." };
+  }
+  const supabase = await db();
+  const { data: creator } = await supabase
+    .from("profiles")
+    .select("id")
+    .eq("username", username)
+    .maybeSingle();
+  if (!creator) return { ok: false, error: "No existe ese usuario." };
+  const { error } = await supabase.rpc("admin_request_adjustment", {
+    creator: creator.id,
+    amount: cents,
+    reason,
+  });
+  if (error) return fail(error.message);
+  refresh();
+  return {
+    ok: true,
+    message: "Ajuste propuesto. Ahora lo tiene que aprobar otra persona.",
+  };
+}
+
+/** Aprueba o rechaza un ajuste propuesto por otra persona (doble aprobación). */
+export async function decideAdjustment(formData: FormData): Promise<void> {
+  const target = String(formData.get("target") ?? "");
+  const approve = formData.get("decision") === "approve";
+  if (!isUuid(target)) redirect("/admin/contabilidad");
+  const supabase = await db();
+  const { error } = await supabase.rpc("admin_decide_adjustment", {
+    target,
+    approve,
+  });
+  redirect(
+    `/admin/contabilidad?${error ? "error=ajuste" : approve ? "aprobado=1" : "rechazado=1"}`,
+  );
+}
+
+/** Quedarse una incidencia de conciliación para revisarla (PAY-05). */
+export async function assignReconciliation(formData: FormData): Promise<void> {
+  const target = String(formData.get("target") ?? "");
+  if (!isUuid(target)) redirect("/admin/contabilidad");
+  const supabase = await db();
+  const { error } = await supabase.rpc("admin_assign_reconciliation", {
+    target,
+  });
+  redirect(
+    `/admin/contabilidad?${error ? "error=conciliacion" : "asignada=1"}#conciliacion`,
+  );
+}
+
+/**
+ * Cerrar una incidencia con evidencia (PAY-05). No cambia saldos: si hay que
+ * corregir dinero, se propone un ajuste aparte.
+ */
+export async function closeReconciliation(formData: FormData): Promise<void> {
+  const target = String(formData.get("target") ?? "");
+  const evidence = String(formData.get("evidence") ?? "").trim();
+  if (!isUuid(target)) redirect("/admin/contabilidad");
+  if (evidence.length < 10)
+    redirect("/admin/contabilidad?error=evidencia#conciliacion");
+  const supabase = await db();
+  const { error } = await supabase.rpc("admin_close_reconciliation", {
+    target,
+    evidence: evidence.slice(0, 1000),
+  });
+  redirect(
+    `/admin/contabilidad?${error ? "error=conciliacion" : "cerrada=1"}#conciliacion`,
+  );
+}
+
+/**
+ * Decidir una solicitud de devolución (SUP-05). Soporte puede corregir o
+ * rechazar con motivo; las vías con dinero (rebaja, resolución, desistimiento)
+ * son de finanzas. La base de datos limita el importe a lo que queda por
+ * devolver; aquí se envía a Stripe con una clave propia de la solicitud y se
+ * recupera del creador solo su parte.
+ */
+export async function decideRefund(
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const parsed = refundDecisionSchema.safeParse({
+    target: formData.get("target"),
+    remedy: formData.get("remedy"),
+    amount: String(formData.get("amount") ?? ""),
+    note: String(formData.get("note") ?? ""),
+  });
+  if (!parsed.success)
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Datos no válidos.",
+    };
+  const d = parsed.data;
+  const ticket = String(formData.get("ticket") ?? "");
+  const moves = remedyMovesMoney(d.remedy);
+  const stripe = moves ? getStripe() : null;
+  if (moves && !stripe)
+    return {
+      ok: false,
+      error: "Los pagos están apagados: no se puede devolver dinero ahora.",
+    };
+
+  const supabase = await db();
+  const { data, error } = await supabase.rpc("admin_decide_refund", {
+    target: d.target,
+    choice: d.remedy,
+    amount:
+      d.remedy === "price_reduction"
+        ? (parseEuros(d.amount ?? "") ?? undefined)
+        : undefined,
+    note: d.note || undefined,
+  });
+  if (error)
+    return error.code === "42501"
+      ? { ok: false, error: "Solo finanzas puede devolver dinero." }
+      : fail(error.message);
+  const stamp = String(Date.now());
+  const decided = data[0];
+
+  if (stripe && decided) {
+    const admin = createAdminClient();
+    try {
+      const result = await stripeRefund(stripe, {
+        orderId: decided.order_id,
+        paymentIntentId: decided.payment_intent,
+        amountCents: decided.refund_cents,
+        reason: d.note || d.remedy,
+        // Una clave por aprobación: un doble clic no devuelve dos veces y un
+        // reintento tras un error de Stripe sale como envío nuevo.
+        key: `solicitud-${d.target}-${stamp}`,
+        reverseCapCents: decided.creator_share_cents,
+      });
+      await admin?.rpc("refund_request_sent", {
+        target: d.target,
+        refund: result.refundId,
+        ok: true,
+      });
+      if (result.reversedCents > 0) {
+        const { error: ledgerError } = (await admin?.rpc(
+          "ledger_transfer_reversed",
+          {
+            target: decided.order_id,
+            cents: result.reversedCents,
+            ref: result.refundId,
+          },
+        )) ?? { error: new Error("Falta la clave de servidor") };
+        if (ledgerError)
+          await reportError(ledgerError, "ledger-transfer-reversal", {
+            order_id: decided.order_id,
+          });
+      }
+    } catch (err) {
+      await reportError(err, "stripe-refund", { order_id: decided.order_id });
+      await admin?.rpc("refund_request_sent", {
+        target: d.target,
+        refund: "", // sin devolución en Stripe: se ignora
+        ok: false,
+      });
+      return {
+        ok: false,
+        error:
+          "Stripe no ha aceptado la devolución. La solicitud queda pendiente de volver a decidir (ver el runbook de reembolso manual).",
+      };
+    }
+  }
+
+  if (isUuid(ticket)) after(() => notifyTicket(ticket, "reply", stamp));
+  refresh();
+  return {
+    ok: true,
+    message: moves
+      ? "Devolución enviada a Stripe. Quien la pidió ya tiene la respuesta en su caso."
+      : "Decisión guardada. Quien la pidió ya tiene la respuesta en su caso.",
+  };
+}
+
+/**
+ * Decidir un recurso (MOD-05). La base de datos exige que lo decida otra
+ * persona distinta de la que tomó la decisión recurrida.
+ */
+export async function decideAppeal(formData: FormData): Promise<void> {
+  const target = String(formData.get("target") ?? "");
+  const overturn = formData.get("overturn") === "1";
+  const note = String(formData.get("note") ?? "").trim();
+  if (!isUuid(target) || note.length < 10)
+    redirect("/admin/reportes?error=nota");
+  const supabase = await db();
+  const { error } = await supabase.rpc("admin_decide_appeal", {
+    target,
+    overturn,
+    note,
+  });
+  if (error)
+    redirect(
+      `/admin/reportes?error=${error.code === "42501" ? "recurso-permiso" : "1"}`,
+    );
+  if (overturn) updateTag(CATALOG_TAG);
+  after(() => notifyAppeal(target, "decided"));
+  redirect("/admin/reportes?ok=recurso");
+}
+
+/**
+ * Cerrar un mes del libro contable (PAY-03). La base de datos comprueba que es
+ * el siguiente mes terminado y que no quedan ajustes ni incidencias de él.
+ */
+export async function closeLedgerPeriod(formData: FormData): Promise<void> {
+  const target = String(formData.get("period") ?? "");
+  if (!/^\d{4}-\d{2}-01$/.test(target)) redirect("/admin/contabilidad");
+  if (formData.get("confirm") !== "on")
+    redirect("/admin/contabilidad?error=confirmar-cierre#periodos");
+  const supabase = await db();
+  const { error } = await supabase.rpc("admin_close_ledger_period", { target });
+  redirect(
+    `/admin/contabilidad?${error ? "error=cierre" : "periodo=1"}#periodos`,
+  );
+}
+
+/**
+ * Enviar al banco las pruebas de una disputa (SUP-05) tras revisarlas. Es
+ * definitivo: Stripe solo admite un envío. La base de datos comprueba antes
+ * que quien envía es de finanzas y que la disputa sigue pendiente.
+ */
+export async function submitDisputeEvidence(formData: FormData): Promise<void> {
+  const dispute = String(formData.get("dispute") ?? "");
+  if (!isDisputeId(dispute)) redirect("/admin/disputas");
+  if (formData.get("reviewed") !== "on")
+    redirect("/admin/disputas?error=revisar");
+  const stripe = getStripe();
+  if (!stripe) redirect("/admin/disputas?error=pagos");
+  const supabase = await db();
+  const { data, error } = await supabase.rpc("admin_dispute_to_submit", {
+    dispute,
+  });
+  if (error) redirect("/admin/disputas?error=estado");
+  try {
+    await saveDisputeEvidence(stripe, data, siteConfig.url, true);
+  } catch (err) {
+    await reportError(err, "stripe-dispute-evidence", { dispute });
+    redirect("/admin/disputas?error=stripe");
+  }
+  const marked = await supabase.rpc("admin_dispute_submitted", { dispute });
+  if (marked.error) {
+    // Stripe ya lo tiene: solo falta la anotación. Se avisa para revisarlo.
+    await reportError(marked.error, "stripe-dispute-evidence", { dispute });
+    redirect("/admin/disputas?error=anotar");
+  }
+  redirect("/admin/disputas?enviada=1");
 }

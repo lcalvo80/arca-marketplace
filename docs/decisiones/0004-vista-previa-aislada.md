@@ -6,25 +6,25 @@
 
 ## Contexto
 
-La especificación pide que el HTML de los creadores, que es código no confiable, se sirva desde un dominio registrable distinto del de Arca y dentro de `<iframe sandbox="allow-scripts">`. Arca aún no tiene dominio (ADR 0003), así que hoy no hay un segundo dominio registrable que usar.
+La especificación pide que el HTML de los creadores, que es código no confiable, se sirva desde un dominio registrable distinto del de Glivik y dentro de `<iframe sandbox="allow-scripts">`. Glivik aún no tiene dominio (ADR 0003), así que hoy no hay un segundo dominio registrable que usar.
 
 ## Decisión
 
-Mientras no haya dominio, la demo se sirve desde la ruta `/preview/<slug>` del propio Arca con varias capas de aislamiento que no dependen del dominio:
+Mientras no haya dominio, la demo se sirve desde la ruta `/preview/<slug>` del propio Glivik con varias capas de aislamiento que no dependen del dominio:
 
-1. **Origen opaco obligatorio.** La respuesta lleva la cabecera `Content-Security-Policy: sandbox allow-scripts`. El navegador trata el documento como de origen único aunque alguien abra la URL directamente, fuera del iframe. No puede leer cookies, `localStorage` ni las páginas de Arca.
+1. **Origen opaco obligatorio.** La respuesta lleva la cabecera `Content-Security-Policy: sandbox allow-scripts`. El navegador trata el documento como de origen único aunque alguien abra la URL directamente, fuera del iframe. No puede leer cookies, `localStorage` ni las páginas de Glivik.
 2. **Iframe** con `sandbox="allow-scripts"`, sin `allow-same-origin`, con `allow=""` y `referrerPolicy="no-referrer"`.
 3. **CSP estricta**, tanto en la cabecera como en una `<meta>` al principio del documento:
    - Sin conexiones salientes (`connect-src 'none'`).
    - Sin formularios, `<base>`, objetos, workers ni marcos anidados.
    - Scripts, estilos, fuentes e imágenes solo por HTTPS o incrustados.
-4. **`frame-ancestors 'self'`**: solo Arca puede incrustar la demo.
+4. **`frame-ancestors 'self'`**: solo Glivik puede incrustar la demo.
 5. **Sin sesión.** El `proxy` no se ejecuta en `/preview/`, así que la respuesta no envía ni renueva cookies.
 6. **Origen controlado.** Solo se descargan demos del bucket `artifact-demos` del proyecto de Supabase, sin seguir redirecciones, con un límite de 5 MB y 8 s.
 
 ## Riesgo que queda
 
-Un navegador sin soporte de `sandbox` en la CSP mostraría la demo con el origen de Arca si se abriera directamente. Todos los navegadores actuales la soportan, y las cookies de sesión son `HttpOnly`, así que el riesgo es bajo, pero existe.
+Un navegador sin soporte de `sandbox` en la CSP mostraría la demo con el origen de Glivik si se abriera directamente. Todos los navegadores actuales la soportan, y las cookies de sesión son `HttpOnly`, así que el riesgo es bajo, pero existe.
 
 ## Cuándo revisar esta decisión
 

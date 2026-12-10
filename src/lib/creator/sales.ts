@@ -1,11 +1,13 @@
 /** Agrega ventas para el gráfico y los totales del panel. Importes en céntimos. */
 
+import type { Database } from "@/lib/supabase/database.types";
+
 export type SaleLike = {
   amountCents: number;
-  /** IVA incluido en el importe: lo ingresa Arca, no es del creador. */
+  /** IVA incluido en el importe: lo ingresa Glivik, no es del creador. */
   taxCents?: number;
   feeCents: number;
-  status: "pending" | "paid" | "refunded" | "failed";
+  status: Database["public"]["Enums"]["order_status"];
   createdAt: string;
 };
 
@@ -56,14 +58,23 @@ export function periodStart(period: Period, now: Date): Date {
     : new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11, 1));
 }
 
-function emptyBuckets(period: Period, now: Date): Bucket[] {
+/** Mes abreviado: en español, los de siempre; en otro idioma, los de `Intl`. */
+function month(d: Date, locale: string): string {
+  if (locale.startsWith("es")) return MONTHS[d.getUTCMonth()];
+  return new Intl.DateTimeFormat(locale, {
+    month: "short",
+    timeZone: "UTC",
+  }).format(d);
+}
+
+function emptyBuckets(period: Period, now: Date, locale: string): Bucket[] {
   const start = periodStart(period, now);
   if (period === "30d") {
     return Array.from({ length: 30 }, (_, i) => {
       const d = new Date(start.getTime() + i * 86_400_000);
       return {
         key: d.toISOString().slice(0, 10),
-        label: `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`,
+        label: `${d.getUTCDate()} ${month(d, locale)}`,
         netCents: 0,
         count: 0,
       };
@@ -75,7 +86,7 @@ function emptyBuckets(period: Period, now: Date): Bucket[] {
     );
     return {
       key: d.toISOString().slice(0, 7),
-      label: `${MONTHS[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(2)}`,
+      label: `${month(d, locale)} ${String(d.getUTCFullYear()).slice(2)}`,
       netCents: 0,
       count: 0,
     };
@@ -87,8 +98,9 @@ export function summarizeSales(
   orders: readonly SaleLike[],
   period: Period,
   now: Date,
+  locale = "es-ES",
 ): SalesSummary {
-  const buckets = emptyBuckets(period, now);
+  const buckets = emptyBuckets(period, now, locale);
   const index = new Map(buckets.map((b, i) => [b.key, i]));
   const summary: SalesSummary = {
     grossCents: 0,

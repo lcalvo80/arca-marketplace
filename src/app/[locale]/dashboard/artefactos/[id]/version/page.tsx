@@ -1,5 +1,6 @@
 import { ArrowLeftIcon } from "lucide-react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -7,13 +8,20 @@ import { PageShell, PageSkeleton } from "@/components/layout/page-shell";
 import { getMyArtifact } from "@/lib/creator/queries";
 import { nextVersion } from "@/lib/creator/schemas";
 import { awaitsModeration, wasPublished } from "@/lib/versions/status";
+import { toLocale } from "@/lib/i18n/locale";
 import { requireUser } from "@/lib/supabase/session";
 import { VersionForm } from "./version-form";
 
-export const metadata: Metadata = {
-  title: "Nueva versión",
-  robots: { index: false },
-};
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/dashboard/artefactos/[id]/version">): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({
+    locale: toLocale(locale),
+    namespace: "dashboardVersion",
+  });
+  return { title: t("title"), robots: { index: false } };
+}
 
 export default function NewVersionPage({
   params,
@@ -34,7 +42,10 @@ async function NewVersion({
   if (user.role === "creator" && !user.creatorAgreementAccepted)
     redirect("/onboarding/creador");
   const { id } = await params;
-  const artifact = await getMyArtifact(id);
+  const [artifact, t] = await Promise.all([
+    getMyArtifact(id),
+    getTranslations("dashboardVersion"),
+  ]);
   if (!artifact) notFound();
   const published = artifact.versions.filter((v) =>
     wasPublished(v.reviewStatus),
@@ -54,24 +65,20 @@ async function NewVersion({
           className="text-muted-foreground inline-flex items-center gap-1 text-sm hover:underline"
         >
           <ArrowLeftIcon className="size-4" strokeWidth={1.5} aria-hidden />
-          Mis artefactos
+          {t("back")}
         </Link>
         <h1 className="text-3xl font-semibold">
-          Nueva versión de {artifact.title}
+          {t("heading", { title: artifact.title })}
         </h1>
         <p className="text-muted-foreground">
-          Versión actual: {current.version}. La nueva se revisa antes de llegar
-          a quien lo compró; mientras tanto el artefacto sigue a la venta con la
-          versión actual.
+          {t("lead", { version: current.version })}
         </p>
       </div>
       {pending ? (
         <p role="status" className="bg-card rounded-2xl border p-4 text-sm">
-          Ya tienes la versión {pending.version}{" "}
           {pending.reviewStatus === "quarantined"
-            ? "en cuarentena mientras la investigamos"
-            : "en revisión"}
-          . Espera a que la revisemos para subir otra.
+            ? t("pendingQuarantine", { version: pending.version })
+            : t("pendingReview", { version: pending.version })}
         </p>
       ) : (
         <VersionForm

@@ -7,7 +7,7 @@ const base = {
   slug: "panel-de-ventas",
   priceCents: 1500,
   currency: "EUR" as const,
-  siteUrl: "https://arca.test/",
+  siteUrl: "https://glivik.test/",
 };
 
 describe("kit de lanzamiento", () => {
@@ -17,7 +17,7 @@ describe("kit de lanzamiento", () => {
     expect(x).toContain("al momento. Pruébalo");
     expect(x).toMatch(/15\s€/);
     expect(x).toContain(
-      "https://arca.test/a/panel-de-ventas?utm_source=x&utm_medium=social&utm_campaign=launch-panel-de-ventas",
+      "https://glivik.test/a/panel-de-ventas?utm_source=x&utm_medium=social&utm_campaign=launch-panel-de-ventas",
     );
     expect(linkedin).toContain("utm_source=linkedin");
     expect(linkedin).toContain("Sube un CSV");
@@ -29,13 +29,23 @@ describe("kit de lanzamiento", () => {
     );
     const { x } = launchTexts({ ...base, priceCents: 0, tagline: null });
     expect(x).toContain("(gratis)");
-    expect(x).toContain("en Arca.");
+    expect(x).toContain("en Glivik.");
   });
 
   it("el texto para X cabe en 280 caracteres", () => {
     const { x } = launchTexts({ ...base, tagline: "a".repeat(400) });
     const [text] = x.split("\n\n");
     expect(text.length + 2 + 23).toBeLessThanOrEqual(280);
+  });
+
+  it("en inglés", () => {
+    const { x, linkedin } = launchTexts({ ...base, locale: "en" });
+    expect(x).toContain("I just published “Panel de ventas” on Glivik");
+    expect(x).toContain("Try it (€15)");
+    expect(linkedin).toContain("You can try it before you get it");
+    expect(launchTexts({ ...base, priceCents: 0, locale: "en" }).x).toContain(
+      "(free)",
+    );
   });
 
   it("solo formatos del kit", () => {

@@ -11,7 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 /*
  * Verificación en dos pasos con una app de autenticación (IAM-04). Supabase
  * guarda el secreto; aquí solo se inicia el alta, se comprueba el código y se
- * da de baja. Arca nunca ve ni guarda el secreto después del alta.
+ * da de baja. Glivik nunca ve ni guarda el secreto después del alta.
  */
 
 export type MfaState = {
@@ -47,7 +47,7 @@ export async function startEnrollment(): Promise<MfaState> {
       await s.supabase.auth.mfa.unenroll({ factorId: f.id });
   const { data, error } = await s.supabase.auth.mfa.enroll({
     factorType: "totp",
-    friendlyName: `Arca ${new Date().toISOString().slice(0, 10)}`,
+    friendlyName: `Glivik ${new Date().toISOString().slice(0, 10)}`,
   });
   if (error || !data)
     return {

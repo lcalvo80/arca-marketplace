@@ -1,4 +1,8 @@
 import "server-only";
+import type {
+  ReconciliationException,
+  ReconciliationRun,
+} from "./reconciliation";
 import { createHash } from "node:crypto";
 import { readUploaded } from "@/lib/creator/storage-read";
 import type { Database } from "@/lib/supabase/database.types";
@@ -135,6 +139,10 @@ export type ReviewItem = {
   versions: ReviewVersion[];
 };
 
+function fileNameOf(path: string) {
+  return path.split("/").pop()?.replace(/^\d+-/, "") ?? path;
+}
+
 export async function getReviewItem(id: string): Promise<ReviewItem | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const supabase = await client();
@@ -146,8 +154,8 @@ export async function getReviewItem(id: string): Promise<ReviewItem | null> {
        category:categories (name_es),
        creator:profiles!artifacts_creator_id_fkey (id, username, display_name),
        media:artifact_media (id, type, path, sort_order),
-       versions:artifact_versions (id, version, review_status, is_current, file_path, file_size, sha256,
-         changelog_md, instructions_md, rejection_reason, created_at)`,
+       versions:artifact_versions (id, version, review_status, is_current, file_size, sha256,
+         changelog_md, rejection_reason, created_at)`,
     )
     .eq("id", id)
     .maybeSingle();
@@ -161,6 +169,13 @@ export async function getReviewItem(id: string): Promise<ReviewItem | null> {
     .eq("artifact_id", id)
     .order("id");
   if (eventsError) throw new Error(eventsError.message);
+  // Ruta del paquete e instrucciones: no son públicas (C26), van por función.
+  const { data: privateFields, error: privateError } = await supabase.rpc(
+    "version_private_fields",
+    { artifacts: [id] },
+  );
+  if (privateError) throw new Error(privateError.message);
+  const privateById = new Map(privateFields.map((p) => [p.id, p]));
   // blocked_at no se puede leer de la tabla: solo a través de la función del admin.
   const { data: users } = data.creator
     ? await supabase.rpc("admin_list_users", {
@@ -204,13 +219,12 @@ export async function getReviewItem(id: string): Promise<ReviewItem | null> {
         version: v.version,
         reviewStatus: v.review_status,
         isCurrent: v.is_current,
-        filePath: v.file_path,
-        fileName:
-          v.file_path.split("/").pop()?.replace(/^\d+-/, "") ?? v.file_path,
+        filePath: privateById.get(v.id)?.file_path ?? "",
+        fileName: fileNameOf(privateById.get(v.id)?.file_path ?? ""),
         fileSize: v.file_size,
         sha256: v.sha256,
         changelogMd: v.changelog_md,
-        instructionsMd: v.instructions_md,
+        instructionsMd: privateById.get(v.id)?.instructions_md ?? null,
         rejectionReason: v.rejection_reason,
         createdAt: v.created_at,
         events: events
@@ -535,4 +549,112 @@ export async function getVersionCompat(
     testedAt: c.tested_at,
     notes: c.notes,
   }));
+}
+
+/* ---------- Libro contable (PAY-03, PAY-04) ---------- */
+
+type Fn = Database["public"]["Functions"];
+export type LedgerBalance = Fn["admin_ledger_balances"]["Returns"][number];
+export type LedgerEntry = Fn["admin_ledger_entries"]["Returns"][number];
+export type LedgerAdjustment = Fn["admin_list_adjustments"]["Returns"][number];
+
+export async function getLedger(): Promise<{
+  balances: LedgerBalance[];
+  entries: LedgerEntry[];
+  adjustments: LedgerAdjustment[];
+}> {
+  const supabase = await client();
+  const [balances, entries, adjustments] = await Promise.all([
+    supabase.rpc("admin_ledger_balances"),
+    supabase.rpc("admin_ledger_entries", { max_count: 100 }),
+    supabase.rpc("admin_list_adjustments"),
+  ]);
+  const error = balances.error ?? entries.error ?? adjustments.error;
+  if (error) throw new Error(error.message);
+  return {
+    balances: balances.data ?? [],
+    entries: entries.data ?? [],
+    adjustments: adjustments.data ?? [],
+  };
+}
+
+/* ---------- Periodos cerrados (PAY-03) ---------- */
+
+export type LedgerPeriod = Fn["admin_ledger_periods"]["Returns"][number];
+export type NextLedgerPeriod =
+  Fn["admin_next_ledger_period"]["Returns"][number];
+
+/** Meses cerrados (del más reciente) y el que toca cerrar, si ya terminó. */
+export async function getLedgerPeriods(): Promise<{
+  periods: LedgerPeriod[];
+  next: NextLedgerPeriod | null;
+}> {
+  const supabase = await client();
+  const [periods, next] = await Promise.all([
+    supabase.rpc("admin_ledger_periods"),
+    supabase.rpc("admin_next_ledger_period"),
+  ]);
+  const error = periods.error ?? next.error;
+  if (error) throw new Error(error.message);
+  return { periods: periods.data ?? [], next: next.data?.[0] ?? null };
+}
+
+/* ---------- Conciliación con Stripe (PAY-05) ---------- */
+
+/** Incidencias vivas (en espera y abiertas) y las últimas ejecuciones. */
+export async function getReconciliation(): Promise<{
+  exceptions: ReconciliationException[];
+  runs: ReconciliationRun[];
+}> {
+  const supabase = await client();
+  const [exceptions, runs] = await Promise.all([
+    supabase.rpc("admin_reconciliation", { only_active: true }),
+    supabase.rpc("admin_reconciliation_runs", { max_count: 5 }),
+  ]);
+  const error = exceptions.error ?? runs.error;
+  if (error) throw new Error(error.message);
+  return { exceptions: exceptions.data ?? [], runs: runs.data ?? [] };
+}
+
+/* ---------- Disputas (SUP-05) ---------- */
+
+export type AdminDispute = Fn["admin_disputes"]["Returns"][number];
+
+/** Disputas pendientes de pruebas (por fecha límite) o también las cerradas. */
+export async function listDisputes(
+  onlyActive: boolean,
+): Promise<AdminDispute[]> {
+  const supabase = await client();
+  const { data, error } = await supabase.rpc("admin_disputes", {
+    only_active: onlyActive,
+  });
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
+/* ---------- Devoluciones (SUP-04, SUP-05) ---------- */
+
+export type AdminRefundRequest = Fn["admin_refund_requests"]["Returns"][number];
+
+/** Solicitudes de devolución: las abiertas (por plazo) o todas las recientes. */
+export async function listRefundRequests(
+  onlyOpen: boolean,
+): Promise<AdminRefundRequest[]> {
+  const supabase = await client();
+  const { data, error } = await supabase.rpc("admin_refund_requests", {
+    only_open: onlyOpen,
+  });
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+/* ---------- Recursos de moderación (MOD-05) ---------- */
+
+export type AdminAppeal = Fn["admin_report_appeals"]["Returns"][number];
+
+export async function listAppeals(): Promise<AdminAppeal[]> {
+  const supabase = await client();
+  const { data, error } = await supabase.rpc("admin_report_appeals");
+  if (error) throw new Error(error.message);
+  return data;
 }

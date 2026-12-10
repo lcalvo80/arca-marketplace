@@ -9,7 +9,7 @@ import {
   profileTexts,
 } from "./creator-links";
 
-const siteUrl = "https://arca.test/";
+const siteUrl = "https://glivik.test/";
 
 describe("creatorLink (GTM-03)", () => {
   it("perfil: canal como origen, medio creator y campaña por defecto", () => {
@@ -20,7 +20,7 @@ describe("creatorLink (GTM-03)", () => {
         channel: "linkedin",
       }),
     );
-    expect(url.origin + url.pathname).toBe("https://arca.test/c/lucia");
+    expect(url.origin + url.pathname).toBe("https://glivik.test/c/lucia");
     expect(url.searchParams.get("utm_source")).toBe("linkedin");
     expect(url.searchParams.get("utm_medium")).toBe("creator");
     expect(url.searchParams.get("utm_campaign")).toBe("perfil-lucia");
@@ -72,9 +72,9 @@ describe("canales", () => {
 describe("kit de perfil", () => {
   it("la insignia enlaza al perfil con UTM y usa la imagen pública", () => {
     const b = badgeSnippets({ siteUrl, username: "lucia" });
-    expect(b.html).toContain(`src="https://arca.test${BADGE_PATH}"`);
+    expect(b.html).toContain(`src="https://glivik.test${BADGE_PATH}"`);
     expect(b.html).toContain("utm_campaign=insignia");
-    expect(b.markdown).toMatch(/^\[!\[Disponible en Arca\]\(/);
+    expect(b.markdown).toMatch(/^\[!\[Disponible en Glivik\]\(/);
   });
 
   it("los textos llevan el enlace de su red y no prometen ingresos", () => {
@@ -90,5 +90,18 @@ describe("kit de perfil", () => {
     expect(profileTexts({ siteUrl, username: "u", published: 1 }).x).toContain(
       "mi artefacto",
     );
+  });
+
+  it("textos en inglés", () => {
+    const t = profileTexts({
+      siteUrl,
+      username: "lucia",
+      published: 3,
+      locale: "en",
+    });
+    expect(t.x).toContain("my 3 artifacts");
+    expect(t.x).toContain("utm_source=x");
+    expect(t.linkedin).toContain("utm_source=linkedin");
+    expect(`${t.x} ${t.linkedin}`).not.toMatch(/earn|income|official/i);
   });
 });
