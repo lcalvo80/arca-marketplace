@@ -8,10 +8,38 @@ import { purchaseEmail } from "@/lib/email/messages";
 import { localesOf, notifySale } from "@/lib/email/notify";
 import { sendEmail } from "@/lib/email/send";
 import type { AdminClient } from "@/lib/supabase/admin";
+import { reportError } from "@/lib/observability/report";
+import { saveDisputeEvidence } from "./dispute";
 import type { WebhookDeps } from "./webhook";
 
 function fail(what: string, error: { message: string } | null): void {
   if (error) throw new Error(`${what}: ${error.message}`);
+}
+
+/** Deja las pruebas como borrador en Stripe y anota el resultado. */
+async function prepareDispute(
+  db: AdminClient,
+  stripe: Stripe,
+  disputeId: string,
+): Promise<void> {
+  let failure: string | null = null;
+  try {
+    const { data, error } = await db.rpc("dispute_facts", {
+      dispute: disputeId,
+    });
+    fail("Leer datos de la disputa", error);
+    await saveDisputeEvidence(stripe, data, siteConfig.url, false);
+  } catch (err) {
+    failure = err instanceof Error ? err.message : String(err);
+    await reportError(err, "stripe-dispute-evidence", { dispute: disputeId });
+  }
+  const { error } = await db.rpc("dispute_case_prepared", {
+    dispute: disputeId,
+    failure: failure ?? undefined,
+  });
+  if (error) {
+    await reportError(error, "stripe-dispute-evidence", { dispute: disputeId });
+  }
 }
 
 /** Efectos reales del webhook: base de datos con la clave secreta y API de Stripe. */
@@ -123,6 +151,16 @@ export function webhookDeps(db: AdminClient, stripe: Stripe): WebhookDeps {
         due_by: dueBy ?? undefined,
       });
       fail("Abrir disputa", error);
+      // Ficha de la disputa y borrador de pruebas en Stripe (SUP-05). Un fallo
+      // aquí no frena el webhook: finanzas lo ve en /admin/disputas.
+      const opened = await db.rpc("dispute_case_open", {
+        dispute: disputeId,
+        payment_intent: paymentIntentId,
+        amount: amountCents,
+        due_by: dueBy ?? undefined,
+      });
+      fail("Abrir ficha de la disputa", opened.error);
+      if (opened.data) await prepareDispute(db, stripe, disputeId);
     },
     async disputeClosed(paymentIntentId, disputeId, won) {
       const { error } = await db.rpc("stripe_dispute_closed", {
@@ -131,6 +169,11 @@ export function webhookDeps(db: AdminClient, stripe: Stripe): WebhookDeps {
         won,
       });
       fail("Cerrar disputa", error);
+      const closed = await db.rpc("dispute_case_closed", {
+        dispute: disputeId,
+        won,
+      });
+      fail("Cerrar ficha de la disputa", closed.error);
     },
     async accountUpdated(accountId, charges, payouts) {
       const { error } = await db.rpc("stripe_account_updated", {

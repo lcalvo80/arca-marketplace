@@ -11,10 +11,15 @@ describe("roles internos", () => {
       "/admin/reportes",
       "/admin/compatibilidad",
     ]);
-    expect(areasFor(admin)).toHaveLength(12);
+    expect(areasFor(admin)).toHaveLength(13);
     expect(
       areasFor({ ...NO_ACCESS, roles: ["finance"] }).map((a) => a.href),
-    ).toEqual(["/admin/devoluciones", "/admin/pedidos", "/admin/contabilidad"]);
+    ).toEqual([
+      "/admin/devoluciones",
+      "/admin/pedidos",
+      "/admin/disputas",
+      "/admin/contabilidad",
+    ]);
     // Las devoluciones las ve soporte (decide correcciones y rechazos) y finanzas.
     expect(
       areasFor({ ...NO_ACCESS, roles: ["support"] }).map((a) => a.href),
