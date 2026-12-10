@@ -80,13 +80,13 @@ async function BecomeCreator({
               engañe a quien lo usa.
             </li>
             <li>
-              Arca revisa cada artefacto y cada versión antes de publicarlos, y
-              puede retirarlos si incumplen estas normas.
+              Glivik revisa cada artefacto y cada versión antes de publicarlos,
+              y puede retirarlos si incumplen estas normas.
             </li>
             {fees ? (
               <li>
-                Arca se queda una comisión del {formatBps(fees.default)} de cada
-                venta.
+                Glivik se queda una comisión del {formatBps(fees.default)} de
+                cada venta.
                 {fees.foundingLimit > 0
                   ? ` Los ${fees.foundingLimit} primeros creadores (Creadores Fundadores) pagan un ${formatBps(fees.founding)} durante ${fees.foundingDays} días.`
                   : null}

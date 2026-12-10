@@ -29,10 +29,10 @@ export type RefundResult = {
 };
 
 /**
- * Reembolso de un pedido, total o parcial (SUP-05). Arca devuelve el importe
+ * Reembolso de un pedido, total o parcial (SUP-05). Glivik devuelve el importe
  * al comprador y recupera del creador su parte: en un reembolso total, lo que
  * aún tenga de esa venta (la transferencia menos lo ya revertido); en uno
- * parcial, como mucho `reverseCapCents`. La comisión de Arca no se le cobra al
+ * parcial, como mucho `reverseCapCents`. La comisión de Glivik no se le cobra al
  * creador: la asume la plataforma.
  *
  * Las claves de idempotencia hacen que repetir el botón no reembolse dos veces.

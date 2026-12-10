@@ -35,7 +35,7 @@ import { InteractiveDemos } from "./_components/interactive-demos";
 
 export const metadata: Metadata = {
   title: "Manual de marca",
-  description: "Logo, colores, tipografías y componentes de Arca.",
+  description: "Logo, colores, tipografías y componentes de Glivik.",
   robots: { index: false, follow: false },
 };
 
@@ -49,7 +49,7 @@ const brandColors = [
   {
     name: "signal",
     hex: palette.signal,
-    use: "Acento: CTA, chispa, highlights. Con moderación",
+    use: "Acento: CTA, piezas del logo, highlights. Con moderación",
   },
   {
     name: "lagoon",
@@ -119,7 +119,7 @@ export default function BrandPage() {
             Manual de marca
           </p>
           <h1 className="text-5xl font-semibold sm:text-6xl">
-            Así se ve y suena Arca.
+            Así se ve y suena Glivik.
           </h1>
           <p className="text-muted-foreground max-w-2xl text-lg">
             Logo, colores, tipografías, tono y componentes. Esta página usa el
@@ -144,7 +144,7 @@ export default function BrandPage() {
         <Section
           id="logo"
           title="Logo"
-          intro="Un cofre abierto visto de frente que forma una «A», con una chispa de cuatro puntas que sale de dentro. Funciona desde 16 px."
+          intro="Tres piezas apiladas que encajan, como los bloques con los que se construye una herramienta, y «GLIVIK» en mayúsculas de trazo grueso. Funciona desde 16 px."
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="bg-ink text-paper flex h-48 items-center justify-center rounded-2xl border">
@@ -195,11 +195,11 @@ export default function BrandPage() {
           <ul className="text-muted-foreground list-disc space-y-1 pl-5 text-sm">
             <li>
               Área de respeto: deja libre alrededor del logo al menos la altura
-              de la chispa.
+              de una pieza.
             </li>
             <li>
-              Sobre fondos claros usa la versión monocroma oscura; la chispa
-              lima solo sobre ink.
+              Sobre fondos claros las piezas van en lagoon o en monocromo
+              oscuro; las piezas lima solo sobre ink.
             </li>
             <li>
               No lo deformes, no lo rotes, no le añadas sombras ni lo combines
@@ -281,13 +281,13 @@ export default function BrandPage() {
         <Section
           id="tipografia"
           title="Tipografía"
-          intro="Titulares con carácter, texto muy legible y números en mono."
+          intro="Una sola familia, Inter: titulares en Semibold o Bold con tracking ajustado, texto en Regular y números en mono."
         >
           <div className="grid gap-4 lg:grid-cols-3">
             <Card>
               <CardHeader>
                 <CardDescription>
-                  Titulares · Bricolage Grotesque
+                  Titulares · Inter Semibold y Bold
                 </CardDescription>
               </CardHeader>
               <CardContent>

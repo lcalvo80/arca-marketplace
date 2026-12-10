@@ -18,7 +18,7 @@ export async function GET(request: Request) {
   return new Response(reconciliationCsv(data ?? []), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="arca-conciliacion-${day}.csv"`,
+      "Content-Disposition": `attachment; filename="glivik-conciliacion-${day}.csv"`,
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
     },

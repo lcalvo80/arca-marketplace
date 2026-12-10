@@ -311,10 +311,23 @@ export async function finalizeUpload(input: {
       ({ version, changelogMd, instructionsMd } = parsed.data);
     } else {
       // En un borrador, subir otro paquete sustituye al pendiente.
-      const { data: existing } = await s.supabase
+      const { data: listed } = await s.supabase
         .from("artifact_versions")
-        .select("id, version, review_status, file_path, instructions_md")
+        .select("id, version, review_status")
         .eq("artifact_id", input.artifactId);
+      // Ruta e instrucciones no son públicas (C26): se piden aparte.
+      const { data: privateFields } = await s.supabase.rpc(
+        "version_private_fields",
+        { artifacts: [input.artifactId] },
+      );
+      const existing = (listed ?? []).map((v) => {
+        const p = privateFields?.find((x) => x.id === v.id);
+        return {
+          ...v,
+          file_path: p?.file_path ?? "",
+          instructions_md: p?.instructions_md ?? null,
+        };
+      });
       if (existing?.some((v) => wasPublished(v.review_status))) {
         await discard();
         return {
@@ -326,7 +339,8 @@ export async function finalizeUpload(input: {
         if (v.review_status !== "pending") continue;
         instructionsMd = instructionsMd ?? v.instructions_md;
         await s.supabase.from("artifact_versions").delete().eq("id", v.id);
-        await s.supabase.storage.from(bucket).remove([v.file_path]);
+        if (v.file_path)
+          await s.supabase.storage.from(bucket).remove([v.file_path]);
       }
       // Si hubo versiones rechazadas, en cuarentena o retiradas, la nueva
       // lleva el número siguiente: un número usado no se reutiliza (PKG-04).
@@ -336,7 +350,7 @@ export async function finalizeUpload(input: {
           .map((v) => v.version),
       );
     }
-    // PKG-02: Arca genera el manifiesto definitivo y el ZIP exacto que
+    // PKG-02: Glivik genera el manifiesto definitivo y el ZIP exacto que
     // recibirá el comprador; ese ZIP sustituye al subido.
     const assembled = assemblePackage({
       bytes,

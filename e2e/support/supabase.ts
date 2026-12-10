@@ -5,7 +5,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 /*
  * Ayudas para las pruebas con sesión real. Solo se usan cuando hay un Supabase
  * de pruebas (local, con `supabase start`): E2E_SUPABASE_URL y su clave secreta.
- * Nunca apuntan a arca-dev ni a producción.
+ * Nunca apuntan a glivik-dev ni a producción.
  */
 
 const url = process.env.E2E_SUPABASE_URL;
@@ -90,7 +90,7 @@ export async function signIn(
     [
       ...jar,
       // Elección de cookies ya hecha: el aviso no tapa la página ni duplica botones.
-      { name: "arca_consent", value: "v1.analytics=0" },
+      { name: "glivik_consent", value: "v1.analytics=0" },
     ].map((c) => ({
       name: c.name,
       value: c.value,

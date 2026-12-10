@@ -1,8 +1,8 @@
 import type Stripe from "stripe";
 
-// Cuentas de cobro de los creadores con Accounts v2 (VEN-01). Arca es un
+// Cuentas de cobro de los creadores con Accounts v2 (VEN-01). Glivik es un
 // marketplace con cargos de destino: la cuenta del creador solo recibe
-// transferencias («recipient»), usa el panel Express de Stripe y Arca asume
+// transferencias («recipient»), usa el panel Express de Stripe y Glivik asume
 // las comisiones de Stripe y los saldos negativos («application»). Es la
 // combinación que Stripe exige para recipient + stripe_transfers.
 

@@ -17,11 +17,11 @@ Solo **lee** de Stripe: no cobra, no devuelve y no mueve dinero. Ejecutarla dos 
 | Incidencia                              | Qué suele pasar                                                      | Qué hacer                                                                                                                           |
 | --------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | Cobrado en Stripe, pedido sin confirmar | Se perdió el aviso y la recuperación falló.                          | [Webhook caído](webhook-caido.md): reenvía el evento. Al día siguiente se resuelve sola.                                            |
-| Cobro sin pedido                        | Un cobro hecho fuera de Arca o un pedido borrado.                    | Búscalo en Stripe. Si no es de Arca, ciérrala explicándolo; si lo es, devuélvelo desde Stripe.                                      |
+| Cobro sin pedido                        | Un cobro hecho fuera de Glivik o un pedido borrado.                  | Búscalo en Stripe. Si no es de Glivik, ciérrala explicándolo; si lo es, devuélvelo desde Stripe.                                    |
 | Pedido cobrado sin pago en Stripe       | El pedido figura como pagado sin cobro real.                         | Revisa el pedido en Admin → Pedidos. Si no se cobró, retira el acceso y anótalo con un ajuste.                                      |
 | Importe o moneda distinta               | El precio cambió entre la cotización y el pago.                      | Compara en Stripe. Corrige con un ajuste aprobado por dos personas si hace falta.                                                   |
 | Venta sin asiento en el libro           | Un pedido antiguo o un fallo al anotar.                              | Propón un ajuste con el importe y cierra la incidencia con su número.                                                               |
-| Devolución que no cuadra                | Una devolución hecha en el panel de Stripe sin pasar por Arca.       | Si el aviso `charge.refunded` no llegó, reenvíalo. Si no, ajuste.                                                                   |
+| Devolución que no cuadra                | Una devolución hecha en el panel de Stripe sin pasar por Glivik.     | Si el aviso `charge.refunded` no llegó, reenvíalo. Si no, ajuste.                                                                   |
 | Transferencia al creador que no cuadra  | Comisión distinta o una recuperación que no se hizo (o no se anotó). | Mira la transferencia en Stripe (Connect → la cuenta del creador). Si falta recuperar, hazlo en Stripe y anótalo; si sobra, ajuste. |
 | Disputa sin asiento en el libro         | No llegan los eventos de disputa.                                    | Añade `charge.dispute.created` y `charge.dispute.closed` al destino de avisos de Stripe y reenvía el evento.                        |
 | Transferencia a tu banco fallida        | Datos bancarios erróneos en Stripe.                                  | Corrige la cuenta bancaria en Stripe → Ajustes → Pagos.                                                                             |
@@ -41,3 +41,16 @@ En la misma sección: «Descargar informe (CSV)» (incidencias vivas) o «con la
 - Vercel → proyecto → _Settings → Cron Jobs_ (o _Schedules_): debe aparecer `conciliacion`.
 - Necesita `CRON_SECRET`, las claves de Stripe y `SUPABASE_SECRET_KEY` en ese entorno. Con los pagos apagados responde `{"skipped": …}` sin hacer nada.
 - Para lanzarla a mano: `curl -H "Authorization: Bearer $CRON_SECRET" https://<dominio>/api/cron/conciliacion`.
+
+## Cierre de meses (PAY-03)
+
+Cuando un mes ha terminado y ya está conciliado, ciérralo en **Admin → Contabilidad → Cierre de meses**.
+
+1. La pantalla indica qué mes toca: siempre el siguiente al último cerrado (se cierran en orden, uno a uno). El mes en curso no se puede cerrar.
+2. Si algo lo impide, aparece en rojo:
+   - **Ajustes pendientes** de ese mes o anteriores: apruébalos o recházalos (lo decide otra persona de finanzas).
+   - **Incidencias de conciliación vivas** de ese mes o anteriores: resuélvelas o ciérralas con evidencia.
+   - **El libro no cuadra**: no cierres. Avisa a un admin.
+3. Marca «He revisado el mes» y pulsa **Cerrar**. Queda una foto de los movimientos (debe y haber) y de los saldos al terminar el mes, y el cierre se anota en la auditoría.
+
+Un mes cerrado **no se reabre** y no admite asientos con su fecha. Si después aparece un error de ese mes, se corrige con un ajuste en el mes abierto, aprobado por dos personas.

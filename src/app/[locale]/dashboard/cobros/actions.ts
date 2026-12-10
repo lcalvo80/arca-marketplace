@@ -31,7 +31,7 @@ async function requireStepUp(): Promise<void> {
 
 /**
  * Alta o continuación del alta en Stripe Connect (Accounts v2, panel Express).
- * Stripe pide los datos personales y bancarios en su web: Arca no los ve ni
+ * Stripe pide los datos personales y bancarios en su web: Glivik no los ve ni
  * los guarda (VEN-01).
  */
 export async function startPayoutOnboarding(): Promise<void> {

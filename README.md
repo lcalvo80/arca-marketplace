@@ -1,8 +1,8 @@
-# Arca
+# Glivik
 
 **Artefactos de IA, listos para usar.** Marketplace donde los creadores publican artefactos hechos con IA (apps, dashboards, herramientas y plantillas) y los compradores los descubren, prueban, compran y descargan.
 
-> Arca no está afiliada ni respaldada por Anthropic. Claude es una marca de Anthropic.
+> Glivik no está afiliada ni respaldada por Anthropic. Claude es una marca de Anthropic.
 
 - Especificación completa y plan por fases: [docs/SPEC.md](docs/SPEC.md)
 - Entornos, ramas y despliegues: [docs/entornos.md](docs/entornos.md)

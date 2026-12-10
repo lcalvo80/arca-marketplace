@@ -12,7 +12,7 @@ import {
   type Consent,
 } from "@/lib/consent";
 
-const EVENT = "arca:consent";
+const EVENT = "glivik:consent";
 
 function save(consent: Consent) {
   const secure = location.protocol === "https:" ? "; Secure" : "";

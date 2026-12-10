@@ -62,7 +62,7 @@ select pg_temp.check((select bool_and(case account when 'stripe_balance' then de
                        where e.event_key = 'sale:c1000000-0000-4000-a000-000000000001'),
   'la venta reparte importe, IVA, comisión y parte del creador');
 select pg_temp.check(pg_temp.balanced(), 'cada asiento cuadra');
-select pg_temp.check(pg_temp.creator_balance() = 0, 'tras la transferencia, Arca no debe nada al creador');
+select pg_temp.check(pg_temp.creator_balance() = 0, 'tras la transferencia, Glivik no debe nada al creador');
 
 -- ---------- Solo anotación ----------
 do $$ begin
@@ -141,7 +141,7 @@ select pg_temp.check(pg_temp.balanced(), 'todo sigue cuadrando');
 select pg_temp.as_user('a1000000-0000-4000-a000-000000000003');
 create temp table aj on commit drop as
   select public.admin_request_adjustment('a1000000-0000-4000-a000-000000000001', 661,
-                                         'Arca asume la disputa perdida del pedido 2') as id;
+                                         'Glivik asume la disputa perdida del pedido 2') as id;
 grant select on aj to public;
 do $$ begin
   perform public.admin_decide_adjustment((select id from aj), true);

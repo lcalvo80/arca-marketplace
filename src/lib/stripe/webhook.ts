@@ -58,6 +58,12 @@ export type WebhookDeps = {
     payoutId: string,
     reason: string,
   ): Promise<void>;
+  /**
+   * Disputa perdida: recupera la parte del creador de su transferencia. Si su
+   * cuenta de Stripe se queda en negativo, Stripe lo compensa con sus
+   * siguientes ventas (C25, sin reservas).
+   */
+  disputeLost(paymentIntentId: string, disputeId: string): Promise<void>;
   /** Recupera `amountCents` de la transferencia al creador de ese pago (sin pasarse de lo ya recuperado). */
   reverseTransfer(
     paymentIntentId: string,
@@ -178,6 +184,7 @@ export async function handleStripeEvent(
       const won =
         dispute.status === "won" || dispute.status === "warning_closed";
       await deps.disputeClosed(paymentIntentId, dispute.id, won);
+      if (!won) await deps.disputeLost(paymentIntentId, dispute.id);
       break;
     }
     case "account.updated": {

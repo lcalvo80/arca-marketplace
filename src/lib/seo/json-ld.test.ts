@@ -9,7 +9,7 @@ import {
   serializeJsonLd,
 } from "./json-ld";
 
-const BASE = "https://arca.example";
+const BASE = "https://glivik.example";
 
 const creator = {
   username: "ana_demo",

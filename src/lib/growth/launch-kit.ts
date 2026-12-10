@@ -61,13 +61,13 @@ export function launchTexts(input: KitInput): { x: string; linkedin: string } {
   // X cuenta cualquier enlace como 23 caracteres.
   const xBudget = 280 - 23 - 2;
   let x = en
-    ? `I just published “${input.title}” on Arca${sentence ? `: ${sentence}` : "."} Try it (${price}) 👇`
-    : `Acabo de publicar «${input.title}» en Arca${sentence ? `: ${sentence}` : "."} Pruébalo (${price}) 👇`;
+    ? `I just published “${input.title}” on Glivik${sentence ? `: ${sentence}` : "."} Try it (${price}) 👇`
+    : `Acabo de publicar «${input.title}» en Glivik${sentence ? `: ${sentence}` : "."} Pruébalo (${price}) 👇`;
   if (x.length > xBudget) x = `${x.slice(0, xBudget - 1)}…`;
   const linkedin = [
     en
-      ? `I've published “${input.title}” on Arca, the marketplace for ready-to-use AI artifacts.`
-      : `He publicado «${input.title}» en Arca, el mercado de artefactos de IA listos para usar.`,
+      ? `I've published “${input.title}” on Glivik, the marketplace for ready-to-use AI artifacts.`
+      : `He publicado «${input.title}» en Glivik, el mercado de artefactos de IA listos para usar.`,
     pitch ? `\n${pitch}` : "",
     en
       ? `\nYou can try it before you get it (${price}):`

@@ -15,7 +15,7 @@ export type ChecklistInput = {
   findings: Finding[] | null;
   hashMatches: boolean | null;
   /**
-   * PKG-02: ¿el ZIP guardado es exactamente el que Arca monta con su manifiesto?
+   * PKG-02: ¿el ZIP guardado es exactamente el que Glivik monta con su manifiesto?
    * null en paquetes anteriores a la V2.0, que no llevan manifiesto.
    */
   manifestOk?: boolean | null;
@@ -58,7 +58,7 @@ function manifestCheck(manifestOk: boolean | null | undefined): Check[] {
           label,
           state: "fail",
           detail:
-            "El manifiesto no describe los archivos del paquete o no lo generó Arca.",
+            "El manifiesto no describe los archivos del paquete o no lo generó Glivik.",
         },
       ];
 }

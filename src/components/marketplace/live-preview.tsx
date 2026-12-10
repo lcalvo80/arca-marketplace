@@ -36,7 +36,7 @@ export function LivePreview({ slug, title }: { slug: string; title: string }) {
         className="block aspect-[16/10] w-full bg-white"
       />
       <figcaption className="text-muted-foreground border-t px-4 py-2 text-xs">
-        Demo del creador, aislada del resto de Arca: no puede ver tu cuenta ni
+        Demo del creador, aislada del resto de Glivik: no puede ver tu cuenta ni
         conectarse a internet.
       </figcaption>
     </figure>

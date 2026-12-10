@@ -3,7 +3,7 @@ import { emailCopy } from "./copy";
 import { A, ButtonLink, EmailLayout, Heading, Quote, Text } from "./layout";
 
 /*
- * Plantillas de correo de Arca. Solo reciben datos ya preparados (textos y URL)
+ * Plantillas de correo de Glivik. Solo reciben datos ya preparados (textos y URL)
  * y el idioma de quien las recibe (C9).
  */
 
@@ -41,16 +41,16 @@ export function SignInLink({
   firstTime: boolean;
 }) {
   return (
-    <EmailLayout preview="Tu enlace para entrar en Arca.">
+    <EmailLayout preview="Tu enlace para entrar en Glivik.">
       <Heading>
         {firstTime ? "Confirma tu correo" : "Tu enlace para entrar"}
       </Heading>
       <Text>
         {firstTime
-          ? "Pulsa el botón para confirmar tu correo y entrar en Arca."
-          : "Pulsa el botón para entrar en Arca. No necesitas contraseña."}
+          ? "Pulsa el botón para confirmar tu correo y entrar en Glivik."
+          : "Pulsa el botón para entrar en Glivik. No necesitas contraseña."}
       </Text>
-      <ButtonLink href={url}>Entrar en Arca</ButtonLink>
+      <ButtonLink href={url}>Entrar en Glivik</ButtonLink>
       <Text muted>
         El enlace caduca en 1 hora y solo sirve una vez. Si no lo has pedido tú,
         ignora este correo.
@@ -65,12 +65,15 @@ export function Purchase({
   price,
   libraryUrl,
   orderUrl,
+  consent,
 }: {
   locale: Locale;
   title: string;
   price: string;
   libraryUrl: string;
   orderUrl: string;
+  /** Lo que aceptó al pagar, para confirmarlo en soporte duradero (art. 98.7 TRLGDCU). */
+  consent: PurchaseConsent | null;
 }) {
   const c = emailCopy(locale).purchase;
   return (
@@ -84,10 +87,31 @@ export function Purchase({
       <Text muted>
         {c.order} <A href={orderUrl}>{orderUrl}</A>
       </Text>
+      {consent ? (
+        <>
+          <Text>
+            <strong>{c.confirmation}</strong>
+          </Text>
+          {consent.waiverAt ? (
+            <Text muted>{c.waiver(consent.waiverAt)}</Text>
+          ) : null}
+          {consent.terms && consent.refunds ? (
+            <Text muted>{c.accepted(consent.terms, consent.refunds)}</Text>
+          ) : null}
+          <Text muted>{c.guarantee}</Text>
+        </>
+      ) : null}
       <Text muted>{c.receipt}</Text>
     </EmailLayout>
   );
 }
+
+/** Consentimientos del pedido, ya formateados para el correo. */
+export type PurchaseConsent = {
+  waiverAt: string | null;
+  terms: string | null;
+  refunds: string | null;
+};
 
 export function Sale({
   locale,

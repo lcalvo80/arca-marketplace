@@ -126,7 +126,7 @@ async function Promotion() {
             />
             <p className="text-muted-foreground text-sm">{t("cardHint")}</p>
             <Button asChild variant="outline" size="sm">
-              <a href={profileImage} download={`arca-${user.username}.png`}>
+              <a href={profileImage} download={`glivik-${user.username}.png`}>
                 <DownloadIcon aria-hidden /> {t("download")}
               </a>
             </Button>

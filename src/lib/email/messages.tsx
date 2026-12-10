@@ -91,7 +91,9 @@ export const SIGN_IN_URL =
 
 export function signInTemplate(firstTime: boolean) {
   return build(
-    firstTime ? "Confirma tu correo en Arca" : "Tu enlace para entrar en Arca",
+    firstTime
+      ? "Confirma tu correo en Glivik"
+      : "Tu enlace para entrar en Glivik",
     <SignInLink url={SIGN_IN_URL} firstTime={firstTime} />,
   );
 }
@@ -103,8 +105,23 @@ export function purchaseEmail(data: {
   orderId: string;
   siteUrl: string;
   locale: Locale;
+  /** Lo que aceptó al pagar (fechas ISO y versiones `slug@AAAA-MM-DD`). */
+  consent?: {
+    waiverAcceptedAt: string | null;
+    termsVersion: string | null;
+    refundsVersion: string | null;
+  };
 }) {
   const site = base(data.siteUrl, data.locale);
+  const consent = data.consent
+    ? {
+        waiverAt: data.consent.waiverAcceptedAt
+          ? consentDate(data.consent.waiverAcceptedAt, data.locale)
+          : null,
+        terms: versionDate(data.consent.termsVersion),
+        refunds: versionDate(data.consent.refundsVersion),
+      }
+    : null;
   return build(
     emailCopy(data.locale).purchase.subject(data.title),
     <Purchase
@@ -113,8 +130,24 @@ export function purchaseEmail(data: {
       price={price(data.amountCents, data.currency, data.locale)}
       libraryUrl={`${site}/library`}
       orderUrl={`${site}/pedidos/${data.orderId}`}
+      consent={consent}
     />,
   );
+}
+
+/** Fecha y hora de Madrid del consentimiento, en el idioma del correo. */
+function consentDate(iso: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "es-ES", {
+    dateStyle: "long",
+    timeStyle: "short",
+    timeZone: "Europe/Madrid",
+  }).format(new Date(iso));
+}
+
+/** `terminos@2026-12-07` → `2026-12-07`. */
+function versionDate(version: string | null): string | null {
+  if (!version) return null;
+  return version.split("@")[1] ?? version;
 }
 
 export function saleEmail(data: {

@@ -24,7 +24,7 @@ export function AdjustmentForm() {
       </div>
       <div className="space-y-1">
         <Label htmlFor={`${id}-amount`}>
-          Importe en euros (negativo si el creador debe a Arca)
+          Importe en euros (negativo si el creador debe a Glivik)
         </Label>
         <Input
           id={`${id}-amount`}

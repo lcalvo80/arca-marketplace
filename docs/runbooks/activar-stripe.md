@@ -1,6 +1,6 @@
 # Activar los pagos con Stripe
 
-Guía para el responsable, para cuando quieras abrir las ventas. **Hoy no hace falta hacer nada**: sin claves, Arca funciona con los pagos apagados. Lo gratis se puede conseguir y los botones de compra explican que las compras llegan pronto.
+Guía para el responsable, para cuando quieras abrir las ventas. **Hoy no hace falta hacer nada**: sin claves, Glivik funciona con los pagos apagados. Lo gratis se puede conseguir y los botones de compra explican que las compras llegan pronto.
 
 **Ninguna clave se pega en el chat, en el código ni en un commit**: van a las variables de entorno de Vercel.
 
@@ -13,8 +13,8 @@ Stripe no tiene cuota fija: cobra una comisión por cada pago (en Europa, alrede
 ## 1. Cuenta de Stripe en modo prueba
 
 1. Crea la cuenta en [dashboard.stripe.com](https://dashboard.stripe.com/register). El modo prueba (_test mode_) no cobra nada.
-2. **Connect → Empezar** (_platform setup_): elige **marketplace**: la plataforma cobra al comprador y paga a los vendedores. Stripe te pedirá aceptar que Arca asume las comisiones de Stripe y los saldos negativos de los creadores; es la configuración que usa el código ([VEN-01](../producto/especificacion-lanzamiento-v2.md)). Sin este paso, el alta de cobros de los creadores falla.
-3. En **Connect → Ajustes**, pon el nombre «Arca» y tu marca para la pantalla de alta de los creadores.
+2. **Connect → Empezar** (_platform setup_): elige **marketplace**: la plataforma cobra al comprador y paga a los vendedores. Stripe te pedirá aceptar que Glivik asume las comisiones de Stripe y los saldos negativos de los creadores; es la configuración que usa el código ([VEN-01](../producto/especificacion-lanzamiento-v2.md)). Sin este paso, el alta de cobros de los creadores falla.
+3. En **Connect → Ajustes**, pon el nombre «Glivik» y tu marca para la pantalla de alta de los creadores.
 
 Las cuentas de los creadores se crean con **Accounts v2** (la API actual de Stripe): solo reciben transferencias (_recipient_), entran a su panel **Express** con un enlace nuevo cada vez y su estado («puede cobrar») sale de la capacidad `stripe_transfers`.
 
@@ -62,7 +62,7 @@ Todas las sesiones de pago llevan la etiqueta `arca-checkout-ficha-…` (`integr
 
 Depende de la decisión **D03** (quién es el vendedor ante Hacienda, art. 9 bis del IVA) y de tu asesor fiscal ([PAY-06](../producto/especificacion-lanzamiento-v2.md)). Por eso los dos interruptores están apagados.
 
-**IVA.** En **Stripe → Tax → Ajustes**, pon la **dirección fiscal** de la empresa. Después añade un **registro** en cada sitio donde tu asesor confirme que Arca debe cobrar IVA (por ejemplo, España y la ventanilla única europea, OSS). Solo entonces pon `STRIPE_AUTOMATIC_TAX=1`.
+**IVA.** En **Stripe → Tax → Ajustes**, pon la **dirección fiscal** de la empresa. Después añade un **registro** en cada sitio donde tu asesor confirme que Glivik debe cobrar IVA (por ejemplo, España y la ventanilla única europea, OSS). Solo entonces pon `STRIPE_AUTOMATIC_TAX=1`.
 
 > **Cuidado.** Sin dirección fiscal ni registros, Stripe Tax **cobra 0 € de IVA sin avisar**. Antes de encenderlo en producción, haz una compra de prueba con una dirección española y comprueba en Stripe que el pago lleva IVA. A 9/12/2026 la cuenta de prueba no tiene ni dirección fiscal ni registros.
 
