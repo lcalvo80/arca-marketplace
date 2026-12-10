@@ -1321,5 +1321,24 @@
     "versionNotHigher": "La versión {version} debe ser mayor que las anteriores.",
     "maxScreenshots": "Como mucho {max} capturas.",
     "slug": "No hemos podido reservar la dirección del artefacto."
+  },
+  "creatorOnboarding": {
+    "title": "Hazte creador",
+    "lead": "Convierte tu cuenta en cuenta de creador. Podrás seguir comprando igual que ahora.",
+    "point1": "Sube tus herramientas como paquete, con versiones, instrucciones, capturas y vídeo.",
+    "point2": "Tú pones el precio, o lo ofreces gratis.",
+    "point3": "Cada artefacto pasa una revisión antes de publicarse.",
+    "agreementTitle": "Acuerdo de creador",
+    "rule1": "Publico solo lo que he creado yo o tengo derecho a vender.",
+    "rule2": "No subo código dañino: nada que robe datos, mine criptomonedas o engañe a quien lo usa.",
+    "rule3": "Glivik revisa cada artefacto y cada versión antes de publicarlos, y puede retirarlos si incumplen estas normas.",
+    "fee": "Glivik se queda una comisión del {fee} de cada venta.",
+    "founding": "Los {limit} primeros creadores (Creadores Fundadores) pagan un {fee} durante {days} días.",
+    "summary": "Esto es un resumen. Lee el <link>acuerdo del creador completo</link> (borrador pendiente de revisión legal).",
+    "accept": "He leído y acepto el acuerdo de creador.",
+    "errorAgreement": "Para continuar, acepta el acuerdo de creador.",
+    "errorGeneric": "No hemos podido activar tu cuenta de creador. Inténtalo de nuevo.",
+    "submitBuyer": "Activar mi cuenta de creador",
+    "submit": "Aceptar y continuar"
   }
 }

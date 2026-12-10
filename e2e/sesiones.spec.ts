@@ -438,6 +438,28 @@ test.describe("creador", () => {
     await expect(page).toHaveURL(/\/dashboard/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
+
+  test("el alta de creador está en inglés en /en (C9)", async ({
+    page,
+    context,
+  }, info) => {
+    const email = uniqueEmail("new-creator-en", info.project.name);
+    await ensureUser(email);
+    await signIn(context, email, BASE);
+
+    await page.goto("/en/onboarding/creador");
+    await expect(
+      page.getByRole("heading", { name: "Creator agreement" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "full creator agreement" }),
+    ).toHaveAttribute("href", "/en/legal/acuerdo-creador");
+    await page
+      .getByRole("button", { name: "Activate my creator account" })
+      .click();
+    // Sin marcar la casilla, el navegador no envía el formulario.
+    await expect(page).toHaveURL(/\/en\/onboarding\/creador/);
+  });
 });
 
 test.describe("paquete V2.0 (PKG-01, PKG-02)", () => {
