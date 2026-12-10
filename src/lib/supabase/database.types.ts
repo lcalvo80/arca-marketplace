@@ -1483,6 +1483,17 @@ export type Database = {
         Args: { blocked: boolean; fee_bps: number; target: string };
         Returns: undefined;
       };
+      version_private_fields: {
+        Args: { artifacts: string[] };
+        Returns: {
+          file_path: string;
+          id: string;
+          instructions_md: string | null;
+          manifest_json: Json | null;
+          prompt_md: string | null;
+          tests_md: string | null;
+        }[];
+      };
       version_compatibility: {
         Args: { target: string };
         Returns: {

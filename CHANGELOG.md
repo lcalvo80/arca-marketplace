@@ -4,6 +4,12 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Revisión de seguridad antes de publicar (C26, D06)
+
+- **Corregido:** el contenido del paquete de un artefacto de pago (guías PROMPT.md y TESTS.md, instrucciones, manifiesto y ruta del ZIP) se podía leer sin cuenta por la API pública. Ahora solo lo ven el creador, moderación y quien lo compró.
+- Los visitantes sin cuenta ya no pueden llamar a las funciones de administración.
+- Informe completo en `docs/revision-seguridad-2026-12.md`.
+
 ### Saldo negativo del creador tras una disputa perdida (C25, PAY-04)
 
 - Al perder una disputa, Arca recupera del creador su parte de esa venta (en proporción a lo disputado). Antes el libro lo anotaba como deuda, pero no se le pedía a Stripe.
