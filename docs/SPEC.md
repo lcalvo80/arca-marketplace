@@ -279,7 +279,7 @@ Experto pero cercano; claro y directo; optimista con los pies en el suelo. ✅ �
 
 `signal` **nunca** como texto sobre fondo claro; sobre `ink` sí. Verificar contrastes AA.
 
-**Tipografía**: Bricolage Grotesque (titulares), Inter o Geist Sans (texto e interfaz), Geist Mono / JetBrains Mono (código y precios).
+**Tipografía**: Inter (titulares en Semibold/Bold y texto e interfaz; ver ADR 0010), Geist Mono / JetBrains Mono (código y precios).
 
 **Forma**: radios 12–16 px en tarjetas y 999 px en botones/píldoras; bordes de 1 px; sombras suaves y difusas; degradado con _grain_ solo en el hero; Lucide con trazo 1,5; ilustraciones geométricas con la chispa como motivo.
 

@@ -1,5 +1,13 @@
 import { ImageResponse } from "next/og";
 import { siteConfig } from "@/config/site";
+import {
+  LOGO_WIDTH,
+  MARK_TILE_RADIUS,
+  MARK_TILES,
+  MARK_WIDTH,
+  WORDMARK,
+  WORDMARK_STROKE,
+} from "@/lib/brand-mark";
 import { socialFormats, type SocialFormat } from "./social-formats";
 
 const INK = "#0B0B0F";
@@ -8,26 +16,34 @@ const SIGNAL = "#C8F25A";
 const MUTED = "#A8A29E";
 
 function Mark({ size, withWord = true }: { size: number; withWord?: boolean }) {
-  const width = withWord ? (size * 116) / 32 : size;
+  const viewWidth = withWord ? LOGO_WIDTH : MARK_WIDTH;
   return (
-    <svg width={width} height={size} viewBox={`0 0 ${withWord ? 116 : 32} 32`}>
-      <path
-        d={
-          "M21.66 14.34A8 8 0 1 0 24 20H17" +
-          (withWord
-            ? "M56 19a7 7 0 1 1-14 0 7 7 0 0 1 14 0M56 12v13a4 4 0 0 1-4 4h-6M63 4v22M70 12v14M70 5.6v1.2M77 12l6 14 6-14M96 12v14M96 5.6v1.2M103 4v22M112 12l-9 8M106.6 16.8 112 26"
-            : "")
-        }
-        fill="none"
-        stroke={PAPER}
-        strokeWidth={3.2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M16 1.2 17.15 4.35 20.3 5.5 17.15 6.65 16 9.8 14.85 6.65 11.7 5.5 14.85 4.35Z"
-        fill={SIGNAL}
-      />
+    <svg
+      width={(size * viewWidth) / 32}
+      height={size}
+      viewBox={`0 0 ${viewWidth} 32`}
+    >
+      {MARK_TILES.map(({ x, y, width, height, opacity }) => (
+        <rect
+          key={`${x}-${y}`}
+          x={x}
+          y={y}
+          width={width}
+          height={height}
+          rx={MARK_TILE_RADIUS}
+          fill={SIGNAL}
+          fillOpacity={opacity}
+        />
+      ))}
+      {withWord ? (
+        <path
+          d={WORDMARK}
+          fill="none"
+          stroke={PAPER}
+          strokeWidth={WORDMARK_STROKE}
+          strokeLinejoin="miter"
+        />
+      ) : null}
     </svg>
   );
 }

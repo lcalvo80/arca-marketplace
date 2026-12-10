@@ -12,20 +12,23 @@ const PAPER = "#FAFAF7";
 const SIGNAL = "#C8F25A";
 
 // --- Geometría (viewBox de 32 de alto) ---
-// «G» geométrica (arco de 315° y barra hacia dentro) y una chispa de 4 puntas
-// encima, como el punto de una «i».
-const STROKE = 3.2;
-const symbolStrokes = "M21.66 14.34A8 8 0 1 0 24 20H17";
-const spark =
-  "M16 1.2 17.15 4.35 20.3 5.5 17.15 6.65 16 9.8 14.85 6.65 11.7 5.5 14.85 4.35Z";
-// «glivik» en minúsculas, geométrico y con el mismo trazo que el símbolo.
+// Copia de src/lib/brand-mark.ts: tres piezas apiladas (la central delante y
+// opaca) y «GLIVIK» en mayúsculas de trazo grueso.
+const TILES = [
+  { x: 14, y: 1.5, width: 14, height: 13, opacity: 0.55 },
+  { x: 13, y: 17.5, width: 14, height: 13, opacity: 0.7 },
+  { x: 3, y: 9, width: 15, height: 13.5, opacity: 1 },
+];
+const RADIUS = 3.6;
+const STROKE = 4.2;
+const LOGO_WIDTH = 130;
 const wordmark = [
-  "M56 19a7 7 0 1 1-14 0 7 7 0 0 1 14 0M56 12v13a4 4 0 0 1-4 4h-6", // g
-  "M63 4v22", // l
-  "M70 12v14M70 5.6v1.2", // i (punto: trazo muy corto con extremos redondos)
-  "M77 12l6 14 6-14", // v
-  "M96 12v14M96 5.6v1.2", // i
-  "M103 4v22M112 12l-9 8M106.6 16.8 112 26", // k
+  "M55.66 10.34A8 8 0 1 0 58 16H51", // G
+  "M66 6V24H76.5", // L
+  "M82 6V26", // I
+  "M87 6.8L94.5 21.5L102 6.8", // V
+  "M108.5 6V26", // I
+  "M115.5 6V26M127 7.2L117.5 16.5M120.3 13.8L127.5 25.2", // K
 ].join("");
 
 function svg({ width, height = 32, body, title, bg }) {
@@ -35,14 +38,20 @@ function svg({ width, height = 32, body, title, bg }) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${title}"><title>${title}</title>${rect}${body}</svg>\n`;
 }
 
-function mark({ stroke, sparkFill, withWord = false }) {
-  const d = withWord ? symbolStrokes + wordmark : symbolStrokes;
-  return `<path fill="none" stroke="${stroke}" stroke-width="${STROKE}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/><path fill="${sparkFill}" d="${spark}"/>`;
+function mark({ tiles, word, withWord = false }) {
+  const shapes = TILES.map(
+    (t) =>
+      `<rect x="${t.x}" y="${t.y}" width="${t.width}" height="${t.height}" rx="${RADIUS}" fill="${tiles}" fill-opacity="${t.opacity}"/>`,
+  ).join("");
+  const text = withWord
+    ? `<path fill="none" stroke="${word}" stroke-width="${STROKE}" stroke-linejoin="miter" d="${wordmark}"/>`
+    : "";
+  return shapes + text;
 }
 
 // Icono de app: símbolo centrado sobre un cuadrado ink con esquinas redondeadas.
 function appIcon(size = 32) {
-  const inner = `<g transform="translate(${size * 0.2} ${size * 0.2}) scale(${(size * 0.6) / 32})">${mark({ stroke: PAPER, sparkFill: SIGNAL })}</g>`;
+  const inner = `<g transform="translate(${size * 0.2} ${size * 0.2}) scale(${(size * 0.6) / 32})">${mark({ tiles: SIGNAL })}</g>`;
   return svg({
     width: size,
     height: size,
@@ -55,22 +64,22 @@ function appIcon(size = 32) {
 const files = {
   "logo-symbol.svg": svg({
     width: 32,
-    body: mark({ stroke: PAPER, sparkFill: SIGNAL }),
+    body: mark({ tiles: SIGNAL }),
     title: "Glivik",
   }),
   "logo-horizontal.svg": svg({
-    width: 116,
-    body: mark({ stroke: PAPER, sparkFill: SIGNAL, withWord: true }),
+    width: LOGO_WIDTH,
+    body: mark({ tiles: SIGNAL, word: PAPER, withWord: true }),
     title: "Glivik",
   }),
   "logo-mono-dark.svg": svg({
-    width: 116,
-    body: mark({ stroke: INK, sparkFill: INK, withWord: true }),
+    width: LOGO_WIDTH,
+    body: mark({ tiles: INK, word: INK, withWord: true }),
     title: "Glivik",
   }),
   "logo-mono-light.svg": svg({
-    width: 116,
-    body: mark({ stroke: PAPER, sparkFill: PAPER, withWord: true }),
+    width: LOGO_WIDTH,
+    body: mark({ tiles: PAPER, word: PAPER, withWord: true }),
     title: "Glivik",
   }),
   "icon.svg": appIcon(32),
@@ -126,7 +135,7 @@ async function main() {
       path.join(OUT, `logo-symbol-${size}.png`),
       await render(files["logo-symbol.svg"], size, size, INK),
     );
-    const h = Math.round((size * 32) / 116);
+    const h = Math.round((size * 32) / LOGO_WIDTH);
     await writeFile(
       path.join(OUT, `logo-horizontal-${size}.png`),
       await render(files["logo-horizontal.svg"], size, h, INK),

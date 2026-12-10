@@ -1,22 +1,23 @@
+import {
+  LOGO_WIDTH,
+  MARK_TILE_RADIUS,
+  MARK_TILES,
+  MARK_WIDTH,
+  WORDMARK,
+  WORDMARK_STROKE,
+} from "@/lib/brand-mark";
 import { cn } from "@/lib/utils";
 
-// Misma geometría que scripts/brand-assets.mjs (viewBox de 32 de alto).
-const SYMBOL = "M21.66 14.34A8 8 0 1 0 24 20H17";
-const WORD =
-  "M56 19a7 7 0 1 1-14 0 7 7 0 0 1 14 0M56 12v13a4 4 0 0 1-4 4h-6M63 4v22M70 12v14M70 5.6v1.2M77 12l6 14 6-14M96 12v14M96 5.6v1.2M103 4v22M112 12l-9 8M106.6 16.8 112 26";
-const SPARK =
-  "M16 1.2 17.15 4.35 20.3 5.5 17.15 6.65 16 9.8 14.85 6.65 11.7 5.5 14.85 4.35Z";
-
 type LogoProps = {
-  /** «symbol»: solo la «G» con la chispa. «horizontal»: símbolo + «glivik». */
+  /** «symbol»: solo las tres piezas. «horizontal»: piezas + «GLIVIK». */
   variant?: "symbol" | "horizontal";
-  /** Monocromo: la chispa toma el color del texto. */
+  /** Monocromo: las piezas toman el color del texto. */
   mono?: boolean;
   className?: string;
   /** Texto accesible. Pasa "" si el logo es decorativo (p. ej. junto al nombre). */
   title?: string;
   animated?: boolean;
-  /** Fondo sobre el que va: «auto» sigue el tema; «dark» fuerza la chispa lima (p. ej. sobre ink en modo claro). */
+  /** Fondo sobre el que va: «auto» sigue el tema; «dark» fuerza las piezas lima (p. ej. sobre ink en modo claro). */
   surface?: "auto" | "dark";
 };
 
@@ -32,31 +33,43 @@ export function Logo({
   const decorative = title === "";
   return (
     <svg
-      viewBox={`0 0 ${horizontal ? 116 : 32} 32`}
+      viewBox={`0 0 ${horizontal ? LOGO_WIDTH : MARK_WIDTH} 32`}
       className={cn(horizontal ? "h-7 w-auto" : "size-8", className)}
       role={decorative ? undefined : "img"}
       aria-hidden={decorative || undefined}
       aria-label={decorative ? undefined : title}
     >
-      <path
-        d={horizontal ? SYMBOL + WORD : SYMBOL}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={3.2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d={SPARK}
+      <g
         className={cn(
           mono
             ? "fill-current"
             : surface === "dark"
               ? "fill-signal"
               : "fill-signal light:fill-lagoon",
-          animated && "motion-safe:animate-spark origin-[16px_5.5px]",
+          animated && "motion-safe:animate-spark origin-center",
         )}
-      />
+      >
+        {MARK_TILES.map(({ x, y, width, height, opacity }) => (
+          <rect
+            key={`${x}-${y}`}
+            x={x}
+            y={y}
+            width={width}
+            height={height}
+            rx={MARK_TILE_RADIUS}
+            fillOpacity={opacity}
+          />
+        ))}
+      </g>
+      {horizontal ? (
+        <path
+          d={WORDMARK}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={WORDMARK_STROKE}
+          strokeLinejoin="miter"
+        />
+      ) : null}
     </svg>
   );
 }
