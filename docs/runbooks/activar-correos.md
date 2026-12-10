@@ -44,7 +44,7 @@ Supabase envía los correos de acceso. Por defecto usa su propio servidor, que s
 
 Si cambias el diseño de esas plantillas, regenera los archivos con `pnpm email:templates`.
 
-El enlace de las plantillas va directo a `/auth/callback` con un `token_hash` (no usa `{{ .ConfirmationURL }}`). Así funciona aunque el correo se abra en otro navegador distinto del que pidió el enlace, como pasa a menudo en el móvil. Si Supabase sigue con su plantilla por defecto, el enlace solo funciona en el mismo navegador.
+El enlace de las plantillas va directo a `/auth/confirm` con un `token_hash` (no usa `{{ .ConfirmationURL }}`). Así funciona aunque el correo se abra en otro navegador distinto del que pidió el enlace, como pasa a menudo en el móvil. Si Supabase sigue con su plantilla por defecto, el enlace solo funciona en el mismo navegador.
 
 ## 4. Resumen semanal
 

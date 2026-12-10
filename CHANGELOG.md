@@ -4,6 +4,11 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Enlace de acceso que funciona en cualquier navegador (IAM-01)
+
+- El enlace del correo de acceso ya no depende del navegador en el que se pidió: vuelve por `/auth/confirm` con un `token_hash` que comprueba Supabase. Google y GitHub siguen volviendo por `/auth/callback`.
+- Si el enlace ya se usó pero el navegador tiene sesión, se entra sin mostrar error.
+
 ### Avisos de cambios de permisos y verificación para los cobros (IAM-04)
 
 - Al conceder o retirar un rol interno, la persona afectada y todos los admins reciben un correo (en su idioma). También al exigir o dejar de exigir la verificación en dos pasos al equipo.

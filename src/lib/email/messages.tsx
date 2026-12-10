@@ -82,8 +82,8 @@ export function welcomeEmail(data: {
 
 /**
  * Plantillas de acceso para Supabase Auth (enlace mágico y confirmación).
- * El enlace va directo a nuestra vuelta (`{{ .RedirectTo }}`, que ya lleva
- * `?next=`) con el `token_hash`: así funciona aunque el correo lo abra en otro
+ * El enlace va directo a nuestra vuelta (`{{ .RedirectTo }}`, que es
+ * `/auth/confirm?next=…`) con el `token_hash`: así funciona aunque el correo lo abra en otro
  * navegador, a diferencia de `{{ .ConfirmationURL }}` con PKCE.
  */
 export const SIGN_IN_URL =

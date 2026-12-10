@@ -41,10 +41,10 @@ La publishable key puede verse en el navegador (la protegen las reglas RLS). La 
 Supabase → **Authentication → URL Configuration**:
 
 - **Site URL:** `https://arca-marketplace-git-dev-luis-projects-3c93bbd1.vercel.app`
-- **Redirect URLs** (añadir las tres):
-  - `http://localhost:3000/auth/callback`
-  - `https://arca-marketplace-git-dev-luis-projects-3c93bbd1.vercel.app/auth/callback`
-  - `https://arca-marketplace-*-luis-projects-3c93bbd1.vercel.app/auth/callback` (previews de cada PR)
+- **Redirect URLs** (añadir las seis; `/auth/confirm` es la vuelta de los enlaces por correo y `/auth/callback` la de Google, GitHub y el cambio de correo):
+  - `http://localhost:3000/auth/callback` y `http://localhost:3000/auth/confirm`
+  - `https://arca-marketplace-git-dev-luis-projects-3c93bbd1.vercel.app/auth/callback` y `…/auth/confirm`
+  - `https://arca-marketplace-*-luis-projects-3c93bbd1.vercel.app/auth/callback` y `…/auth/confirm` (previews de cada PR)
 
 El **enlace mágico por email** funciona sin más pasos. El servidor de correo de prueba de Supabase solo envía unos pocos emails por hora; en la Fase 7 se conecta Resend.
 
