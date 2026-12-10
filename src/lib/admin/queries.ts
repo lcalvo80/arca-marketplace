@@ -568,6 +568,27 @@ export async function getLedger(): Promise<{
   };
 }
 
+/* ---------- Periodos cerrados (PAY-03) ---------- */
+
+export type LedgerPeriod = Fn["admin_ledger_periods"]["Returns"][number];
+export type NextLedgerPeriod =
+  Fn["admin_next_ledger_period"]["Returns"][number];
+
+/** Meses cerrados (del más reciente) y el que toca cerrar, si ya terminó. */
+export async function getLedgerPeriods(): Promise<{
+  periods: LedgerPeriod[];
+  next: NextLedgerPeriod | null;
+}> {
+  const supabase = await client();
+  const [periods, next] = await Promise.all([
+    supabase.rpc("admin_ledger_periods"),
+    supabase.rpc("admin_next_ledger_period"),
+  ]);
+  const error = periods.error ?? next.error;
+  if (error) throw new Error(error.message);
+  return { periods: periods.data ?? [], next: next.data?.[0] ?? null };
+}
+
 /* ---------- Conciliación con Stripe (PAY-05) ---------- */
 
 /** Incidencias vivas (en espera y abiertas) y las últimas ejecuciones. */
