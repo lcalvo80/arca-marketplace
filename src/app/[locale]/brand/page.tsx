@@ -35,7 +35,7 @@ import { InteractiveDemos } from "./_components/interactive-demos";
 
 export const metadata: Metadata = {
   title: "Manual de marca",
-  description: "Logo, colores, tipografías y componentes de Arca.",
+  description: "Logo, colores, tipografías y componentes de Glivik.",
   robots: { index: false, follow: false },
 };
 
@@ -119,7 +119,7 @@ export default function BrandPage() {
             Manual de marca
           </p>
           <h1 className="text-5xl font-semibold sm:text-6xl">
-            Así se ve y suena Arca.
+            Así se ve y suena Glivik.
           </h1>
           <p className="text-muted-foreground max-w-2xl text-lg">
             Logo, colores, tipografías, tono y componentes. Esta página usa el

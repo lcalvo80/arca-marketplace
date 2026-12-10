@@ -9,14 +9,15 @@ import type { Locale } from "@/lib/i18n/locale";
 const es = {
   lang: "es",
   footer:
-    "Arca no está afiliada ni respaldada por Anthropic. Claude es una marca de Anthropic.",
+    "Glivik no está afiliada ni respaldada por Anthropic. Claude es una marca de Anthropic.",
   welcome: {
-    subject: "Te damos la bienvenida a Arca",
-    preview: "Tu cuenta en Arca está lista.",
-    heading: (name: string) => `¡Te damos la bienvenida a Arca, ${name}!`,
-    lead: "Arca es el mercado de herramientas hechas con IA: plantillas, apps y artefactos listos para usar.",
+    subject: "Te damos la bienvenida a Glivik",
+    preview: "Tu cuenta en Glivik está lista.",
+    heading: (name: string) => `¡Te damos la bienvenida a Glivik, ${name}!`,
+    lead: "Glivik es el mercado de herramientas hechas con IA: plantillas, apps y artefactos listos para usar.",
     explore: "Explorar artefactos",
-    creatorBefore: "¿Creas tus propios artefactos? Puedes venderlos en Arca: ",
+    creatorBefore:
+      "¿Creas tus propios artefactos? Puedes venderlos en Glivik: ",
     creatorLink: "hazte creador",
   },
   purchase: {
@@ -48,7 +49,7 @@ const es = {
       approved ? "¡Aprobado!" : "Necesita cambios",
     lead: (what: string, approved: boolean) =>
       approved
-        ? `${what} ha pasado la revisión y ya está publicado en Arca.`
+        ? `${what} ha pasado la revisión y ya está publicado en Glivik.`
         : `${what} no se ha podido publicar todavía.`,
     reason: "Motivo de la revisión:",
     button: (approved: boolean): string =>
@@ -74,12 +75,12 @@ const es = {
     notYetLink: "su ficha",
   },
   weekly: {
-    subject: "Tu semana en Arca",
+    subject: "Tu semana en Glivik",
     preview: (sales: number) =>
-      `Tu semana en Arca: ${sales} ${sales === 1 ? "venta" : "ventas"}.`,
+      `Tu semana en Glivik: ${sales} ${sales === 1 ? "venta" : "ventas"}.`,
     footerBefore: "¿No quieres este resumen? Desactívalo en ",
     footerLink: "tu panel",
-    heading: (name: string) => `Tu semana en Arca, ${name}`,
+    heading: (name: string) => `Tu semana en Glivik, ${name}`,
     sales: "Ventas:",
     net: "Para ti, después de IVA y comisión:",
     reviews: "Valoraciones nuevas:",
@@ -97,7 +98,7 @@ const es = {
       kind === "opened"
         ? "Hemos recibido tu caso. Te responderemos lo antes posible."
         : kind === "shared"
-          ? "Soporte de Arca te pide ayuda con un caso sobre uno de tus artefactos."
+          ? "Soporte de Glivik te pide ayuda con un caso sobre uno de tus artefactos."
           : "Hay una respuesta nueva en tu caso.",
     view: "Ver el caso",
     keep: "Guarda este número: si nos escribes otra vez, indícalo para que sepamos de qué caso se trata.",
@@ -170,15 +171,15 @@ const es = {
       support: "soporte",
       finance: "finanzas",
     } as Record<string, string>,
-    subjectGranted: (role: string) => `Tienes un rol nuevo en Arca: ${role}`,
+    subjectGranted: (role: string) => `Tienes un rol nuevo en Glivik: ${role}`,
     subjectRevoked: (role: string) =>
-      `Se ha retirado tu rol de ${role} en Arca`,
-    subjectAdmin: "Cambio de permisos en Arca",
+      `Se ha retirado tu rol de ${role} en Glivik`,
+    subjectAdmin: "Cambio de permisos en Glivik",
     granted: (role: string, actor: string) =>
-      `@${actor} te ha dado el rol de ${role} en el equipo de Arca.`,
+      `@${actor} te ha dado el rol de ${role} en el equipo de Glivik.`,
     until: (date: string) => `Caduca el ${date}.`,
     revoked: (role: string, actor: string) =>
-      `@${actor} ha retirado tu rol de ${role} en el equipo de Arca.`,
+      `@${actor} ha retirado tu rol de ${role} en el equipo de Glivik.`,
     adminGranted: (actor: string, role: string, target: string) =>
       `@${actor} ha dado el rol de ${role} a @${target}.`,
     adminRevoked: (actor: string, role: string, target: string) =>
@@ -188,7 +189,7 @@ const es = {
         ? `@${actor} ha empezado a exigir la verificación en dos pasos al equipo.`
         : `@${actor} ha dejado de exigir la verificación en dos pasos al equipo.`,
     notYou:
-      "Si no esperabas este cambio, avisa al administrador y revisa la auditoría de Arca.",
+      "Si no esperabas este cambio, avisa al administrador y revisa la auditoría de Glivik.",
     audit: "Ver el equipo",
   },
 };
@@ -198,15 +199,15 @@ export type EmailCopy = typeof es;
 const en: EmailCopy = {
   lang: "en",
   footer:
-    "Arca is not affiliated with or endorsed by Anthropic. Claude is a trademark of Anthropic.",
+    "Glivik is not affiliated with or endorsed by Anthropic. Claude is a trademark of Anthropic.",
   welcome: {
-    subject: "Welcome to Arca",
-    preview: "Your Arca account is ready.",
-    heading: (name) => `Welcome to Arca, ${name}!`,
-    lead: "Arca is the marketplace for tools made with AI: templates, apps and ready-to-use artifacts.",
+    subject: "Welcome to Glivik",
+    preview: "Your Glivik account is ready.",
+    heading: (name) => `Welcome to Glivik, ${name}!`,
+    lead: "Glivik is the marketplace for tools made with AI: templates, apps and ready-to-use artifacts.",
     explore: "Explore artifacts",
     creatorBefore:
-      "Do you make your own artifacts? You can sell them on Arca: ",
+      "Do you make your own artifacts? You can sell them on Glivik: ",
     creatorLink: "become a creator",
   },
   purchase: {
@@ -237,7 +238,7 @@ const en: EmailCopy = {
     heading: (approved) => (approved ? "Approved!" : "Needs changes"),
     lead: (what, approved) =>
       approved
-        ? `${what} passed review and is now published on Arca.`
+        ? `${what} passed review and is now published on Glivik.`
         : `${what} couldn't be published yet.`,
     reason: "Review notes:",
     button: (approved) => (approved ? "See the listing" : "Review in my panel"),
@@ -260,12 +261,12 @@ const en: EmailCopy = {
     notYetLink: "its listing",
   },
   weekly: {
-    subject: "Your week on Arca",
+    subject: "Your week on Glivik",
     preview: (sales) =>
-      `Your week on Arca: ${sales} ${sales === 1 ? "sale" : "sales"}.`,
+      `Your week on Glivik: ${sales} ${sales === 1 ? "sale" : "sales"}.`,
     footerBefore: "Don't want this summary? Turn it off in ",
     footerLink: "your panel",
-    heading: (name) => `Your week on Arca, ${name}`,
+    heading: (name) => `Your week on Glivik, ${name}`,
     sales: "Sales:",
     net: "Yours, after VAT and fee:",
     reviews: "New reviews:",
@@ -283,7 +284,7 @@ const en: EmailCopy = {
       kind === "opened"
         ? "We've received your case. We'll reply as soon as possible."
         : kind === "shared"
-          ? "Arca support needs your help with a case about one of your artifacts."
+          ? "Glivik support needs your help with a case about one of your artifacts."
           : "There's a new reply in your case.",
     view: "See the case",
     keep: "Keep this number: if you write to us again, include it so we know which case it is.",
@@ -352,14 +353,14 @@ const en: EmailCopy = {
       support: "support",
       finance: "finance",
     },
-    subjectGranted: (role) => `You have a new role on Arca: ${role}`,
-    subjectRevoked: (role) => `Your ${role} role on Arca has been removed`,
-    subjectAdmin: "Permission change on Arca",
+    subjectGranted: (role) => `You have a new role on Glivik: ${role}`,
+    subjectRevoked: (role) => `Your ${role} role on Glivik has been removed`,
+    subjectAdmin: "Permission change on Glivik",
     granted: (role, actor) =>
-      `@${actor} has given you the ${role} role on the Arca team.`,
+      `@${actor} has given you the ${role} role on the Glivik team.`,
     until: (date) => `It expires on ${date}.`,
     revoked: (role, actor) =>
-      `@${actor} has removed your ${role} role on the Arca team.`,
+      `@${actor} has removed your ${role} role on the Glivik team.`,
     adminGranted: (actor, role, target) =>
       `@${actor} has given the ${role} role to @${target}.`,
     adminRevoked: (actor, role, target) =>
@@ -369,7 +370,7 @@ const en: EmailCopy = {
         ? `@${actor} now requires two-step verification for the team.`
         : `@${actor} no longer requires two-step verification for the team.`,
     notYou:
-      "If you didn't expect this change, tell the administrator and check Arca's audit log.",
+      "If you didn't expect this change, tell the administrator and check Glivik's audit log.",
     audit: "See the team",
   },
 };

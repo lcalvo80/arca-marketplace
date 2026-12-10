@@ -74,8 +74,8 @@ export function creatorLink(input: {
   return url.toString();
 }
 
-/** Ruta pública de la insignia «Disponible en Arca». */
-export const BADGE_PATH = "/brand/disponible-en-arca.svg";
+/** Ruta pública de la insignia «Disponible en Glivik». */
+export const BADGE_PATH = "/brand/disponible-en-glivik.svg";
 
 /** Código para pegar la insignia en una web (HTML) o en un README (Markdown). */
 export function badgeSnippets(input: { siteUrl: string; username: string }): {
@@ -89,7 +89,7 @@ export function badgeSnippets(input: { siteUrl: string; username: string }): {
     campaign: "insignia",
   });
   const img = `${base(input.siteUrl)}${BADGE_PATH}`;
-  const alt = "Disponible en Arca";
+  const alt = "Disponible en Glivik";
   return {
     html: `<a href="${link}"><img src="${img}" alt="${alt}" width="180" height="48"></a>`,
     markdown: `[![${alt}](${img})](${link})`,
@@ -119,9 +119,9 @@ export function profileTexts(input: {
           ? `my ${input.published} artifacts`
           : "my artifacts";
     return {
-      x: `You can now find ${items} made with AI on my Arca profile 👇\n${x}`,
+      x: `You can now find ${items} made with AI on my Glivik profile 👇\n${x}`,
       linkedin: [
-        `I've opened my creator profile on Arca, a marketplace for ready-to-use artifacts made with AI.`,
+        `I've opened my creator profile on Glivik, a marketplace for ready-to-use artifacts made with AI.`,
         ``,
         `You'll find ${items} there, with screenshots, requirements and a clear license before you get them.`,
         ``,
@@ -136,9 +136,9 @@ export function profileTexts(input: {
         ? `mis ${input.published} artefactos`
         : "mis artefactos";
   return {
-    x: `Ya puedes encontrar ${what} hechos con IA en mi perfil de Arca 👇\n${x}`,
+    x: `Ya puedes encontrar ${what} hechos con IA en mi perfil de Glivik 👇\n${x}`,
     linkedin: [
-      `He abierto mi perfil de creador en Arca, un mercado de artefactos hechos con IA y listos para usar.`,
+      `He abierto mi perfil de creador en Glivik, un mercado de artefactos hechos con IA y listos para usar.`,
       ``,
       `Allí están ${what}, con capturas, requisitos y licencia claros antes de conseguirlos.`,
       ``,

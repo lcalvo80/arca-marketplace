@@ -18,7 +18,7 @@ Roles internos (PRO-05) y verificación en dos pasos obligatoria para el equipo 
 ## Activar la verificación en dos pasos (una sola vez)
 
 1. En Supabase: **Authentication → Multi-Factor** → activa **TOTP (App Authenticator)** para alta y verificación.
-2. En Arca, con tu cuenta de admin: **Ajustes de la cuenta → Seguridad** → «Activar la verificación en dos pasos». Escanea el QR con tu app (Google Authenticator, 1Password, Authy…) y escribe el código.
+2. En Glivik, con tu cuenta de admin: **Ajustes de la cuenta → Seguridad** → «Activar la verificación en dos pasos». Escanea el QR con tu app (Google Authenticator, 1Password, Authy…) y escribe el código.
 3. En **Administración → Ajustes → Verificación en dos pasos del equipo**, marca «Exigir…» y guarda. Solo se deja activar desde una sesión ya verificada, para que no te quedes fuera.
 4. Avisa al equipo: quien no la tenga, al entrar en la administración, va a la página de Seguridad para activarla.
 
@@ -26,7 +26,7 @@ Después de cada inicio de sesión, la administración pide el código de la app
 
 ## Datos de cobro de los creadores
 
-Si un creador tiene activada la verificación en dos pasos, Arca se la pide en esa sesión antes de abrir su alta o su panel de Stripe (donde están sus datos bancarios). Sin verificación activada, no se le pide nada más: Stripe verifica por su cuenta los cambios de cuenta bancaria.
+Si un creador tiene activada la verificación en dos pasos, Glivik se la pide en esa sesión antes de abrir su alta o su panel de Stripe (donde están sus datos bancarios). Sin verificación activada, no se le pide nada más: Stripe verifica por su cuenta los cambios de cuenta bancaria.
 
 ## Si alguien pierde el móvil
 

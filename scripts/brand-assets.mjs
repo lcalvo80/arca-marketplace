@@ -12,18 +12,20 @@ const PAPER = "#FAFAF7";
 const SIGNAL = "#C8F25A";
 
 // --- Geometría (viewBox de 32 de alto) ---
-// Cofre abierto visto de frente: dos trazos inclinados + tapa horizontal,
-// y una chispa de 4 puntas que sale por arriba.
+// «G» geométrica (arco de 315° y barra hacia dentro) y una chispa de 4 puntas
+// encima, como el punto de una «i».
 const STROKE = 3.2;
-const symbolStrokes = "M6 28 13.2 10.5M26 28 18.8 10.5M9.6 20.5h12.8";
+const symbolStrokes = "M21.66 14.34A8 8 0 1 0 24 20H17";
 const spark =
   "M16 1.2 17.15 4.35 20.3 5.5 17.15 6.65 16 9.8 14.85 6.65 11.7 5.5 14.85 4.35Z";
-// «arca» en minúsculas, geométrico y con el mismo trazo que el símbolo.
+// «glivik» en minúsculas, geométrico y con el mismo trazo que el símbolo.
 const wordmark = [
-  "M56 12v14M56 19a7 7 0 1 1-14 0 7 7 0 0 1 14 0", // a
-  "M62 26V18a6 6 0 0 1 6-6h1.5", // r
-  "M87.95 14.05a7 7 0 1 0 0 9.9", // c
-  "M107 12v14M107 19a7 7 0 1 1-14 0 7 7 0 0 1 14 0", // a
+  "M56 19a7 7 0 1 1-14 0 7 7 0 0 1 14 0M56 12v13a4 4 0 0 1-4 4h-6", // g
+  "M63 4v22", // l
+  "M70 12v14M70 5.6v1.2", // i (punto: trazo muy corto con extremos redondos)
+  "M77 12l6 14 6-14", // v
+  "M96 12v14M96 5.6v1.2", // i
+  "M103 4v22M112 12l-9 8M106.6 16.8 112 26", // k
 ].join("");
 
 function svg({ width, height = 32, body, title, bg }) {
@@ -45,7 +47,7 @@ function appIcon(size = 32) {
     width: size,
     height: size,
     body: inner,
-    title: "Arca",
+    title: "Glivik",
     bg: INK,
   });
 }
@@ -54,22 +56,22 @@ const files = {
   "logo-symbol.svg": svg({
     width: 32,
     body: mark({ stroke: PAPER, sparkFill: SIGNAL }),
-    title: "Arca",
+    title: "Glivik",
   }),
   "logo-horizontal.svg": svg({
-    width: 110,
+    width: 116,
     body: mark({ stroke: PAPER, sparkFill: SIGNAL, withWord: true }),
-    title: "Arca",
+    title: "Glivik",
   }),
   "logo-mono-dark.svg": svg({
-    width: 110,
+    width: 116,
     body: mark({ stroke: INK, sparkFill: INK, withWord: true }),
-    title: "Arca",
+    title: "Glivik",
   }),
   "logo-mono-light.svg": svg({
-    width: 110,
+    width: 116,
     body: mark({ stroke: PAPER, sparkFill: PAPER, withWord: true }),
-    title: "Arca",
+    title: "Glivik",
   }),
   "icon.svg": appIcon(32),
   "avatar.svg": appIcon(32),
@@ -124,7 +126,7 @@ async function main() {
       path.join(OUT, `logo-symbol-${size}.png`),
       await render(files["logo-symbol.svg"], size, size, INK),
     );
-    const h = Math.round((size * 32) / 110);
+    const h = Math.round((size * 32) / 116);
     await writeFile(
       path.join(OUT, `logo-horizontal-${size}.png`),
       await render(files["logo-horizontal.svg"], size, h, INK),

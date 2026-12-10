@@ -74,7 +74,7 @@ export function EmailLayout({
                           fontWeight: "bold",
                         }}
                       >
-                        arca
+                        glivik
                       </td>
                     </tr>
                     <tr>

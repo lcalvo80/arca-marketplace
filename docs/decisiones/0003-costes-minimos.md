@@ -6,7 +6,7 @@
 
 ## Contexto
 
-Hasta que Arca tenga ingresos, el objetivo es gastar lo mínimo. Se descarta GitHub Pro y Stripe se configura más adelante.
+Hasta que Glivik tenga ingresos, el objetivo es gastar lo mínimo. Se descarta GitHub Pro y Stripe se configura más adelante.
 
 ## Decisión
 

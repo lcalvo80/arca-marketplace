@@ -3,7 +3,7 @@
 @import "shadcn/tailwind.css";
 
 /*
- * Sistema de diseño de Arca (Fase 1).
+ * Sistema de diseño de Glivik (Fase 1).
  * Fuente de verdad de los colores: src/lib/brand.ts (con tests de contraste).
  * Modo oscuro por defecto: :root lleva los tokens oscuros y la clase .light
  * (la pone next-themes según la preferencia del sistema o del usuario) los

@@ -244,13 +244,13 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
-# Plantillas de acceso de Arca (generadas con `pnpm email:templates`).
+# Plantillas de acceso de Glivik (generadas con `pnpm email:templates`).
 [auth.email.template.magic_link]
-subject = "Tu enlace para entrar en Arca"
+subject = "Tu enlace para entrar en Glivik"
 content_path = "./supabase/templates/magic-link.html"
 
 [auth.email.template.confirmation]
-subject = "Confirma tu correo en Arca"
+subject = "Confirma tu correo en Glivik"
 content_path = "./supabase/templates/confirmation.html"
 
 # Uncomment to customize email template

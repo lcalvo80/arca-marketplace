@@ -7,7 +7,7 @@ export function GET(): Response {
     headers: {
       "Content-Type": "application/zip",
       "Content-Disposition":
-        'attachment; filename="arca-plantilla-paquete.zip"',
+        'attachment; filename="glivik-plantilla-paquete.zip"',
       "Cache-Control": "public, max-age=3600",
       "X-Content-Type-Options": "nosniff",
     },

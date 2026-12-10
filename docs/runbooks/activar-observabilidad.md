@@ -37,7 +37,7 @@ Frecuencia de acción: **5 minutos** (para no recibir el mismo aviso en bucle).
 ### Comprobar que las alertas llegan
 
 1. Entra como admin en **Admin → Ajustes → Alertas de errores** y pulsa «Enviar un error de prueba». Si dice que Sentry no está activo, falta el DSN (paso 3).
-2. En Sentry → Issues aparece «Prueba de alerta de Arca (fecha)» con la etiqueta `area: alert-test`.
+2. En Sentry → Issues aparece «Prueba de alerta de Glivik (fecha)» con la etiqueta `area: alert-test`.
 3. En unos minutos te llega el correo de la regla «Dinero». Si no llega, revisa el filtro de la regla y tus ajustes de notificaciones en Sentry (User Settings → Notifications).
 4. Marca la incidencia de prueba como **Resolved**. La próxima prueba vuelve a avisar porque pasa de resuelta a no resuelta.
 

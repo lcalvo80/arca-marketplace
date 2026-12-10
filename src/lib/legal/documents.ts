@@ -1,5 +1,5 @@
 /*
- * Textos legales de Arca. TODOS son borradores: deben revisarlos un abogado
+ * Textos legales de Glivik. TODOS son borradores: deben revisarlos un abogado
  * antes del lanzamiento público (SPEC §10). Los datos de la empresa que aún no
  * existen van como [PENDIENTE: …]; no se inventan.
  */
@@ -23,13 +23,13 @@ export const LEGAL_DOCS: readonly LegalDoc[] = [
   {
     slug: "terminos",
     title: "Términos de uso",
-    summary: "Las normas para usar Arca, comprar y vender artefactos.",
+    summary: "Las normas para usar Glivik, comprar y vender artefactos.",
     updated: "2026-12-07",
-    body: `## 1. Qué es Arca
+    body: `## 1. Qué es Glivik
 
-Arca es un mercado en línea donde creadores independientes publican y venden artefactos digitales hechos con ayuda de IA (aplicaciones, paneles, plantillas y herramientas) y donde cualquier persona puede probarlos, conseguirlos gratis o comprarlos.
+Glivik es un mercado en línea donde creadores independientes publican y venden artefactos digitales hechos con ayuda de IA (aplicaciones, paneles, plantillas y herramientas) y donde cualquier persona puede probarlos, conseguirlos gratis o comprarlos.
 
-Arca no está afiliada ni respaldada por Anthropic. Claude es una marca de Anthropic.
+Glivik no está afiliada ni respaldada por Anthropic. Claude es una marca de Anthropic.
 
 ## 2. Quién presta el servicio
 
@@ -43,7 +43,7 @@ ${TITULAR}
 
 ## 4. Comprar
 
-- El precio que ves incluye el IVA aplicable. El pago lo procesa Stripe; Arca no guarda los datos de tu tarjeta.
+- El precio que ves incluye el IVA aplicable. El pago lo procesa Stripe; Glivik no guarda los datos de tu tarjeta.
 - Cada artefacto se entrega como contenido digital descargable desde tu biblioteca, con la licencia que indica su ficha (uso personal o comercial).
 - Al comprar aceptas expresamente recibir el contenido de inmediato y, por eso, pierdes el derecho de desistimiento de 14 días (artículo 103.m de la Ley General para la Defensa de los Consumidores y Usuarios). Consulta la [política de reembolsos](/legal/reembolsos) para los casos de fallo técnico.
 
@@ -57,18 +57,18 @@ No está permitido:
 
 - Subir código dañino (que robe datos, mine criptomonedas, engañe a quien lo usa o ataque a terceros).
 - Publicar contenido que no sea tuyo o que no tengas derecho a vender.
-- Usar Arca para fraudes, spam o actividades ilegales.
+- Usar Glivik para fraudes, spam o actividades ilegales.
 - Intentar saltarse las medidas de seguridad de la plataforma.
 
 El detalle está en la [política de contenido prohibido](/legal/contenido-prohibido). Si ves un producto que la incumple, usa «Denunciar este producto» en su ficha.
 
 ## 7. Contenido de los creadores
 
-Los artefactos son obra de sus creadores. Arca los revisa antes de publicarlos, pero no garantiza que funcionen para un fin concreto. La vista previa se muestra aislada del resto de la web por seguridad.
+Los artefactos son obra de sus creadores. Glivik los revisa antes de publicarlos, pero no garantiza que funcionen para un fin concreto. La vista previa se muestra aislada del resto de la web por seguridad.
 
 ## 8. Responsabilidad
 
-Arca responde de prestar el servicio con diligencia. No responde de los daños causados por un uso de los artefactos distinto del descrito en su ficha. Nada de estos términos limita los derechos que te da la ley como consumidor.
+Glivik responde de prestar el servicio con diligencia. No responde de los daños causados por un uso de los artefactos distinto del descrito en su ficha. Nada de estos términos limita los derechos que te da la ley como consumidor.
 
 ## 9. Cambios
 
@@ -107,7 +107,7 @@ Solo con los proveedores que necesitamos para prestar el servicio, con contrato 
 - **Stripe** (pagos y cobros de creadores).
 - **Resend** (envío de correos).
 - **Sentry** (registro de errores técnicos, servidores en la UE). Recibe el error y la página donde ocurrió; lo configuramos para que no reciba tu correo, tu IP, cookies ni el contenido de formularios. Base legal: interés legítimo en que la web funcione.
-- **PostHog** (estadísticas de uso, servidores en la UE). Si aceptas las cookies de medición, mide páginas vistas y si compartes un artefacto o te apuntas a la lista de espera, sin grabar sesiones ni lo que escribes. Base legal: consentimiento. Aparte, Arca le envía recuentos anónimos (una venta, una publicación, un alta de creador) que no llevan tu nombre, tu correo ni ningún identificador tuyo.
+- **PostHog** (estadísticas de uso, servidores en la UE). Si aceptas las cookies de medición, mide páginas vistas y si compartes un artefacto o te apuntas a la lista de espera, sin grabar sesiones ni lo que escribes. Base legal: consentimiento. Aparte, Glivik le envía recuentos anónimos (una venta, una publicación, un alta de creador) que no llevan tu nombre, tu correo ni ningún identificador tuyo.
 
 Algunos de estos proveedores pueden tratar datos fuera del Espacio Económico Europeo con las garantías previstas en el RGPD (cláusulas contractuales tipo o marco de privacidad UE–EE. UU.).
 
@@ -126,15 +126,15 @@ Ver la [política de cookies](/legal/cookies).`,
   {
     slug: "cookies",
     title: "Política de cookies",
-    summary: "Qué cookies usa Arca y cómo cambiar tu elección.",
+    summary: "Qué cookies usa Glivik y cómo cambiar tu elección.",
     updated: "2026-12-07",
     body: `## Qué cookies usamos
 
 **Necesarias** (siempre activas, no requieren consentimiento):
 
 - \`sb-…-auth-token\`: mantiene tu sesión iniciada. Dura hasta que cierras sesión.
-- \`arca_consent\`: recuerda tu elección sobre cookies. Dura 6 meses.
-- \`arca_locale\`: recuerda el idioma en que navegas (español o inglés). Dura 1 año.
+- \`glivik_consent\`: recuerda tu elección sobre cookies. Dura 6 meses.
+- \`glivik_locale\`: recuerda el idioma en que navegas (español o inglés). Dura 1 año.
 
 Además, el navegador guarda en su almacenamiento local (\`theme\`) si prefieres el modo claro u oscuro. No sale de tu dispositivo.
 
@@ -142,7 +142,7 @@ Además, el navegador guarda en su almacenamiento local (\`theme\`) si prefieres
 
 - \`ph_…_posthog\`: estadísticas de uso de PostHog (servidores en la UE). Cuenta páginas vistas de forma agregada; no graba sesiones ni lo que escribes. Dura 1 año. Si no aceptas, PostHog ni siquiera se carga; si retiras tu consentimiento, deja de medir y borra tu identificador.
 
-Si Arca todavía no tiene activada esta herramienta, no se instala ninguna cookie de medición.
+Si Glivik todavía no tiene activada esta herramienta, no se instala ninguna cookie de medición.
 
 ## Cambiar tu elección
 
@@ -151,26 +151,26 @@ Puedes cambiarla cuando quieras con el botón de abajo o desde el enlace «Cooki
   {
     slug: "acuerdo-creador",
     title: "Acuerdo del creador",
-    summary: "Las condiciones para vender artefactos en Arca.",
+    summary: "Las condiciones para vender artefactos en Glivik.",
     updated: "2026-12-07",
     body: `## 1. Lo que publicas
 
 - Publicas solo lo que has creado tú o tienes derecho a vender, incluidos los recursos que uses (fuentes, imágenes, librerías) y las condiciones de la herramienta de IA con la que lo hiciste.
 - No subes código dañino: nada que robe datos, mine criptomonedas o engañe a quien lo usa.
-- Cumples la [política de contenido prohibido](/legal/contenido-prohibido). Arca la aplica al revisar y al atender denuncias.
+- Cumples la [política de contenido prohibido](/legal/contenido-prohibido). Glivik la aplica al revisar y al atender denuncias.
 - Describes con honestidad qué hace tu artefacto, qué necesita para funcionar y qué licencia das.
 
 ## 2. Revisión
 
-Arca revisa cada artefacto y cada versión antes de publicarlos. Puede rechazarlos o retirarlos si incumplen este acuerdo, siempre indicando el motivo. Quien ya compró un artefacto retirado lo conserva.
+Glivik revisa cada artefacto y cada versión antes de publicarlos. Puede rechazarlos o retirarlos si incumplen este acuerdo, siempre indicando el motivo. Quien ya compró un artefacto retirado lo conserva.
 
-Si alguien denuncia tu artefacto y la denuncia es grave (código dañino, datos personales o contenido ilegal), Arca puede suspenderlo de forma cautelar mientras lo revisa. Te avisamos de la decisión y de su motivo, nunca de quién denunció, y puedes pedir que la revise otra persona del equipo.
+Si alguien denuncia tu artefacto y la denuncia es grave (código dañino, datos personales o contenido ilegal), Glivik puede suspenderlo de forma cautelar mientras lo revisa. Te avisamos de la decisión y de su motivo, nunca de quién denunció, y puedes pedir que la revise otra persona del equipo.
 
 ## 3. Precio, comisión e IVA
 
 - Tú pones el precio (o lo ofreces gratis). El precio que ve el comprador incluye el IVA.
-- Arca cobra una comisión sobre el importe sin IVA de cada venta. La comisión vigente se muestra al hacerte creador y en tu panel de cobros.
-- Arca liquida el IVA de las ventas a consumidores de la UE como plataforma [PENDIENTE: confirmar el régimen con el asesor fiscal].
+- Glivik cobra una comisión sobre el importe sin IVA de cada venta. La comisión vigente se muestra al hacerte creador y en tu panel de cobros.
+- Glivik liquida el IVA de las ventas a consumidores de la UE como plataforma [PENDIENTE: confirmar el régimen con el asesor fiscal].
 
 ## 4. Cobros
 
@@ -178,11 +178,11 @@ Cobras a través de Stripe Connect. Tienes que completar la verificación de Str
 
 ## 5. Reembolsos
 
-Si Arca reembolsa una compra por un fallo técnico de tu artefacto (ver la [política de reembolsos](/legal/reembolsos)), la venta se descuenta de tus ingresos.
+Si Glivik reembolsa una compra por un fallo técnico de tu artefacto (ver la [política de reembolsos](/legal/reembolsos)), la venta se descuenta de tus ingresos.
 
-## 6. Licencia a Arca
+## 6. Licencia a Glivik
 
-Nos das permiso para alojar, mostrar en vista previa y distribuir tu artefacto a quienes lo consigan, y para usar su título, portada y capturas para promocionarlo en Arca y sus redes.
+Nos das permiso para alojar, mostrar en vista previa y distribuir tu artefacto a quienes lo consigan, y para usar su título, portada y capturas para promocionarlo en Glivik y sus redes.
 
 ## 7. Baja
 
@@ -214,7 +214,7 @@ Si se aprueba, devolvemos el importe completo por el mismo medio de pago y el ar
   {
     slug: "aviso-legal",
     title: "Aviso legal",
-    summary: "Datos del titular de Arca (LSSI-CE).",
+    summary: "Datos del titular de Glivik (LSSI-CE).",
     updated: "2026-12-07",
     body: `## Titular del sitio
 
@@ -223,20 +223,20 @@ ${TITULAR}
 
 ## Marcas
 
-Arca no está afiliada ni respaldada por Anthropic. Claude es una marca de Anthropic. Las demás marcas citadas pertenecen a sus titulares.
+Glivik no está afiliada ni respaldada por Anthropic. Claude es una marca de Anthropic. Las demás marcas citadas pertenecen a sus titulares.
 
 ## Propiedad intelectual
 
-El diseño y el código de Arca son de su titular. Los artefactos son de sus creadores, que los publican bajo la licencia indicada en cada ficha.
+El diseño y el código de Glivik son de su titular. Los artefactos son de sus creadores, que los publican bajo la licencia indicada en cada ficha.
 
 ## Contenido de terceros
 
-Arca revisa los artefactos antes de publicarlos y retira con rapidez el contenido ilícito del que tenga conocimiento. Para avisarnos, usa «Denunciar este producto» en la ficha o escribe a [PENDIENTE: correo de contacto].`,
+Glivik revisa los artefactos antes de publicarlos y retira con rapidez el contenido ilícito del que tenga conocimiento. Para avisarnos, usa «Denunciar este producto» en la ficha o escribe a [PENDIENTE: correo de contacto].`,
   },
   {
     slug: "contenido-prohibido",
     title: "Política de contenido prohibido",
-    summary: "Qué no se puede vender en Arca y cómo se denuncia un producto.",
+    summary: "Qué no se puede vender en Glivik y cómo se denuncia un producto.",
     updated: "2026-12-09",
     body: `Esta política forma parte de los [términos de uso](/legal/terminos) y del [acuerdo del creador](/legal/acuerdo-creador). Se aplica a cada artefacto, a cada versión y a sus fichas.
 
@@ -248,7 +248,7 @@ Arca revisa los artefactos antes de publicarlos y retira con rapidez el contenid
 - **Engaño o fraude:** fichas que prometen lo que el artefacto no hace, imitaciones de otros productos o servicios, o artefactos que piden pagos o datos con pretextos falsos.
 - **Herramientas que piden credenciales de terceros:** artefactos que piden contraseñas, claves o tokens de otros servicios para usarlos por su cuenta.
 - **Contenido ilegal:** cualquier contenido o finalidad ilegal según la ley aplicable.
-- **Usos de alto riesgo sin evaluación:** herramientas para decisiones médicas, financieras, jurídicas o sobre personas (empleo, crédito, vivienda) no se publican sin una evaluación previa de Arca.
+- **Usos de alto riesgo sin evaluación:** herramientas para decisiones médicas, financieras, jurídicas o sobre personas (empleo, crédito, vivienda) no se publican sin una evaluación previa de Glivik.
 
 ### Categorías de alto riesgo
 

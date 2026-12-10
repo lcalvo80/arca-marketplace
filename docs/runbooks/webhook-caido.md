@@ -24,7 +24,7 @@ Stripe reintenta solo durante 3 días. Para no esperar:
 1. Stripe → _Webhooks_ → endpoint → evento fallido → **Resend** (Reenviar).
 2. O con la CLI: `stripe events resend <evt_…>`.
 
-Reenviar es seguro: Arca guarda cada evento procesado en `stripe_events` y **ignora los repetidos**.
+Reenviar es seguro: Glivik guarda cada evento procesado en `stripe_events` y **ignora los repetidos**.
 
 ## 4. Comprobar
 

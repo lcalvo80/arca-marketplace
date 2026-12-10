@@ -6,7 +6,7 @@ import { z } from "@/lib/zod";
  * El autor puede incluir un `manifest.json` con lo que solo él sabe (idiomas,
  * requisitos, dependencias, permisos, pasos). Lo demás lo asigna o calcula el
  * servidor: identificador, versión, licencia, lista de archivos con su huella
- * y compatibilidad (esta solo sale de pruebas registradas por Arca, POR-02).
+ * y compatibilidad (esta solo sale de pruebas registradas por Glivik, POR-02).
  */
 
 export const MANIFEST_FILE = "manifest.json";
@@ -101,7 +101,7 @@ export const manifestSchema = z.strictObject({
   permissions: z.array(shortText).max(30),
   installSteps: z.array(shortText).min(1).max(30),
   files: z.array(fileEntry).min(1).max(200),
-  licenseId: z.string().regex(/^arca-(personal|commercial)-v\d+$/),
+  licenseId: z.string().regex(/^glivik-(personal|commercial)-v\d+$/),
 });
 export type Manifest = z.infer<typeof manifestSchema>;
 
@@ -131,7 +131,7 @@ export function findSensitiveKey(value: unknown, path = ""): string | null {
 
 /** Identificador versionado del texto de licencia que se vende con el paquete. */
 export function licenseIdFor(license: "personal" | "commercial"): string {
-  return `arca-${license}-v1`;
+  return `glivik-${license}-v1`;
 }
 
 /** Texto del manifiesto tal como se guarda en el ZIP: estable y legible. */

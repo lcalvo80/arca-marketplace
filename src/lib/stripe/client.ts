@@ -12,7 +12,7 @@ export function getStripe(): Stripe | null {
     cached = {
       key: config.secretKey,
       client: new Stripe(config.secretKey, {
-        appInfo: { name: "Arca" },
+        appInfo: { name: "Glivik" },
         maxNetworkRetries: 2,
       }),
     };

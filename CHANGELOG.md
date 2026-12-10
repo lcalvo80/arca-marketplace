@@ -4,6 +4,13 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Nueva marca: Glivik (D01, ADR 0010)
+
+- Arca pasa a llamarse **Glivik**, con dominio `glivik.com`. Textos, correos, documentos legales, plantillas de acceso y metadatos usan el nuevo nombre.
+- Logotipo nuevo: una «G» con la chispa lima y la palabra «glivik». Se regeneran iconos, favicon, imágenes para redes y el distintivo «Disponible en Glivik».
+- El remitente de los mensajes de soporte pasa a «Soporte de Glivik» (migración nueva; las antiguas no se tocan).
+- Las descargas (exportación de datos, conciliación, kit de perfil) y la cookie de consentimiento usan el prefijo `glivik`. Quien ya eligió sus cookies verá el aviso una vez más.
+
 ### Avisos de cambios de permisos y verificación para los cobros (IAM-04)
 
 - Al conceder o retirar un rol interno, la persona afectada y todos los admins reciben un correo (en su idioma). También al exigir o dejar de exigir la verificación en dos pasos al equipo.

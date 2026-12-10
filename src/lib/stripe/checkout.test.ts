@@ -22,7 +22,7 @@ const now = new Date("2026-12-07T10:00:00Z");
 describe("checkoutSessionParams", () => {
   it("cobra el precio con IVA incluido y transfiere al creador menos la comisión", () => {
     const p = checkoutSessionParams(order, {
-      siteUrl: "https://arca.test/",
+      siteUrl: "https://glivik.test/",
       automaticTax: false,
       now,
     });
@@ -51,46 +51,46 @@ describe("checkoutSessionParams", () => {
 
   it("vuelve a la página de pedido o al artefacto, en español por defecto", () => {
     const p = checkoutSessionParams(order, {
-      siteUrl: "https://arca.test/",
+      siteUrl: "https://glivik.test/",
       automaticTax: false,
       now,
     });
     expect(p.locale).toBe("es");
     expect(p.success_url).toBe(
-      `https://arca.test/es/pedidos/${order.orderId}?pagado=1`,
+      `https://glivik.test/es/pedidos/${order.orderId}?pagado=1`,
     );
     expect(p.cancel_url).toBe(
-      "https://arca.test/es/a/panel-de-gastos?pago=cancelado",
+      "https://glivik.test/es/a/panel-de-gastos?pago=cancelado",
     );
     expect(p.expires_at).toBe(now.getTime() / 1000 + CHECKOUT_TTL_SECONDS);
   });
 
   it("en inglés, Stripe y las URL de vuelta van en inglés", () => {
     const p = checkoutSessionParams(order, {
-      siteUrl: "https://arca.test",
+      siteUrl: "https://glivik.test",
       automaticTax: false,
       locale: "en",
       now,
     });
     expect(p.locale).toBe("en");
     expect(p.success_url).toBe(
-      `https://arca.test/en/pedidos/${order.orderId}?pagado=1`,
+      `https://glivik.test/en/pedidos/${order.orderId}?pagado=1`,
     );
     expect(p.cancel_url).toBe(
-      "https://arca.test/en/a/panel-de-gastos?pago=cancelado",
+      "https://glivik.test/en/a/panel-de-gastos?pago=cancelado",
     );
   });
 
   it("con Stripe Tax pide dirección y NIF opcional", () => {
     const off = checkoutSessionParams(order, {
-      siteUrl: "https://arca.test",
+      siteUrl: "https://glivik.test",
       automaticTax: false,
       now,
     });
     expect(off.automatic_tax).toEqual({ enabled: false });
     expect(off.tax_id_collection).toBeUndefined();
     const on = checkoutSessionParams(order, {
-      siteUrl: "https://arca.test",
+      siteUrl: "https://glivik.test",
       automaticTax: true,
       now,
     });
@@ -102,7 +102,7 @@ describe("checkoutSessionParams", () => {
 
   it("facturas solo con su interruptor, y etiqueta del flujo siempre (PAY-06)", () => {
     const off = checkoutSessionParams(order, {
-      siteUrl: "https://arca.test",
+      siteUrl: "https://glivik.test",
       automaticTax: false,
       now,
     });
@@ -111,7 +111,7 @@ describe("checkoutSessionParams", () => {
     expect(off.integration_identifier).toMatch(/-[a-z]{8}$/);
     expect(off).not.toHaveProperty("payment_method_types");
     const on = checkoutSessionParams(order, {
-      siteUrl: "https://arca.test",
+      siteUrl: "https://glivik.test",
       automaticTax: false,
       invoices: true,
       now,
@@ -126,13 +126,13 @@ describe("checkoutSessionParams", () => {
   it("sin comisión (Creador Fundador) no envía application_fee_amount", () => {
     const p = checkoutSessionParams(
       { ...order, feeCents: 0 },
-      { siteUrl: "https://arca.test", automaticTax: false, now },
+      { siteUrl: "https://glivik.test", automaticTax: false, now },
     );
     expect(p.payment_intent_data).not.toHaveProperty("application_fee_amount");
   });
 
   it("rechaza importes o comisiones imposibles", () => {
-    const opts = { siteUrl: "https://arca.test", automaticTax: false, now };
+    const opts = { siteUrl: "https://glivik.test", automaticTax: false, now };
     expect(() =>
       checkoutSessionParams({ ...order, amountCents: 0 }, opts),
     ).toThrow(RangeError);

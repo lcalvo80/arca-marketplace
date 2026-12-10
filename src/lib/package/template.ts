@@ -4,7 +4,7 @@ import { createZip } from "./zip-writer";
  * Plantilla de paquete para creadores (PKG-06). Se descarga sin cuenta desde
  * /plantilla-paquete.zip. Trae la estructura de PKG-01 con textos guía; el
  * creador sustituye cada archivo por el suyo. El manifest.json es un ejemplo:
- * Arca asigna productId, versión, licencia y huellas al subirlo.
+ * Glivik asigna productId, versión, licencia y huellas al subirlo.
  */
 
 const ARTIFACT_HTML = `<!doctype html>
@@ -61,7 +61,7 @@ conversación ni la cuenta del creador.
 const LICENSE_MD = `# Licencia
 
 Indica la licencia del paquete. Tiene que coincidir con la elegida en la
-ficha de Arca (uso personal o uso comercial). Si incluyes material de
+ficha de Glivik (uso personal o uso comercial). Si incluyes material de
 terceros, cita su licencia aquí o en THIRD_PARTY_NOTICES.md.
 `;
 
@@ -98,7 +98,7 @@ const MANIFEST_EXAMPLE = `${JSON.stringify(
 )}
 `;
 
-const README_MD = `# Plantilla de paquete de Arca
+const README_MD = `# Plantilla de paquete de Glivik
 
 Estructura obligatoria (especificación V2.0, PKG-01):
 
@@ -114,7 +114,7 @@ pasos), \`assets/\`, \`examples/\`, \`CHANGELOG.md\` y
 
 Límites: 25 MB comprimido, 100 MB descomprimido y 200 archivos. Sin
 ejecutables, enlaces simbólicos, otros .zip dentro ni rutas fuera de la
-carpeta. Arca genera el manifest.json final con la huella SHA-256 de cada
+carpeta. Glivik genera el manifest.json final con la huella SHA-256 de cada
 archivo: no hace falta escribirla a mano.
 
 Puedes borrar este README antes de subir el paquete.

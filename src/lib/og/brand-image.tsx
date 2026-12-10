@@ -8,14 +8,14 @@ const SIGNAL = "#C8F25A";
 const MUTED = "#A8A29E";
 
 function Mark({ size, withWord = true }: { size: number; withWord?: boolean }) {
-  const width = withWord ? (size * 110) / 32 : size;
+  const width = withWord ? (size * 116) / 32 : size;
   return (
-    <svg width={width} height={size} viewBox={`0 0 ${withWord ? 110 : 32} 32`}>
+    <svg width={width} height={size} viewBox={`0 0 ${withWord ? 116 : 32} 32`}>
       <path
         d={
-          "M6 28 13.2 10.5M26 28 18.8 10.5M9.6 20.5h12.8" +
+          "M21.66 14.34A8 8 0 1 0 24 20H17" +
           (withWord
-            ? "M56 12v14M56 19a7 7 0 1 1-14 0 7 7 0 0 1 14 0M62 26V18a6 6 0 0 1 6-6h1.5M87.95 14.05a7 7 0 1 0 0 9.9M107 12v14M107 19a7 7 0 1 1-14 0 7 7 0 0 1 14 0"
+            ? "M56 19a7 7 0 1 1-14 0 7 7 0 0 1 14 0M56 12v13a4 4 0 0 1-4 4h-6M63 4v22M70 12v14M70 5.6v1.2M77 12l6 14 6-14M96 12v14M96 5.6v1.2M103 4v22M112 12l-9 8M106.6 16.8 112 26"
             : "")
         }
         fill="none"
@@ -44,7 +44,7 @@ export function brandImage({
   format = "og",
   title = siteConfig.tagline,
   subtitle = "Herramientas descargables para Claude.",
-  eyebrow = "arca",
+  eyebrow = "glivik",
 }: BrandImageOptions = {}) {
   const { width, height } = socialFormats[format];
   const base = Math.min(width, height);

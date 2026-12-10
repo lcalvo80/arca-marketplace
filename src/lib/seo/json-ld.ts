@@ -4,7 +4,7 @@ import type { ArtifactDetail, CreatorProfile } from "@/lib/catalog/queries";
 
 type Thing = Record<string, unknown>;
 
-/** Une la base (que puede llevar idioma: `https://arca.app/en`) con una ruta interna. */
+/** Une la base (que puede llevar idioma: `https://glivik.app/en`) con una ruta interna. */
 function abs(base: string, path: string): string {
   return new URL(`${base.replace(/\/$/, "")}${path}`).toString();
 }

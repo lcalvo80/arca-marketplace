@@ -31,9 +31,9 @@ type Account = Database["public"]["Enums"]["ledger_account"];
 
 /** Saldo deudor positivo para cuentas de activo; acreedor para el resto. */
 const ACCOUNTS: Record<Account, { label: string; sign: 1 | -1 }> = {
-  stripe_balance: { label: "Saldo de Arca en Stripe", sign: 1 },
+  stripe_balance: { label: "Saldo de Glivik en Stripe", sign: 1 },
   vat_payable: { label: "IVA por ingresar", sign: -1 },
-  fee_revenue: { label: "Comisiones de Arca", sign: -1 },
+  fee_revenue: { label: "Comisiones de Glivik", sign: -1 },
   creator_payable: { label: "Debido a creadores", sign: -1 },
   dispute_hold: { label: "Retenido por disputas", sign: 1 },
   adjustments: { label: "Ajustes manuales", sign: 1 },
@@ -177,7 +177,7 @@ async function Ledger({
                       {e.expected_cents === null
                         ? "—"
                         : formatSignedPrice(e.expected_cents)}
-                      ; Arca:{" "}
+                      ; Glivik:{" "}
                       {e.actual_cents === null
                         ? "—"
                         : formatSignedPrice(e.actual_cents)}

@@ -51,7 +51,7 @@ describe("casos de soporte", () => {
         body: "Hola",
         internal: false,
         at: "2026-12-09",
-        name: "Soporte de Arca",
+        name: "Soporte de Glivik",
       },
       { id: "2", role: "otro", body: "x" },
       "basura",
