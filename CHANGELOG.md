@@ -4,6 +4,14 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Agente de contenido de marca (GTM-01, GTM-03)
+
+- Nuevo agente `contenido-glivik` para Claude Code: prepara guiones, textos en español e inglés, diseños y vídeos de la marca Glivik para YouTube, X e Instagram, con el fin de atraer creadores y consumidores. No hace contenido para un creador ni un artefacto concreto (eso sigue en `/dashboard/promocion`).
+- Nuevo agente `revisor-contenido`, de solo lectura: comprueba alcance, veracidad, avisos legales, marca y especificaciones de cada red antes de que el responsable apruebe.
+- Seis habilidades en `.claude/skills/`: voz de Glivik (con glosario ES/EN), YouTube, X, Instagram, producción de vídeo y lista de revisión.
+- Control automático al guardar (`scripts/contenido/validar.mjs`): largo de los posts de X, enlaces con UTM de marca, frases prohibidas, aviso de independencia, capítulos, texto alternativo, «datos de ejemplo» y subtítulos. Reglas con pruebas en `src/lib/contenido/`.
+- Carpeta `contenido/` con plantillas y guía. Los vídeos y capturas no se suben a git. Investigación y configuración en `docs/producto/agente-contenido.md`.
+
 ### Alta de creador en inglés (C9)
 
 - `/en/onboarding/creador` sale entera en inglés: ventajas, resumen del acuerdo, comisión con el formato del idioma, errores y botones. Con esto, C9 queda completa.

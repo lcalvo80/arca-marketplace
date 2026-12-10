@@ -45,3 +45,10 @@ next-env.d.ts
 /playwright-report
 /test-results
 /.lighthouseci
+
+# contenido de marca: vídeos y capturas pesadas fuera de git (el repositorio es público)
+/contenido/**/capturas/
+/contenido/**/master/
+/contenido/**/exports/
+/contenido/_video/node_modules/
+/contenido/_video/out/

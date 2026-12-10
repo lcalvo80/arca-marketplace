@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
     "playwright-report/**",
     "test-results/**",
     ".lighthouseci/**",
+    // Contenido de marca: grabaciones y proyecto de vídeo, fuera de la app.
+    "contenido/**",
   ]),
 ]);
 
