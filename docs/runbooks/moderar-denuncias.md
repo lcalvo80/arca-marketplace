@@ -24,7 +24,7 @@ Escribe siempre el **motivo de la decisión**: lo recibe por correo quien denunc
 | Incumplimiento leve que el creador puede corregir | Hemos actuado | No; pide el cambio al creador por soporte   |
 | Riesgo para quien lo usa o infracción clara       | Hemos actuado | Sí: sale del catálogo y no se puede comprar |
 
-Quien ya compró el producto lo conserva. Al suspender, Arca avisa por correo a quienes lo tienen en su biblioteca (sin decir quién denunció). Si el motivo es código dañino, datos personales o contenido ilegal, el aviso les recomienda dejar de usarlo; a todos les recuerda que pueden pedir una devolución desde el pedido.
+Quien ya compró el producto lo conserva. Al suspender, Glivik avisa por correo a quienes lo tienen en su biblioteca (sin decir quién denunció). Si el motivo es código dañino, datos personales o contenido ilegal, el aviso les recomienda dejar de usarlo; a todos les recuerda que pueden pedir una devolución desde el pedido.
 
 ## 4. Recurso y levantamiento
 

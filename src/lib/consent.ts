@@ -1,10 +1,10 @@
 /*
- * Consentimiento de cookies. Hoy Arca solo usa cookies necesarias; la
+ * Consentimiento de cookies. Hoy Glivik solo usa cookies necesarias; la
  * categoría «medición» existe para que, si algún día se añade una herramienta
  * de estadísticas, solo se cargue con un sí explícito.
  */
 
-export const CONSENT_COOKIE = "arca_consent";
+export const CONSENT_COOKIE = "glivik_consent";
 /** 6 meses, en segundos. */
 export const CONSENT_MAX_AGE = 60 * 60 * 24 * 182;
 

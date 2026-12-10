@@ -1,5 +1,5 @@
 /**
- * Paleta de Arca y utilidades de contraste (WCAG 2.2).
+ * Paleta de Glivik y utilidades de contraste (WCAG 2.2).
  * Debe coincidir con los tokens de src/app/globals.css; los tests de
  * brand.test.ts comprueban que cada pareja texto/fondo pasa AA.
  */

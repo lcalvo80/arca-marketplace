@@ -19,7 +19,7 @@ test("el manifiesto PWA y los iconos están disponibles", async ({
 }) => {
   const manifest = await request.get("/manifest.webmanifest");
   expect(manifest.ok()).toBeTruthy();
-  expect((await manifest.json()).name).toContain("Arca");
+  expect((await manifest.json()).name).toContain("Glivik");
   for (const path of [
     "/icon.svg",
     "/favicon.ico",
@@ -37,7 +37,7 @@ test("la plantilla del paquete se descarga como .zip (PKG-06)", async ({
   expect(res.ok()).toBeTruthy();
   expect(res.headers()["content-type"]).toBe("application/zip");
   expect(res.headers()["content-disposition"]).toContain(
-    "arca-plantilla-paquete.zip",
+    "glivik-plantilla-paquete.zip",
   );
   const body = await res.body();
   // Firma local de un ZIP: «PK\x03\x04».
@@ -151,7 +151,7 @@ test.describe("acceso", () => {
         new RegExp(`/login\\?next=${encodeURIComponent(path)}$`),
       );
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-        "Entra en Arca",
+        "Entra en Glivik",
       );
     });
   }
@@ -305,7 +305,7 @@ test.describe("legal y crecimiento", () => {
     await banner.getByRole("button", { name: "Rechazar" }).click();
     await expect(banner).toBeHidden();
     const consent = (await context.cookies()).find(
-      (c) => c.name === "arca_consent",
+      (c) => c.name === "glivik_consent",
     );
     expect(consent?.value).toBe("v1.analytics=0");
     await page.reload();

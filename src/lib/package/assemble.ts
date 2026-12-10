@@ -202,7 +202,7 @@ export function assemblePackage(input: AssembleInput): AssembleResult {
   } else {
     warn(
       "manifest-missing",
-      "No hay manifest.json: lo genera Arca. Declara idiomas, requisitos y dependencias en la ficha o en un manifest.json.",
+      "No hay manifest.json: lo genera Glivik. Declara idiomas, requisitos y dependencias en la ficha o en un manifest.json.",
     );
   }
 
@@ -298,20 +298,20 @@ export function assemblePackage(input: AssembleInput): AssembleResult {
     }
   }
   if (author?.productId && author.productId !== input.productId) {
-    warn("manifest-assigned", "productId lo asigna Arca: se ha sustituido.");
+    warn("manifest-assigned", "productId lo asigna Glivik: se ha sustituido.");
   }
   if (author?.version && author.version !== input.version) {
     findings.push({
       code: "manifest-version",
       severity: "warn",
-      message: `La versión la asigna Arca: será ${input.version}.`,
+      message: `La versión la asigna Glivik: será ${input.version}.`,
       params: { version: input.version },
     });
   }
   if (author?.compatibility && author.compatibility.length > 0) {
     warn(
       "manifest-compatibility",
-      "La compatibilidad solo la registra Arca tras probarla (POR-02): se ha vaciado.",
+      "La compatibilidad solo la registra Glivik tras probarla (POR-02): se ha vaciado.",
     );
   }
   if (!author?.locales) {

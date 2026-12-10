@@ -5,7 +5,7 @@ export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "es";
 
 /** Cookie que recuerda el idioma elegido en el selector (preferencia, no seguimiento). */
-export const LOCALE_COOKIE = "arca_locale";
+export const LOCALE_COOKIE = "glivik_locale";
 
 /** Etiqueta BCP 47 para formatear precios, fechas y números. */
 const INTL_LOCALES: Record<Locale, string> = { es: "es-ES", en: "en-GB" };

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildJsonFeed, buildRss, escapeXml, feedLink } from "./feed";
 import type { ArtifactSummary } from "./queries";
 
-const SITE = "https://arca.example";
+const SITE = "https://glivik.example";
 const item: ArtifactSummary = {
   id: "a1",
   slug: "panel-de-gastos",
@@ -37,7 +37,7 @@ describe("feed de novedades", () => {
       id: "a1",
       title: item.title,
       image: item.coverUrl,
-      _arca: { price_cents: 900, category: "negocios" },
+      _glivik: { price_cents: 900, category: "negocios" },
     });
   });
 

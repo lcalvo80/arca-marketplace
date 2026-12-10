@@ -4,6 +4,14 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Nueva marca: Glivik (D01, ADR 0010)
+
+- Arca pasa a llamarse **Glivik**, con dominio `glivik.com`. Textos, correos, documentos legales, plantillas de acceso y metadatos usan el nuevo nombre.
+- Logotipo nuevo, adaptado del mock de marca: tres piezas apiladas (lima sobre oscuro, laguna sobre claro) y «GLIVIK» en mayúsculas. Se regeneran iconos, favicon, imágenes para redes y el distintivo «Disponible en Glivik».
+- Los titulares pasan a Inter (Semibold y Bold), la misma familia que el texto. Los colores no cambian.
+- El remitente de los mensajes de soporte pasa a «Soporte de Glivik» (migración nueva; las antiguas no se tocan).
+- Las descargas (exportación de datos, conciliación, kit de perfil) y la cookie de consentimiento usan el prefijo `glivik`. Quien ya eligió sus cookies verá el aviso una vez más.
+
 ### Revisión de seguridad antes de publicar (C26, D06)
 
 - **Corregido:** el contenido del paquete de un artefacto de pago (guías PROMPT.md y TESTS.md, instrucciones, manifiesto y ruta del ZIP) se podía leer sin cuenta por la API pública. Ahora solo lo ven el creador, moderación y quien lo compró.

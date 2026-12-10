@@ -4,15 +4,15 @@
  * Capas de protección:
  * 1. Se muestra en <iframe sandbox="allow-scripts"> SIN allow-same-origin: el
  *    navegador le da un origen opaco y único, así que no puede leer cookies,
- *    almacenamiento ni la página de Arca, ni navegar la ventana principal.
+ *    almacenamiento ni la página de Glivik, ni navegar la ventana principal.
  * 2. Se le antepone una CSP estricta: sin conexiones de red salientes
  *    (connect-src 'none' frena el envío de datos y los mineros), sin formularios,
  *    sin <base>, sin objetos ni marcos anidados. Solo puede cargar scripts,
  *    estilos, fuentes e imágenes por HTTPS (CDN habituales de los artefactos).
  * 3. Tamaño máximo; lo que lo supere no se muestra.
  *
- * Cuando Arca tenga dominio propio, la demo se servirá además desde un dominio
- * registrable distinto (p. ej. arca-usercontent.com). Ver docs/decisiones.md.
+ * Cuando Glivik tenga dominio propio, la demo se servirá además desde un dominio
+ * registrable distinto (p. ej. glivik-usercontent.com). Ver docs/decisiones.md.
  */
 
 export const PREVIEW_MAX_BYTES = 5 * 1024 * 1024;

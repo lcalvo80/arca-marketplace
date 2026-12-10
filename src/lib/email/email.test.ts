@@ -26,11 +26,11 @@ describe("readEmailConfig", () => {
     expect(
       readEmailConfig({
         RESEND_API_KEY: "re_x",
-        EMAIL_FROM: "Arca <hola@arca.test>",
+        EMAIL_FROM: "Glivik <hola@glivik.test>",
       }),
     ).toEqual({
       apiKey: "re_x",
-      from: "Arca <hola@arca.test>",
+      from: "Glivik <hola@glivik.test>",
     });
   });
 });
@@ -41,7 +41,7 @@ describe("purchaseEmail", async () => {
     amountCents: 900,
     currency: "EUR",
     orderId: "pedido-1",
-    siteUrl: "https://arca.test/",
+    siteUrl: "https://glivik.test/",
     locale: "es" as const,
   });
 
@@ -49,10 +49,10 @@ describe("purchaseEmail", async () => {
     expect(email.subject).toBe(
       'Gracias por tu compra: Panel <script>alert("x")</script>',
     );
-    expect(email.text).toContain("https://arca.test/library");
-    expect(email.text).toContain("https://arca.test/pedidos/pedido-1");
+    expect(email.text).toContain("https://glivik.test/library");
+    expect(email.text).toContain("https://glivik.test/pedidos/pedido-1");
     expect(email.text).toMatch(/9\s€ \(IVA incluido\)/);
-    expect(email.html).toContain('href="https://arca.test/library"');
+    expect(email.html).toContain('href="https://glivik.test/library"');
     expect(email.html).toContain('lang="es"');
   });
 
@@ -63,7 +63,7 @@ describe("purchaseEmail", async () => {
 
   it("lleva el aviso sobre Anthropic", () => {
     expect(email.text).toContain(
-      "Arca no está afiliada ni respaldada por Anthropic",
+      "Glivik no está afiliada ni respaldada por Anthropic",
     );
   });
 });
@@ -79,7 +79,7 @@ describe("purchaseEmail: confirmación de la renuncia (D04, art. 98.7 TRLGDCU)",
     amountCents: 900,
     currency: "EUR",
     orderId: "pedido-1",
-    siteUrl: "https://arca.test",
+    siteUrl: "https://glivik.test",
   } as const;
 
   it("confirma fecha, pérdida del desistimiento, versiones y garantía", async () => {
@@ -116,7 +116,7 @@ describe("purchaseEmail: confirmación de la renuncia (D04, art. 98.7 TRLGDCU)",
   });
 });
 
-const site = "https://arca.test";
+const site = "https://glivik.test";
 
 describe("correos en inglés (C9)", () => {
   it("compra: asunto, enlaces con /en, precio y aviso en inglés", async () => {
@@ -138,7 +138,7 @@ describe("correos en inglés (C9)", () => {
 
   it("bienvenida y venta en inglés", async () => {
     const w = await welcomeEmail({ name: "Ann", siteUrl: site, locale: "en" });
-    expect(w.subject).toBe("Welcome to Arca");
+    expect(w.subject).toBe("Welcome to Glivik");
     expect(w.html).toContain(`href="${site}/en/explore"`);
     const s = await saleEmail({
       title: "Panel",
@@ -154,7 +154,7 @@ describe("correos en inglés (C9)", () => {
 describe("resto de correos", () => {
   it("bienvenida con enlaces a explorar y a hacerse creador", async () => {
     const e = await welcomeEmail({ name: "Ana", siteUrl: site, locale: "es" });
-    expect(e.subject).toBe("Te damos la bienvenida a Arca");
+    expect(e.subject).toBe("Te damos la bienvenida a Glivik");
     expect(e.text).toContain("Ana");
     expect(e.html).toContain(`href="${site}/explore"`);
     expect(e.html).toContain(`href="${site}/onboarding/creador"`);
@@ -366,7 +366,7 @@ describe("sendEmailBatch", () => {
     const fetchImpl = vi.fn(async () => new Response("{}", { status: 200 }));
     const to = Array.from({ length: 150 }, (_, i) => `u${i}@example.com`);
     const batches = await sendEmailBatch(
-      { apiKey: "re_x", from: "hola@arca.test" },
+      { apiKey: "re_x", from: "hola@glivik.test" },
       to,
       { subject: "s", html: "h", text: "t" },
       { idempotencyKey: "version-1", fetchImpl },
@@ -377,7 +377,7 @@ describe("sendEmailBatch", () => {
     const first = JSON.parse(String(calls[0][1].body));
     expect(first).toHaveLength(100);
     expect(first[0]).toEqual({
-      from: "hola@arca.test",
+      from: "hola@glivik.test",
       to: ["u0@example.com"],
       subject: "s",
       html: "h",
@@ -405,7 +405,7 @@ describe("sendEmail", () => {
   it("llama a Resend con la clave y la clave de idempotencia", async () => {
     const fetchImpl = vi.fn(async () => new Response("{}", { status: 200 }));
     await sendEmail(
-      { apiKey: "re_x", from: "hola@arca.test" },
+      { apiKey: "re_x", from: "hola@glivik.test" },
       "ana@example.com",
       { subject: "s", html: "h", text: "t" },
       {
@@ -423,7 +423,7 @@ describe("sendEmail", () => {
       "Idempotency-Key": "compra-1",
     });
     expect(JSON.parse(String(init.body))).toEqual({
-      from: "hola@arca.test",
+      from: "hola@glivik.test",
       to: ["ana@example.com"],
       subject: "s",
       html: "h",
@@ -445,7 +445,7 @@ describe("sendEmail", () => {
 });
 
 describe("avisos de cambios de permisos (IAM-04)", () => {
-  const site = "https://arca.test";
+  const site = "https://glivik.test";
   const granted = {
     kind: "granted" as const,
     role: "finance",
@@ -461,7 +461,7 @@ describe("avisos de cambios de permisos (IAM-04)", () => {
       siteUrl: site,
       locale: "es",
     });
-    expect(mail.subject).toBe("Tienes un rol nuevo en Arca: finanzas");
+    expect(mail.subject).toBe("Tienes un rol nuevo en Glivik: finanzas");
     expect(mail.text).toContain("@ana te ha dado el rol de finanzas");
     expect(mail.text).toContain("Caduca el 31 de enero de 2027");
     expect(mail.html).not.toContain("/admin/usuarios");
@@ -474,7 +474,7 @@ describe("avisos de cambios de permisos (IAM-04)", () => {
       siteUrl: site,
       locale: "en",
     });
-    expect(mail.subject).toBe("Permission change on Arca");
+    expect(mail.subject).toBe("Permission change on Glivik");
     expect(mail.text).toContain("@ana has removed the finance role from @luis");
     expect(mail.html).toContain(`href="${site}/en/admin/usuarios"`);
   });

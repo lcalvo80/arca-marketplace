@@ -1,4 +1,4 @@
-# Arca · Manual de marca resumido
+# Glivik · Manual de marca resumido
 
 Versión viva y completa: página **`/brand`** de la app. Archivos: `public/brand/`. Para regenerar logos, PNG e iconos: `pnpm brand:assets` (la geometría del logo vive en `scripts/brand-assets.mjs` y en `src/components/brand/logo.tsx`).
 
@@ -63,4 +63,4 @@ Plantillas que se generan al vuelo en `/brand/social/<formato>` (admiten `?title
 
 ## Aviso legal
 
-«Arca no está afiliada ni respaldada por Anthropic. Claude es una marca de Anthropic.» No usamos el logo de Claude ni de Anthropic, ni «Claude» en el nombre o el logo de Arca.
+«Glivik no está afiliada ni respaldada por Anthropic. Claude es una marca de Anthropic.» No usamos el logo de Claude ni de Anthropic, ni «Claude» en el nombre o el logo de Glivik.

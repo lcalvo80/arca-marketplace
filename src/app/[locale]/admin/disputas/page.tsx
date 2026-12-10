@@ -57,7 +57,7 @@ export default function DisputesPage({
   return (
     <AdminPage
       title="Disputas"
-      description="Cuando un banco abre una disputa, Arca deja en Stripe un borrador de pruebas con los datos del pedido. Revísalo y envíalo antes de la fecha límite: el envío es único y no se puede corregir."
+      description="Cuando un banco abre una disputa, Glivik deja en Stripe un borrador de pruebas con los datos del pedido. Revísalo y envíalo antes de la fecha límite: el envío es único y no se puede corregir."
     >
       <Disputes searchParams={searchParams} />
     </AdminPage>

@@ -4,7 +4,7 @@ import { RATE_LIMITS } from "@/lib/security/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * IAM-02: descarga en JSON de todo lo que Arca guarda de la persona con
+ * IAM-02: descarga en JSON de todo lo que Glivik guarda de la persona con
  * sesión. Nunca incluye datos de terceros (de sus ventas, solo importes).
  */
 export async function GET(request: Request) {
@@ -32,7 +32,7 @@ export async function GET(request: Request) {
   return new Response(JSON.stringify(data, null, 2), {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "Content-Disposition": `attachment; filename="arca-mis-datos-${day}.json"`,
+      "Content-Disposition": `attachment; filename="glivik-mis-datos-${day}.json"`,
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
     },

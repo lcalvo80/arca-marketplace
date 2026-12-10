@@ -41,8 +41,8 @@ describe("atribución", () => {
   });
 
   it("enlace de invitación", () => {
-    expect(inviteUrl("https://arca.test/", "ana")).toBe(
-      "https://arca.test/creators?ref=ana",
+    expect(inviteUrl("https://glivik.test/", "ana")).toBe(
+      "https://glivik.test/creators?ref=ana",
     );
   });
 });

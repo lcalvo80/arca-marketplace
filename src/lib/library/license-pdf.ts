@@ -87,7 +87,7 @@ export async function licensePdf(data: LicenseData): Promise<Uint8Array> {
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const terms = LICENSE_TERMS[data.license];
   doc.setTitle(pdfSafe(`Licencia · ${data.title}`, regular));
-  doc.setAuthor("Arca");
+  doc.setAuthor("Glivik");
   doc.setSubject(terms.name);
   doc.setCreationDate(new Date(data.grantedAt));
 
@@ -122,7 +122,7 @@ export async function licensePdf(data: LicenseData): Promise<Uint8Array> {
     y -= opts.gap ?? 0;
   };
 
-  text("arca", { size: 20, font: bold, gap: 18 });
+  text("glivik", { size: 20, font: bold, gap: 18 });
   text("Certificado de licencia", { size: 24, font: bold, gap: 14 });
 
   const rows: [string, string][] = [
@@ -151,11 +151,11 @@ export async function licensePdf(data: LicenseData): Promise<Uint8Array> {
   y -= 12;
   text(
     "Licencia intransferible: solo para el titular. El creador conserva la propiedad intelectual del artefacto. " +
-      "Resumen orientativo: el texto completo está en los Términos de Arca (borrador, pendiente de revisión legal).",
+      "Resumen orientativo: el texto completo está en los Términos de Glivik (borrador, pendiente de revisión legal).",
     { size: 9, color: muted, gap: 6 },
   );
   text(
-    "Arca no está afiliada ni respaldada por Anthropic. Claude es una marca de Anthropic.",
+    "Glivik no está afiliada ni respaldada por Anthropic. Claude es una marca de Anthropic.",
     {
       size: 9,
       color: muted,

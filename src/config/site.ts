@@ -13,7 +13,7 @@ function resolveSiteUrl(): string {
 }
 
 export const siteConfig = {
-  name: "Arca",
+  name: "Glivik",
   url: resolveSiteUrl(),
   tagline: "Artefactos de IA, listos para usar.",
   taglineEn: "Ready-made AI artifacts.",
@@ -21,5 +21,5 @@ export const siteConfig = {
   description:
     "Herramientas descargables para resolver tareas reales con tu cuenta de Claude: código, instrucciones y licencia. Marketplace independiente.",
   disclaimer:
-    "Arca no está afiliada ni respaldada por Anthropic. Claude es una marca de Anthropic.",
+    "Glivik no está afiliada ni respaldada por Anthropic. Claude es una marca de Anthropic.",
 } as const;

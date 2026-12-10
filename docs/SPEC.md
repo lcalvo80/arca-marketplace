@@ -1,14 +1,14 @@
-# Especificación de Arca — marketplace de artefactos de IA
+# Especificación de Glivik — marketplace de artefactos de IA
 
 > **Histórico.** Desde el 8 de diciembre de 2026 el documento de desarrollo es la [especificación de lanzamiento V2.0](producto/especificacion-lanzamiento-v2.md) ([ADR 0008](decisiones/0008-especificacion-v2.md)). Este documento explica cómo se construyeron las fases 0–8; si no coincide con la V2.0, manda la V2.0.
 
-> Documento de referencia del producto. Se trabaja fase a fase según el plan de la sección 12. El nombre «Arca» es provisional hasta comprobar dominio y marca (Anexo A.1).
+> Documento de referencia del producto. Se trabaja fase a fase según el plan de la sección 12. El nombre «Glivik» es provisional hasta comprobar dominio y marca (Anexo A.1).
 
 ---
 
 ## 0. Forma de trabajo
 
-El agente actúa como ingeniero principal (tech lead + full-stack + DevOps + diseño de producto) de **Arca**, un marketplace web donde **creadores suben artefactos de IA** (apps, dashboards, herramientas y plantillas hechas con Claude) y **compradores los descubren, prueban, compran y descargan**.
+El agente actúa como ingeniero principal (tech lead + full-stack + DevOps + diseño de producto) de **Glivik**, un marketplace web donde **creadores suben artefactos de IA** (apps, dashboards, herramientas y plantillas hechas con Claude) y **compradores los descubren, prueban, compran y descargan**.
 
 Reglas de comunicación:
 
@@ -204,7 +204,7 @@ Tipos de TypeScript generados desde el esquema. Seed (10 categorías, 3 creadore
 - Emails (Resend + React Email): bienvenida, enlace mágico, compra, venta, aprobado/rechazado, nueva versión, resumen semanal.
 - i18n ES/EN con next-intl (`/es`, `/en`), selector y precios con formato local.
 - Crecimiento: compartir con OG dinámica; **kit de lanzamiento** al aprobarse un artefacto (1080×1080, 1080×1350, 1200×675 + textos para X y LinkedIn); UTM y referidos; `/waitlist` con contador y `/creators`.
-- Legal: Términos, Privacidad (RGPD), Cookies (consentimiento real), Acuerdo del creador, Reembolsos y Aviso legal, marcados «Borrador — revisar con abogado». Aviso: «Arca no está afiliada ni respaldada por Anthropic. Claude es una marca de Anthropic.» Sin logos de Claude/Anthropic ni «Claude» en la marca.
+- Legal: Términos, Privacidad (RGPD), Cookies (consentimiento real), Acuerdo del creador, Reembolsos y Aviso legal, marcados «Borrador — revisar con abogado». Aviso: «Glivik no está afiliada ni respaldada por Anthropic. Claude es una marca de Anthropic.» Sin logos de Claude/Anthropic ni «Claude» en la marca.
 
 ---
 
@@ -244,11 +244,11 @@ Checklist antes del primer `dev → main` (estado actual en [checklist-produccio
 
 ### A.1 Nombre
 
-| Opción                 | Idea                                  | Por qué                                                         |
-| ---------------------- | ------------------------------------- | --------------------------------------------------------------- |
-| **Arca** (recomendada) | Cofre donde se guardan cosas valiosas | Corta, se pronuncia igual en ES/EN/IT, evoca colección y valor. |
-| Forja                  | Donde se forjan los artefactos        | Muy «builder», pero la «j» es difícil en inglés.                |
-| Kiln                   | Horno donde se cuecen piezas          | Global, pero hay varias empresas con ese nombre.                |
+| Opción                   | Idea                                  | Por qué                                                         |
+| ------------------------ | ------------------------------------- | --------------------------------------------------------------- |
+| **Glivik** (recomendada) | Cofre donde se guardan cosas valiosas | Corta, se pronuncia igual en ES/EN/IT, evoca colección y valor. |
+| Forja                    | Donde se forjan los artefactos        | Muy «builder», pero la «j» es difícil en inglés.                |
+| Kiln                     | Horno donde se cuecen piezas          | Global, pero hay varias empresas con ese nombre.                |
 
 Antes de decidir: dominio (`.com`, `.app`, `.io`), marcas en EUIPO/OEPM/USPTO (clases 9, 35 y 42) y usuarios en X, Instagram, TikTok, LinkedIn y YouTube. Sufijo si hace falta (`getarca`, `arca.market`).
 
@@ -279,7 +279,7 @@ Experto pero cercano; claro y directo; optimista con los pies en el suelo. ✅ �
 
 `signal` **nunca** como texto sobre fondo claro; sobre `ink` sí. Verificar contrastes AA.
 
-**Tipografía**: Bricolage Grotesque (titulares), Inter o Geist Sans (texto e interfaz), Geist Mono / JetBrains Mono (código y precios).
+**Tipografía**: Inter (titulares en Semibold/Bold y texto e interfaz; ver ADR 0010), Geist Mono / JetBrains Mono (código y precios).
 
 **Forma**: radios 12–16 px en tarjetas y 999 px en botones/píldoras; bordes de 1 px; sombras suaves y difusas; degradado con _grain_ solo en el hero; Lucide con trazo 1,5; ilustraciones geométricas con la chispa como motivo.
 

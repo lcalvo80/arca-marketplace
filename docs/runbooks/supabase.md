@@ -40,7 +40,7 @@ La publishable key puede verse en el navegador (la protegen las reglas RLS). La 
 
 Supabase → **Authentication → URL Configuration**:
 
-- **Site URL:** `https://arca-marketplace-git-dev-luis-projects-3c93bbd1.vercel.app`
+- **Site URL** (pruebas; en producción será `https://glivik.com`, ver [dominio Glivik](dominio-glivik.md)): `https://arca-marketplace-git-dev-luis-projects-3c93bbd1.vercel.app`
 - **Redirect URLs** (añadir las tres):
   - `http://localhost:3000/auth/callback`
   - `https://arca-marketplace-git-dev-luis-projects-3c93bbd1.vercel.app/auth/callback`

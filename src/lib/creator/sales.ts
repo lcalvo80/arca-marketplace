@@ -4,7 +4,7 @@ import type { Database } from "@/lib/supabase/database.types";
 
 export type SaleLike = {
   amountCents: number;
-  /** IVA incluido en el importe: lo ingresa Arca, no es del creador. */
+  /** IVA incluido en el importe: lo ingresa Glivik, no es del creador. */
   taxCents?: number;
   feeCents: number;
   status: Database["public"]["Enums"]["order_status"];

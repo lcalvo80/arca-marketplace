@@ -639,7 +639,7 @@ export async function sendTestAlert(): Promise<ActionResult> {
     );
   const stamp = new Date().toISOString();
   const sent = await reportError(
-    new Error(`Prueba de alerta de Arca (${stamp})`),
+    new Error(`Prueba de alerta de Glivik (${stamp})`),
     "alert-test",
   );
   return sent

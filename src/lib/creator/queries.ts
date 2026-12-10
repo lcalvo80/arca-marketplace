@@ -282,7 +282,7 @@ export type LedgerSummary = {
   recoveredCents: number;
   refundedCents: number;
   adjustmentsCents: number;
-  /** Positivo: Arca te debe; negativo: debes a Arca. */
+  /** Positivo: Glivik te debe; negativo: debes a Glivik. */
   balanceCents: number;
 };
 

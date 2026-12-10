@@ -350,7 +350,7 @@ export async function finalizeUpload(input: {
           .map((v) => v.version),
       );
     }
-    // PKG-02: Arca genera el manifiesto definitivo y el ZIP exacto que
+    // PKG-02: Glivik genera el manifiesto definitivo y el ZIP exacto que
     // recibirá el comprador; ese ZIP sustituye al subido.
     const assembled = assemblePackage({
       bytes,

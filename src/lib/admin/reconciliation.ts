@@ -47,7 +47,7 @@ const COLUMNS = [
   "referencia_stripe",
   "pedido",
   "esperado_centimos",
-  "en_arca_centimos",
+  "en_glivik_centimos",
   "detalle",
   "vista_por_primera_vez",
   "vista_por_ultima_vez",

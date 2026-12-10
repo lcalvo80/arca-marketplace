@@ -86,7 +86,9 @@ export function welcomeEmail(data: {
  */
 export function signInTemplate(firstTime: boolean) {
   return build(
-    firstTime ? "Confirma tu correo en Arca" : "Tu enlace para entrar en Arca",
+    firstTime
+      ? "Confirma tu correo en Glivik"
+      : "Tu enlace para entrar en Glivik",
     <SignInLink url="{{ .ConfirmationURL }}" firstTime={firstTime} />,
   );
 }

@@ -23,7 +23,7 @@ describe("consentimiento de cookies", () => {
 
   it("lo encuentra entre otras cookies", () => {
     expect(
-      consentFromCookieHeader("a=1; arca_consent=v1.analytics=0; b=2"),
+      consentFromCookieHeader("a=1; glivik_consent=v1.analytics=0; b=2"),
     ).toEqual({ analytics: false });
     expect(consentFromCookieHeader("a=1")).toBeNull();
   });

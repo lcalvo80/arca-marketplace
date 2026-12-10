@@ -16,7 +16,7 @@ export type CheckoutOrder = {
 };
 
 /** Etiqueta de este flujo de pago en el panel de Stripe (8 letras al final). */
-export const CHECKOUT_INTEGRATION_ID = "arca-checkout-ficha-qzmvtrkp";
+export const CHECKOUT_INTEGRATION_ID = "glivik-checkout-ficha-qzmvtrkp";
 
 /** Caduca la sesión de pago a los 30 minutos (el mínimo de Stripe). */
 export const CHECKOUT_TTL_SECONDS = 30 * 60;

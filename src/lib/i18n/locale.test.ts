@@ -95,16 +95,16 @@ describe("hreflang y sitemap", () => {
   });
 
   it("el sitemap tiene una entrada por idioma", () => {
-    const list = localizedEntries("https://arca.test", "/creators", {
+    const list = localizedEntries("https://glivik.test", "/creators", {
       priority: 0.6,
     });
     expect(list.map((e) => e.url)).toEqual([
-      "https://arca.test/es/creators",
-      "https://arca.test/en/creators",
+      "https://glivik.test/es/creators",
+      "https://glivik.test/en/creators",
     ]);
     expect(list[1].alternates?.languages).toEqual({
-      es: "https://arca.test/es/creators",
-      en: "https://arca.test/en/creators",
+      es: "https://glivik.test/es/creators",
+      en: "https://glivik.test/en/creators",
     });
     expect(list[0].priority).toBe(0.6);
   });

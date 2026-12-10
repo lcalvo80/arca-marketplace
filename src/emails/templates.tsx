@@ -3,7 +3,7 @@ import { emailCopy } from "./copy";
 import { A, ButtonLink, EmailLayout, Heading, Quote, Text } from "./layout";
 
 /*
- * Plantillas de correo de Arca. Solo reciben datos ya preparados (textos y URL)
+ * Plantillas de correo de Glivik. Solo reciben datos ya preparados (textos y URL)
  * y el idioma de quien las recibe (C9).
  */
 
@@ -41,16 +41,16 @@ export function SignInLink({
   firstTime: boolean;
 }) {
   return (
-    <EmailLayout preview="Tu enlace para entrar en Arca.">
+    <EmailLayout preview="Tu enlace para entrar en Glivik.">
       <Heading>
         {firstTime ? "Confirma tu correo" : "Tu enlace para entrar"}
       </Heading>
       <Text>
         {firstTime
-          ? "Pulsa el botón para confirmar tu correo y entrar en Arca."
-          : "Pulsa el botón para entrar en Arca. No necesitas contraseña."}
+          ? "Pulsa el botón para confirmar tu correo y entrar en Glivik."
+          : "Pulsa el botón para entrar en Glivik. No necesitas contraseña."}
       </Text>
-      <ButtonLink href={url}>Entrar en Arca</ButtonLink>
+      <ButtonLink href={url}>Entrar en Glivik</ButtonLink>
       <Text muted>
         El enlace caduca en 1 hora y solo sirve una vez. Si no lo has pedido tú,
         ignora este correo.

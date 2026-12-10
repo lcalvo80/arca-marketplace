@@ -1,4 +1,4 @@
-# Arquitectura de Arca
+# Arquitectura de Glivik
 
 Resumen de cómo encajan las piezas. Los motivos de cada elección están en las [decisiones (ADR)](decisiones/).
 
@@ -68,10 +68,10 @@ flowchart LR
 ```mermaid
 sequenceDiagram
   actor C as Comprador
-  participant A as Arca (acción de servidor)
+  participant A as Glivik (acción de servidor)
   participant DB as Supabase
   participant S as Stripe
-  participant W as Webhook de Arca
+  participant W as Webhook de Glivik
 
   C->>A: «Comprar» (acepta la renuncia al desistimiento)
   A->>DB: create_checkout_order (pedido pendiente)

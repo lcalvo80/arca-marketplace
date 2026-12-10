@@ -37,6 +37,7 @@ Lista completa y para qué sirve cada una en [`.env.example`](../.env.example). 
 - [Webhook de Stripe caído](runbooks/webhook-caido.md)
 - [Reembolso manual](runbooks/reembolso-manual.md)
 - [Incidente de seguridad](runbooks/incidente-seguridad.md)
+- [Dominio glivik.com (DNS, correo y producción)](runbooks/dominio-glivik.md)
 - [Copias de seguridad de Supabase](runbooks/copias-de-seguridad.md)
 - [Equipo interno y verificación en dos pasos](runbooks/equipo-y-mfa.md)
 - [Activar Stripe](runbooks/activar-stripe.md) · [Activar correos](runbooks/activar-correos.md) · [Activar Sentry y PostHog](runbooks/activar-observabilidad.md) · [Supabase](runbooks/supabase.md)

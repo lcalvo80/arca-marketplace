@@ -3,7 +3,7 @@ import type { EventName, EventProps } from "./events";
 import { posthogConfig } from "./config";
 
 /** Identificador fijo: los eventos del servidor son recuentos, no personas. */
-export const SERVER_DISTINCT_ID = "arca-servidor";
+export const SERVER_DISTINCT_ID = "glivik-servidor";
 
 export function serverEventBody(
   key: string,
