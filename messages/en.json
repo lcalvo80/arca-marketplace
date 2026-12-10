@@ -1321,5 +1321,24 @@
     "versionNotHigher": "Version {version} must be higher than the previous ones.",
     "maxScreenshots": "{max} screenshots at most.",
     "slug": "We couldn't reserve the artifact's address."
+  },
+  "creatorOnboarding": {
+    "title": "Become a creator",
+    "lead": "Turn your account into a creator account. You can keep buying just as you do now.",
+    "point1": "Upload your tools as a package, with versions, instructions, screenshots and video.",
+    "point2": "You set the price, or offer it for free.",
+    "point3": "Every artifact is reviewed before it is published.",
+    "agreementTitle": "Creator agreement",
+    "rule1": "I only publish what I made myself or have the right to sell.",
+    "rule2": "I don't upload harmful code: nothing that steals data, mines cryptocurrency or deceives the people who use it.",
+    "rule3": "Glivik reviews every artifact and every version before publishing them, and may remove them if they break these rules.",
+    "fee": "Glivik keeps a {fee} commission on each sale.",
+    "founding": "The first {limit} creators (Founding Creators) pay {fee} for {days} days.",
+    "summary": "This is a summary. Read the <link>full creator agreement</link> (draft pending legal review, in Spanish).",
+    "accept": "I have read and accept the creator agreement.",
+    "errorAgreement": "To continue, accept the creator agreement.",
+    "errorGeneric": "We couldn't activate your creator account. Please try again.",
+    "submitBuyer": "Activate my creator account",
+    "submit": "Accept and continue"
   }
 }

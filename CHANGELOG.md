@@ -4,6 +4,11 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Alta de creador en inglés (C9)
+
+- `/en/onboarding/creador` sale entera en inglés: ventajas, resumen del acuerdo, comisión con el formato del idioma, errores y botones. Con esto, C9 queda completa.
+- El acuerdo completo sigue solo en español, como el resto de textos legales; el enlace lo indica. Su traducción se hará cuando el abogado apruebe la versión española (R6).
+
 ### Enlace de acceso que funciona en cualquier navegador (IAM-01)
 
 - El enlace del correo de acceso ya no depende del navegador en el que se pidió: vuelve por `/auth/confirm` con un `token_hash` que comprueba Supabase. Google y GitHub siguen volviendo por `/auth/callback`.
@@ -70,7 +75,7 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 - Todo el panel del creador (`/en/dashboard`: artefactos, versiones, kit de lanzamiento, ventas, cobros y promoción) está en inglés, con importes, fechas y meses en el formato del idioma.
 - Los errores de los formularios y los avisos del análisis de archivos también salen en inglés. Los textos para redes del kit y de Promoción se generan en el idioma del panel.
-- El alta de creador sigue en español hasta la revisión legal del acuerdo (R6).
+- El alta de creador siguió en español hasta el cambio «Alta de creador en inglés (C9)».
 
 ### Correos en el idioma de cada cuenta (C9)
 
