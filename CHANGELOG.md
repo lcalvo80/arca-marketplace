@@ -4,6 +4,12 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Saldo negativo del creador tras una disputa perdida (C25, PAY-04)
+
+- Al perder una disputa, Arca recupera del creador su parte de esa venta (en proporción a lo disputado). Antes el libro lo anotaba como deuda, pero no se le pedía a Stripe.
+- Si la cuenta del creador no tiene saldo, se queda en negativo y Stripe lo descuenta de sus próximas ventas. No hay reservas (ADR 0009).
+- Si Stripe repite el aviso, no se recupera dos veces. Lo recuperado queda en el libro y en la auditoría, y la conciliación diaria lo cuadra con Stripe.
+
 ### Avisos de cambios de permisos y verificación para los cobros (IAM-04)
 
 - Al conceder o retirar un rol interno, la persona afectada y todos los admins reciben un correo (en su idioma). También al exigir o dejar de exigir la verificación en dos pasos al equipo.

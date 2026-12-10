@@ -8,6 +8,7 @@ import { purchaseEmail } from "@/lib/email/messages";
 import { localesOf, notifySale } from "@/lib/email/notify";
 import { sendEmail } from "@/lib/email/send";
 import type { AdminClient } from "@/lib/supabase/admin";
+import { recoverDisputeShare, transferOf } from "./dispute-recovery";
 import type { WebhookDeps } from "./webhook";
 
 function fail(what: string, error: { message: string } | null): void {
@@ -141,17 +142,25 @@ export function webhookDeps(db: AdminClient, stripe: Stripe): WebhookDeps {
       });
       fail("Registrar transferencia fallida", error);
     },
-    async reverseTransfer(paymentIntentId, amountCents, orderId) {
-      const intent = await stripe.paymentIntents.retrieve(paymentIntentId, {
-        expand: ["latest_charge"],
+    async disputeLost(paymentIntentId, disputeId) {
+      const { data, error } = await db.rpc("dispute_recovery", {
+        dispute: disputeId,
       });
-      const charge = intent.latest_charge;
-      const transferId =
-        charge && typeof charge !== "string"
-          ? typeof charge.transfer === "string"
-            ? charge.transfer
-            : (charge.transfer?.id ?? null)
-          : null;
+      fail("Calcular lo que se recupera de la disputa", error);
+      const recovered = await recoverDisputeShare(stripe, {
+        paymentIntentId,
+        disputeId,
+        dueCents: data?.[0]?.cents ?? 0,
+      });
+      if (recovered <= 0) return;
+      const posted = await db.rpc("ledger_dispute_reversed", {
+        dispute: disputeId,
+        cents: recovered,
+      });
+      fail("Anotar lo recuperado de la disputa", posted.error);
+    },
+    async reverseTransfer(paymentIntentId, amountCents, orderId) {
+      const transferId = await transferOf(stripe, paymentIntentId);
       if (!transferId)
         throw new Error("El pago aún no tiene transferencia al creador");
       const transfer = await stripe.transfers.retrieve(transferId);
