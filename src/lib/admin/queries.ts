@@ -606,6 +606,22 @@ export async function getReconciliation(): Promise<{
   return { exceptions: exceptions.data ?? [], runs: runs.data ?? [] };
 }
 
+/* ---------- Disputas (SUP-05) ---------- */
+
+export type AdminDispute = Fn["admin_disputes"]["Returns"][number];
+
+/** Disputas pendientes de pruebas (por fecha límite) o también las cerradas. */
+export async function listDisputes(
+  onlyActive: boolean,
+): Promise<AdminDispute[]> {
+  const supabase = await client();
+  const { data, error } = await supabase.rpc("admin_disputes", {
+    only_active: onlyActive,
+  });
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
 /* ---------- Devoluciones (SUP-04, SUP-05) ---------- */
 
 export type AdminRefundRequest = Fn["admin_refund_requests"]["Returns"][number];

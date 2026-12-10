@@ -28,6 +28,9 @@ import { sentryDsn } from "@/lib/observability/config";
 import { reportError } from "@/lib/observability/report";
 import { getStripe } from "@/lib/stripe/client";
 import { refundOrder as stripeRefund } from "@/lib/stripe/refund";
+import { saveDisputeEvidence } from "@/lib/stripe/dispute";
+import { isDisputeId } from "@/lib/stripe/dispute-evidence";
+import { siteConfig } from "@/config/site";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { requireStaff } from "@/lib/supabase/session";
@@ -881,4 +884,36 @@ export async function closeLedgerPeriod(formData: FormData): Promise<void> {
   redirect(
     `/admin/contabilidad?${error ? "error=cierre" : "periodo=1"}#periodos`,
   );
+}
+
+/**
+ * Enviar al banco las pruebas de una disputa (SUP-05) tras revisarlas. Es
+ * definitivo: Stripe solo admite un envío. La base de datos comprueba antes
+ * que quien envía es de finanzas y que la disputa sigue pendiente.
+ */
+export async function submitDisputeEvidence(formData: FormData): Promise<void> {
+  const dispute = String(formData.get("dispute") ?? "");
+  if (!isDisputeId(dispute)) redirect("/admin/disputas");
+  if (formData.get("reviewed") !== "on")
+    redirect("/admin/disputas?error=revisar");
+  const stripe = getStripe();
+  if (!stripe) redirect("/admin/disputas?error=pagos");
+  const supabase = await db();
+  const { data, error } = await supabase.rpc("admin_dispute_to_submit", {
+    dispute,
+  });
+  if (error) redirect("/admin/disputas?error=estado");
+  try {
+    await saveDisputeEvidence(stripe, data, siteConfig.url, true);
+  } catch (err) {
+    await reportError(err, "stripe-dispute-evidence", { dispute });
+    redirect("/admin/disputas?error=stripe");
+  }
+  const marked = await supabase.rpc("admin_dispute_submitted", { dispute });
+  if (marked.error) {
+    // Stripe ya lo tiene: solo falta la anotación. Se avisa para revisarlo.
+    await reportError(marked.error, "stripe-dispute-evidence", { dispute });
+    redirect("/admin/disputas?error=anotar");
+  }
+  redirect("/admin/disputas?enviada=1");
 }

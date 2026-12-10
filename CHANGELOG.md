@@ -9,6 +9,12 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 - Admin → Contabilidad → «Cierre de meses»: finanzas cierra cada mes terminado, en orden, cuando no quedan ajustes por decidir ni incidencias de conciliación de ese mes. Se guarda una foto de los movimientos y de los saldos.
 - Un mes cerrado no se reabre ni admite asientos con su fecha: lo que llega tarde se anota en el mes abierto. El cierre queda en la auditoría.
 
+### Pruebas de las disputas (SUP-05)
+
+- Cuando un banco abre una disputa, Arca deja en Stripe un borrador de pruebas con lo que consta del pedido: producto, fecha, textos aceptados, acceso inmediato, descargas y devoluciones. No se envía solo.
+- Admin → Disputas: disputas pendientes ordenadas por fecha límite, aviso si vencen en menos de 3 días, vista de las pruebas y envío único tras marcar que se han revisado (queda en la auditoría).
+- Si Stripe no acepta el borrador, se avisa a Sentry (área `stripe-dispute-evidence`). Guía: `docs/runbooks/disputas.md`.
+
 ### Avisos de cambios de permisos y verificación para los cobros (IAM-04)
 
 - Al conceder o retirar un rol interno, la persona afectada y todos los admins reciben un correo (en su idioma). También al exigir o dejar de exigir la verificación en dos pasos al equipo.
