@@ -22,8 +22,12 @@ async function requestOrigin(): Promise<string> {
 }
 
 // Al volver del enlace o del proveedor, se sigue en el idioma en que se pidió entrar.
-async function callbackUrl(next: string): Promise<string> {
-  const url = new URL("/auth/callback", await requestOrigin());
+// El enlace por correo vuelve por /auth/confirm (token_hash) y OAuth por /auth/callback (code).
+async function returnUrl(
+  route: "/auth/confirm" | "/auth/callback",
+  next: string,
+): Promise<string> {
+  const url = new URL(route, await requestOrigin());
   const target = safeNextPath(next);
   const locale = toLocale(await getLocale());
   const path = splitLocale(target).locale ? target : withLocale(locale, target);
@@ -52,7 +56,10 @@ export async function signInWithEmail(
   const { error } = await supabase.auth.signInWithOtp({
     email: parsed.data,
     options: {
-      emailRedirectTo: await callbackUrl(String(formData.get("next") ?? "/")),
+      emailRedirectTo: await returnUrl(
+        "/auth/confirm",
+        String(formData.get("next") ?? "/"),
+      ),
     },
   });
   if (error) {
@@ -73,7 +80,7 @@ export async function signInWithProvider(formData: FormData): Promise<void> {
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: provider.data,
-    options: { redirectTo: await callbackUrl(next) },
+    options: { redirectTo: await returnUrl("/auth/callback", next) },
   });
   if (error || !data.url) redirect("/login?error=provider");
   redirect(data.url);

@@ -302,7 +302,7 @@
   "login": {
     "metaTitle": "Entrar",
     "metaDescription": "Entra en Glivik con un enlace mágico en tu correo.",
-    "errorCallback": "El enlace no es válido o ha caducado. Pide uno nuevo.",
+    "errorCallback": "El enlace no es válido o ha caducado (cada enlace sirve una sola vez). Pide uno nuevo.",
     "errorProvider": "No hemos podido conectar con ese proveedor. Prueba con el email.",
     "errorConfig": "El acceso aún no está disponible en este entorno.",
     "title": "Entra en Glivik",
@@ -310,7 +310,7 @@
     "or": "o",
     "google": "Continuar con Google",
     "github": "Continuar con GitHub",
-    "sent": "Te hemos enviado un enlace a <strong>{email}</strong>. Ábrelo desde este dispositivo para entrar. Si no llega en un par de minutos, mira en spam.",
+    "sent": "Te hemos enviado un enlace a <strong>{email}</strong>. Ábrelo para entrar. Si no llega en un par de minutos, mira en spam.",
     "email": "Email",
     "placeholder": "tu@email.com",
     "sending": "Enviando…",

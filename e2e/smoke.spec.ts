@@ -178,6 +178,13 @@ test.describe("acceso", () => {
     await page.goto("/auth/callback?next=//evil.com");
     await expect(page).toHaveURL(/\/login\?error=callback$/);
   });
+
+  test("el enlace por correo sin token vuelve al login con aviso", async ({
+    page,
+  }) => {
+    await page.goto("/auth/confirm?next=//evil.com");
+    await expect(page).toHaveURL(/\/login\?error=callback$/);
+  });
 });
 
 test.describe("catálogo", () => {

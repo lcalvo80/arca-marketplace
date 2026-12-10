@@ -4,6 +4,11 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Enlace de acceso que funciona en cualquier navegador (IAM-01)
+
+- El enlace del correo de acceso ya no depende del navegador en el que se pidió: vuelve por `/auth/confirm` con un `token_hash` que comprueba Supabase. Google y GitHub siguen volviendo por `/auth/callback`.
+- Si el enlace ya se usó pero el navegador tiene sesión, se entra sin mostrar error.
+
 ### Nueva marca: Glivik (D01, ADR 0010)
 
 - Arca pasa a llamarse **Glivik**, con dominio `glivik.com`. Textos, correos, documentos legales, plantillas de acceso y metadatos usan el nuevo nombre.
