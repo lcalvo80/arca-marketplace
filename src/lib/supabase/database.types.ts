@@ -1719,6 +1719,70 @@ export type Database = {
         Args: { target: string; evidence: string };
         Returns: undefined;
       };
+      admin_ledger_periods: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          period: string;
+          closed_at: string;
+          closed_by: string | null;
+          entries: number;
+          totals: Json;
+        }[];
+      };
+      admin_next_ledger_period: {
+        Args: Record<PropertyKey, never>;
+        Returns: { period: string; entries: number; blockers: string[] }[];
+      };
+      admin_close_ledger_period: {
+        Args: { target: string };
+        Returns: undefined;
+      };
+      dispute_facts: {
+        Args: { dispute: string };
+        Returns: Json;
+      };
+      dispute_case_open: {
+        Args: {
+          dispute: string;
+          payment_intent: string;
+          amount: number;
+          due_by?: string;
+        };
+        Returns: boolean;
+      };
+      dispute_case_prepared: {
+        Args: { dispute: string; failure?: string };
+        Returns: undefined;
+      };
+      dispute_case_closed: {
+        Args: { dispute: string; won: boolean };
+        Returns: undefined;
+      };
+      admin_disputes: {
+        Args: { only_active?: boolean };
+        Returns: {
+          dispute_id: string;
+          order_id: string;
+          status: string;
+          amount_cents: number;
+          currency: Database["public"]["Enums"]["currency_code"];
+          due_by: string | null;
+          prepared_at: string | null;
+          submitted_at: string | null;
+          submitted_by: string | null;
+          error: string | null;
+          created_at: string;
+          facts: Json;
+        }[];
+      };
+      admin_dispute_to_submit: {
+        Args: { dispute: string };
+        Returns: Json;
+      };
+      admin_dispute_submitted: {
+        Args: { dispute: string };
+        Returns: undefined;
+      };
       email_locales: {
         Args: { emails: string[] };
         Returns: { email: string; locale: string }[];

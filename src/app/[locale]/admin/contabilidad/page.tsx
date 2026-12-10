@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   getLedger,
+  getLedgerPeriods,
   getReconciliation,
   type LedgerEntry,
 } from "@/lib/admin/queries";
@@ -21,6 +22,7 @@ import { formatSignedPrice } from "@/lib/format";
 import type { Database } from "@/lib/supabase/database.types";
 import { requireStaff } from "@/lib/supabase/session";
 import { AdjustmentForm } from "./adjustment-form";
+import { LedgerPeriods } from "./periods";
 
 export const metadata: Metadata = {
   title: "Contabilidad",
@@ -68,8 +70,8 @@ async function Ledger({
 }: Pick<PageProps<"/[locale]/admin/contabilidad">, "searchParams">) {
   await requireStaff("/admin/contabilidad", "finance");
   const params = await searchParams;
-  const [{ balances, entries, adjustments }, reconciliation] =
-    await Promise.all([getLedger(), getReconciliation()]);
+  const [{ balances, entries, adjustments }, reconciliation, periods] =
+    await Promise.all([getLedger(), getReconciliation(), getLedgerPeriods()]);
   const total = balances.reduce((sum, b) => sum + b.balance_cents, 0);
   const pending = adjustments.filter((a) => a.approved === null);
   const decided = adjustments.filter((a) => a.approved !== null);
@@ -86,6 +88,12 @@ async function Ledger({
           No se ha podido actualizar la incidencia. Recarga e inténtalo de
           nuevo.
         </Notice>
+      ) : params.error === "confirmar-cierre" ? (
+        <Notice>Marca que has revisado el mes antes de cerrarlo.</Notice>
+      ) : params.error === "cierre" ? (
+        <Notice>
+          No se ha podido cerrar el mes: revisa lo que lo impide y recarga.
+        </Notice>
       ) : params.error ? (
         <Notice>
           No se ha podido decidir el ajuste. Recarga e inténtalo de nuevo.
@@ -97,6 +105,9 @@ async function Ledger({
       ) : null}
       {params.aprobado ? <Notice>Ajuste aprobado y anotado.</Notice> : null}
       {params.rechazado ? <Notice>Ajuste rechazado.</Notice> : null}
+      {params.periodo ? (
+        <Notice>Mes cerrado. Su foto de saldos queda abajo.</Notice>
+      ) : null}
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">Saldos</h2>
@@ -327,6 +338,12 @@ async function Ledger({
           </ul>
         ) : null}
       </section>
+
+      <LedgerPeriods
+        periods={periods.periods}
+        next={periods.next}
+        account={(key) => ACCOUNTS[key as Account] ?? { label: key, sign: 1 }}
+      />
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">Últimos asientos</h2>
