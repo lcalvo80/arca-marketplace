@@ -4,6 +4,24 @@ Todo lo que el agente no puede hacer solo: crear o cambiar cuentas, poner claves
 
 Actualizado el 11/12/2026.
 
+## Estado y pendientes (11/12/2026)
+
+Revisado contra el [plan](pendientes.md) y la configuración real de Vercel y Stripe en modo de prueba.
+
+**Hecho desde la última versión:**
+- **R23:** las tres variables están en Vercel (Preview, rama `dev`): `SUPABASE_SECRET_KEY`, `CRON_SECRET` y `CHECKOUT_ENABLED` = `1`. Falta el Redeploy de `dev` (ver abajo).
+- **R15:** datos del titular para el aviso legal, publicados en la rama `docs/R15-aviso-legal` (sin PR).
+
+**Pendiente, en este orden:**
+1. **R13 · Clave de Stripe.** Sin confirmar. En Vercel, `STRIPE_SECRET_KEY` (Preview) sigue con el comentario «Sustituir por clave restringida y rotar». Falta desactivar la clave antigua en Stripe, comprobar que existe la clave restringida `glivik-dev` (`rk_test_…`) y pegarla en Vercel.
+2. **A5 · Claves de firma de Stripe.** En Preview falta `STRIPE_V2_WEBHOOK_SECRET` (destino `arca-dev-cuentas-v2`). `STRIPE_WEBHOOK_SECRET` y `STRIPE_CONNECT_WEBHOOK_SECRET` sí están. En Production hay `STRIPE_V2_WEBHOOK_SECRET`, pero no `STRIPE_CONNECT_WEBHOOK_SECRET`; esto se resuelve al publicar en producción.
+3. **Redeploy de `dev`.** Hacerlo después de R13, A5 y R23: Vercel → Deployments → el último de `dev` → «⋯» → Redeploy.
+4. **R24 · Upstash como «Sensitive».** Bloqueado: Vercel no permite pasar a «sensible» las variables que gestiona la integración de Upstash, ni desde el formulario ni por API. Opciones: desconectar la integración del proyecto y crear las dos variables a mano como «Sensitive», o dejarlo como hallazgo abierto. Después, rotar el token en Upstash (R3).
+5. **R1 · Nombre de la cuenta de Stripe.** Sigue «Entorno de prueba de Arca». Stripe no permite cambiarlo con la clave, así que hay que hacerlo en el panel (ver R1).
+6. **R15 · Textos legales.** Quedan 11 marcas `[PENDIENTE]` (correo de privacidad y de soporte, región de Supabase, ley aplicable, plazos de conservación…) que confirman el abogado y el asesor (R6 y R7).
+7. **Decisión tuya:** abrir un PR de `docs/R15-aviso-legal` hacia `dev`. No se abre hasta que lo pidas.
+8. **`.gitignore` de `dev`.** Añadir `/demos/dist` (ya está en esta rama). Así deja de salir el aviso de archivos sin subir.
+
 ## Reglas para todas las tareas
 
 - **Las claves nunca se pegan en el chat**, ni en un correo, ni en el código. Se copian directamente del servicio (Stripe, Supabase…) a Vercel o a GitHub. Si una clave pasa por el chat, hay que cambiarla (es lo que pasó con R13).
