@@ -9,10 +9,12 @@ Actualizado el 11/12/2026.
 Revisado contra el [plan](pendientes.md) y la configuración real de Vercel y Stripe en modo de prueba.
 
 **Hecho desde la última versión:**
+
 - **R23:** las tres variables están en Vercel (Preview, rama `dev`): `SUPABASE_SECRET_KEY`, `CRON_SECRET` y `CHECKOUT_ENABLED` = `1`. Falta el Redeploy de `dev` (ver abajo).
 - **R15:** datos del titular para el aviso legal, publicados en la rama `docs/R15-aviso-legal` (sin PR).
 
 **Pendiente, en este orden:**
+
 1. **R13 · Clave de Stripe.** Sin confirmar. En Vercel, `STRIPE_SECRET_KEY` (Preview) sigue con el comentario «Sustituir por clave restringida y rotar». Falta desactivar la clave antigua en Stripe, comprobar que existe la clave restringida `glivik-dev` (`rk_test_…`) y pegarla en Vercel.
 2. **A5 · Claves de firma de Stripe.** En Preview falta `STRIPE_V2_WEBHOOK_SECRET` (destino `arca-dev-cuentas-v2`). `STRIPE_WEBHOOK_SECRET` y `STRIPE_CONNECT_WEBHOOK_SECRET` sí están. En Production hay `STRIPE_V2_WEBHOOK_SECRET`, pero no `STRIPE_CONNECT_WEBHOOK_SECRET`; esto se resuelve al publicar en producción.
 3. **Redeploy de `dev`.** Hacerlo después de R13, A5 y R23: Vercel → Deployments → el último de `dev` → «⋯» → Redeploy.
