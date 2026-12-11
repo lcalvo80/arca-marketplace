@@ -11,18 +11,18 @@ Revisado contra el [plan](pendientes.md) y la configuración real de Vercel y St
 **Hecho desde la última versión:**
 
 - **R23:** las tres variables están en Vercel (Preview, rama `dev`): `SUPABASE_SECRET_KEY`, `CRON_SECRET` y `CHECKOUT_ENABLED` = `1`. Falta el Redeploy de `dev` (ver abajo).
+- **R13:** la clave que usa Vercel en `STRIPE_SECRET_KEY` (Preview) es la `sk_test_…hkCW` generada al rotar. La antigua ya no aparece en Stripe. La clave `glivik` (`rk_test_…jK1Z`) se queda con acceso completo, por decisión del responsable.
 - **R15:** datos del titular para el aviso legal, publicados en la rama `docs/R15-aviso-legal` (sin PR).
 
 **Pendiente, en este orden:**
 
-1. **R13 · Clave de Stripe.** Casi hecho. Stripe muestra dos claves: la `sk_test_…hkCW` (Full access, generada al rotar) y la restringida `glivik` (`rk_test_…jK1Z`, agente). La antigua, pegada en el chat, ya no aparece. Decisión del responsable (11/12): la clave `glivik` se queda con acceso completo, sin recortar permisos. Falta confirmar qué clave está en Vercel en `STRIPE_SECRET_KEY` (Preview). Si no es la nueva, pégala tú como Sensitive. Después, Redeploy de `dev`.
-2. **A5 · Claves de firma de Stripe.** En Preview falta `STRIPE_V2_WEBHOOK_SECRET` (destino `arca-dev-cuentas-v2`). `STRIPE_WEBHOOK_SECRET` y `STRIPE_CONNECT_WEBHOOK_SECRET` sí están. En Production hay `STRIPE_V2_WEBHOOK_SECRET`, pero no `STRIPE_CONNECT_WEBHOOK_SECRET`; esto se resuelve al publicar en producción.
-3. **Redeploy de `dev`.** Hacerlo después de R13, A5 y R23: Vercel → Deployments → el último de `dev` → «⋯» → Redeploy.
-4. **R24 · Upstash como «Sensitive».** Bloqueado: Vercel no permite pasar a «sensible» las variables que gestiona la integración de Upstash, ni desde el formulario ni por API. Opciones: desconectar la integración del proyecto y crear las dos variables a mano como «Sensitive», o dejarlo como hallazgo abierto. Después, rotar el token en Upstash (R3).
-5. **R1 · Nombre de la cuenta de Stripe.** Sigue «Entorno de prueba de Arca». Stripe no permite cambiarlo con la clave, así que hay que hacerlo en el panel (ver R1).
-6. **R15 · Textos legales.** Quedan 11 marcas `[PENDIENTE]` (correo de privacidad y de soporte, región de Supabase, ley aplicable, plazos de conservación…) que confirman el abogado y el asesor (R6 y R7).
-7. **Decisión tuya:** abrir un PR de `docs/R15-aviso-legal` hacia `dev`. No se abre hasta que lo pidas.
-8. **`.gitignore` de `dev`.** Añadir `/demos/dist` (ya está en esta rama). Así deja de salir el aviso de archivos sin subir.
+1. **A5 · Claves de firma de Stripe.** En Preview falta `STRIPE_V2_WEBHOOK_SECRET` (destino `arca-dev-cuentas-v2`). `STRIPE_WEBHOOK_SECRET` y `STRIPE_CONNECT_WEBHOOK_SECRET` sí están. En Production hay `STRIPE_V2_WEBHOOK_SECRET`, pero no `STRIPE_CONNECT_WEBHOOK_SECRET`; esto se resuelve al publicar en producción.
+2. **Redeploy de `dev`.** Hacerlo después de A5: Vercel → Deployments → el último de `dev` → «⋯» → Redeploy.
+3. **R24 · Upstash como «Sensitive».** Bloqueado: Vercel no permite pasar a «sensible» las variables que gestiona la integración de Upstash, ni desde el formulario ni por API. Opciones: desconectar la integración del proyecto y crear las dos variables a mano como «Sensitive», o dejarlo como hallazgo abierto. Después, rotar el token en Upstash (R3).
+4. **R1 · Nombre de la cuenta de Stripe.** Sigue «Entorno de prueba de Arca». Stripe no permite cambiarlo con la clave, así que hay que hacerlo en el panel (ver R1).
+5. **R15 · Textos legales.** Quedan 11 marcas `[PENDIENTE]` (correo de privacidad y de soporte, región de Supabase, ley aplicable, plazos de conservación…) que confirman el abogado y el asesor (R6 y R7).
+6. **Decisión tuya:** abrir un PR de `docs/R15-aviso-legal` hacia `dev`. No se abre hasta que lo pidas.
+7. **`.gitignore` de `dev`.** Añadir `/demos/dist` (ya está en esta rama). Así deja de salir el aviso de archivos sin subir.
 
 ## Reglas para todas las tareas
 
