@@ -20,3 +20,13 @@ Aprendizajes del contenido de marca de Glivik. Una línea por aprendizaje, con f
   - Una pieza, una idea: proceso + comisión + Fundadores + país en la misma pieza es demasiado. Gancho sobre quien lee, no «Glivik busca…».
   - Nada de hashtags con marcas ajenas (#ClaudeAI). No afirmes como firme lo que depende de una decisión pendiente (D03 «Glivik factura con IVA»).
   - Lo que dice la voz tiene que verse en pantalla.
+
+- 2026-12-11 · 2026-12-me-copian-el-codigo (revisor: CAMBIOS, veracidad 3). Lecciones:
+  - Los textos legales se citan con las palabras exactas de cada variante (licencia personal y comercial dicen cosas distintas); si se resume, el resumen tiene que valer para todas, y la captura tiene que ser de la variante citada.
+  - Antes de afirmar quién ve algo, comprueba quién más puede acceder (políticas de Storage y roles internos: moderación, administración), no solo el caso normal.
+  - En un hilo, cada post sirve a la idea: una salvedad que la contradice (p. ej., «enlaza tu versión pública») sobra.
+
+## Notas de método
+
+- 2026-12-10 · 2026-12-me-copian-el-codigo: en el brief, solo los campos de cabecera van como «- **Campo:**». El validador lee cualquier viñeta con ese formato como campo y una viñeta «**CTA:**» del Diagnóstico pisa la CTA real. En las secciones, viñetas sin negrita.
+- 2026-12-10 · La tabla de CTA de `estrategia-contenido` §7 puede ir por delante de la web: comprueba siempre el texto en `messages/es.json` (en `/creators` no existe «Apúntate como creador»; el botón es «Avisadme»).
