@@ -95,6 +95,8 @@ Mismo contenido que el [panel de seguimiento](https://claude.ai/artifact/XuoCnL3
 
 ## 2. Lo que tiene que poner o decidir el responsable
 
+Guía paso a paso de todo este bloque, con lo que necesita el agente en cada tarea: [guia-del-responsable](guia-del-responsable.md).
+
 Ninguna clave se pega en el chat ni en el código: van a Vercel, Supabase o GitHub. R14 se ha unido a R23.
 
 | #   | Tarea                                                                                                                                                                                                                                                                              | Prio | Estado     | Desbloquea                                                                  | Guía                                                                |
