@@ -14,10 +14,10 @@ export type LegalDoc = {
   body: string;
 };
 
-const TITULAR = `- **Titular:** [PENDIENTE: nombre y apellidos del titular, persona física]
-- **NIF:** [PENDIENTE: NIF]
-- **Domicilio:** [PENDIENTE: domicilio]
-- **Contacto:** [PENDIENTE: correo de contacto]`;
+const TITULAR = `- **Titular:** Luis Calvo Fernández (persona física)
+- **NIF:** 50901542N
+- **Domicilio:** C/ Puerto Vallarta 24, 28027 Madrid
+- **Contacto:** hola@glivik.com`;
 
 export const LEGAL_DOCS: readonly LegalDoc[] = [
   {
@@ -269,7 +269,7 @@ El diseño y el código de Glivik son de su titular. Los artefactos son de sus c
 
 ## Contenido de terceros
 
-Glivik revisa los artefactos antes de publicarlos y retira con rapidez el contenido ilícito del que tenga conocimiento. Para avisarnos, usa «Denunciar este producto» en la ficha o escribe a [PENDIENTE: correo de contacto].`,
+Glivik revisa los artefactos antes de publicarlos y retira con rapidez el contenido ilícito del que tenga conocimiento. Para avisarnos, usa «Denunciar este producto» en la ficha o escribe a hola@glivik.com.`,
   },
   {
     slug: "contenido-prohibido",
