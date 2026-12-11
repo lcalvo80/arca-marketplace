@@ -15,7 +15,7 @@ Revisado contra el [plan](pendientes.md) y la configuración real de Vercel y St
 
 **Pendiente, en este orden:**
 
-1. **R13 · Clave de Stripe.** Sin confirmar. En Vercel, `STRIPE_SECRET_KEY` (Preview) sigue con el comentario «Sustituir por clave restringida y rotar». Falta desactivar la clave antigua en Stripe, comprobar que existe la clave restringida `glivik-dev` (`rk_test_…`) y pegarla en Vercel.
+1. **R13 · Clave de Stripe.** Casi hecho. Stripe muestra dos claves: la `sk_test_…hkCW` (Full access, generada al rotar) y la restringida `glivik` (`rk_test_…jK1Z`, agente). La antigua, pegada en el chat, ya no aparece. Decisión del responsable (11/12): la clave `glivik` se queda con acceso completo, sin recortar permisos. Falta confirmar qué clave está en Vercel en `STRIPE_SECRET_KEY` (Preview). Si no es la nueva, pégala tú como Sensitive. Después, Redeploy de `dev`.
 2. **A5 · Claves de firma de Stripe.** En Preview falta `STRIPE_V2_WEBHOOK_SECRET` (destino `arca-dev-cuentas-v2`). `STRIPE_WEBHOOK_SECRET` y `STRIPE_CONNECT_WEBHOOK_SECRET` sí están. En Production hay `STRIPE_V2_WEBHOOK_SECRET`, pero no `STRIPE_CONNECT_WEBHOOK_SECRET`; esto se resuelve al publicar en producción.
 3. **Redeploy de `dev`.** Hacerlo después de R13, A5 y R23: Vercel → Deployments → el último de `dev` → «⋯» → Redeploy.
 4. **R24 · Upstash como «Sensitive».** Bloqueado: Vercel no permite pasar a «sensible» las variables que gestiona la integración de Upstash, ni desde el formulario ni por API. Opciones: desconectar la integración del proyecto y crear las dos variables a mano como «Sensitive», o dejarlo como hallazgo abierto. Después, rotar el token en Upstash (R3).
