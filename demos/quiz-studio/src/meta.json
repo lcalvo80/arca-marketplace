@@ -1,0 +1,9 @@
+{
+  "slug": "quiz-studio",
+  "id": "D05",
+  "title": "Quiz Studio",
+  "version": "1.0.0",
+  "accent": "#1d6b3a",
+  "accentSoft": "#e3f4e9",
+  "tabs": ["library", "editor", "practice", "results", "settings"]
+}
