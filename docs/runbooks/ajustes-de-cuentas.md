@@ -1,10 +1,10 @@
-# Ajustes de cuentas (A1–A5)
+# Ajustes de cuentas (A1–A7)
 
-Cinco ajustes de GitHub, Vercel y Stripe que solo puede hacer el responsable. Unos 15 minutos en total. Decisión en la [ADR 0009](../decisiones/0009-decisiones-responsable.md).
+Siete ajustes de GitHub, Vercel y Stripe que solo puede hacer el responsable. Unos 15 minutos en total. Decisión en la [ADR 0009](../decisiones/0009-decisiones-responsable.md).
 
 ## A1 · GitHub: la rama por defecto pasa a ser `dev`
 
-Para qué: los PR se abren contra `dev` sin tener que elegirlo cada vez.
+Para qué: los PR se abren contra `dev` sin tener que elegirlo cada vez. Además, GitHub solo lee de la rama por defecto el análisis de seguridad semanal (CodeQL) y la configuración de Dependabot. Hoy esa rama es `main`, que está vacía, así que ninguno de los dos se ha ejecutado nunca (comprobado el 17/12).
 
 1. Abre el repositorio `arca-marketplace` en GitHub y entra en **Settings** (Configuración).
 2. En **General**, apartado **Default branch**, pulsa el icono de las dos flechas.
@@ -42,5 +42,21 @@ Para qué: que los avisos de pago de pruebas no lleguen a producción y al revé
 
 1. Los de pruebas (`dev`) ya están creados en modo test. Solo falta copiar sus tres claves `whsec_…` a Vercel (ver [activar-stripe](activar-stripe.md)).
 2. Los de producción se crean **cuando exista la sociedad** (D01) y se active el modo live: el agente te dará los pasos entonces.
+
+## A6 · GitHub: avisar si se sube una clave por error
+
+Para qué: el repositorio es público (D5). Si alguien sube una clave por descuido, GitHub la detecta y bloquea el envío. Es gratis en repositorios públicos.
+
+1. En **Settings**, entra en **Code security** (o «Advanced Security»).
+2. Activa **Secret scanning** y, dentro, **Push protection**.
+3. En la misma página, activa también **Dependabot alerts** (es la tarea T08).
+
+## A7 · Vercel: tareas programadas en `dev` (opcional)
+
+Para qué: la web tiene tres tareas que se ejecutan solas (resumen semanal, escalado de soporte y conciliación diaria con Stripe). Vercel solo las enciende en Producción, que hoy sirve una versión antigua sin ellas; en Preview las crea apagadas. Actívalas en `dev` solo si quieres probarlas antes de publicar.
+
+1. En Vercel, abre el proyecto `arca-marketplace` y entra en **Schedules**.
+2. Cambia el entorno a **Preview** y la rama a `dev`.
+3. Activa `conciliacion`, `soporte-escalado` y `resumen-semanal`.
 
 Cuando termines, dile al agente qué puntos has hecho para marcarlos en `docs/pendientes.md`.
