@@ -307,6 +307,58 @@ describe("handleStripeEvent", () => {
     );
   });
 
+  it("pagos de otro entorno (marca `scope`) se ignoran sin tocar nada", async () => {
+    const ajeno = event("checkout.session.completed", {
+      ...session,
+      metadata: { order_id: "pedido-1", scope: "e2e" },
+    });
+    await expect(handleStripeEvent(ajeno, deps)).resolves.toEqual({
+      status: "ignored",
+      type: "checkout.session.completed",
+    });
+    const reembolsoAjeno = event("charge.refunded", {
+      id: "ch_1",
+      payment_intent: "pi_test_1",
+      refunded: true,
+      amount_refunded: 900,
+      metadata: { scope: "e2e" },
+    });
+    await expect(handleStripeEvent(reembolsoAjeno, deps)).resolves.toEqual({
+      status: "ignored",
+      type: "charge.refunded",
+    });
+    expect(deps.checkoutCompleted).not.toHaveBeenCalled();
+    expect(deps.chargeRefunded).not.toHaveBeenCalled();
+    expect(deps.markProcessed).not.toHaveBeenCalled();
+
+    // El entorno de las pruebas atiende los suyos e ignora los que no llevan marca.
+    await expect(handleStripeEvent(ajeno, deps, "e2e")).resolves.toMatchObject({
+      status: "processed",
+    });
+    await expect(
+      handleStripeEvent(
+        event("checkout.session.completed", session),
+        deps,
+        "e2e",
+      ),
+    ).resolves.toMatchObject({ status: "ignored" });
+    expect(deps.checkoutCompleted).toHaveBeenCalledTimes(1);
+  });
+
+  it("las cuentas de creadores no llevan marca: se atienden en cualquier entorno", async () => {
+    await expect(
+      handleStripeEvent(
+        event("account.updated", {
+          id: "acct_1",
+          charges_enabled: true,
+          payouts_enabled: true,
+        }),
+        deps,
+        "e2e",
+      ),
+    ).resolves.toMatchObject({ status: "processed" });
+  });
+
   it("otros eventos se ignoran sin registrarlos", async () => {
     await expect(
       handleStripeEvent(event("customer.created", { id: "cus_1" }), deps),

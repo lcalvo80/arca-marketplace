@@ -4,6 +4,15 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Prueba automática de compra con Stripe en modo prueba (C2, T21)
+
+- Nueva prueba `e2e/compra-stripe.spec.ts`: un creador con cuenta conectada de prueba publica D01 a 29 €; un comprador paga con la tarjeta `4242` en la página real de Stripe; se comprueban el aviso de pago, la licencia, el importe y la comisión del 20 % (580 céntimos) con el pago dirigido al creador; después se reembolsa desde **/admin → Pedidos** y se comprueba que el acceso se pierde y que la transferencia al creador se revierte.
+- En la CI corre solo si existe el secreto `E2E_STRIPE_SECRET_KEY` (clave de prueba); sin él, el paso se salta. Los avisos se leen de la API de Stripe y se firman en la propia prueba.
+- Nueva variable `STRIPE_EVENT_SCOPE` (solo para pruebas): marca los pagos y hace que cada webhook atienda solo los suyos. Como la cuenta de prueba de Stripe es compartida, `dev` ignora los pagos de la CI y la CI los de `dev`. Las cuentas de creadores no llevan marca y se atienden igual.
+- Guía de Stripe: la clave restringida necesita también **Transfers** (escritura); sin ella, el reembolso devuelve el dinero pero no recupera la parte del creador.
+- La página de pago de Stripe sale con la marca de Glivik: el mismo logo claro que la cabecera de la web, el icono de app, fondo «paper», botón «ink», letra Inter y esquinas redondeadas; la portada del producto, si tiene; y junto al botón «Pagar», «Pagas a Glivik. Tendrás el acceso en tu biblioteca nada más pagar.». La factura en PDF, cuando se active, lleva el pie de Glivik. Nuevo logo `public/brand/logo-horizontal-light-*.png` (lo genera `pnpm brand:assets`). La ficha de la cuenta (nombre público, web, descriptor bancario, marca de recibos y alta de creadores) se cambia a mano en el panel de Stripe (guía «Marca de Glivik en Stripe»): hoy dice «Arca» y `www.arca.com`.
+- Arreglo encontrado en la compra de prueba (C15, T20): en las versiones de prueba, al volver de Stripe se llegaba a «Entra en Glivik» en vez de al pedido. La web mandaba de vuelta a la dirección del despliegue concreto (`…-fzpivm3ag-…`), que para el navegador es otra web sin la sesión iniciada. Ahora usa la dirección estable de la rama (`…-git-dev-…`). En producción no cambia nada.
+
 ### Comprobación de tareas programadas (T15)
 
 - El análisis semanal de CodeQL y las actualizaciones de Dependabot no se han ejecutado nunca: GitHub los lee de la rama por defecto, que sigue siendo `main` (vacía). Se arregla con A1 (rama por defecto `dev`), que pasa a prioridad P1.

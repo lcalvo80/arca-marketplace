@@ -249,6 +249,9 @@ test.describe("lista de espera (C27)", () => {
     const email = uniqueEmail("espera", testInfo.project.name);
     const comment = `Un panel de facturas ${Date.now()}`;
     await page.goto("/es/waitlist");
+    // La página pinta primero un formulario provisional (Suspense) y luego lo
+    // cambia por el definitivo: se espera a que quede uno solo.
+    await expect(page.getByLabel("Vender")).toHaveCount(1);
     await page.getByLabel("Tu email").fill(email);
     await page.getByLabel("Vender").check();
     await page.getByRole("button", { name: "Avisadme" }).click();

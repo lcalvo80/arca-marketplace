@@ -12,6 +12,13 @@ export type StripeConfig = {
   invoices: boolean;
   /** Secreto del destino de eventos v2 (cuentas de creadores), si existe. */
   v2WebhookSecret: string | null;
+  /**
+   * Ámbito de los pagos de este entorno (`STRIPE_EVENT_SCOPE`). Las pruebas
+   * automáticas comparten la cuenta de Stripe en modo prueba con `dev`: cada
+   * entorno marca sus pagos y el webhook ignora los de otro ámbito. Sin valor
+   * (lo normal en `dev` y producción), solo se atienden los pagos sin marca.
+   */
+  eventScope: string | null;
 };
 
 type Env = Record<string, string | undefined>;
@@ -26,6 +33,7 @@ function serverEnv(): Env {
     STRIPE_V2_WEBHOOK_SECRET: process.env.STRIPE_V2_WEBHOOK_SECRET,
     SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
     CHECKOUT_ENABLED: process.env.CHECKOUT_ENABLED,
+    STRIPE_EVENT_SCOPE: process.env.STRIPE_EVENT_SCOPE,
   };
 }
 
@@ -47,6 +55,9 @@ export function readStripeConfig(env: Env = serverEnv()): StripeConfig | null {
     invoices: env.STRIPE_INVOICE_CREATION?.trim() === "1",
     v2WebhookSecret: env.STRIPE_V2_WEBHOOK_SECRET?.trim().startsWith("whsec_")
       ? env.STRIPE_V2_WEBHOOK_SECRET.trim()
+      : null,
+    eventScope: /^[a-z0-9-]{1,40}$/.test(env.STRIPE_EVENT_SCOPE?.trim() ?? "")
+      ? env.STRIPE_EVENT_SCOPE!.trim()
       : null,
   };
 }
