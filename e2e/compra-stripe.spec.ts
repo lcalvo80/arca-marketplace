@@ -70,8 +70,11 @@ async function destinationAccount(): Promise<string> {
       due: a.requirements?.entries?.map((e) => e.description) ?? [],
     };
   };
-  const existing = await s.v2.core.accounts.list({ limit: 100 });
-  for (const a of existing.data) {
+  // Stripe da como mucho 20 cuentas por página; el SDK pasa de página solo.
+  for await (const a of s.v2.core.accounts.list({
+    limit: 20,
+    applied_configurations: ["recipient"],
+  })) {
     if (a.metadata?.proposito !== PURPOSE) continue;
     if ((await transfersActive(a.id)).active) return a.id;
   }
