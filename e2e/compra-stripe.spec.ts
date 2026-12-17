@@ -8,6 +8,7 @@ import {
   uniqueEmail,
 } from "./support/supabase";
 import { publishDemo, signedEvent, webhookSecret } from "./support/demos";
+import { accountReadiness } from "../src/lib/stripe/accounts";
 
 /*
  * Compra real con Stripe en modo prueba (C2, T21). A diferencia de E04 y E09,
@@ -60,57 +61,74 @@ async function destinationAccount(): Promise<string> {
   const given = process.env.E2E_STRIPE_DESTINATION?.trim();
   if (given) return given;
   const s = stripe();
-  const existing = await s.accounts.list({ limit: 100 });
-  const ready = existing.data.find(
-    (a) =>
-      a.metadata?.proposito === PURPOSE &&
-      a.capabilities?.transfers === "active",
-  );
-  if (ready) return ready.id;
+  const transfersActive = async (id: string) => {
+    const a = await s.v2.core.accounts.retrieve(id, {
+      include: ["configuration.recipient", "requirements"],
+    });
+    return {
+      active: accountReadiness(a).transfers,
+      due: a.requirements?.entries?.map((e) => e.description) ?? [],
+    };
+  };
+  const existing = await s.v2.core.accounts.list({ limit: 100 });
+  for (const a of existing.data) {
+    if (a.metadata?.proposito !== PURPOSE) continue;
+    if ((await transfersActive(a.id)).active) return a.id;
+  }
 
-  // Datos de prueba de Stripe: «address_full_match» y la fecha 1901-01-01
-  // verifican al momento en modo prueba.
-  const account = await s.accounts.create({
-    type: "custom",
-    country: "ES",
-    email: "e2e-creador@example.com",
-    business_type: "individual",
-    capabilities: {
-      transfers: { requested: true },
-      card_payments: { requested: true },
-    },
-    business_profile: { mcc: "5734", url: "https://glivik.com" },
-    individual: {
-      first_name: "Prueba",
-      last_name: "Automatica",
-      email: "e2e-creador@example.com",
-      phone: "+34600000000",
-      dob: { day: 1, month: 1, year: 1901 },
-      address: {
-        line1: "address_full_match",
-        city: "Madrid",
-        postal_code: "28001",
-        country: "ES",
+  // Igual que las cuentas de los creadores (recipient, comisiones y saldos
+  // negativos a cargo de Glivik), pero sin panel de Stripe: así la prueba da
+  // los datos por API. «address_full_match» y la fecha 1901-01-01 son datos
+  // de prueba de Stripe que verifican al momento.
+  const account = await s.v2.core.accounts.create({
+    contact_email: "e2e-creador@example.com",
+    display_name: "Creador de prueba (e2e)",
+    dashboard: "none",
+    identity: {
+      country: "es",
+      entity_type: "individual",
+      attestations: {
+        terms_of_service: {
+          account: { date: new Date().toISOString(), ip: "8.8.8.8" },
+        },
+      },
+      individual: {
+        given_name: "Prueba",
+        surname: "Automatica",
+        email: "e2e-creador@example.com",
+        phone: "+34600000000",
+        date_of_birth: { day: 1, month: 1, year: 1901 },
+        address: {
+          line1: "address_full_match",
+          city: "Madrid",
+          postal_code: "28001",
+          country: "es",
+        },
       },
     },
-    external_account: {
-      object: "bank_account",
-      country: "ES",
-      currency: "eur",
-      account_number: "ES0700120345030000067890",
+    defaults: {
+      responsibilities: {
+        fees_collector: "application",
+        losses_collector: "application",
+      },
     },
-    tos_acceptance: { date: Math.floor(Date.now() / 1000), ip: "8.8.8.8" },
+    configuration: {
+      recipient: {
+        capabilities: {
+          stripe_balance: { stripe_transfers: { requested: true } },
+        },
+      },
+    },
     metadata: { proposito: PURPOSE },
   });
-  for (let i = 0; i < 30; i++) {
-    const a = await s.accounts.retrieve(account.id);
-    if (a.capabilities?.transfers === "active") return a.id;
+  let state = await transfersActive(account.id);
+  for (let i = 0; i < 30 && !state.active; i++) {
     await new Promise((r) => setTimeout(r, 2000));
+    state = await transfersActive(account.id);
   }
+  if (state.active) return account.id;
   throw new Error(
-    `La cuenta de pruebas ${account.id} no activó las transferencias: ${JSON.stringify(
-      (await s.accounts.retrieve(account.id)).requirements?.currently_due,
-    )}`,
+    `La cuenta de pruebas ${account.id} no activó las transferencias: ${JSON.stringify(state.due)}`,
   );
 }
 
