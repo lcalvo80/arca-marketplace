@@ -68,11 +68,22 @@ Todas las sesiones de pago llevan la etiqueta `arca-checkout-ficha-…` (`integr
 
 ## Marca de Glivik en Stripe
 
-La página de pago ya sale con la marca desde el código (`CHECKOUT_BRANDING` en `src/lib/stripe/checkout.ts`): nombre «Glivik», fondo claro, botón negro, letra Inter y esquinas redondeadas. Hay tres cosas que la API no deja cambiar y se hacen a mano en el panel de Stripe, **en modo prueba y otra vez en modo real**:
+**Lo que pone el código en cada pago** (`checkoutBranding` y `CHECKOUT_COPY` en `src/lib/stripe/checkout.ts`), sin tocar el panel:
 
-1. **Configuración → Marca** (_Branding_): sube el icono `public/brand/logo-symbol-512.png` y el logo `public/brand/logo-horizontal-512.png`; color de marca `#0b0b0f` y color de acento `#c8f25a`. Sale en la página de pago, los recibos y las facturas.
-2. **Configuración → Datos de la empresa → Datos públicos**: nombre público `Glivik`, web `https://glivik.com` y correo de soporte. Hoy pone «Entorno de prueba de Arca» y `www.arca.com`, que no es nuestra.
+- **Página de pago:** logo claro de la cabecera de la web (`public/brand/logo-horizontal-light-1024.png`: piezas lagoon y letras ink), icono de app (`icon-512.png`), nombre «Glivik», fondo `#fafaf7`, botón `#0b0b0f`, letra Inter y esquinas redondeadas.
+- **Producto:** nombre, frase corta y portada (si tiene y es pública).
+- **Junto al botón «Pagar»:** «Pagas a Glivik. Tendrás el acceso en tu biblioteca nada más pagar.» (en inglés si la web está en inglés).
+- **Factura en PDF** (cuando se active `STRIPE_INVOICE_CREATION`): pie «Glivik · Artefactos de IA, listos para usar.».
+- **Vuelta a la web:** a la dirección estable (en producción, la web; en las versiones de prueba, la de la rama), con la sesión iniciada.
+
+Stripe descarga las imágenes de una dirección pública. En producción es `https://glivik.com/brand/…`. Las versiones de prueba están protegidas y Stripe no puede leerlas, así que usan la copia del repositorio público en la rama `dev` (`BRAND_ASSETS_FALLBACK_URL` en `src/config/site.ts`). Si una imagen no se puede descargar, Stripe la omite y el pago sigue funcionando.
+
+**Lo que solo se cambia a mano en el panel de Stripe** (la API no deja cambiar la cuenta de la plataforma). Hazlo **en modo prueba y otra vez en modo real**:
+
+1. **Configuración → Marca** (_Branding_): icono `public/brand/icon-512.png`, logo `public/brand/logo-horizontal-light-1024.png`, color de marca `#0b0b0f` y color de acento `#0e5e5a` (lagoon). Es lo que usan los **recibos por correo** de Stripe, el **portal de facturas** y la **página de alta de los creadores** (Connect). Hoy está vacío.
+2. **Configuración → Datos de la empresa → Datos públicos**: nombre público `Glivik`, web `https://glivik.com` y correo de soporte. Sale en los recibos y en el extracto. Hoy pone «Entorno de prueba de Arca» y `www.arca.com`, que no es nuestra.
 3. **Descriptor del extracto bancario** (lo que ve el comprador en su banco): `GLIVIK.COM`. Hoy pone `WWW.ARCA.COM`.
+4. **Configuración → Connect → Marca** (si aparece aparte): mismo icono, color y nombre, para el alta y el panel Express de los creadores.
 
 ## 5. Impuestos (Stripe Tax) y facturas
 

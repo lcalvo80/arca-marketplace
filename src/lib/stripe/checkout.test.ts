@@ -18,11 +18,13 @@ const order: CheckoutOrder = {
   slug: "panel-de-gastos",
 };
 const now = new Date("2026-12-07T10:00:00Z");
+const BRAND = "https://glivik.test/brand/";
 
 describe("checkoutSessionParams", () => {
-  it("la página de pago lleva la marca de Glivik", () => {
+  it("la página de pago lleva la marca de Glivik: logo, icono, colores y letra", () => {
     const p = checkoutSessionParams(order, {
       siteUrl: "https://glivik.test",
+      brandAssetsUrl: BRAND,
       automaticTax: false,
       now,
     });
@@ -32,12 +34,48 @@ describe("checkoutSessionParams", () => {
       button_color: "#0b0b0f",
       font_family: "inter",
       border_style: "rounded",
+      icon: { type: "url", url: "https://glivik.test/brand/icon-512.png" },
+      logo: {
+        type: "url",
+        url: "https://glivik.test/brand/logo-horizontal-light-1024.png",
+      },
     });
+    expect(p.custom_text).toEqual({
+      submit: {
+        message:
+          "Pagas a Glivik. Tendrás el acceso en tu biblioteca nada más pagar.",
+      },
+    });
+  });
+
+  it("enseña la portada del producto solo si es una dirección https", () => {
+    const opts = {
+      siteUrl: "https://glivik.test",
+      brandAssetsUrl: BRAND,
+      automaticTax: false,
+      now,
+    };
+    const cover =
+      "https://x.supabase.co/storage/v1/object/public/artifact-media/a/portada.png";
+    const conPortada = checkoutSessionParams(
+      { ...order, coverUrl: cover },
+      opts,
+    );
+    expect(
+      conPortada.line_items?.[0]?.price_data?.product_data?.images,
+    ).toEqual([cover]);
+    for (const coverUrl of [null, "http://127.0.0.1:54321/portada.png"]) {
+      const p = checkoutSessionParams({ ...order, coverUrl }, opts);
+      expect(p.line_items?.[0]?.price_data?.product_data).not.toHaveProperty(
+        "images",
+      );
+    }
   });
 
   it("cobra el precio con IVA incluido y transfiere al creador menos la comisión", () => {
     const p = checkoutSessionParams(order, {
       siteUrl: "https://glivik.test/",
+      brandAssetsUrl: BRAND,
       automaticTax: false,
       now,
     });
@@ -67,6 +105,7 @@ describe("checkoutSessionParams", () => {
   it("marca el pago con el ámbito del entorno, si lo hay", () => {
     const p = checkoutSessionParams(order, {
       siteUrl: "https://glivik.test",
+      brandAssetsUrl: BRAND,
       automaticTax: false,
       now,
       scope: "e2e",
@@ -82,6 +121,7 @@ describe("checkoutSessionParams", () => {
   it("vuelve a la página de pedido o al artefacto, en español por defecto", () => {
     const p = checkoutSessionParams(order, {
       siteUrl: "https://glivik.test/",
+      brandAssetsUrl: BRAND,
       automaticTax: false,
       now,
     });
@@ -98,11 +138,18 @@ describe("checkoutSessionParams", () => {
   it("en inglés, Stripe y las URL de vuelta van en inglés", () => {
     const p = checkoutSessionParams(order, {
       siteUrl: "https://glivik.test",
+      brandAssetsUrl: BRAND,
       automaticTax: false,
       locale: "en",
       now,
     });
     expect(p.locale).toBe("en");
+    expect(p.custom_text).toEqual({
+      submit: {
+        message:
+          "You are paying Glivik. Your access appears in your library right after payment.",
+      },
+    });
     expect(p.success_url).toBe(
       `https://glivik.test/en/pedidos/${order.orderId}?pagado=1`,
     );
@@ -114,6 +161,7 @@ describe("checkoutSessionParams", () => {
   it("con Stripe Tax pide dirección y NIF opcional", () => {
     const off = checkoutSessionParams(order, {
       siteUrl: "https://glivik.test",
+      brandAssetsUrl: BRAND,
       automaticTax: false,
       now,
     });
@@ -121,6 +169,7 @@ describe("checkoutSessionParams", () => {
     expect(off.tax_id_collection).toBeUndefined();
     const on = checkoutSessionParams(order, {
       siteUrl: "https://glivik.test",
+      brandAssetsUrl: BRAND,
       automaticTax: true,
       now,
     });
@@ -133,6 +182,7 @@ describe("checkoutSessionParams", () => {
   it("facturas solo con su interruptor, y etiqueta del flujo siempre (PAY-06)", () => {
     const off = checkoutSessionParams(order, {
       siteUrl: "https://glivik.test",
+      brandAssetsUrl: BRAND,
       automaticTax: false,
       now,
     });
@@ -142,13 +192,17 @@ describe("checkoutSessionParams", () => {
     expect(off).not.toHaveProperty("payment_method_types");
     const on = checkoutSessionParams(order, {
       siteUrl: "https://glivik.test",
+      brandAssetsUrl: BRAND,
       automaticTax: false,
       invoices: true,
       now,
     });
     expect(on.invoice_creation).toEqual({
       enabled: true,
-      invoice_data: { metadata: on.metadata },
+      invoice_data: {
+        metadata: on.metadata,
+        footer: "Glivik · Artefactos de IA, listos para usar.",
+      },
     });
     expect(on.customer_creation).toBe("always");
   });
@@ -156,13 +210,23 @@ describe("checkoutSessionParams", () => {
   it("sin comisión (Creador Fundador) no envía application_fee_amount", () => {
     const p = checkoutSessionParams(
       { ...order, feeCents: 0 },
-      { siteUrl: "https://glivik.test", automaticTax: false, now },
+      {
+        siteUrl: "https://glivik.test",
+        brandAssetsUrl: BRAND,
+        automaticTax: false,
+        now,
+      },
     );
     expect(p.payment_intent_data).not.toHaveProperty("application_fee_amount");
   });
 
   it("rechaza importes o comisiones imposibles", () => {
-    const opts = { siteUrl: "https://glivik.test", automaticTax: false, now };
+    const opts = {
+      siteUrl: "https://glivik.test",
+      brandAssetsUrl: BRAND,
+      automaticTax: false,
+      now,
+    };
     expect(() =>
       checkoutSessionParams({ ...order, amountCents: 0 }, opts),
     ).toThrow(RangeError);

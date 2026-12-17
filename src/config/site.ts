@@ -38,9 +38,25 @@ export function resolveSiteUrl(env: SiteEnv = readEnv()): string {
   return "http://localhost:3000";
 }
 
+/**
+ * Copia pública de las imágenes de marca para quien no puede leer las
+ * versiones de prueba (están protegidas), como Stripe: el repositorio es
+ * público y `dev` siempre tiene las últimas.
+ */
+export const BRAND_ASSETS_FALLBACK_URL =
+  "https://raw.githubusercontent.com/lcalvo80/arca-marketplace/dev/public/brand";
+
+/** Carpeta pública `/brand`: la de la web en producción; si no, la copia pública. */
+export function resolveBrandAssetsUrl(env: SiteEnv = readEnv()): string {
+  return env.VERCEL_ENV === "production"
+    ? `${resolveSiteUrl(env).replace(/\/$/, "")}/brand`
+    : BRAND_ASSETS_FALLBACK_URL;
+}
+
 export const siteConfig = {
   name: "Glivik",
   url: resolveSiteUrl(),
+  brandAssetsUrl: resolveBrandAssetsUrl(),
   tagline: "Artefactos de IA, listos para usar.",
   taglineEn: "Ready-made AI artifacts.",
   creatorTagline: "Construye una vez. Vende para siempre.",
