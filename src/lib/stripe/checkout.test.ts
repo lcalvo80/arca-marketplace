@@ -20,6 +20,21 @@ const order: CheckoutOrder = {
 const now = new Date("2026-12-07T10:00:00Z");
 
 describe("checkoutSessionParams", () => {
+  it("la página de pago lleva la marca de Glivik", () => {
+    const p = checkoutSessionParams(order, {
+      siteUrl: "https://glivik.test",
+      automaticTax: false,
+      now,
+    });
+    expect(p.branding_settings).toEqual({
+      display_name: "Glivik",
+      background_color: "#fafaf7",
+      button_color: "#0b0b0f",
+      font_family: "inter",
+      border_style: "rounded",
+    });
+  });
+
   it("cobra el precio con IVA incluido y transfiere al creador menos la comisión", () => {
     const p = checkoutSessionParams(order, {
       siteUrl: "https://glivik.test/",

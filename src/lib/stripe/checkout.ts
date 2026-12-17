@@ -18,6 +18,21 @@ export type CheckoutOrder = {
 /** Etiqueta de este flujo de pago en el panel de Stripe (8 letras al final). */
 export const CHECKOUT_INTEGRATION_ID = "glivik-checkout-ficha-qzmvtrkp";
 
+/**
+ * Marca de Glivik en la página de pago de Stripe: nombre, fondo «paper», botón
+ * «ink» (el verde «signal» no se usa sobre fondo claro), letra Inter y esquinas
+ * redondeadas como en la web. El logo y el icono se suben en el panel de
+ * Stripe (Configuración → Marca), porque la API no deja cambiar la marca de
+ * la propia cuenta y las vistas previas no son públicas para que Stripe las lea.
+ */
+export const CHECKOUT_BRANDING = {
+  display_name: "Glivik",
+  background_color: "#fafaf7",
+  button_color: "#0b0b0f",
+  font_family: "inter",
+  border_style: "rounded",
+} as const satisfies Stripe.Checkout.SessionCreateParams.BrandingSettings;
+
 /** Caduca la sesión de pago a los 30 minutos (el mínimo de Stripe). */
 export const CHECKOUT_TTL_SECONDS = 30 * 60;
 
@@ -62,6 +77,7 @@ export function checkoutSessionParams(
   return {
     mode: "payment",
     integration_identifier: CHECKOUT_INTEGRATION_ID,
+    branding_settings: CHECKOUT_BRANDING,
     client_reference_id: order.orderId,
     customer_email: order.buyerEmail ?? undefined,
     // Para guardar el NIF de empresa, Stripe necesita crear el cliente.

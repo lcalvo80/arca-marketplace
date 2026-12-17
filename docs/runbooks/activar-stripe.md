@@ -66,6 +66,14 @@ En local, el mismo circuito funciona con la [Stripe CLI](https://docs.stripe.com
 
 Todas las sesiones de pago llevan la etiqueta `arca-checkout-ficha-…` (`integration_identifier`), para filtrarlas en el panel de Stripe.
 
+## Marca de Glivik en Stripe
+
+La página de pago ya sale con la marca desde el código (`CHECKOUT_BRANDING` en `src/lib/stripe/checkout.ts`): nombre «Glivik», fondo claro, botón negro, letra Inter y esquinas redondeadas. Hay tres cosas que la API no deja cambiar y se hacen a mano en el panel de Stripe, **en modo prueba y otra vez en modo real**:
+
+1. **Configuración → Marca** (_Branding_): sube el icono `public/brand/logo-symbol-512.png` y el logo `public/brand/logo-horizontal-512.png`; color de marca `#0b0b0f` y color de acento `#c8f25a`. Sale en la página de pago, los recibos y las facturas.
+2. **Configuración → Datos de la empresa → Datos públicos**: nombre público `Glivik`, web `https://glivik.com` y correo de soporte. Hoy pone «Entorno de prueba de Arca» y `www.arca.com`, que no es nuestra.
+3. **Descriptor del extracto bancario** (lo que ve el comprador en su banco): `GLIVIK.COM`. Hoy pone `WWW.ARCA.COM`.
+
 ## 5. Impuestos (Stripe Tax) y facturas
 
 Depende de la decisión **D03** (quién es el vendedor ante Hacienda, art. 9 bis del IVA) y de tu asesor fiscal ([PAY-06](../producto/especificacion-lanzamiento-v2.md)). Por eso los dos interruptores están apagados.
