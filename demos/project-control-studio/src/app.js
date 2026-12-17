@@ -1,5 +1,4 @@
 /* D01 · Project Control Studio. Proyectos, riesgos y presupuesto en céntimos enteros. */
-"use strict";
 
 const APP_ID = "project-control-studio";
 const APP_VERSION = "1.0.0";

@@ -1,5 +1,4 @@
 /* D05 · Quiz Studio. Cuestionarios de opción múltiple con práctica determinista. */
-"use strict";
 
 const APP_ID = "quiz-studio";
 const APP_VERSION = "1.0.0";

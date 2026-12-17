@@ -1,5 +1,4 @@
 /* D02 · Automation ROI Lab. Business case de automatizaciones con tres escenarios. */
-"use strict";
 
 const APP_ID = "automation-roi-lab";
 const APP_VERSION = "1.0.0";

@@ -1,5 +1,4 @@
 /* D03 · CSV Insight Studio. Calidad y exploración de CSV sin salir del navegador. */
-"use strict";
 
 const APP_ID = "csv-insight-studio";
 const APP_VERSION = "1.0.0";

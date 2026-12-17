@@ -67,7 +67,7 @@ function build(slug) {
       indent(read(join(src, "panels.html")).trimEnd(), 6),
     )
     .replace("{{CSS}}", () => indent(css.trimEnd(), 6))
-    .replace("{{JS}}", () => indent(js.trimEnd(), 6));
+    .replace("/*{{JS}}*/", () => indent(js.trimEnd(), 6));
   const out = join(ROOT, slug, "paquete", "artifact.html");
   writeFileSync(out, html);
   return out;

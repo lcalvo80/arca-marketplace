@@ -1,5 +1,4 @@
 /* D04 · Trip Planner Studio. Itinerario y presupuesto manual; importes en céntimos enteros. */
-"use strict";
 
 const APP_ID = "trip-planner-studio";
 const APP_VERSION = "1.0.0";
