@@ -325,7 +325,7 @@ test("C2 · compra real con Stripe en modo prueba, aviso, licencia y reembolso d
 
   const { data: paid } = await db
     .from("orders")
-    .select("status, payment_intent_id")
+    .select("status, stripe_payment_intent_id")
     .eq("id", order!.id)
     .single();
   expect(paid?.status).toBe("paid");
@@ -340,7 +340,7 @@ test("C2 · compra real con Stripe en modo prueba, aviso, licencia y reembolso d
 
   // En Stripe: cargo con destino al creador y comisión de Glivik (20 %).
   const intent = await stripe().paymentIntents.retrieve(
-    paid!.payment_intent_id,
+    paid!.stripe_payment_intent_id!,
     {
       expand: ["latest_charge"],
     },
