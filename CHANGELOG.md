@@ -4,6 +4,13 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Comprobación de tareas programadas (T15)
+
+- El análisis semanal de CodeQL y las actualizaciones de Dependabot no se han ejecutado nunca: GitHub los lee de la rama por defecto, que sigue siendo `main` (vacía). Se arregla con A1 (rama por defecto `dev`), que pasa a prioridad P1.
+- Las tres tareas programadas de Vercel no se ejecutan en ningún entorno: Producción sirve un despliegue del 6/12 sin ellas y Preview las crea apagadas. Nuevo ajuste opcional A7 para activarlas en `dev`.
+- Nuevo ajuste A6: activar la detección de claves y el bloqueo al subirlas, gratis en repositorios públicos y hoy apagados.
+- C39 (fichas piloto en staging) queda para después del GO de POR-01 y antes de la prueba con usuarios.
+
 ### Prueba de portabilidad POR-01 preparada
 
 - Cinco muestras nuevas, solo para la prueba y no a la venta: Calculadora (M06), Gráfico de barras (M07), Tres en raya (M08), Inscripciones (M09) y Editor de notas (M10). Con D01–D05 suman las 10 que pide POR-01 (calculadora, dashboard, simulador, gestor, visualización, juego, formulario, editor y datos CSV).
