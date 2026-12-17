@@ -21,8 +21,8 @@ Revisado contra el [plan](pendientes.md) y la configuración real de Vercel y St
 1. **R24 · Upstash como «Sensitive».** Bloqueado: Vercel no permite pasar a «sensible» las variables que gestiona la integración de Upstash, ni desde el formulario ni por API. Opciones: desconectar la integración del proyecto y crear las dos variables a mano como «Sensitive», o dejarlo como hallazgo abierto. Después, rotar el token en Upstash (R3).
 2. **R1 · Nombre de la cuenta de Stripe.** Sigue «Entorno de prueba de Arca». Stripe no permite cambiarlo con la clave, así que hay que hacerlo en el panel (ver R1).
 3. **R15 · Textos legales.** Quedan 11 marcas `[PENDIENTE]` (correo de privacidad y de soporte, región de Supabase, ley aplicable, plazos de conservación…) que confirman el abogado y el asesor (R6 y R7).
-4. **Decisión tuya:** abrir un PR de `docs/R15-aviso-legal` hacia `dev`. No se abre hasta que lo pidas.
-5. **`.gitignore` de `dev`.** Añadir `/demos/dist` (ya está en esta rama). Así deja de salir el aviso de archivos sin subir.
+4. **Retirar la rama `docs/R15-aviso-legal`** (decisión D5 del 17/12): el repositorio es público y esa rama lleva tus datos personales. Bórrala en GitHub (Code → Branches → papelera). Los datos se volverán a poner solo cuando se publique el aviso legal en producción.
+5. ~~`.gitignore` de `dev`~~: hecho el 17/12 (C35).
 
 ## Reglas para todas las tareas
 
