@@ -6,16 +6,16 @@ FAIL (distinto o no funciona), BLOCKED (no se pudo probar).
 
 ## Datos de la prueba
 
-| Dato                                 | Valor |
-| ------------------------------------ | ----- |
-| Fecha de inicio (UTC)                |       |
-| Commit de `dev` de los paquetes      |       |
-| Persona que ejecuta                  |       |
-| Cuenta usada (alias, no el correo)   |       |
-| Plan de Claude                       |       |
-| Creación de archivos y artefactos    |       |
-| Memoria de la cuenta desactivada     |       |
-| Umbral de GO fijado antes de empezar |       |
+| Dato                                 | Valor                                                            |
+| ------------------------------------ | ---------------------------------------------------------------- |
+| Fecha de inicio (UTC)                |                                                                  |
+| Commit de `dev` de los paquetes      |                                                                  |
+| Persona que ejecuta                  |                                                                  |
+| Cuenta usada (alias, no el correo)   |                                                                  |
+| Plan de Claude                       |                                                                  |
+| Creación de archivos y artefactos    |                                                                  |
+| Memoria de la cuenta desactivada     |                                                                  |
+| Umbral de GO fijado antes de empezar | ≥ 8/10 PASS en web, sin fallos C05, formato repetible (ADR 0009) |
 
 ## Huellas congeladas
 

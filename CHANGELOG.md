@@ -8,7 +8,7 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 - Cinco muestras nuevas, solo para la prueba y no a la venta: Calculadora (M06), Gráfico de barras (M07), Tres en raya (M08), Inscripciones (M09) y Editor de notas (M10). Con D01–D05 suman las 10 que pide POR-01 (calculadora, dashboard, simulador, gestor, visualización, juego, formulario, editor y datos CSV).
 - Cada muestra tiene su paquete completo (`INSTALL.md`, `PROMPT.md`, `TESTS.md`…), ES/EN, ejemplo, exportación e importación, y pasa las mismas pruebas automáticas que las demos: casos M06-01…M10-05, comunes y accesibilidad (`pnpm demos:test`), y la validación de subida (`pnpm test`).
-- Protocolo paso a paso y plantilla de resultados en `docs/producto/portabilidad/`: congelar huellas, cuenta limpia, reconstrucción, qué registrar, denominador bruto sobre las 10 y decisión GO/NO-GO. El umbral de GO queda como propuesta del responsable.
+- Protocolo paso a paso y plantilla de resultados en `docs/producto/portabilidad/`: congelar huellas, cuenta limpia, reconstrucción, qué registrar, denominador bruto sobre las 10 y decisión GO/NO-GO. El umbral de GO lo fijó el responsable el 17/12: al menos 8 de 10 en Claude web y ningún fallo de seguridad.
 
 ### Encuesta corta en la lista de espera (C27)
 

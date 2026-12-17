@@ -70,6 +70,8 @@ Respuestas del responsable a las ocho decisiones abiertas de la revisión del 17
 | D7  | Claves de Upstash y Stripe    | **Limitar ambas**: Upstash como «Sensitive» y una clave de Stripe solo con los permisos necesarios. Lo hace el responsable.       |
 | D8  | Creadores Fundadores al 0 %   | **Se mantiene**: 0 % durante 90 días para los 50 primeros.                                                                        |
 
+**Umbral de la prueba de portabilidad POR-01** (17/12/2026): GO si al menos 8 de las 10 muestras se reconstruyen bien en Claude web, ninguna falla en seguridad (caso C05) y el formato es repetible. Detalle en el [protocolo POR-01](../producto/portabilidad/protocolo-por-01.md).
+
 ## Qué cambia en el código
 
 - Migración `20261215000100_decisiones_responsable.sql`: comisión general 20 % (antes 15 %), las cuatro combinaciones de compatibilidad y los nuevos plazos de soporte.

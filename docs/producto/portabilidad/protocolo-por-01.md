@@ -146,11 +146,16 @@ Lo que fija la especificación (POR-01 y GATE-01):
 - Para seguir, cada muestra admitida tiene que pasar **todos** sus casos.
 - El informe da la tasa sobre las 10 originales, con su evidencia.
 
-El umbral numérico para dar GO no está fijado en la especificación. Es
-una decisión del responsable y se apunta en la plantilla antes de ver los
-resultados. Propuesta, **pendiente de confirmar**: GO si al menos 8 de 10
-muestras dan PASS en Claude web, ninguna falla por un problema de
-seguridad (C05) y el tiempo medio es de 15 minutos o menos.
+La especificación no fija un umbral numérico. Lo decidió el responsable
+el 17/12/2026, antes de ver ningún resultado (ADR 0009):
+
+- **GO** si al menos **8 de las 10** muestras originales dan PASS en
+  Claude web, **ninguna** falla por un problema de seguridad (C05) y el
+  formato es repetible.
+- **NO-GO** en cualquier otro caso.
+
+El tiempo por muestra se apunta para la prueba de instalación con
+usuarios (POR-03), pero no cuenta para este GO.
 
 ## Paso 7 · Cerrar la prueba
 
