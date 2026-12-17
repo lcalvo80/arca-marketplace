@@ -1,0 +1,9 @@
+{
+  "slug": "muestra-graficos",
+  "id": "M07",
+  "title": "Gráfico de barras",
+  "version": "1.0.0",
+  "accent": "#7a3fb3",
+  "accentSoft": "#f1e8fa",
+  "tabs": ["data", "chart", "settings"]
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "app": "muestra-formulario",
+  "appVersion": "1.0.0",
+  "data": {
+    "nextId": 4,
+    "entries": [
+      {
+        "id": 1,
+        "name": "Lucía Prieto",
+        "email": "lucia@example.com",
+        "age": 34,
+        "session": "morning",
+        "notes": ""
+      },
+      {
+        "id": 2,
+        "name": "Marcos Gil",
+        "email": "marcos@example.com",
+        "age": 27,
+        "session": "morning",
+        "notes": "Llego 10 minutos tarde"
+      },
+      {
+        "id": 3,
+        "name": "Nora Vidal",
+        "email": "nora@example.com",
+        "age": 45,
+        "session": "afternoon",
+        "notes": ""
+      }
+    ]
+  }
+}

@@ -4,8 +4,9 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 /**
- * Catálogo piloto D01–D05 (docs/producto/artefactos-demo-v1.md).
- * Casos específicos D0x-01…05 y comunes C01, C03, C04 y C05.
+ * Catálogo piloto D01–D05 (docs/producto/artefactos-demo-v1.md) y muestras
+ * M06–M10 de POR-01 (docs/producto/portabilidad/protocolo-por-01.md).
+ * Casos específicos D0x/M-01…05 y comunes C01, C03, C04 y C05.
  * C02 (reconstrucción en Claude) y C06 completo son manuales.
  */
 
@@ -35,6 +36,32 @@ const DEMOS: Demo[] = [
   {
     slug: "quiz-studio",
     tabs: ["library", "editor", "practice", "results", "settings"],
+    settingsTab: "settings",
+  },
+  // Muestras M06–M10 de la prueba de portabilidad POR-01 (no se venden).
+  {
+    slug: "muestra-calculadora",
+    tabs: ["calc", "history", "settings"],
+    settingsTab: "settings",
+  },
+  {
+    slug: "muestra-graficos",
+    tabs: ["data", "chart", "settings"],
+    settingsTab: "settings",
+  },
+  {
+    slug: "muestra-tres-en-raya",
+    tabs: ["game", "scores", "settings"],
+    settingsTab: "settings",
+  },
+  {
+    slug: "muestra-formulario",
+    tabs: ["form", "entries", "settings"],
+    settingsTab: "settings",
+  },
+  {
+    slug: "muestra-editor",
+    tabs: ["notes", "edit", "preview", "settings"],
     settingsTab: "settings",
   },
 ];
@@ -759,5 +786,186 @@ test.describe("D05 · Quiz Studio", () => {
         () => (window as unknown as { __xss?: number }).__xss,
       ),
     ).toBeUndefined();
+  });
+});
+
+// ---------------------------------------------------------------- M06
+test.describe("M06 · Calculadora", () => {
+  test("M06-01 a M06-04 · ejemplo, división entre cero, decimales y HTML", async ({
+    page,
+  }) => {
+    const problems = await open(page, "muestra-calculadora");
+    await expect(kpi(page, "#panel-calc", "result")).toHaveText("17");
+    await expect(page.locator("#history-table tbody tr")).toHaveCount(2);
+    await page.fill("#in-a", "7");
+    await page.fill("#in-b", "0");
+    await page.selectOption("#in-op", "div");
+    await page.click("#btn-calc");
+    await expect(page.locator("#calc-form")).toContainText(
+      "No se puede dividir entre cero.",
+    );
+    await expect(kpi(page, "#panel-calc", "result")).toHaveText("17");
+    await page.fill("#in-a", "0,1");
+    await page.fill("#in-b", "0,2");
+    await page.selectOption("#in-op", "add");
+    await page.click("#btn-calc");
+    await expect(kpi(page, "#panel-calc", "result")).toHaveText("0,3");
+    await expect(page.locator("#history-table tbody tr")).toHaveCount(3);
+    await page.fill("#in-a", "<b>1</b>");
+    await page.click("#btn-calc");
+    await expect(page.locator("#calc-form")).toContainText(
+      "Escribe un número.",
+    );
+    await expect(page.locator("#history-table tbody tr")).toHaveCount(3);
+    expect(problems).toEqual([]);
+  });
+});
+
+// ---------------------------------------------------------------- M07
+test.describe("M07 · Gráfico de barras", () => {
+  test("M07-01 a M07-04 · totales, orden, valor negativo y etiqueta con HTML", async ({
+    page,
+  }) => {
+    const problems = await open(page, "muestra-graficos");
+    await tab(page, "chart");
+    expect(await text(page, "#panel-chart", "total")).toBe("4.380 €");
+    expect(await text(page, "#panel-chart", "avg")).toBe("1.095 €");
+    await expect(kpi(page, "#panel-chart", "max")).toContainText("Marzo");
+    await page.selectOption("#in-sort", "desc");
+    await expect(page.locator("#bars .bar-row")).toHaveCount(4);
+    expect(
+      await page
+        .locator("#bars .bar-row")
+        .evaluateAll((rows) => rows.map((r) => r.getAttribute("data-label"))),
+    ).toEqual(["Marzo", "Enero", "Febrero", "Abril"]);
+    await tab(page, "data");
+    await page.fill("#in-label", "Mayo");
+    await page.fill("#in-value", "-5");
+    await page.click("#btn-add-row");
+    await expect(page.locator("#row-form")).toContainText("Valor entre 0");
+    await expect(page.locator("#rows-table tbody tr")).toHaveCount(4);
+    await page.fill("#in-label", "<b>Mayo</b>");
+    await page.fill("#in-value", "10");
+    await page.click("#btn-add-row");
+    await expect(page.locator("#rows-table")).toContainText("<b>Mayo</b>");
+    await expect(page.locator("#rows-table b")).toHaveCount(0);
+    expect(problems).toEqual([]);
+  });
+});
+
+// ---------------------------------------------------------------- M08
+test.describe("M08 · Tres en raya", () => {
+  test("M08-01 a M08-03 · turno, victoria y casilla ocupada", async ({
+    page,
+  }) => {
+    const problems = await open(page, "muestra-tres-en-raya");
+    await expect(page.locator("#game-status")).toContainText("Ana (X)");
+    await expect(page.locator("#cell-0")).toBeDisabled();
+    for (const i of [2, 3, 6]) await page.click(`#cell-${i}`);
+    await expect(page.locator("#board .win")).toHaveCount(3);
+    await expect(page.locator("#cell-5")).toBeDisabled();
+    await tab(page, "scores");
+    await expect(kpi(page, "#panel-scores", "winsX")).toHaveText("3");
+    expect(problems).toEqual([]);
+  });
+
+  test("M08-04 y M08-05 · la nueva partida la empieza O y acaba en empate", async ({
+    page,
+  }) => {
+    const problems = await open(page, "muestra-tres-en-raya");
+    await page.click("#btn-new-game");
+    await expect(page.locator("#game-status")).toContainText("Bruno (O)");
+    for (const i of [0, 1, 2, 4, 3, 5, 7, 6, 8]) await page.click(`#cell-${i}`);
+    await expect(page.locator("#board .win")).toHaveCount(0);
+    await tab(page, "scores");
+    await expect(kpi(page, "#panel-scores", "draws")).toHaveText("2");
+    expect(problems).toEqual([]);
+  });
+});
+
+// ---------------------------------------------------------------- M09
+test.describe("M09 · Inscripciones", () => {
+  test("M09-01 a M09-04 · errores, alta, correo repetido y CSV seguro", async ({
+    page,
+  }) => {
+    const problems = await open(page, "muestra-formulario");
+    await page.click("#btn-submit");
+    await expect(page.locator("#signup-form .error")).not.toHaveCount(0);
+    await tab(page, "entries");
+    await expect(kpi(page, "#panel-entries", "total")).toHaveText("3");
+    await tab(page, "form");
+    await page.fill("#in-name", "=HYPERLINK(1)");
+    await page.fill("#in-email", "nuevo@example.com");
+    await page.fill("#in-age", "30");
+    await page.selectOption("#in-session", "morning");
+    await page.check("#in-accept");
+    await page.click("#btn-submit");
+    await tab(page, "entries");
+    await expect(kpi(page, "#panel-entries", "total")).toHaveText("4");
+    await expect(kpi(page, "#panel-entries", "morning")).toHaveText("3 / 5");
+    await page.click("#btn-csv");
+    expect(await page.inputValue("#csv-text")).toContain("'=HYPERLINK(1)");
+    await tab(page, "form");
+    await page.fill("#in-name", "Otra");
+    await page.fill("#in-email", "nuevo@example.com");
+    await page.fill("#in-age", "30");
+    await page.selectOption("#in-session", "afternoon");
+    await page.check("#in-accept");
+    await page.click("#btn-submit");
+    await expect(page.locator("#signup-form")).toContainText(
+      "Ese correo ya está inscrito.",
+    );
+    expect(problems).toEqual([]);
+  });
+});
+
+// ---------------------------------------------------------------- M10
+test.describe("M10 · Editor de notas", () => {
+  test("M10-01 a M10-04 · vista previa, recuento, título vacío y HTML como texto", async ({
+    page,
+  }) => {
+    const problems = await open(page, "muestra-editor");
+    await tab(page, "preview");
+    await expect(page.locator("#preview li")).toHaveCount(3);
+    await expect(page.locator("#preview li strong")).toHaveText("Pan");
+    await tab(page, "edit");
+    await expect(page.locator("#edit-stats")).toContainText("15 palabras");
+    const payload = '<img src=x onerror="window.__xss=1">';
+    await page.fill("#in-body", `# Hola\n\n${payload} **ok**`);
+    await expect(page.locator("#edit-stats")).toContainText("6 palabras");
+    await page.fill("#in-title", "");
+    await page.click("#btn-save");
+    await expect(page.locator("#edit-form")).toContainText(
+      "El título tiene que tener entre 1 y 80 caracteres.",
+    );
+    await page.fill("#in-title", "Prueba");
+    await page.click("#btn-save");
+    await tab(page, "preview");
+    await expect(page.locator("#preview p")).toContainText(payload);
+    await expect(page.locator("#preview img")).toHaveCount(0);
+    expect(
+      await page.evaluate(
+        () => (window as unknown as { __xss?: number }).__xss,
+      ),
+    ).toBeUndefined();
+    expect(problems).toEqual([]);
+  });
+
+  test("M10-05 · crear una nota la deja abierta; borrar pide confirmación", async ({
+    page,
+  }) => {
+    const problems = await open(page, "muestra-editor");
+    await page.click("#btn-new");
+    await expect(kpi(page, "#panel-notes", "count")).toHaveText("3");
+    await tab(page, "edit");
+    await expect(page.locator("#in-title")).toHaveValue("Nota sin título");
+    await tab(page, "notes");
+    await page.locator('[data-action="delete"]').first().click();
+    await page.click("#confirm-cancel");
+    await expect(kpi(page, "#panel-notes", "count")).toHaveText("3");
+    await page.locator('[data-action="delete"]').first().click();
+    await page.click("#confirm-ok");
+    await expect(kpi(page, "#panel-notes", "count")).toHaveText("2");
+    expect(problems).toEqual([]);
   });
 });

@@ -1,0 +1,9 @@
+{
+  "slug": "muestra-formulario",
+  "id": "M09",
+  "title": "Inscripciones",
+  "version": "1.0.0",
+  "accent": "#2f7d32",
+  "accentSoft": "#e6f4e7",
+  "tabs": ["form", "entries", "settings"]
+}

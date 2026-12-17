@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "type": "html",
+  "entrypoint": "artifact.html",
+  "locales": ["es", "en"],
+  "requirements": [
+    "Navegador actual con JavaScript",
+    "Para reconstruir en Claude: artefactos y creación de archivos activados"
+  ],
+  "dependencies": [],
+  "permissions": [],
+  "installSteps": [
+    "Descomprime el paquete.",
+    "Abre artifact.html en un navegador, o adjúntalo con TESTS.md en una conversación nueva de Claude.",
+    "Para reconstruir en Claude, envía el texto de PROMPT.md.",
+    "Comprueba los casos de TESTS.md."
+  ]
+}

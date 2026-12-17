@@ -1238,6 +1238,37 @@ export type Database = {
         };
         Relationships: [];
       };
+      waitlist_survey: {
+        Row: {
+          categories: string[];
+          comment: string | null;
+          created_at: string;
+          id: number;
+          price_band: string;
+          role_interest: string;
+          source: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          categories?: string[];
+          comment?: string | null;
+          created_at?: string;
+          id?: never;
+          price_band: string;
+          role_interest: string;
+          source?: string | null;
+        };
+        Update: {
+          categories?: string[];
+          comment?: string | null;
+          created_at?: string;
+          id?: never;
+          price_band?: string;
+          role_interest?: string;
+          source?: string | null;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -2419,6 +2450,10 @@ export type Database = {
         }[];
       };
       waitlist_count: { Args: Record<PropertyKey, never>; Returns: number };
+      waitlist_survey_summary: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
       weekly_creator_summaries: {
         Args: { since: string };
         Returns: {

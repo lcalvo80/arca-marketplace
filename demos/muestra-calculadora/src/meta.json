@@ -1,0 +1,9 @@
+{
+  "slug": "muestra-calculadora",
+  "id": "M06",
+  "title": "Calculadora",
+  "version": "1.0.0",
+  "accent": "#1f5fbf",
+  "accentSoft": "#e3edfb",
+  "tabs": ["calc", "history", "settings"]
+}

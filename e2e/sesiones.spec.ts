@@ -242,6 +242,43 @@ test.describe("cuenta (IAM-02, IAM-06)", () => {
   });
 });
 
+test.describe("lista de espera (C27)", () => {
+  test("tras apuntarse aparece la encuesta y se guarda sin el correo", async ({
+    page,
+  }, testInfo) => {
+    const email = uniqueEmail("espera", testInfo.project.name);
+    const comment = `Un panel de facturas ${Date.now()}`;
+    await page.goto("/es/waitlist");
+    await page.getByLabel("Tu email").fill(email);
+    await page.getByLabel("Vender").check();
+    await page.getByRole("button", { name: "Avisadme" }).click();
+    await expect(page.getByText("¡Apuntado!")).toBeVisible();
+
+    const survey = page.getByRole("form", {
+      name: "Una pregunta rápida (opcional)",
+    });
+    await survey.getByLabel("Negocios").check();
+    await survey.getByLabel("Utilidades").check();
+    await survey.getByLabel("De 5 a 15 €").check();
+    await survey.getByLabel(/Qué herramienta te gustaría/).fill(comment);
+    await survey.getByRole("button", { name: "Enviar respuestas" }).click();
+    await expect(page.getByText(/Gracias! Tus respuestas/)).toBeVisible();
+
+    const { data } = await admin()
+      .from("waitlist_survey")
+      .select("*")
+      .eq("comment", comment)
+      .single();
+    expect(data).toMatchObject({
+      role_interest: "creator",
+      categories: ["negocios", "utilidades"],
+      price_band: "5_15",
+      source: "waitlist",
+    });
+    expect(JSON.stringify(data)).not.toContain(email);
+  });
+});
+
 test.describe("soporte (SUP-02, SUP-03, VEN-06)", () => {
   test("sin cuenta, la ayuda da un número de caso", async ({ page }) => {
     await page.goto("/es/help");
