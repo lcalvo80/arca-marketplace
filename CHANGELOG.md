@@ -11,6 +11,7 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 - Nueva variable `STRIPE_EVENT_SCOPE` (solo para pruebas): marca los pagos y hace que cada webhook atienda solo los suyos. Como la cuenta de prueba de Stripe es compartida, `dev` ignora los pagos de la CI y la CI los de `dev`. Las cuentas de creadores no llevan marca y se atienden igual.
 - Guía de Stripe: la clave restringida necesita también **Transfers** (escritura); sin ella, el reembolso devuelve el dinero pero no recupera la parte del creador.
 - La página de pago de Stripe sale con la marca de Glivik: nombre, fondo «paper», botón «ink», letra Inter y esquinas redondeadas. Logo, nombre público, web y descriptor bancario se cambian a mano en el panel de Stripe (guía «Marca de Glivik en Stripe»): hoy dicen «Arca» y `www.arca.com`.
+- Arreglo encontrado en la compra de prueba (C15, T20): en las versiones de prueba, al volver de Stripe se llegaba a «Entra en Glivik» en vez de al pedido. La web mandaba de vuelta a la dirección del despliegue concreto (`…-fzpivm3ag-…`), que para el navegador es otra web sin la sesión iniciada. Ahora usa la dirección estable de la rama (`…-git-dev-…`). En producción no cambia nada.
 
 ### Comprobación de tareas programadas (T15)
 
