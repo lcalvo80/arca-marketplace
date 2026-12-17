@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Finding } from "@/lib/upload/findings";
 import { assemblePackage } from "@/lib/package/assemble";
 import { MANIFEST_FILE } from "@/lib/package/manifest";
+import { parseSurveySummary, type SurveySummary } from "@/lib/waitlist";
 import { PACKAGE_MAX_BYTES } from "@/lib/upload/limits";
 import { readZipEntries } from "@/lib/upload/zip";
 import { awaitsModeration } from "@/lib/versions/status";
@@ -657,4 +658,12 @@ export async function listAppeals(): Promise<AdminAppeal[]> {
   const { data, error } = await supabase.rpc("admin_report_appeals");
   if (error) throw new Error(error.message);
   return data;
+}
+
+/** Resumen anónimo de la encuesta de la lista de espera (C27 · T28). Solo el admin. */
+export async function getWaitlistSurveySummary(): Promise<SurveySummary> {
+  const supabase = await client();
+  const { data, error } = await supabase.rpc("waitlist_survey_summary");
+  if (error) throw new Error(error.message);
+  return parseSurveySummary(data);
 }

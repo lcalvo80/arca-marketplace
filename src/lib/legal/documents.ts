@@ -86,7 +86,7 @@ Si cambiamos estos términos, te lo avisaremos con antelación razonable. Los ca
     slug: "privacidad",
     title: "Política de privacidad",
     summary: "Qué datos tratamos, para qué y cuáles son tus derechos (RGPD).",
-    updated: "2026-12-07",
+    updated: "2026-12-17",
     body: `## 1. Responsable
 
 ${TITULAR}
@@ -98,6 +98,7 @@ ${TITULAR}
 - **Datos de cobro de los creadores:** para pagarles sus ventas (los gestiona Stripe). Base legal: contrato.
 - **Valoraciones, respuestas y favoritos:** para mostrar opiniones y guardar tus preferencias. Base legal: contrato.
 - **Correo en la lista de espera:** para avisarte cuando abramos. Base legal: consentimiento.
+- **Encuesta opcional de la lista de espera** (qué herramientas te interesan, cuánto pagarías y un comentario libre): para decidir qué traer primero al catálogo. Es anónima: no se guarda con tu correo ni con tu cuenta. Base legal: consentimiento.
 - **Correos automáticos (venta, revisión, resumen semanal):** para informarte de lo que pasa con tu cuenta. Base legal: contrato e interés legítimo; puedes desactivar el resumen semanal en tu panel.
 
 No vendemos tus datos ni los usamos para publicidad de terceros.

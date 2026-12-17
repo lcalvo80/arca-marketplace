@@ -141,7 +141,38 @@
     "metaDescription": "Apúntate a la lista de espera de Glivik y te avisamos cuando abramos al público.",
     "counter": "Ya somos <strong>{count}</strong> {n, plural, one {persona esperando} other {personas esperando}}.",
     "lead": "Glivik abre pronto al público. Déjanos tu correo y te avisamos el día del lanzamiento. Solo ese aviso: sin spam.",
-    "privacy": "Usaremos tu correo solo para avisarte. Consulta la <link>política de privacidad</link>."
+    "privacy": "Usaremos tu correo solo para avisarte. Consulta la <link>política de privacidad</link>.",
+    "survey": {
+      "title": "Una pregunta rápida (opcional)",
+      "lead": "Nos ayuda a decidir qué herramientas traer primero. Son tres preguntas y tardas menos de un minuto.",
+      "categories": "¿Qué tipo de herramientas te interesan?",
+      "category": {
+        "productividad": "Productividad",
+        "negocios": "Negocios",
+        "automatizacion": "Automatización",
+        "educacion": "Educación",
+        "diseno": "Diseño",
+        "desarrollo": "Desarrollo",
+        "utilidades": "Utilidades"
+      },
+      "price": "¿Cuánto pagarías por una herramienta que te ahorre trabajo?",
+      "priceBand": {
+        "gratis": "Solo gratis",
+        "hasta_5": "Hasta 5 €",
+        "5_15": "De 5 a 15 €",
+        "15_30": "De 15 a 30 €",
+        "mas_30": "Más de 30 €"
+      },
+      "comment": "¿Qué herramienta te gustaría encontrar? (opcional)",
+      "commentPlaceholder": "Por ejemplo: un panel para seguir mis facturas",
+      "anonymous": "Tus respuestas son anónimas: no se guardan con tu correo. No escribas datos personales.",
+      "submit": "Enviar respuestas",
+      "sending": "Enviando…",
+      "skip": "Ahora no",
+      "thanks": "¡Gracias! Tus respuestas nos ayudan a preparar el catálogo.",
+      "missingPrice": "Elige cuánto pagarías.",
+      "saveFailed": "No se pudo guardar. Inténtalo de nuevo."
+    }
   },
   "licenses": {
     "personal": "Uso personal",

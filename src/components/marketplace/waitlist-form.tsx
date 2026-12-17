@@ -6,6 +6,7 @@ import { joinWaitlist } from "@/app/_actions/waitlist";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { WaitlistSurvey } from "@/components/marketplace/waitlist-survey";
 import type { Attribution } from "@/lib/attribution";
 import { EVENTS } from "@/lib/observability/events";
 import { track } from "@/lib/observability/track";
@@ -33,9 +34,12 @@ export function WaitlistForm({
 
   if (state.status === "ok") {
     return (
-      <p role="status" className="text-lg font-medium">
-        {state.message}
-      </p>
+      <div className="flex w-full max-w-xl flex-col gap-4">
+        <p role="status" className="text-lg font-medium">
+          {state.message}
+        </p>
+        <WaitlistSurvey role={state.role} source={source} tone={tone} />
+      </div>
     );
   }
 

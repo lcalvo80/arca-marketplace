@@ -25,6 +25,7 @@ export const RATE_LIMITS = {
   checkout: { name: "checkout", limit: 10, windowSeconds: 600 },
   webhook: { name: "webhook", limit: 300, windowSeconds: 60 },
   waitlist: { name: "waitlist", limit: 5, windowSeconds: 3600 },
+  waitlistSurvey: { name: "waitlist-survey", limit: 5, windowSeconds: 3600 },
   review: { name: "review", limit: 20, windowSeconds: 3600 },
   export: { name: "export", limit: 5, windowSeconds: 3600 },
   account: { name: "account", limit: 10, windowSeconds: 600 },

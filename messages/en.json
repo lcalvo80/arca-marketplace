@@ -141,7 +141,38 @@
     "metaDescription": "Join the Glivik waitlist and we will let you know when we open to the public.",
     "counter": "<strong>{count}</strong> {n, plural, one {person is} other {people are}} already waiting.",
     "lead": "Glivik opens to the public soon. Leave your email and we will let you know on launch day. Just that one email: no spam.",
-    "privacy": "We will only use your email to notify you. See the <link>privacy policy</link>."
+    "privacy": "We will only use your email to notify you. See the <link>privacy policy</link>.",
+    "survey": {
+      "title": "One quick question (optional)",
+      "lead": "It helps us decide which tools to bring first. Three questions, under a minute.",
+      "categories": "What kind of tools are you interested in?",
+      "category": {
+        "productividad": "Productivity",
+        "negocios": "Business",
+        "automatizacion": "Automation",
+        "educacion": "Education",
+        "diseno": "Design",
+        "desarrollo": "Development",
+        "utilidades": "Utilities"
+      },
+      "price": "How much would you pay for a tool that saves you work?",
+      "priceBand": {
+        "gratis": "Free only",
+        "hasta_5": "Up to €5",
+        "5_15": "€5 to €15",
+        "15_30": "€15 to €30",
+        "mas_30": "Over €30"
+      },
+      "comment": "What tool would you like to find? (optional)",
+      "commentPlaceholder": "For example: a dashboard to track my invoices",
+      "anonymous": "Your answers are anonymous: they are not stored with your email. Do not include personal data.",
+      "submit": "Send answers",
+      "sending": "Sending…",
+      "skip": "Not now",
+      "thanks": "Thank you! Your answers help us build the catalogue.",
+      "missingPrice": "Choose how much you would pay.",
+      "saveFailed": "Could not save. Please try again."
+    }
   },
   "licenses": {
     "personal": "Personal use",
