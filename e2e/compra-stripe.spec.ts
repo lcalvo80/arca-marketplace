@@ -107,6 +107,8 @@ async function destinationAccount(): Promise<string> {
       },
     },
     defaults: {
+      // Sin web, Stripe deja las transferencias restringidas.
+      profile: { business_url: "https://glivik.com" },
       responsibilities: {
         fees_collector: "application",
         losses_collector: "application",
