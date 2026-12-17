@@ -49,6 +49,21 @@ describe("checkoutSessionParams", () => {
     expect(p.customer_email).toBe("ana@example.com");
   });
 
+  it("marca el pago con el ámbito del entorno, si lo hay", () => {
+    const p = checkoutSessionParams(order, {
+      siteUrl: "https://glivik.test",
+      automaticTax: false,
+      now,
+      scope: "e2e",
+    });
+    expect(p.metadata).toEqual({
+      order_id: order.orderId,
+      buyer_id: order.buyerId,
+      scope: "e2e",
+    });
+    expect(p.payment_intent_data?.metadata).toEqual(p.metadata);
+  });
+
   it("vuelve a la página de pedido o al artefacto, en español por defecto", () => {
     const p = checkoutSessionParams(order, {
       siteUrl: "https://glivik.test/",

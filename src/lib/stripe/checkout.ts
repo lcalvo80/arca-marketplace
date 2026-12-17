@@ -36,6 +36,8 @@ export function checkoutSessionParams(
     /** Idioma de la página de pago y de las URL de vuelta. */
     locale?: Locale;
     now?: Date;
+    /** Ámbito del entorno (ver `StripeConfig.eventScope`); sin él, no se marca. */
+    scope?: string | null;
   },
 ): Stripe.Checkout.SessionCreateParams {
   if (!Number.isInteger(order.amountCents) || order.amountCents <= 0) {
@@ -51,7 +53,11 @@ export function checkoutSessionParams(
   const site = options.siteUrl.replace(/\/$/, "");
   const now = options.now ?? new Date();
   const locale = options.locale ?? DEFAULT_LOCALE;
-  const metadata = { order_id: order.orderId, buyer_id: order.buyerId };
+  const metadata = {
+    order_id: order.orderId,
+    buyer_id: order.buyerId,
+    ...(options.scope ? { scope: options.scope } : {}),
+  };
 
   return {
     mode: "payment",

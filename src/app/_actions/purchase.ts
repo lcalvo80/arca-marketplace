@@ -145,6 +145,7 @@ export async function startCheckout(
           siteUrl: siteConfig.url,
           automaticTax: config.automaticTax,
           invoices: config.invoices,
+          scope: config.eventScope,
           locale: toLocale(await getLocale()),
         },
       ),

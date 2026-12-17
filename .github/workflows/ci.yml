@@ -127,6 +127,25 @@ jobs:
           STRIPE_WEBHOOK_SECRET: whsec_e2e_local_pruebas
           E2E_STRIPE_WEBHOOK_SECRET: whsec_e2e_local_pruebas
         run: pnpm exec playwright test e2e/catalogo-piloto.spec.ts --trace off
+      # Compra real con Stripe en modo prueba (C2): pago con la tarjeta 4242
+      # en la página de Stripe, aviso, licencia y reembolso desde /admin. Solo
+      # corre si el repositorio tiene el secreto E2E_STRIPE_SECRET_KEY (clave
+      # de prueba); sin él, la prueba se salta. La marca STRIPE_EVENT_SCOPE
+      # hace que el webhook de dev ignore estos pagos.
+      - name: Compra real con Stripe en modo prueba (C2)
+        env:
+          E2E_STRIPE_SECRET_KEY: ${{ secrets.E2E_STRIPE_SECRET_KEY }}
+          E2E_STRIPE_DESTINATION: ${{ vars.E2E_STRIPE_DESTINATION }}
+          E2E_STRIPE_WEBHOOK_SECRET: whsec_e2e_local_pruebas
+        run: |
+          if [ -z "$E2E_STRIPE_SECRET_KEY" ]; then
+            echo "Sin E2E_STRIPE_SECRET_KEY: se salta la compra real (C2)."
+            exit 0
+          fi
+          STRIPE_SECRET_KEY="$E2E_STRIPE_SECRET_KEY" \
+          STRIPE_WEBHOOK_SECRET=whsec_e2e_local_pruebas \
+          STRIPE_EVENT_SCOPE=e2e CHECKOUT_ENABLED=1 \
+            pnpm exec playwright test e2e/compra-stripe.spec.ts --trace off
       - name: Subir informe y capturas si falla
         if: failure()
         uses: actions/upload-artifact@v4

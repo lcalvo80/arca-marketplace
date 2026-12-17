@@ -20,7 +20,7 @@ Las cuentas de los creadores se crean con **Accounts v2** (la API actual de Stri
 
 ## 2. Claves y webhooks
 
-1. **Desarrolladores → Claves de API**: crea una **clave restringida** (`rk_test_…`) con permiso de escritura en Checkout Sessions, Accounts (v1 y v2), Account Links, Refunds y Events, y de lectura en el resto que use la web. Es más segura que la clave secreta (`sk_test_…`), que también funciona. Si una clave aparece en un chat, un correo o un commit, **cámbiala** (_Roll key_).
+1. **Desarrolladores → Claves de API**: crea una **clave restringida** (`rk_test_…`) con permiso de escritura en Checkout Sessions, Accounts (v1 y v2), Account Links, Refunds, Transfers y Events, y de lectura en el resto que use la web. **Transfers** hace falta para el reembolso: la web devuelve el dinero y recupera la parte del creador (revierte la transferencia); sin ese permiso, el reembolso se queda a medias. Es más segura que la clave secreta (`sk_test_…`), que también funciona. Si una clave aparece en un chat, un correo o un commit, **cámbiala** (_Roll key_).
 2. **Desarrolladores → Webhooks → Añadir endpoint**, dos veces, con la misma URL `https://<tu-web-de-dev>/api/webhooks/stripe`:
    - **Eventos de tu cuenta:** `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded`, `charge.dispute.created`, `charge.dispute.closed`. Copia su secreto de firma (`whsec_…`).
    - **Eventos de cuentas conectadas (Connect):** `account.updated`, `payout.failed`. Copia su secreto de firma.
@@ -55,6 +55,14 @@ Vuelve a desplegar `dev` para que se apliquen.
 5. Reembolso: en Stripe, abre el pago → **Reembolsar**, marcando «Revertir la transferencia» y «Reembolsar la comisión». El comprador pierde el acceso y la venta se descuenta.
 
 En local, el mismo circuito funciona con la [Stripe CLI](https://docs.stripe.com/stripe-cli): `stripe listen --forward-to localhost:3000/api/webhooks/stripe` (te da un `whsec_…` temporal para `STRIPE_WEBHOOK_SECRET`).
+
+### Prueba automática (C2)
+
+`e2e/compra-stripe.spec.ts` repite este circuito sola, contra Stripe en modo prueba: crea un creador con una cuenta conectada de prueba, compra con la tarjeta `4242` en la página real de Stripe, comprueba el aviso, la licencia y la comisión del 20 %, y reembolsa desde **/admin → Pedidos** (el acceso se pierde y la transferencia al creador se revierte).
+
+- En la CI corre si el repositorio tiene el secreto `E2E_STRIPE_SECRET_KEY` (**Settings → Secrets and variables → Actions**): una clave de **prueba** `rk_test_…` con los permisos de arriba. Sin el secreto, el paso se salta. Opcional: la variable `E2E_STRIPE_DESTINATION` con una cuenta conectada de prueba ya activa (`acct_…`); si falta, la prueba crea una y la reutiliza.
+- Los avisos de Stripe de estos pagos se leen de la API y se firman en la propia prueba; no hace falta la Stripe CLI.
+- Los pagos de la prueba llevan la marca `scope=e2e` y la web se arranca con `STRIPE_EVENT_SCOPE=e2e`. Como la cuenta de prueba de Stripe es compartida, el webhook de **dev** (sin esa variable) ignora esos pagos, y la prueba ignora los de dev. No pongas `STRIPE_EVENT_SCOPE` en Vercel.
 
 Todas las sesiones de pago llevan la etiqueta `arca-checkout-ficha-…` (`integration_identifier`), para filtrarlas en el panel de Stripe.
 
