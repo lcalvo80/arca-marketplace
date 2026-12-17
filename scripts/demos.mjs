@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Catálogo piloto D01–D05 (docs/producto/artefactos-demo-v1.md).
+ * Catálogo piloto D01–D05 (docs/producto/artefactos-demo-v1.md) y muestras
+ * M06–M10 de la prueba de portabilidad POR-01.
  *
  *   node scripts/demos.mjs build   → genera demos/<slug>/paquete/artifact.html
  *   node scripts/demos.mjs examples → exporta el JSON del ejemplo de cada demo a examples/ejemplo.json
@@ -30,6 +31,19 @@ export const SLUGS = [
   "trip-planner-studio",
   "quiz-studio",
 ];
+/**
+ * Muestras M06–M10 de la prueba de portabilidad POR-01
+ * (docs/producto/portabilidad/protocolo-por-01.md). No son productos a la venta:
+ * con D01–D05 completan los 10 artefactos que se reconstruyen en otra cuenta.
+ */
+export const MUESTRAS = [
+  "muestra-calculadora",
+  "muestra-graficos",
+  "muestra-tres-en-raya",
+  "muestra-formulario",
+  "muestra-editor",
+];
+const ALL = [...SLUGS, ...MUESTRAS];
 
 const read = (p) => readFileSync(p, "utf8");
 const indent = (text, n) =>
@@ -142,7 +156,7 @@ function zipAll() {
     "Generado por `node scripts/demos.mjs zip`. No editar a mano.",
     "",
   ];
-  for (const slug of SLUGS) {
+  for (const slug of ALL) {
     const pkgDir = join(ROOT, slug, "paquete");
     const meta = JSON.parse(read(join(ROOT, slug, "src", "meta.json")));
     const files = walk(pkgDir).map((p) => ({
@@ -175,7 +189,7 @@ async function examples() {
       : {},
   );
   const page = await browser.newPage();
-  for (const slug of SLUGS) {
+  for (const slug of ALL) {
     const file = join(ROOT, slug, "paquete", "artifact.html");
     await page.goto(`file://${file}`);
     const panel = await page
@@ -197,7 +211,7 @@ const cmd = process.argv[2];
 if (cmd === "examples") {
   await examples();
 } else if (cmd === "build" || cmd === "zip") {
-  for (const slug of SLUGS) {
+  for (const slug of ALL) {
     try {
       statSync(join(ROOT, slug, "src", "app.js"));
     } catch {

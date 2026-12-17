@@ -4,6 +4,12 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Prueba de portabilidad POR-01 preparada
+
+- Cinco muestras nuevas, solo para la prueba y no a la venta: Calculadora (M06), Gráfico de barras (M07), Tres en raya (M08), Inscripciones (M09) y Editor de notas (M10). Con D01–D05 suman las 10 que pide POR-01 (calculadora, dashboard, simulador, gestor, visualización, juego, formulario, editor y datos CSV).
+- Cada muestra tiene su paquete completo (`INSTALL.md`, `PROMPT.md`, `TESTS.md`…), ES/EN, ejemplo, exportación e importación, y pasa las mismas pruebas automáticas que las demos: casos M06-01…M10-05, comunes y accesibilidad (`pnpm demos:test`), y la validación de subida (`pnpm test`).
+- Protocolo paso a paso y plantilla de resultados en `docs/producto/portabilidad/`: congelar huellas, cuenta limpia, reconstrucción, qué registrar, denominador bruto sobre las 10 y decisión GO/NO-GO. El umbral de GO queda como propuesta del responsable.
+
 ### Encuesta corta en la lista de espera (C27)
 
 - Al apuntarse a la lista de espera aparece una encuesta voluntaria de tres preguntas: qué tipo de herramientas interesan (las siete categorías del catálogo inicial), cuánto pagaría por una y qué herramienta le gustaría encontrar. Se puede saltar.

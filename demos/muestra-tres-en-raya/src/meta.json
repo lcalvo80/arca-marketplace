@@ -1,0 +1,9 @@
+{
+  "slug": "muestra-tres-en-raya",
+  "id": "M08",
+  "title": "Tres en raya",
+  "version": "1.0.0",
+  "accent": "#b3412f",
+  "accentSoft": "#fbe9e6",
+  "tabs": ["game", "scores", "settings"]
+}

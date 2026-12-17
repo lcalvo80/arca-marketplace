@@ -7,8 +7,8 @@ import { findLibraryReferences } from "./dependencies";
 import { createZip } from "./zip-writer";
 
 /**
- * Catálogo piloto D01–D05 (docs/producto/artefactos-demo-v1.md): los cinco
- * paquetes de demos/ tienen que pasar la misma validación que cualquier
+ * Catálogo piloto D01–D05 (docs/producto/artefactos-demo-v1.md) y muestras
+ * M06–M10 de POR-01: los diez paquetes de demos/ tienen que pasar la misma validación que cualquier
  * subida de un creador (PKG-01, PKG-02, PKG-03, PKG-05) y el análisis
  * estático sin avisos (SEC-02).
  */
@@ -19,6 +19,12 @@ const SLUGS = [
   "csv-insight-studio",
   "trip-planner-studio",
   "quiz-studio",
+  // Muestras M06–M10 de la prueba de portabilidad POR-01.
+  "muestra-calculadora",
+  "muestra-graficos",
+  "muestra-tres-en-raya",
+  "muestra-formulario",
+  "muestra-editor",
 ];
 const PRODUCT = "22222222-2222-4222-8222-222222222222";
 

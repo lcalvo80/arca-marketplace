@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "app": "muestra-graficos",
+  "appVersion": "1.0.0",
+  "data": {
+    "title": "Ventas por mes",
+    "unit": "€",
+    "sort": "none",
+    "rows": [
+      {
+        "label": "Enero",
+        "value": 1200
+      },
+      {
+        "label": "Febrero",
+        "value": 950
+      },
+      {
+        "label": "Marzo",
+        "value": 1430
+      },
+      {
+        "label": "Abril",
+        "value": 800
+      }
+    ]
+  }
+}

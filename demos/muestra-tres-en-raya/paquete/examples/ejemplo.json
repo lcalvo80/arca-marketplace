@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "app": "muestra-tres-en-raya",
+  "appVersion": "1.0.0",
+  "data": {
+    "board": [
+      "X",
+      "O",
+      "",
+      "",
+      "X",
+      "",
+      "",
+      "",
+      "O"
+    ],
+    "starter": "X",
+    "names": {
+      "X": "Ana",
+      "O": "Bruno"
+    },
+    "scores": {
+      "X": 2,
+      "O": 1,
+      "draw": 1
+    }
+  }
+}

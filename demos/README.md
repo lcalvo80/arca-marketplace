@@ -12,22 +12,36 @@ Los cinco productos del documento [artefactos-demo-v1.md](../docs/producto/artef
 
 \* Precios de referencia propuestos en el documento, **no aprobados**. Se fijan en la ficha de Glivik.
 
+## Muestras M06–M10 de la prueba de portabilidad POR-01
+
+Cinco herramientas sencillas que completan, con D01–D05, las 10 muestras que pide POR-01. **No se venden**: solo sirven para comprobar que un paquete se reconstruye en otra cuenta de Claude. Protocolo y plantilla en [docs/producto/portabilidad](../docs/producto/portabilidad/protocolo-por-01.md).
+
+| ID  | Muestra           | Carpeta                                       | Tipo          |
+| --- | ----------------- | --------------------------------------------- | ------------- |
+| M06 | Calculadora       | [muestra-calculadora](muestra-calculadora/)   | Calculadora   |
+| M07 | Gráfico de barras | [muestra-graficos](muestra-graficos/)         | Visualización |
+| M08 | Tres en raya      | [muestra-tres-en-raya](muestra-tres-en-raya/) | Juego         |
+| M09 | Inscripciones     | [muestra-formulario](muestra-formulario/)     | Formulario    |
+| M10 | Editor de notas   | [muestra-editor](muestra-editor/)             | Editor        |
+
+Tienen la misma estructura, los mismos comandos y las mismas pruebas que las demos (casos M0x-01…05 y comunes).
+
 ## Estado
 
 **Construido y probado en navegador. No certificado ni autorizado para la venta.**
 
-| Paso                                                     | Estado                                                               |
-| -------------------------------------------------------- | -------------------------------------------------------------------- |
-| Código, ES/EN, ejemplo, exportar/importar, 390 y 1440 px | Hecho                                                                |
-| Casos D01-01…D05-05 y comunes C01, C03, C04, C05 + axe   | PASS en Chromium (ver «Evidencias»)                                  |
-| Paquete válido para Glivik (PKG-01, 02, 03, 05; SEC-02)  | PASS (`src/lib/package/demos.test.ts`)                               |
-| C02 · reconstrucción en Claude con cuenta independiente  | Pendiente (manual)                                                   |
-| Matriz Claude web Free / Pro / móvil                     | Pendiente (manual; no se anuncia compatibilidad sin prueba)          |
-| Texto de licencia `glivik-personal-v1`                   | Pendiente de aprobación legal                                        |
-| Capturas 1440×900, captura móvil 390 px y vídeo 30–60 s  | Capturas 1440×900 generadas en las pruebas; móvil y vídeo pendientes |
-| Escenarios E01–E06 y E08–E10 con los ZIP reales          | PASS en local y en CI (`e2e/catalogo-piloto.spec.ts`)                |
-| E07 · instalación con otra cuenta de Claude              | Pendiente (manual, como C02)                                         |
-| Publicación en staging (arca-dev) como catálogo piloto   | Pendiente                                                            |
+| Paso                                                     | Estado                                                                |
+| -------------------------------------------------------- | --------------------------------------------------------------------- |
+| Código, ES/EN, ejemplo, exportar/importar, 390 y 1440 px | Hecho                                                                 |
+| Casos D01-01…D05-05 y comunes C01, C03, C04, C05 + axe   | PASS en Chromium (ver «Evidencias»)                                   |
+| Paquete válido para Glivik (PKG-01, 02, 03, 05; SEC-02)  | PASS (`src/lib/package/demos.test.ts`)                                |
+| C02 · reconstrucción en Claude con cuenta independiente  | Pendiente (manual): protocolo POR-01 listo, lo ejecuta el responsable |
+| Matriz Claude web Free / Pro / móvil                     | Pendiente (manual; no se anuncia compatibilidad sin prueba)           |
+| Texto de licencia `glivik-personal-v1`                   | Pendiente de aprobación legal                                         |
+| Capturas 1440×900, captura móvil 390 px y vídeo 30–60 s  | Capturas 1440×900 generadas en las pruebas; móvil y vídeo pendientes  |
+| Escenarios E01–E06 y E08–E10 con los ZIP reales          | PASS en local y en CI (`e2e/catalogo-piloto.spec.ts`)                 |
+| E07 · instalación con otra cuenta de Claude              | Pendiente (manual, como C02)                                          |
+| Publicación en staging (arca-dev) como catálogo piloto   | Pendiente                                                             |
 
 ## Estructura
 

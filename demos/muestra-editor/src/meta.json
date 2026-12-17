@@ -1,0 +1,9 @@
+{
+  "slug": "muestra-editor",
+  "id": "M10",
+  "title": "Editor de notas",
+  "version": "1.0.0",
+  "accent": "#8a6d00",
+  "accentSoft": "#faf3d9",
+  "tabs": ["notes", "edit", "preview", "settings"]
+}
