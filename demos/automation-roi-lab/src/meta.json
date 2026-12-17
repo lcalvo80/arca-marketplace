@@ -1,0 +1,9 @@
+{
+  "slug": "automation-roi-lab",
+  "id": "D02",
+  "title": "Automation ROI Lab",
+  "version": "1.0.0",
+  "accent": "#0f6e64",
+  "accentSoft": "#e0f2ef",
+  "tabs": ["inputs", "results", "scenarios", "settings"]
+}

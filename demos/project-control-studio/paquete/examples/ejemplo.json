@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "app": "project-control-studio",
+  "appVersion": "1.0.0",
+  "data": {
+    "projects": [
+      {
+        "id": "P1",
+        "name": "Atlas",
+        "owner": "A",
+        "status": "active",
+        "progress": 60,
+        "budgetCents": 1000000,
+        "spentCents": 800000,
+        "start": "2027-01-01",
+        "end": "2027-03-31"
+      },
+      {
+        "id": "P2",
+        "name": "Nova",
+        "owner": "B",
+        "status": "active",
+        "progress": 40,
+        "budgetCents": 500000,
+        "spentCents": 600000,
+        "start": "2027-01-01",
+        "end": "2027-03-31"
+      },
+      {
+        "id": "P3",
+        "name": "Iris",
+        "owner": "C",
+        "status": "completed",
+        "progress": 100,
+        "budgetCents": 200000,
+        "spentCents": 180000,
+        "start": "2027-01-01",
+        "end": "2027-03-31"
+      }
+    ],
+    "risks": [
+      {
+        "id": "R1",
+        "projectId": "P1",
+        "description": "Dependencia de un proveedor externo",
+        "probability": 4,
+        "impact": 4,
+        "status": "open"
+      }
+    ]
+  }
+}
