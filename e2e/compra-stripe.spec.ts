@@ -172,7 +172,9 @@ async function stripeFrame(
  * «Pagar». El correo ya viene puesto por la web (`customer_email`).
  */
 async function payOnStripe(page: Page) {
-  await page.waitForURL(/checkout\.stripe\.com/, { timeout: 60_000 });
+  await page.waitForURL((url) => url.hostname === "checkout.stripe.com", {
+    timeout: 60_000,
+  });
   await stripeFrame(page, '[data-testid="payment-form-submit-button"]');
   // Con precio adaptable, Stripe puede ofrecer otra moneda: se paga en euros.
   // Al cambiarla, Stripe vuelve a pintar el formulario.
