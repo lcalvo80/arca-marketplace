@@ -19,6 +19,40 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 - El revisor suma dos bloques: eficacia de marketing y comprobación de hechos contra el código.
 - El control automático exige el brief estratégico y la misma CTA en todas las redes, y bloquea hashtags con marcas ajenas. Las reglas nuevas tienen pruebas.
 
+### Marca en las pruebas de disputa
+
+- Las pruebas que se envían a Stripe y al banco en una disputa (SUP-05) decían «Arca marketplace». Ahora usan el nombre del sitio (`siteConfig.name`, «Glivik»). Una prueba impide que vuelva la marca antigua.
+
+### Comprobación de tareas programadas (T15)
+
+- El análisis semanal de CodeQL y las actualizaciones de Dependabot no se han ejecutado nunca: GitHub los lee de la rama por defecto, que sigue siendo `main` (vacía). Se arregla con A1 (rama por defecto `dev`), que pasa a prioridad P1.
+- Las tres tareas programadas de Vercel no se ejecutan en ningún entorno: Producción sirve un despliegue del 6/12 sin ellas y Preview las crea apagadas. Nuevo ajuste opcional A7 para activarlas en `dev`.
+- Nuevo ajuste A6: activar la detección de claves y el bloqueo al subirlas, gratis en repositorios públicos y hoy apagados.
+- C39 (fichas piloto en staging) queda para después del GO de POR-01 y antes de la prueba con usuarios.
+
+### Prueba de portabilidad POR-01 preparada
+
+- Cinco muestras nuevas, solo para la prueba y no a la venta: Calculadora (M06), Gráfico de barras (M07), Tres en raya (M08), Inscripciones (M09) y Editor de notas (M10). Con D01–D05 suman las 10 que pide POR-01 (calculadora, dashboard, simulador, gestor, visualización, juego, formulario, editor y datos CSV).
+- Cada muestra tiene su paquete completo (`INSTALL.md`, `PROMPT.md`, `TESTS.md`…), ES/EN, ejemplo, exportación e importación, y pasa las mismas pruebas automáticas que las demos: casos M06-01…M10-05, comunes y accesibilidad (`pnpm demos:test`), y la validación de subida (`pnpm test`).
+- Protocolo paso a paso y plantilla de resultados en `docs/producto/portabilidad/`: congelar huellas, cuenta limpia, reconstrucción, qué registrar, denominador bruto sobre las 10 y decisión GO/NO-GO. El umbral de GO lo fijó el responsable el 17/12: al menos 8 de 10 en Claude web y ningún fallo de seguridad.
+
+### Encuesta corta en la lista de espera (C27)
+
+- Al apuntarse a la lista de espera aparece una encuesta voluntaria de tres preguntas: qué tipo de herramientas interesan (las siete categorías del catálogo inicial), cuánto pagaría por una y qué herramienta le gustaría encontrar. Se puede saltar.
+- Es anónima: la tabla `waitlist_survey` no guarda correo, cuenta ni IP, así que las respuestas no se pueden unir a la lista de espera. Cualquiera puede responder (con límite de envíos) y nadie las lee desde la web.
+- El admin ve el resumen en `/admin/encuesta`: recuentos y porcentajes por precio, categoría e interés, y los 30 comentarios más recientes.
+- La política de privacidad lo explica (versión del 17/12/2026).
+
+### Catálogo piloto: cinco artefactos demo D01–D05 (V13)
+
+- Construidos los cinco productos del documento de demos, cada uno en un solo `artifact.html` que funciona sin conexión: Project Control Studio (D01), Automation ROI Lab (D02), CSV Insight Studio (D03), Trip Planner Studio (D04) y Quiz Studio (D05).
+- Todos tienen ES/EN, datos de ejemplo, exportación e importación JSON validada (schemaVersion 1), reinicio con confirmación, diseño para 390 y 1440 px y ninguna petición de red.
+- Cada paquete trae `INSTALL.md`, `PROMPT.md`, `LICENSE.md`, `TESTS.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, `manifest.json` y ejemplos. `pnpm demos:zip` genera los ZIP y sus huellas SHA-256.
+- Pruebas automáticas: los 25 casos D01-01…D05-05 y los comunes C01, C03, C04 y C05 más accesibilidad (axe), en escritorio y móvil (`pnpm demos:test`); y los cinco paquetes pasan la validación de subida de Glivik (`pnpm test`).
+- Escenarios del marketplace E01–E10 del documento de demos con los cinco ZIP reales (`e2e/catalogo-piloto.spec.ts`, en CI dentro de `e2e-sesiones`): alta y envío a revisión, rechazo de paquetes con `../` o sin `TESTS.md`, catálogo con búsqueda y filtros, compra y devolución con avisos de Stripe firmados en local, gratis, descarga segura, versión 1.0.1 y fichas sin HTML ejecutable. Todos pasan salvo E07, que es manual.
+- Encontrado: los paquetes rechazados no dejan registro de huella ni motivo (lo pide E02). Queda como tarea C38.
+- Pendiente: reconstrucción en Claude con otra cuenta (C02 y E07), compra real (C2), aprobación legal de la licencia, captura móvil y vídeo, y publicación de las fichas en staging (C39).
+
 ### Alta de creador en inglés (C9)
 
 - `/en/onboarding/creador` sale entera en inglés: ventajas, resumen del acuerdo, comisión con el formato del idioma, errores y botones. Con esto, C9 queda completa.

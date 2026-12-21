@@ -1,5 +1,5 @@
 /*
- * Pruebas de una disputa (SUP-05). Lógica pura: a partir de lo que Arca sabe
+ * Pruebas de una disputa (SUP-05). Lógica pura: a partir de lo que Glivik sabe
  * del pedido redacta los campos de `evidence` de Stripe. Van en inglés porque
  * las lee el banco de la persona compradora, no ella.
  *
@@ -7,6 +7,8 @@
  * descargas y devoluciones). Nada se inventa: si un dato no existe, el campo
  * se omite.
  */
+
+import { siteConfig } from "@/config/site";
 
 export type DisputeFacts = {
   dispute_id: string;
@@ -93,7 +95,7 @@ export function buildDisputeEvidence(
   const url = `${siteUrl.replace(/\/$/, "")}/a/${facts.artifact_slug}`;
   const evidence: DisputeEvidence = {
     product_description: clip(
-      `Digital product: "${facts.artifact_title}", a downloadable AI artifact sold on the Arca marketplace (${url}). ` +
+      `Digital product: "${facts.artifact_title}", a downloadable AI artifact sold on the ${siteConfig.name} marketplace (${url}). ` +
         `Order ${facts.order_id}, paid ${utc(facts.paid_at)}, ${money(facts.amount_cents, facts.currency)}. ` +
         "Access is delivered immediately after payment through the buyer's account library.",
     ),
@@ -162,5 +164,5 @@ function summary(facts: DisputeFacts): string {
   const downloads = first
     ? `The buyer downloaded the product ${facts.downloads.length}${facts.downloads.length >= DOWNLOADS_LIMIT ? "+" : ""} time(s), first on ${utc(first.at)}.`
     : "No download is recorded for this order.";
-  return `Arca marketplace order ${facts.order_id} for "${facts.artifact_title}". ${downloads}`;
+  return `${siteConfig.name} marketplace order ${facts.order_id} for "${facts.artifact_title}". ${downloads}`;
 }

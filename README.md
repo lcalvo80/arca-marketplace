@@ -4,7 +4,7 @@
 
 > Glivik no está afiliada ni respaldada por Anthropic. Claude es una marca de Anthropic.
 
-- Especificación completa y plan por fases: [docs/SPEC.md](docs/SPEC.md)
+- Documento de desarrollo: [especificación de lanzamiento V2.0](docs/producto/especificacion-lanzamiento-v2.md). Sustituye a [docs/SPEC.md](docs/SPEC.md) desde el 8/12/2026 ([ADR 0008](docs/decisiones/0008-especificacion-v2.md))
 - Entornos, ramas y despliegues: [docs/entornos.md](docs/entornos.md)
 - Decisiones de arquitectura (ADR): [docs/decisiones/](docs/decisiones/) — incluida la de [costes mínimos](docs/decisiones/0003-costes-minimos.md)
 - Runbooks de operación: [docs/runbooks/](docs/runbooks/)
@@ -40,4 +40,9 @@ Next.js (App Router) + TypeScript estricto · Tailwind CSS · Supabase (Postgres
 
 ## Estado
 
-Fase 0 (repositorio y CI/CD) completada. Fase 1 (sistema de diseño y marca) completada: manual vivo en `/brand` y resumen en [brand-kit/README.md](brand-kit/README.md). Fase 2 en curso: modelo de datos en `supabase/` y login con Supabase Auth (configuración en [docs/runbooks/supabase.md](docs/runbooks/supabase.md)). Fase 8 (salida a producción) en curso: estado en [docs/checklist-produccion.md](docs/checklist-produccion.md); arquitectura en [docs/arquitectura.md](docs/arquitectura.md) y operación diaria en [docs/operaciones.md](docs/operaciones.md). La web está en español (`/es`, por defecto) e inglés (`/en`): cómo funciona y cómo añadir textos en [ADR 0006](docs/decisiones/0006-idiomas.md). Ver [CHANGELOG.md](CHANGELOG.md).
+**A 17/12/2026, todo está en la rama `dev`, no en producción.**
+
+- **`dev`:** PR #1–#66 fusionados y CI en verde. Están el catálogo piloto con cinco demos ([demos/](demos/README.md)), el catálogo, la ficha, la subida y revisión de paquetes, la compra con Stripe Connect, la biblioteca, el soporte, las disputas, la contabilidad y la web en español (`/es`, por defecto) e inglés (`/en`). La web de pruebas es la dirección de Vercel de la rama `dev`.
+- **`main` y glivik.com:** `main` solo tiene el commit inicial y glivik.com sirve el esqueleto antiguo. Se publica solo con la orden «publica en producción».
+- **Qué falta y quién lo hace:** [docs/pendientes.md](docs/pendientes.md). Lista de salida a producción: [docs/checklist-produccion.md](docs/checklist-produccion.md). Seguridad: [docs/revision-seguridad-2026-12.md](docs/revision-seguridad-2026-12.md).
+- **Más documentación:** arquitectura en [docs/arquitectura.md](docs/arquitectura.md), operación diaria en [docs/operaciones.md](docs/operaciones.md), marca en `/brand` y [brand-kit/README.md](brand-kit/README.md), idiomas en [ADR 0006](docs/decisiones/0006-idiomas.md). Cambios en [CHANGELOG.md](CHANGELOG.md).

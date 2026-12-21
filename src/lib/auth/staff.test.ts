@@ -11,7 +11,7 @@ describe("roles internos", () => {
       "/admin/reportes",
       "/admin/compatibilidad",
     ]);
-    expect(areasFor(admin)).toHaveLength(13);
+    expect(areasFor(admin)).toHaveLength(14);
     expect(
       areasFor({ ...NO_ACCESS, roles: ["finance"] }).map((a) => a.href),
     ).toEqual([

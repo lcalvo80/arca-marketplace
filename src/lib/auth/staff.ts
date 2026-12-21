@@ -57,6 +57,7 @@ export const ADMIN_AREAS: readonly {
     label: "Compatibilidad",
     permission: "moderator",
   },
+  { href: "/admin/encuesta", label: "Encuesta", permission: "admin" },
   { href: "/admin/ajustes", label: "Ajustes", permission: "admin" },
   { href: "/admin/auditoria", label: "Auditoría", permission: "admin" },
 ];

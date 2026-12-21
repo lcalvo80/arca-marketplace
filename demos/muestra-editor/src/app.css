@@ -1,0 +1,13 @@
+.doc {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+#in-body {
+  width: 100%;
+  min-height: 260px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}

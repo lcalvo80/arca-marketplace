@@ -55,6 +55,23 @@ El responsable será, de momento, el titular de Glivik como persona física. Con
 - **Contratos** (acuerdo del creador, términos) los firma el titular en nombre propio.
 - Si más adelante se crea una sociedad, hay que cambiar el titular en Stripe, en los textos legales y en los contratos.
 
+## Tercera ronda (17/12/2026): decisiones de la revisión del proyecto
+
+Respuestas del responsable a las ocho decisiones abiertas de la revisión del 17/12 (numeradas D1–D8 en el [panel de seguimiento](https://claude.ai/artifact/XuoCnL3sD9gFXLL97RzCtU); no son las D01–D07 de la V2.0).
+
+| #   | Pregunta                      | Decisión                                                                                                                          |
+| --- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | Qué es la «versión interna»   | El entorno `dev` con Stripe en **modo prueba**, sin dinero real. Desbloquea la Fase 1.                                            |
+| D2  | Forma jurídica de quien vende | **Consultar antes al asesor fiscal** (alta de autónomo, sociedad o creador vendedor). Mientras, sigue el modelo de D01 de arriba. |
+| D3  | Presupuesto                   | **0 € hasta abrir ventas**; se revisa al terminar la Fase 1.                                                                      |
+| D4  | Trabajo sin fusionar          | **Fusionar ya el catálogo piloto**; el PR #65 (agente de contenido) queda para la Fase 3.                                         |
+| D5  | Repositorio público o privado | **Público y protegido**: retirar la rama con datos personales y activar protección de ramas y Dependabot.                         |
+| D6  | Qué es «lanzamiento global»   | **España, después la UE** (IVA por ventanilla única OSS) **y después el resto**.                                                  |
+| D7  | Claves de Upstash y Stripe    | **Limitar ambas**: Upstash como «Sensitive» y una clave de Stripe solo con los permisos necesarios. Lo hace el responsable.       |
+| D8  | Creadores Fundadores al 0 %   | **Se mantiene**: 0 % durante 90 días para los 50 primeros.                                                                        |
+
+**Umbral de la prueba de portabilidad POR-01** (17/12/2026): GO si al menos 8 de las 10 muestras se reconstruyen bien en Claude web, ninguna falla en seguridad (caso C05) y el formato es repetible. Detalle en el [protocolo POR-01](../producto/portabilidad/protocolo-por-01.md).
+
 ## Qué cambia en el código
 
 - Migración `20261215000100_decisiones_responsable.sql`: comisión general 20 % (antes 15 %), las cuatro combinaciones de compatibilidad y los nuevos plazos de soporte.
@@ -64,6 +81,6 @@ El responsable será, de momento, el titular de Glivik como persona física. Con
 
 ## Lo que no cambia
 
-- **Creadores Fundadores:** siguen al 0 % durante 90 días para los 50 primeros (ajustable en `/admin/ajustes`). La pregunta sobre la comisión no lo trató; si se quiere quitar, basta con poner su comisión al 20 % o el límite a 0.
+- **Creadores Fundadores:** siguen al 0 % durante 90 días para los 50 primeros (ajustable en `/admin/ajustes`). Confirmado el 17/12 (D8 de la tercera ronda). Si se quiere quitar más adelante, basta con poner su comisión al 20 % o el límite a 0.
 - **Exigir compatibilidad para vender** sigue apagado en `/admin/compatibilidad`: se puede encender cuando haya pruebas registradas.
 - La combinación **Claude Code · Free** se ha creado como se decidió. Si ese plan no da acceso a Claude Code, se desactiva en `/admin/compatibilidad`.

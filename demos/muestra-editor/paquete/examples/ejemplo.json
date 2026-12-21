@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "app": "muestra-editor",
+  "appVersion": "1.0.0",
+  "data": {
+    "nextId": 3,
+    "currentId": 1,
+    "notes": [
+      {
+        "id": 1,
+        "title": "Lista de la compra",
+        "body": "# Compra del sábado\n\n- **Pan** integral\n- Tomates\n- *Café* molido\n\nPagar con tarjeta."
+      },
+      {
+        "id": 2,
+        "title": "Ideas para el taller",
+        "body": "## Temas\n\nEmpezar con un ejemplo corto y dejar *tiempo* para preguntas."
+      }
+    ]
+  }
+}

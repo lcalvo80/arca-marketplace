@@ -53,3 +53,6 @@ next-env.d.ts
 /contenido/**/vista-previa/
 /contenido/_video/node_modules/
 /contenido/_video/out/
+
+# paquetes ZIP del catálogo piloto (se generan con pnpm demos:zip)
+/demos/dist

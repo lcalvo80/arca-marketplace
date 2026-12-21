@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "app": "muestra-calculadora",
+  "appVersion": "1.0.0",
+  "data": {
+    "a": "12",
+    "b": "5",
+    "op": "add",
+    "result": 17,
+    "history": [
+      {
+        "a": 12,
+        "b": 5,
+        "op": "add",
+        "result": 17
+      },
+      {
+        "a": 7,
+        "b": 3,
+        "op": "mul",
+        "result": 21
+      }
+    ]
+  }
+}
