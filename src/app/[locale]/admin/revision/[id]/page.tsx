@@ -21,6 +21,7 @@ import {
   type Check,
 } from "@/lib/admin/checklist";
 import {
+  getPackageRejections,
   getReviewItem,
   packageDownloadUrl,
   getVersionCompat,
@@ -38,6 +39,12 @@ import {
 import { CompatTestForm } from "./compat-test-form";
 import { ReviewForm } from "./review-form";
 import { VersionMoves } from "./version-moves";
+
+const REJECTION_STAGE = {
+  validacion: "análisis del archivo",
+  formato: "formato del paquete",
+  montaje: "montaje del paquete final",
+} as const;
 
 const COMPAT_LABEL = {
   tested: "probado",
@@ -143,6 +150,7 @@ async function Review({
         getVersionCompat(inspected.id),
       ])
     : [null, null, []];
+  const rejections = await getPackageRejections(item.id);
   const checks = reviewChecklist({
     hasPackage: Boolean(inspected),
     findings: scan?.findings ?? null,
@@ -349,6 +357,34 @@ async function Review({
               ))}
             </ul>
           </section>
+
+          {rejections.length > 0 ? (
+            <section className="space-y-3">
+              <h3 className="text-xl font-semibold">Paquetes rechazados</h3>
+              <p className="text-muted-foreground text-sm">
+                Intentos de subida que no pasaron el análisis. El archivo no se
+                guarda; quedan su huella y los motivos.
+              </p>
+              <ul className="divide-y rounded-2xl border">
+                {rejections.map((r) => (
+                  <li key={r.id} className="space-y-2 p-4 text-sm">
+                    <p className="font-medium">
+                      {r.fileName} ·{" "}
+                      {Math.max(1, Math.round(r.fileSize / 1024))} KB ·
+                      rechazado en el {REJECTION_STAGE[r.stage]}
+                    </p>
+                    <p className="text-muted-foreground font-mono text-xs break-all">
+                      SHA-256 {r.sha256}
+                    </p>
+                    <p className="text-muted-foreground">
+                      Subido el {dateTime.format(new Date(r.at))}
+                    </p>
+                    <FindingsList findings={r.findings} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
         </div>
 
         <aside className="space-y-8">
