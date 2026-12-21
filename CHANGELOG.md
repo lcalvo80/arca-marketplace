@@ -4,6 +4,10 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Marca en las pruebas de disputa
+
+- Las pruebas que se envían a Stripe y al banco en una disputa (SUP-05) decían «Arca marketplace». Ahora usan el nombre del sitio (`siteConfig.name`, «Glivik»). Una prueba impide que vuelva la marca antigua.
+
 ### Comprobación de tareas programadas (T15)
 
 - El análisis semanal de CodeQL y las actualizaciones de Dependabot no se han ejecutado nunca: GitHub los lee de la rama por defecto, que sigue siendo `main` (vacía). Se arregla con A1 (rama por defecto `dev`), que pasa a prioridad P1.
