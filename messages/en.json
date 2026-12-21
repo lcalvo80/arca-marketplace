@@ -512,7 +512,7 @@
   },
   "cookies": {
     "label": "Cookies",
-    "text": "We use cookies that are necessary for the site to work. With your permission, we also use measurement cookies (PostHog) to understand how the site is used and improve it.",
+    "text": "We use cookies that are necessary for the site to work. With your permission, we also use measurement cookies (PostHog and Vercel Analytics) to understand how the site is used and improve it.",
     "more": "More about cookies",
     "reject": "Reject",
     "accept": "Accept",

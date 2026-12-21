@@ -4,6 +4,9 @@
  * existen van como [PENDIENTE: …]; no se inventan.
  */
 
+import { CONSENT_COOKIE } from "@/lib/consent";
+import { LOCALE_COOKIE } from "@/lib/i18n/locale";
+
 export type LegalDoc = {
   slug: string;
   title: string;
@@ -109,7 +112,7 @@ No vendemos tus datos ni los usamos para publicidad de terceros.
 Solo con los proveedores que necesitamos para prestar el servicio, con contrato de encargado del tratamiento:
 
 - **Supabase** (base de datos, cuentas y archivos). Región: [PENDIENTE: región del proyecto de producción].
-- **Vercel** (alojamiento de la web).
+- **Vercel** (alojamiento de la web). Si aceptas las cookies de medición, también cuenta las visitas por página y mide la velocidad de carga (Vercel Analytics y Speed Insights). No instala cookies y recibe la dirección de la página sin sus parámetros. Base legal: consentimiento.
 - **Stripe** (pagos, cobros de creadores y disputas de pago). En una disputa, Stripe entrega las pruebas al banco que la abrió.
 - **Resend** (envío de correos).
 - **Sentry** (registro de errores técnicos, servidores en la UE). Recibe el error y la página donde ocurrió; lo configuramos para que no reciba tu correo, tu IP, cookies ni el contenido de formularios. Base legal: interés legítimo en que la web funcione.
@@ -133,14 +136,14 @@ Ver la [política de cookies](/legal/cookies).`,
     slug: "cookies",
     title: "Política de cookies",
     summary: "Qué cookies usa Glivik y cómo cambiar tu elección.",
-    updated: "2026-12-07",
+    updated: "2026-12-21",
     body: `## Qué cookies usamos
 
 **Necesarias** (siempre activas, no requieren consentimiento):
 
 - \`sb-…-auth-token\`: mantiene tu sesión iniciada. Dura hasta que cierras sesión.
-- \`arca_consent\`: recuerda tu elección sobre cookies. Dura 6 meses.
-- \`arca_locale\`: recuerda el idioma en que navegas (español o inglés). Dura 1 año.
+- \`${CONSENT_COOKIE}\`: recuerda tu elección sobre cookies. Dura 6 meses.
+- \`${LOCALE_COOKIE}\`: recuerda el idioma en que navegas (español o inglés). Dura 1 año.
 
 Además, el navegador guarda en su almacenamiento local (\`theme\`) si prefieres el modo claro u oscuro. No sale de tu dispositivo.
 
@@ -148,7 +151,9 @@ Además, el navegador guarda en su almacenamiento local (\`theme\`) si prefieres
 
 - \`ph_…_posthog\`: estadísticas de uso de PostHog (servidores en la UE). Cuenta páginas vistas de forma agregada; no graba sesiones ni lo que escribes. Dura 1 año. Si no aceptas, PostHog ni siquiera se carga; si retiras tu consentimiento, deja de medir y borra tu identificador.
 
-Si Glivik todavía no tiene activada esta herramienta, no se instala ninguna cookie de medición.
+Con el mismo consentimiento, Vercel Analytics y Speed Insights cuentan las visitas por página y miden la velocidad de carga. No instalan cookies ni guardan nada en tu dispositivo; si no aceptas, no se cargan.
+
+Si Glivik todavía no tiene activadas estas herramientas, no se instala ninguna cookie de medición.
 
 ## Cambiar tu elección
 

@@ -4,6 +4,13 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Vercel Analytics y Speed Insights (C8)
+
+- Código listo para contar visitas por página y medir la velocidad real (Core Web Vitals). Queda apagado hasta activarlos en el panel de Vercel y poner `NEXT_PUBLIC_VERCEL_INSIGHTS=1` (runbook `activar-observabilidad`).
+- Encendidos, solo se cargan si la persona acepta las cookies de medición, igual que PostHog. No instalan cookies y envían la dirección sin parámetros.
+- Política de privacidad, de cookies y aviso de cookies actualizados (versión del 21/12/2026).
+- La política de cookies nombraba `arca_consent` y `arca_locale`, pero la web usa `glivik_consent` y `glivik_locale` desde el cambio de marca. Ahora toma los nombres del código, con una prueba.
+
 ### Privacidad: disputas de pago (S7)
 
 - El borrador de la política de privacidad explica qué datos del pedido se envían a Stripe y al banco cuando un comprador abre una disputa, y con qué base legal. Cierra en el borrador el hallazgo S7 de la revisión de seguridad; la base legal la confirma el abogado (R6, pregunta 15).
