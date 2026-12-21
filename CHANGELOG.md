@@ -4,6 +4,10 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Privacidad: disputas de pago (S7)
+
+- El borrador de la política de privacidad explica qué datos del pedido se envían a Stripe y al banco cuando un comprador abre una disputa, y con qué base legal. Cierra en el borrador el hallazgo S7 de la revisión de seguridad; la base legal la confirma el abogado (R6, pregunta 15).
+
 ### Dependencias al día
 
 - Versiones menores y parches: Next.js 16.5.3, Sentry 11.29, Supabase 2.121, Stripe 23.4, next-intl 4.17, PostHog 1.467, Radix 1.9, Playwright 1.66, Tailwind 4.3.5 y otras. Dependabot no las propone porque la rama por defecto sigue siendo `main` (A1).

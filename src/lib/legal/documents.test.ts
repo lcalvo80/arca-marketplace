@@ -15,3 +15,12 @@ describe("legalVersion (ORD-01)", () => {
     expect(legalVersion("reembolsos").length).toBeLessThanOrEqual(40);
   });
 });
+
+describe("política de privacidad", () => {
+  it("explica que las pruebas de una disputa van a Stripe y al banco (S7)", () => {
+    const body = getLegalDoc("privacidad")?.body ?? "";
+    expect(body).toContain("Disputas de pago");
+    expect(body).toMatch(/registro de tus descargas/);
+    expect(body).toMatch(/Stripe entrega las pruebas al banco/);
+  });
+});
