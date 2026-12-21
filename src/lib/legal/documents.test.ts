@@ -24,3 +24,18 @@ describe("política de privacidad", () => {
     expect(body).toMatch(/Stripe entrega las pruebas al banco/);
   });
 });
+
+describe("política de cookies", () => {
+  it("nombra las cookies que usa la web de verdad", () => {
+    const body = getLegalDoc("cookies")?.body ?? "";
+    expect(body).toContain("`glivik_consent`");
+    expect(body).toContain("`glivik_locale`");
+    expect(body).not.toMatch(/arca_/);
+  });
+
+  it("explica Vercel Analytics y Speed Insights con consentimiento (C8)", () => {
+    const body = getLegalDoc("cookies")?.body ?? "";
+    expect(body).toContain("Vercel Analytics y Speed Insights");
+    expect(body).toMatch(/si no aceptas, no se cargan/);
+  });
+});

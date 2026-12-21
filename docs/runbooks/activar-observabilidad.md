@@ -1,6 +1,6 @@
-# Activar Sentry y PostHog
+# Activar Sentry, PostHog y Vercel Analytics
 
-Las dos herramientas son opcionales. Sin claves la web funciona igual: no se descarga su código y la política de seguridad (CSP) no les abre la puerta. Ambas tienen plan gratuito suficiente para empezar.
+Las tres herramientas son opcionales. Sin claves la web funciona igual: no se descarga su código y la política de seguridad (CSP) no les abre la puerta. Ambas tienen plan gratuito suficiente para empezar.
 
 ## Sentry (errores)
 
@@ -56,6 +56,19 @@ PostHog solo se carga si la persona acepta las cookies de medición. Mide págin
 PostHog trae activadas por defecto en su panel otras capturas (clics sin efecto, mapas de calor, velocidad de carga, errores). El código las apaga (`src/components/analytics.tsx`), así que no hace falta tocar esos ajustes. Ojo al probar: PostHog descarta las visitas de navegadores automáticos (Playwright, robots); para ver datos, entra con tu navegador normal y acepta las cookies.
 
 El servidor envía además recuentos anónimos (`creator_onboarded`, `artifact_published`, `checkout_started`, `purchase_completed`) con el identificador fijo `arca-servidor`: datos del artefacto o del pedido, nunca de la persona. Con ellos se monta el embudo del Anexo B.7 (red → lista de espera → compra) en un panel de PostHog. La lista de eventos está en `src/lib/observability/events.ts`.
+
+## Vercel Analytics y Speed Insights (visitas y velocidad, C8)
+
+Miden las visitas por página y la velocidad real de la web (Core Web Vitals) con los navegadores de quien la usa. Los dos tienen un plan gratuito en Vercel Hobby. El código ya está y queda **apagado** hasta que hagas esto:
+
+1. En Vercel → proyecto `arca-marketplace` → **Analytics**, pulsa **Enable**.
+2. En la misma página, pestaña **Speed Insights**, pulsa **Enable**.
+3. En **Settings → Environment Variables** añade `NEXT_PUBLIC_VERCEL_INSIGHTS` = `1` en el entorno que quieras (Preview para `dev`, Production al publicar).
+4. Vuelve a desplegar.
+
+No pongas la variable sin los pasos 1 y 2: el script no existiría y cada página daría un error en la consola del navegador (empeora Lighthouse).
+
+Igual que PostHog, solo se cargan si la persona acepta las cookies de medición. No instalan cookies, y a Vercel le llega la dirección de la página sin parámetros (`src/components/vercel-insights.tsx`). La política de privacidad y la de cookies ya lo explican. El abogado confirma si esta medición necesita consentimiento (R6); si dice que no, basta con quitar esa condición del componente.
 
 ## Apagar
 
