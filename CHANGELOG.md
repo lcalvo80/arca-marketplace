@@ -4,6 +4,11 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Dependencias al día
+
+- Versiones menores y parches: Next.js 16.5.3, Sentry 11.29, Supabase 2.121, Stripe 23.4, next-intl 4.17, PostHog 1.467, Radix 1.9, Playwright 1.66, Tailwind 4.3.5 y otras. Dependabot no las propone porque la rama por defecto sigue siendo `main` (A1).
+- Sin cambios de versión mayor: TypeScript 7, `@types/node` 26 y `@lhci/cli` 0.18 se dejan para una tarea aparte.
+
 ### Registro de paquetes rechazados (C38)
 
 - Cuando Glivik rechaza un paquete, ahora guarda su huella SHA-256, el nombre y tamaño del archivo, en qué paso se rechazó (análisis, formato o montaje) y los avisos. El archivo se sigue borrando. Completa el escenario E02 del documento de demos.
