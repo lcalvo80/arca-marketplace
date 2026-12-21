@@ -277,14 +277,10 @@ test.describe("catálogo piloto V13 (E01–E10)", () => {
     await page.goto(`/es/dashboard/artefactos/${artifact.id}?paso=archivos`);
 
     // 1. Falta un archivo obligatorio (TESTS.md).
-    await uploadPackage(
-      page,
-      "Sube el paquete",
-      "sin-tests.zip",
-      demoZip("automation-roi-lab", (files) =>
-        files.filter((f) => f.name !== "TESTS.md"),
-      ),
+    const withoutTests = demoZip("automation-roi-lab", (files) =>
+      files.filter((f) => f.name !== "TESTS.md"),
     );
+    await uploadPackage(page, "Sube el paquete", "sin-tests.zip", withoutTests);
     await expect(page.getByText("El paquete no se puede aceptar.")).toBeVisible(
       { timeout: 20_000 },
     );
@@ -294,15 +290,11 @@ test.describe("catálogo piloto V13 (E01–E10)", () => {
 
     // 2. Una ruta que se sale de la carpeta (../).
     await page.reload();
-    await uploadPackage(
-      page,
-      "Sube el paquete",
-      "ruta-fuera.zip",
-      demoZip("automation-roi-lab", (files) => [
-        ...files,
-        { name: "../fuera.txt", data: new TextEncoder().encode("fuera") },
-      ]),
-    );
+    const outside = demoZip("automation-roi-lab", (files) => [
+      ...files,
+      { name: "../fuera.txt", data: new TextEncoder().encode("fuera") },
+    ]);
+    await uploadPackage(page, "Sube el paquete", "ruta-fuera.zip", outside);
     await expect(
       page.getByText("Contiene una ruta que se sale de la carpeta."),
     ).toBeVisible({ timeout: 20_000 });
@@ -317,6 +309,28 @@ test.describe("catálogo piloto V13 (E01–E10)", () => {
       .storage.from("artifact-files")
       .list(`${creatorId}/${artifact.id}/package`);
     expect(stored ?? []).toEqual([]);
+
+    // Pero los dos rechazos quedan registrados con su huella y su motivo (C38).
+    const { data: rejected, error: rejectedError } = await admin()
+      .from("package_rejections")
+      .select("file_name, file_size, sha256, stage, findings")
+      .eq("artifact_id", artifact.id)
+      .order("id");
+    if (rejectedError) throw new Error(rejectedError.message);
+    expect(rejected).toHaveLength(2);
+    expect(rejected![0]).toMatchObject({
+      file_name: "sin-tests.zip",
+      file_size: withoutTests.byteLength,
+      sha256: sha256(withoutTests),
+      stage: "montaje",
+    });
+    expect(JSON.stringify(rejected![0].findings)).toContain("pkg-missing");
+    expect(rejected![1]).toMatchObject({
+      file_name: "ruta-fuera.zip",
+      sha256: sha256(outside),
+      stage: "validacion",
+    });
+    expect(JSON.stringify(rejected![1].findings)).toContain("zip-slip");
 
     // 3. El paquete real de D02: queda en revisión con su huella.
     await page.reload();

@@ -4,6 +4,12 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Registro de paquetes rechazados (C38)
+
+- Cuando Glivik rechaza un paquete, ahora guarda su huella SHA-256, el nombre y tamaño del archivo, en qué paso se rechazó (análisis, formato o montaje) y los avisos. El archivo se sigue borrando. Completa el escenario E02 del documento de demos.
+- Moderación ve los intentos rechazados en `/admin/revision/<id>`. Nadie puede cambiar ni borrar el registro desde la web, y si se borra el borrador el registro se conserva.
+- Nueva migración `20261228000100_paquetes_rechazados.sql` con su prueba `28_paquetes_rechazados.sql`.
+
 ### Marca en las pruebas de disputa
 
 - Las pruebas que se envían a Stripe y al banco en una disputa (SUP-05) decían «Arca marketplace». Ahora usan el nombre del sitio (`siteConfig.name`, «Glivik»). Una prueba impide que vuelva la marca antigua.
