@@ -4,6 +4,12 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Documentos y panel al día (C46)
+
+- `docs/pendientes.md`, `docs/estado-proyecto.md`, `docs/checklist-produccion.md` y el panel de seguimiento reflejan lo comprobado el 21/12 en GitHub, Stripe y Vercel, y los PR #71–#75.
+- Nuevas tareas del responsable: R29 (clave de Stripe solo para la CI, sin aprobación de reembolsos, para el PR #70), A8 (activar Vercel Analytics, opcional) y A9 (comprobar que `CHECKOUT_ENABLED` está apagado en Production antes de publicar). R26–R28, que solo estaban en el panel, pasan también al documento.
+- C15 (compra de prueba con reembolso en `dev`) y R23 quedan como hechas.
+
 ### Vercel Analytics y Speed Insights (C8)
 
 - Código listo para contar visitas por página y medir la velocidad real (Core Web Vitals). Queda apagado hasta activarlos en el panel de Vercel y poner `NEXT_PUBLIC_VERCEL_INSIGHTS=1` (runbook `activar-observabilidad`).
