@@ -46,5 +46,13 @@ next-env.d.ts
 /test-results
 /.lighthouseci
 
+# contenido de marca: vídeos y capturas pesadas fuera de git (el repositorio es público)
+/contenido/**/capturas/
+/contenido/**/master/
+/contenido/**/exports/
+/contenido/**/vista-previa/
+/contenido/_video/node_modules/
+/contenido/_video/out/
+
 # paquetes ZIP del catálogo piloto (se generan con pnpm demos:zip)
 /demos/dist
