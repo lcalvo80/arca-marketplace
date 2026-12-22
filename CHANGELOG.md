@@ -13,6 +13,38 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 - La página de pago de Stripe sale con la marca de Glivik: el mismo logo claro que la cabecera de la web, el icono de app, fondo «paper», botón «ink», letra Inter y esquinas redondeadas; la portada del producto, si tiene; y junto al botón «Pagar», «Pagas a Glivik. Tendrás el acceso en tu biblioteca nada más pagar.». La factura en PDF, cuando se active, lleva el pie de Glivik. Nuevo logo `public/brand/logo-horizontal-light-*.png` (lo genera `pnpm brand:assets`). La ficha de la cuenta (nombre público, web, descriptor bancario, marca de recibos y alta de creadores) se cambia a mano en el panel de Stripe (guía «Marca de Glivik en Stripe»): hoy dice «Arca» y `www.arca.com`.
 - Arreglo encontrado en la compra de prueba (C15, T20): en las versiones de prueba, al volver de Stripe se llegaba a «Entra en Glivik» en vez de al pedido. La web mandaba de vuelta a la dirección del despliegue concreto (`…-fzpivm3ag-…`), que para el navegador es otra web sin la sesión iniciada. Ahora usa la dirección estable de la rama (`…-git-dev-…`). En producción no cambia nada.
 
+### Documentos y panel al día (C46)
+
+- `docs/pendientes.md`, `docs/estado-proyecto.md`, `docs/checklist-produccion.md` y el panel de seguimiento reflejan lo comprobado el 21/12 en GitHub, Stripe y Vercel, y los PR #71–#75.
+- Nuevas tareas del responsable: R29 (clave de Stripe solo para la CI, sin aprobación de reembolsos, para el PR #70), A8 (activar Vercel Analytics, opcional) y A9 (comprobar que `CHECKOUT_ENABLED` está apagado en Production antes de publicar). R26–R28, que solo estaban en el panel, pasan también al documento.
+- C15 (compra de prueba con reembolso en `dev`) y R23 quedan como hechas.
+
+### Vercel Analytics y Speed Insights (C8)
+
+- Código listo para contar visitas por página y medir la velocidad real (Core Web Vitals). Queda apagado hasta activarlos en el panel de Vercel y poner `NEXT_PUBLIC_VERCEL_INSIGHTS=1` (runbook `activar-observabilidad`).
+- Encendidos, solo se cargan si la persona acepta las cookies de medición, igual que PostHog. No instalan cookies y envían la dirección sin parámetros.
+- Política de privacidad, de cookies y aviso de cookies actualizados (versión del 21/12/2026).
+- La política de cookies nombraba `arca_consent` y `arca_locale`, pero la web usa `glivik_consent` y `glivik_locale` desde el cambio de marca. Ahora toma los nombres del código, con una prueba.
+
+### Privacidad: disputas de pago (S7)
+
+- El borrador de la política de privacidad explica qué datos del pedido se envían a Stripe y al banco cuando un comprador abre una disputa, y con qué base legal. Cierra en el borrador el hallazgo S7 de la revisión de seguridad; la base legal la confirma el abogado (R6, pregunta 15).
+
+### Dependencias al día
+
+- Versiones menores y parches: Next.js 16.5.3, Sentry 11.29, Supabase 2.121, Stripe 23.4, next-intl 4.17, PostHog 1.467, Radix 1.9, Playwright 1.66, Tailwind 4.3.5 y otras. Dependabot no las propone porque la rama por defecto sigue siendo `main` (A1).
+- Sin cambios de versión mayor: TypeScript 7, `@types/node` 26 y `@lhci/cli` 0.18 se dejan para una tarea aparte.
+
+### Registro de paquetes rechazados (C38)
+
+- Cuando Glivik rechaza un paquete, ahora guarda su huella SHA-256, el nombre y tamaño del archivo, en qué paso se rechazó (análisis, formato o montaje) y los avisos. El archivo se sigue borrando. Completa el escenario E02 del documento de demos.
+- Moderación ve los intentos rechazados en `/admin/revision/<id>`. Nadie puede cambiar ni borrar el registro desde la web, y si se borra el borrador el registro se conserva.
+- Nueva migración `20261228000100_paquetes_rechazados.sql` con su prueba `28_paquetes_rechazados.sql`.
+
+### Marca en las pruebas de disputa
+
+- Las pruebas que se envían a Stripe y al banco en una disputa (SUP-05) decían «Arca marketplace». Ahora usan el nombre del sitio (`siteConfig.name`, «Glivik»). Una prueba impide que vuelva la marca antigua.
+
 ### Comprobación de tareas programadas (T15)
 
 - El análisis semanal de CodeQL y las actualizaciones de Dependabot no se han ejecutado nunca: GitHub los lee de la rama por defecto, que sigue siendo `main` (vacía). Se arregla con A1 (rama por defecto `dev`), que pasa a prioridad P1.

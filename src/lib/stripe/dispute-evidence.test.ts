@@ -31,9 +31,11 @@ const base: DisputeFacts = {
 
 describe("buildDisputeEvidence (SUP-05)", () => {
   it("redacta producto, fecha, descargas y textos aceptados", () => {
-    const e = buildDisputeEvidence(base, "https://arca.test/");
+    const e = buildDisputeEvidence(base, "https://glivik.test/");
     expect(e.product_description).toContain('"Panel de ventas"');
-    expect(e.product_description).toContain("https://arca.test/a/panel-ventas");
+    expect(e.product_description).toContain(
+      "https://glivik.test/a/panel-ventas",
+    );
     expect(e.product_description).toContain("12.00 EUR");
     expect(e.service_date).toBe("2026-12-01");
     expect(e.customer_email_address).toBe("ana@example.com");
@@ -50,6 +52,13 @@ describe("buildDisputeEvidence (SUP-05)", () => {
     expect(e.uncategorized_text).toContain("first on 2026-12-01 10:20 UTC");
   });
 
+  it("nombra la marca actual, nunca la antigua, en lo que lee el banco", () => {
+    const e = buildDisputeEvidence(base, "https://glivik.test/");
+    expect(e.product_description).toContain("sold on the Glivik marketplace");
+    expect(e.uncategorized_text).toMatch(/^Glivik marketplace order /);
+    expect(JSON.stringify(e)).not.toMatch(/\barca\b/i);
+  });
+
   it("omite lo que no consta en lugar de inventarlo", () => {
     const e = buildDisputeEvidence(
       {
@@ -59,7 +68,7 @@ describe("buildDisputeEvidence (SUP-05)", () => {
         consented_at: null,
         waiver_accepted_at: null,
       },
-      "https://arca.test",
+      "https://glivik.test",
     );
     expect(e.customer_email_address).toBeUndefined();
     expect(e.access_activity_log).toBeUndefined();
@@ -89,7 +98,7 @@ describe("buildDisputeEvidence (SUP-05)", () => {
         ],
         refunded_cents: 300,
       },
-      "https://arca.test",
+      "https://glivik.test",
     );
     expect(e.refund_refusal_explanation).toContain('reason "not_conforming"');
     expect(e.refund_refusal_explanation).toContain(", 3.00 EUR");
@@ -103,7 +112,10 @@ describe("buildDisputeEvidence (SUP-05)", () => {
       at: "2026-12-05T00:00:00.000Z",
       version: "1.0.0",
     }));
-    const e = buildDisputeEvidence({ ...base, downloads }, "https://arca.test");
+    const e = buildDisputeEvidence(
+      { ...base, downloads },
+      "https://glivik.test",
+    );
     expect(e.access_activity_log).toContain(`(${DOWNLOADS_LIMIT} or more)`);
   });
 });

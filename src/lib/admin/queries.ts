@@ -667,3 +667,35 @@ export async function getWaitlistSurveySummary(): Promise<SurveySummary> {
   if (error) throw new Error(error.message);
   return parseSurveySummary(data);
 }
+
+export type PackageRejection = {
+  id: number;
+  at: string;
+  fileName: string;
+  fileSize: number;
+  sha256: string;
+  stage: "validacion" | "formato" | "montaje";
+  findings: Finding[];
+};
+
+/** C38 · E02: paquetes rechazados de un artefacto, del más reciente al más antiguo. */
+export async function getPackageRejections(
+  artifactId: string,
+): Promise<PackageRejection[]> {
+  const supabase = await client();
+  const { data, error } = await supabase.rpc("package_rejections_for", {
+    target: artifactId,
+  });
+  if (error) throw new Error(error.message);
+  return data.map((r) => ({
+    id: r.id,
+    at: r.created_at,
+    fileName: r.file_name,
+    fileSize: r.file_size,
+    sha256: r.sha256,
+    stage: r.stage as PackageRejection["stage"],
+    findings: Array.isArray(r.findings)
+      ? (r.findings as unknown as Finding[])
+      : [],
+  }));
+}

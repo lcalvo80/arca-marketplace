@@ -7,6 +7,7 @@ import { getMessages, getTranslations } from "next-intl/server";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { Analytics } from "@/components/analytics";
+import { VercelInsights } from "@/components/vercel-insights";
 import { CookieBanner } from "@/components/legal/cookie-consent";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { siteConfig } from "@/config/site";
@@ -87,6 +88,7 @@ export default async function LocaleLayout({
               <Toaster />
               <CookieBanner />
               <Analytics />
+              <VercelInsights />
             </TooltipProvider>
           </ThemeProvider>
         </NextIntlClientProvider>

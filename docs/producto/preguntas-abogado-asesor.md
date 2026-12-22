@@ -38,6 +38,8 @@ Los textos legales están en `src/lib/legal/documents.ts` y se ven en `/legal/<d
 
 13. Revisión de la política de privacidad y de los encargos del tratamiento (Supabase, Vercel, Stripe, Resend, Sentry, PostHog).
 14. **Plazos de conservación** de pedidos y facturas (ahora «PENDIENTE»).
+15. **Pruebas de las disputas.** En un contracargo enviamos a Stripe, y Stripe al banco, el correo y nombre de usuario del comprador, la fecha del pago, las versiones aceptadas, el registro de descargas y las solicitudes de devolución (SUP-05). Lo hemos puesto en la política de privacidad con base en el interés legítimo de defender el cobro. ¿Es la base correcta? ¿Basta con informarlo así? (hallazgo S7 de la revisión de seguridad).
+16. **Medición sin cookies.** Vercel Analytics y Speed Insights cuentan visitas y miden la velocidad sin instalar cookies. Por prudencia solo se cargan si la persona acepta las cookies de medición. ¿Hace falta ese consentimiento o pueden ir siempre activos?
 
 ## Para el asesor fiscal (R7)
 
