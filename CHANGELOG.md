@@ -9,6 +9,7 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 - Las cinco fichas D01–D05 están publicadas en la web de pruebas (arca-dev) con la cuenta creadora «Glivik Estudio»: paquete final montado por Glivik, captura de escritorio y captura móvil.
 - Precios propuestos aprobados por el responsable para el piloto: 29 €, 19 €, 19 €, 9 € y gratis.
 - Cuenta de cobros de Stripe en modo prueba conectada a «Glivik Estudio»: las cuatro de pago se pueden comprar con tarjetas de prueba.
+- Compra de prueba real en staging (Trip Planner Studio, 9 €): pedido pagado, comisión de 1,80 €, transferencia al creador, licencia y asientos contables correctos.
 - Falta registrar las pruebas de compatibilidad y grabar los vídeos.
 
 ### Estado al 22/12: GO de la prueba de portabilidad y ajustes de cuentas (C41, C46)
