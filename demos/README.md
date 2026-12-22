@@ -30,18 +30,18 @@ Tienen la misma estructura, los mismos comandos y las mismas pruebas que las dem
 
 **Construido y probado en navegador. No certificado ni autorizado para la venta.**
 
-| Paso                                                     | Estado                                                               |
-| -------------------------------------------------------- | -------------------------------------------------------------------- |
-| Código, ES/EN, ejemplo, exportar/importar, 390 y 1440 px | Hecho                                                                |
-| Casos D01-01…D05-05 y comunes C01, C03, C04, C05 + axe   | PASS en Chromium (ver «Evidencias»)                                  |
-| Paquete válido para Glivik (PKG-01, 02, 03, 05; SEC-02)  | PASS (`src/lib/package/demos.test.ts`)                               |
-| C02 · reconstrucción en Claude con cuenta independiente  | GO en POR-01 (responsable, 22/12/2026)                               |
-| Matriz Claude web Free / Pro / móvil                     | Pendiente (manual; no se anuncia compatibilidad sin prueba)          |
-| Texto de licencia `glivik-personal-v1`                   | Pendiente de aprobación legal                                        |
-| Capturas 1440×900, captura móvil 390 px y vídeo 30–60 s  | Capturas 1440×900 generadas en las pruebas; móvil y vídeo pendientes |
-| Escenarios E01–E06 y E08–E10 con los ZIP reales          | PASS en local y en CI (`e2e/catalogo-piloto.spec.ts`)                |
-| E07 · instalación con otra cuenta de Claude              | Pendiente (manual, como C02)                                         |
-| Publicación en staging (arca-dev) como catálogo piloto   | Pendiente                                                            |
+| Paso                                                     | Estado                                                                                               |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Código, ES/EN, ejemplo, exportar/importar, 390 y 1440 px | Hecho                                                                                                |
+| Casos D01-01…D05-05 y comunes C01, C03, C04, C05 + axe   | PASS en Chromium (ver «Evidencias»)                                                                  |
+| Paquete válido para Glivik (PKG-01, 02, 03, 05; SEC-02)  | PASS (`src/lib/package/demos.test.ts`)                                                               |
+| C02 · reconstrucción en Claude con cuenta independiente  | GO en POR-01 (responsable, 22/12/2026)                                                               |
+| Matriz Claude web Free / Pro / móvil                     | Pendiente (manual; no se anuncia compatibilidad sin prueba)                                          |
+| Texto de licencia `glivik-personal-v1`                   | Pendiente de aprobación legal                                                                        |
+| Capturas 1440×900, captura móvil 390 px y vídeo 30–60 s  | Capturas 1440×900 y 390 px publicadas en staging; vídeo pendiente                                    |
+| Escenarios E01–E06 y E08–E10 con los ZIP reales          | PASS en local y en CI (`e2e/catalogo-piloto.spec.ts`)                                                |
+| E07 · instalación con otra cuenta de Claude              | Pendiente (manual, como C02)                                                                         |
+| Publicación en staging (arca-dev) como catálogo piloto   | Hecho el 22/12/2026, cuenta «Glivik Estudio»; precios propuestos; de pago sin Stripe Connect todavía |
 
 ## Estructura
 
