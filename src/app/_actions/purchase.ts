@@ -6,6 +6,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { siteConfig } from "@/config/site";
 import { loginPath } from "@/lib/auth/access";
 import { isUuid } from "@/lib/creator/paths";
+import { storageUrl } from "@/lib/catalog/storage";
 import { legalVersion } from "@/lib/legal/documents";
 import { toLocale } from "@/lib/i18n/locale";
 import { checkoutSessionParams } from "@/lib/stripe/checkout";
@@ -125,6 +126,13 @@ export async function startCheckout(
     redirect(order.checkout_url);
   }
 
+  // Portada para la página de pago; si no hay o falla, Stripe va sin imagen.
+  const { data: media } = await db
+    .from("artifacts")
+    .select("cover_path")
+    .eq("id", target.artifactId)
+    .maybeSingle();
+
   let url: string | null = null;
   try {
     const session = await stripe.checkout.sessions.create(
@@ -140,11 +148,14 @@ export async function startCheckout(
           title: order.title,
           tagline: order.tagline,
           slug: order.slug,
+          coverUrl: storageUrl("artifact-media", media?.cover_path),
         },
         {
           siteUrl: siteConfig.url,
+          brandAssetsUrl: siteConfig.brandAssetsUrl,
           automaticTax: config.automaticTax,
           invoices: config.invoices,
+          scope: config.eventScope,
           locale: toLocale(await getLocale()),
         },
       ),

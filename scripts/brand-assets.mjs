@@ -10,6 +10,7 @@ const APP = "src/app";
 const INK = "#0B0B0F";
 const PAPER = "#FAFAF7";
 const SIGNAL = "#C8F25A";
+const LAGOON = "#0E5E5A";
 
 // --- Geometría (viewBox de 32 de alto) ---
 // Copia de src/lib/brand-mark.ts: tres piezas apiladas (la central delante y
@@ -70,6 +71,13 @@ const files = {
   "logo-horizontal.svg": svg({
     width: LOGO_WIDTH,
     body: mark({ tiles: SIGNAL, word: PAPER, withWord: true }),
+    title: "Glivik",
+  }),
+  // Sobre fondo claro, como en la cabecera de la web: piezas lagoon y letras
+  // ink. Es el que usa la página de pago de Stripe (fondo «paper»).
+  "logo-horizontal-light.svg": svg({
+    width: LOGO_WIDTH,
+    body: mark({ tiles: LAGOON, word: INK, withWord: true }),
     title: "Glivik",
   }),
   "logo-mono-dark.svg": svg({
@@ -139,6 +147,13 @@ async function main() {
     await writeFile(
       path.join(OUT, `logo-horizontal-${size}.png`),
       await render(files["logo-horizontal.svg"], size, h, INK),
+    );
+  }
+  for (const size of [512, 1024]) {
+    const h = Math.round((size * 32) / LOGO_WIDTH);
+    await writeFile(
+      path.join(OUT, `logo-horizontal-light-${size}.png`),
+      await render(files["logo-horizontal-light.svg"], size, h),
     );
   }
   for (const size of [192, 512]) {
