@@ -4,6 +4,11 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Estado al 22/12: GO de la prueba de portabilidad y ajustes de cuentas (C41, C46)
+
+- C41: el responsable firma **GO** en la prueba POR-01 (reconstruir los paquetes con una cuenta limpia de Claude). Se desbloquea C39, la publicación de las fichas piloto en staging.
+- Hechos los ajustes A1 (rama por defecto `dev`), A2 (ramas viejas borradas y borrado automático), A6 (detección de claves y Dependabot) y A9 (`CHECKOUT_ENABLED` retirada de producción), y R1 (nombre y descriptor de Glivik en Stripe).
+
 ### Prueba automática de compra con Stripe en modo prueba (C2, T21)
 
 - Nueva prueba `e2e/compra-stripe.spec.ts`: un creador con cuenta conectada de prueba publica D01 a 29 €; un comprador paga con la tarjeta `4242` en la página real de Stripe; se comprueban el aviso de pago, la licencia, el importe y la comisión del 20 % (580 céntimos) con el pago dirigido al creador; después se reembolsa desde **/admin → Pedidos** y se comprueba que el acceso se pierde y que la transferencia al creador se revierte.
