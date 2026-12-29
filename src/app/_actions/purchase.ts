@@ -80,7 +80,7 @@ export async function startCheckout(
   const t = await getTranslations("checkout");
   const target = readTarget(formData);
   if (!target) return { error: t("errNotFound") };
-  const { userId, email } = await signedIn(`/comprar/${target.slug}`);
+  const { supabase, userId, email } = await signedIn(`/comprar/${target.slug}`);
   const quoteId = String(formData.get("quoteId") ?? "");
   if (!isUuid(quoteId)) return { error: t("errExpired"), requote: true };
 
@@ -96,6 +96,19 @@ export async function startCheckout(
   const db = createAdminClient();
   if (!config || !checkoutEnabled() || !stripe || !db) {
     return { error: t("errClosed") };
+  }
+  // Ventas detenidas o piloto cerrado (GTM-05): tampoco se retoma una sesión de
+  // pago. Si no se puede comprobar, no se cobra.
+  const { data: gate } = await supabase.rpc("my_purchase_gate", { paid: true });
+  if (gate !== "open") {
+    return {
+      error:
+        gate === "paused"
+          ? t("paused")
+          : gate === "invite"
+            ? t("invite")
+            : t("errPrepare"),
+    };
   }
 
   const { data: order, error } = await db

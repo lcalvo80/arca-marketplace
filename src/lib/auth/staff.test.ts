@@ -8,13 +8,15 @@ describe("roles internos", () => {
   it("cada rol ve solo su área; el admin, todas", () => {
     expect(areasFor(moderator).map((a) => a.href)).toEqual([
       "/admin",
+      "/admin/indicadores",
       "/admin/reportes",
       "/admin/compatibilidad",
     ]);
-    expect(areasFor(admin)).toHaveLength(14);
+    expect(areasFor(admin)).toHaveLength(16);
     expect(
       areasFor({ ...NO_ACCESS, roles: ["finance"] }).map((a) => a.href),
     ).toEqual([
+      "/admin/indicadores",
       "/admin/devoluciones",
       "/admin/pedidos",
       "/admin/disputas",
@@ -23,7 +25,7 @@ describe("roles internos", () => {
     // Las devoluciones las ve soporte (decide correcciones y rechazos) y finanzas.
     expect(
       areasFor({ ...NO_ACCESS, roles: ["support"] }).map((a) => a.href),
-    ).toEqual(["/admin/soporte", "/admin/devoluciones"]);
+    ).toEqual(["/admin/indicadores", "/admin/soporte", "/admin/devoluciones"]);
     expect(areasFor(NO_ACCESS)).toEqual([]);
   });
 

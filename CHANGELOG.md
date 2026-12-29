@@ -4,6 +4,20 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Parar las ventas, piloto por invitación e indicadores (GTM-04, GTM-05, TST-05, ADM-01)
+
+- **Admin → Ventas y piloto:** el admin detiene o reanuda las ventas al momento, con un motivo que queda en la auditoría y sin volver a desplegar. Lo ya comprado, lo gratuito, las devoluciones y el soporte siguen funcionando. Guía: [parar las ventas](docs/runbooks/parar-ventas.md).
+- Piloto cerrado: con el interruptor activado, solo las personas invitadas por su correo compran, consiguen productos gratuitos o se hacen creadoras. Los dos interruptores están apagados: nada cambia hasta que se usen.
+- La base de datos aplica las dos reglas, así que no se pueden saltar desde otra pestaña o con una cotización anterior.
+- **Admin → Indicadores:** trabajo pendiente de cada área, dinero por mes sacado del libro contable, catálogo y actividad. Cada persona ve solo lo de su área. Los porcentajes dicen de cuántos casos salen y avisan si son pocos. El informe en CSV queda en la auditoría.
+- Aún no hay margen real ni coste por cliente: Glivik no guarda lo que cobra Stripe por pago ni el gasto en promoción.
+
+### Conciliación a mano y servidores en Europa (PAY-05, D06)
+
+- **Admin → Contabilidad:** botón «Conciliar ahora», que hace lo mismo que la tarea diaria.
+- Las funciones de Vercel pasan de Estados Unidos (`iad1`) a Fráncfort (`fra1`), más cerca de la base de datos y de los compradores.
+- Las fechas de la administración salen en hora de Madrid; antes salían en la del servidor (UTC). El menú de administración ocupa varias líneas en pantallas grandes en vez de esconder áreas.
+
 ### Correos de compra, alta de cobros y aviso de seguridad (C47, C48)
 
 - Arreglado: el servidor no podía leer pedidos, artefactos ni perfiles en Supabase, así que no salían la confirmación de compra (con la constancia de la renuncia al desistimiento, D04) ni el aviso de venta, y fallaba leer la cuenta de cobros del creador. Causa: desde 2026 Supabase no da permisos solos a las tablas nuevas. La migración `20261229000100_permisos_servidor.sql` concede solo lectura en esas tres tablas.
