@@ -6,3 +6,7 @@ ignoredBuiltDependencies:
   - "@parcel/watcher"
   - "@swc/core"
   - core-js
+# domutils 3.2.2 (la usa @react-email/render) tiene fallos de seguridad altos y
+# html-to-text 10.0.1 sigue pidiendo la rama antigua. Quitar cuando se actualice.
+overrides:
+  domutils: "^4.1.0"

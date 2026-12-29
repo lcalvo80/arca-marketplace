@@ -58,11 +58,13 @@ select pg_temp.check(public.ledger_dispute_reversed('dp_s1', 661), 'recuperado')
 select pg_temp.check(not public.ledger_dispute_reversed('dp_s1', 661), 'aviso repetido: no se anota dos veces');
 select pg_temp.check(pg_temp.creator_balance() = 0, 'tras recuperar, el creador ya no debe nada en el libro');
 select pg_temp.check((select cents = 0 from public.dispute_recovery('dp_s1')), 'ya recuperada: nada más');
+reset role; -- comprobar y preparar datos no es tarea del servidor
 select pg_temp.check((select count(*) = 1 from public.audit_log where action = 'order.dispute_recovered'
                         and entity_id = 'c2500000-0000-4000-a000-000000000001'), 'queda en la auditoría');
 
 -- ---------- Disputa parcial perdida: parte proporcional ----------
 update public.orders set status = 'paid' where id = 'c2500000-0000-4000-a000-000000000002';
+select pg_temp.as_server();
 select pg_temp.check(public.stripe_dispute_opened('pi_s2', 'dp_s3', 500), 'otra disputa parcial');
 select pg_temp.check(public.stripe_dispute_closed('pi_s2', 'dp_s3', false), 'perdida');
 select pg_temp.check((select cents = 330 from public.dispute_recovery('dp_s3')), 'la mitad de 6,61 € (redondeo a la baja)');
