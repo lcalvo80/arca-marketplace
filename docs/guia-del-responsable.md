@@ -2,27 +2,7 @@
 
 Todo lo que el agente no puede hacer solo: crear o cambiar cuentas, poner claves, contratar servicios y tomar decisiones. Está ordenado por lo que desbloquea antes. Cada tarea lleva su número del [plan](pendientes.md) (R = responsable, A = ajustes de cuentas).
 
-Actualizado el 11/12/2026.
-
-## Estado y pendientes (11/12/2026)
-
-Revisado contra el [plan](pendientes.md) y la configuración real de Vercel y Stripe en modo de prueba.
-
-**Hecho desde la última versión:**
-
-- **A5:** `STRIPE_V2_WEBHOOK_SECRET` está en Vercel (Production, Preview y Development). En Production sigue faltando `STRIPE_CONNECT_WEBHOOK_SECRET`; se resuelve al publicar en producción.
-- **Redeploy de `dev`:** lanzado desde el commit `bd2816f` (despliegue `dpl_F82bZLAQQDXYeKwA2wQo2aceZQWQ`). Estaba en cola al terminar; falta comprobar que queda en READY.
-- **R23:** las tres variables están en Vercel (Preview, rama `dev`): `SUPABASE_SECRET_KEY`, `CRON_SECRET` y `CHECKOUT_ENABLED` = `1`. Falta el Redeploy de `dev` (ver abajo).
-- **R13:** la clave que usa Vercel en `STRIPE_SECRET_KEY` (Preview) es la `sk_test_…hkCW` generada al rotar. La antigua ya no aparece en Stripe. La clave `glivik` (`rk_test_…jK1Z`) se queda con acceso completo, por decisión del responsable.
-- **R15:** datos del titular para el aviso legal, publicados en la rama `docs/R15-aviso-legal` (sin PR).
-
-**Pendiente, en este orden:**
-
-1. **R24 · Upstash como «Sensitive».** Bloqueado: Vercel no permite pasar a «sensible» las variables que gestiona la integración de Upstash, ni desde el formulario ni por API. Opciones: desconectar la integración del proyecto y crear las dos variables a mano como «Sensitive», o dejarlo como hallazgo abierto. Después, rotar el token en Upstash (R3).
-2. **R1 · Nombre de la cuenta de Stripe.** Sigue «Entorno de prueba de Arca». Stripe no permite cambiarlo con la clave, así que hay que hacerlo en el panel (ver R1).
-3. **R15 · Textos legales.** Quedan 11 marcas `[PENDIENTE]` (correo de privacidad y de soporte, región de Supabase, ley aplicable, plazos de conservación…) que confirman el abogado y el asesor (R6 y R7).
-4. **Retirar la rama `docs/R15-aviso-legal`** (decisión D5 del 17/12): el repositorio es público y esa rama lleva tus datos personales. Bórrala en GitHub (Code → Branches → papelera). Los datos se volverán a poner solo cuando se publique el aviso legal en producción.
-5. ~~`.gitignore` de `dev`~~: hecho el 17/12 (C35).
+**Qué falta y qué está hecho se mira solo en [pendientes.md](pendientes.md).** Esta guía explica cómo hacer cada tarea; algunas ya están hechas y se conservan por si hay que repetirlas en producción.
 
 ## Reglas para todas las tareas
 
@@ -233,9 +213,3 @@ Solo si algún día se activa la demo ejecutable en la ficha (hoy está apagada 
 ### R11 · Entrar con Google y GitHub
 
 Pasos en la [guía de Supabase](runbooks/supabase.md) §5. Necesitas crear una «aplicación OAuth» en Google Cloud y otra en GitHub y pegar su ID y secreto **directamente en Supabase** (Authentication → Providers), nunca en el chat.
-
----
-
-## Ya hecho (para que no lo repitas)
-
-R3 (Upstash conectado), R8 (Glivik y glivik.com), R10 y R21 (correos desde @glivik.com), R16 (presupuesto 0 €), R17 (repositorio público y CI), R18 (sin reservas), R19 (plantillas de acceso), R20 (DNS), R25 y A3 (migraciones automáticas en arca-dev), A4 (pase de protección para Stripe).
