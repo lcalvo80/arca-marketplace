@@ -13,10 +13,49 @@ export type CheckoutOrder = {
   title: string;
   tagline: string | null;
   slug: string;
+  /** Portada pública del producto (solo https: Stripe no carga otras). */
+  coverUrl?: string | null;
 };
 
 /** Etiqueta de este flujo de pago en el panel de Stripe (8 letras al final). */
 export const CHECKOUT_INTEGRATION_ID = "glivik-checkout-ficha-qzmvtrkp";
+
+/**
+ * Marca de Glivik en la página de pago de Stripe, igual que la cabecera de la
+ * web: logo claro (piezas lagoon y letras ink), icono de app, fondo «paper»,
+ * botón «ink» (el verde «signal» no se usa sobre fondo claro), letra Inter y
+ * esquinas redondeadas. `assetsUrl` es la carpeta pública `/brand`: Stripe
+ * descarga las imágenes de ahí; si no puede, las omite sin fallar el pago.
+ */
+export function checkoutBranding(
+  assetsUrl: string,
+): Stripe.Checkout.SessionCreateParams.BrandingSettings {
+  const base = assetsUrl.replace(/\/$/, "");
+  return {
+    display_name: "Glivik",
+    background_color: "#fafaf7",
+    button_color: "#0b0b0f",
+    font_family: "inter",
+    border_style: "rounded",
+    icon: { type: "url", url: `${base}/icon-512.png` },
+    logo: { type: "url", url: `${base}/logo-horizontal-light-1024.png` },
+  };
+}
+
+/** Textos de Glivik dentro de la página de pago y en la factura. */
+const CHECKOUT_COPY: Record<Locale, { submit: string; invoiceFooter: string }> =
+  {
+    es: {
+      submit:
+        "Pagas a Glivik. Tendrás el acceso en tu biblioteca nada más pagar.",
+      invoiceFooter: "Glivik · Artefactos de IA, listos para usar.",
+    },
+    en: {
+      submit:
+        "You are paying Glivik. Your access appears in your library right after payment.",
+      invoiceFooter: "Glivik · Ready-made AI artifacts.",
+    },
+  };
 
 /** Caduca la sesión de pago a los 30 minutos (el mínimo de Stripe). */
 export const CHECKOUT_TTL_SECONDS = 30 * 60;
@@ -30,12 +69,16 @@ export function checkoutSessionParams(
   order: CheckoutOrder,
   options: {
     siteUrl: string;
+    /** Carpeta pública con las imágenes de marca (ver `resolveBrandAssetsUrl`). */
+    brandAssetsUrl: string;
     automaticTax: boolean;
     /** Factura en PDF de la compra (PAY-06; apagada hasta decidir D03). */
     invoices?: boolean;
     /** Idioma de la página de pago y de las URL de vuelta. */
     locale?: Locale;
     now?: Date;
+    /** Ámbito del entorno (ver `StripeConfig.eventScope`); sin él, no se marca. */
+    scope?: string | null;
   },
 ): Stripe.Checkout.SessionCreateParams {
   if (!Number.isInteger(order.amountCents) || order.amountCents <= 0) {
@@ -51,11 +94,19 @@ export function checkoutSessionParams(
   const site = options.siteUrl.replace(/\/$/, "");
   const now = options.now ?? new Date();
   const locale = options.locale ?? DEFAULT_LOCALE;
-  const metadata = { order_id: order.orderId, buyer_id: order.buyerId };
+  const copy = CHECKOUT_COPY[locale];
+  const cover = order.coverUrl?.startsWith("https://") ? order.coverUrl : null;
+  const metadata = {
+    order_id: order.orderId,
+    buyer_id: order.buyerId,
+    ...(options.scope ? { scope: options.scope } : {}),
+  };
 
   return {
     mode: "payment",
     integration_identifier: CHECKOUT_INTEGRATION_ID,
+    branding_settings: checkoutBranding(options.brandAssetsUrl),
+    custom_text: { submit: { message: copy.submit } },
     client_reference_id: order.orderId,
     customer_email: order.buyerEmail ?? undefined,
     // Para guardar el NIF de empresa, Stripe necesita crear el cliente.
@@ -72,6 +123,7 @@ export function checkoutSessionParams(
           product_data: {
             name: order.title,
             ...(order.tagline ? { description: order.tagline } : {}),
+            ...(cover ? { images: [cover] } : {}),
             metadata: { slug: order.slug },
           },
         },
@@ -87,7 +139,7 @@ export function checkoutSessionParams(
       ? {
           invoice_creation: {
             enabled: true,
-            invoice_data: { metadata },
+            invoice_data: { metadata, footer: copy.invoiceFooter },
           },
         }
       : {}),

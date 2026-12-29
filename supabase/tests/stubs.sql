@@ -20,11 +20,10 @@ create schema if not exists extensions;
 grant usage on schema extensions to anon, authenticated, service_role;
 grant usage on schema public to anon, authenticated, service_role;
 
--- Como en Supabase: las tablas nuevas de public son accesibles por los roles de la API
--- (el control real lo hace RLS).
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+-- Como en Supabase desde 2026: las tablas, funciones y secuencias nuevas NO dan
+-- permisos solas a los roles de la API, tampoco a service_role (solo recibe
+-- permisos que no leen ni escriben filas). Cada migración concede lo que hace falta.
+alter default privileges in schema public grant truncate, references, trigger on tables to service_role;
 
 -- ---------- auth ----------
 create schema auth;

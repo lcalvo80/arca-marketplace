@@ -118,10 +118,34 @@ export async function completeSession(
   }
 }
 
+/**
+ * Ámbito con el que se marcó el pago (metadatos `scope` de la sesión y del
+ * cargo). Solo cuenta en los eventos de pagos y reembolsos; el resto (cuentas
+ * de creadores, disputas) no lleva marca.
+ */
+function eventScopeOf(event: Stripe.Event): string | null | undefined {
+  if (
+    !event.type.startsWith("checkout.session.") &&
+    event.type !== "charge.refunded"
+  )
+    return undefined;
+  const object = event.data.object as {
+    metadata?: Record<string, string> | null;
+  };
+  return object.metadata?.scope ?? null;
+}
+
 export async function handleStripeEvent(
   event: Stripe.Event,
   deps: WebhookDeps,
+  scope: string | null = null,
 ): Promise<WebhookOutcome> {
+  // Pago de otro entorno que comparte la cuenta de Stripe en modo prueba (por
+  // ejemplo, las pruebas automáticas): no es de esta web, se ignora sin error.
+  const eventScope = eventScopeOf(event);
+  if (eventScope !== undefined && eventScope !== scope) {
+    return { status: "ignored", type: event.type };
+  }
   if (await deps.alreadyProcessed(event.id)) return { status: "duplicate" };
 
   switch (event.type) {

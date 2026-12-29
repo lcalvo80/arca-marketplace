@@ -11,7 +11,8 @@ import { totp } from "./support/totp";
 /*
  * Flujos con sesión real (checklist de producción, punto 1). Necesitan un
  * Supabase de pruebas: en CI lo levanta el trabajo `e2e-sesiones`; en local,
- * `supabase start` y las variables E2E_SUPABASE_* (ver docs/operaciones.md).
+ * `supabase start`, los permisos de prueba (`e2e/support/permisos.sql`) y las
+ * variables E2E_SUPABASE_* (ver docs/operaciones.md).
  * Sin él, se saltan.
  */
 test.skip(!sessionsEnabled, "Sin Supabase de pruebas (E2E_SUPABASE_URL)");
@@ -249,6 +250,9 @@ test.describe("lista de espera (C27)", () => {
     const email = uniqueEmail("espera", testInfo.project.name);
     const comment = `Un panel de facturas ${Date.now()}`;
     await page.goto("/es/waitlist");
+    // La página pinta primero un formulario provisional (Suspense) y luego lo
+    // cambia por el definitivo: se espera a que quede uno solo.
+    await expect(page.getByLabel("Vender")).toHaveCount(1);
     await page.getByLabel("Tu email").fill(email);
     await page.getByLabel("Vender").check();
     await page.getByRole("button", { name: "Avisadme" }).click();

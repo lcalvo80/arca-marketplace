@@ -26,6 +26,7 @@ import { readUploaded } from "@/lib/creator/storage-read";
 import { assemblePackage } from "@/lib/package/assemble";
 import { wasPublished } from "@/lib/versions/status";
 import { hasBlocking, type Finding } from "@/lib/upload/findings";
+import { rejectionArgs, type RejectionStage } from "@/lib/upload/rejections";
 import {
   DEMO_MAX_BYTES,
   IMAGE_MAX_BYTES,
@@ -74,6 +75,30 @@ async function ownArtifact(s: Session, artifactId: string) {
     .eq("creator_id", s.userId)
     .maybeSingle();
   return data;
+}
+
+/**
+ * C38 · E02: deja constancia de un paquete rechazado (huella, paso y avisos).
+ * Si el registro falla, el rechazo sigue adelante: no se bloquea al creador.
+ */
+async function recordRejection(
+  s: Session,
+  input: { artifactId: string; fileName: string },
+  bytes: Uint8Array,
+  stage: RejectionStage,
+  findings: readonly Finding[],
+): Promise<void> {
+  const { error } = await s.supabase.rpc(
+    "record_package_rejection",
+    rejectionArgs({
+      artifactId: input.artifactId,
+      fileName: input.fileName,
+      bytes,
+      stage,
+      findings,
+    }),
+  );
+  if (error) console.error("[package-rejection]", error.message);
 }
 
 /** Si el artefacto estaba publicado, el catálogo debe dejar de mostrar lo viejo. */
@@ -275,6 +300,8 @@ export async function finalizeUpload(input: {
         : validateMedia(bytes, input.purpose === "screenshot");
   if (!result.ok || hasBlocking(result.findings)) {
     await discard();
+    if (input.purpose === "package")
+      await recordRejection(s, input, bytes, "validacion", result.findings);
     return {
       ok: false,
       error: t("rejected"),
@@ -284,6 +311,14 @@ export async function finalizeUpload(input: {
 
   if (input.purpose === "package" && result.kind !== "zip") {
     await discard();
+    await recordRejection(s, input, bytes, "formato", [
+      {
+        code: "package-not-zip",
+        severity: "block",
+        message:
+          "El paquete tiene que ser un .zip con el formato de la plantilla.",
+      },
+    ]);
     return {
       ok: false,
       error: t("packageV2", { url: PACKAGE_TEMPLATE_URL }),
@@ -361,6 +396,7 @@ export async function finalizeUpload(input: {
     findings = [...result.findings, ...assembled.findings];
     if (!assembled.ok) {
       await discard();
+      await recordRejection(s, input, bytes, "montaje", findings);
       return { ok: false, error: t("packageRejected"), findings };
     }
     const { error: uploadError } = await s.supabase.storage

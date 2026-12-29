@@ -11,7 +11,7 @@ La especificación pide la web en español (por defecto) e inglés, con URL `/es
 ## Decisión
 
 1. **Todas las páginas cuelgan de `src/app/[locale]/`**. El layout raíz está ahí y genera `/es` y `/en` en el build.
-2. **El proxy (`src/proxy.ts`) pone el idioma** a las URL que no lo llevan: redirige (307) según la cookie `arca_locale` (la del selector) o, si no hay, el idioma del navegador; si no encaja ninguno, español. Así siguen funcionando los enlaces antiguos, los de los correos y las redirecciones internas sin prefijo.
+2. **El proxy (`src/proxy.ts`) pone el idioma** a las URL que no lo llevan: redirige (307) según la cookie `glivik_locale` (antes `arca_locale`) (la del selector) o, si no hay, el idioma del navegador; si no encaja ninguno, español. Así siguen funcionando los enlaces antiguos, los de los correos y las redirecciones internas sin prefijo.
 3. **Fuera de `[locale]`** quedan las rutas que no son páginas: `/api`, `/auth/callback`, `/preview`, `/brand/social`, `robots.txt`, `sitemap.xml`, el manifiesto y los iconos.
 4. **Textos en `messages/es.json` y `messages/en.json`**, con las mismas claves. Un test (`src/lib/i18n/messages.test.ts`) comprueba que las claves, las variables (`{name}`) y las etiquetas (`<strong>`) coinciden en los dos idiomas, y TypeScript avisa si se usa una clave que no existe.
 5. **Precios y fechas** con `Intl`: `es` se formatea como `es-ES` y `en` como `en-GB` (euros: «9,00 €» y «€9.00»). Stripe Checkout se abre en el idioma de la página y vuelve a la misma.

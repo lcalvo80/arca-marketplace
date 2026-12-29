@@ -4,6 +4,8 @@ import {
   posthogConfig,
   sentryDsn,
   sentryOrigin,
+  urlWithoutQuery,
+  vercelInsightsEnabled,
 } from "./config";
 
 describe("sentryDsn", () => {
@@ -54,5 +56,26 @@ describe("observabilityOrigins", () => {
       ],
       script: ["https://eu-assets.i.posthog.com"],
     });
+  });
+});
+
+describe("Vercel Analytics y Speed Insights (C8)", () => {
+  it("solo se encienden con el interruptor a 1", () => {
+    expect(vercelInsightsEnabled("1")).toBe(true);
+    expect(vercelInsightsEnabled(undefined)).toBe(false);
+    expect(vercelInsightsEnabled("")).toBe(false);
+    expect(vercelInsightsEnabled("true")).toBe(false);
+  });
+
+  it("envían la dirección sin parámetros ni ancla", () => {
+    expect(
+      urlWithoutQuery(
+        "https://glivik.com/es/auth/confirm?token_hash=abc&type=email#x",
+      ),
+    ).toBe("https://glivik.com/es/auth/confirm");
+    expect(urlWithoutQuery("https://glivik.com/es/catalogo")).toBe(
+      "https://glivik.com/es/catalogo",
+    );
+    expect(urlWithoutQuery("/es/pedido?session_id=cs_test")).toBe("/es/pedido");
   });
 });

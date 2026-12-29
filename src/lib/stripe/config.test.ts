@@ -37,6 +37,7 @@ describe("readStripeConfig", () => {
       automaticTax: false,
       invoices: false,
       v2WebhookSecret: null,
+      eventScope: null,
     });
     expect(
       readStripeConfig({
@@ -50,6 +51,7 @@ describe("readStripeConfig", () => {
       automaticTax: true,
       invoices: false,
       v2WebhookSecret: null,
+      eventScope: null,
     });
   });
 
@@ -65,6 +67,17 @@ describe("readStripeConfig", () => {
       readStripeConfig({ ...full, STRIPE_V2_WEBHOOK_SECRET: "abc" })
         ?.v2WebhookSecret,
     ).toBeNull();
+  });
+
+  it("el ámbito de los pagos solo admite un nombre corto en minúsculas", () => {
+    expect(
+      readStripeConfig({ ...full, STRIPE_EVENT_SCOPE: " e2e-ci " })?.eventScope,
+    ).toBe("e2e-ci");
+    expect(
+      readStripeConfig({ ...full, STRIPE_EVENT_SCOPE: "E2E con espacios" })
+        ?.eventScope,
+    ).toBeNull();
+    expect(readStripeConfig(full)?.eventScope).toBeNull();
   });
 });
 

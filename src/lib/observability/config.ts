@@ -1,6 +1,7 @@
 /**
- * Configuración de Sentry (errores) y PostHog (estadísticas). Las dos están
- * apagadas mientras falten sus claves públicas; ver docs/runbooks/activar-observabilidad.md.
+ * Configuración de Sentry (errores), PostHog (estadísticas) y Vercel Analytics
+ * y Speed Insights (visitas y velocidad, C8). Todas están apagadas mientras
+ * falten sus claves o su interruptor; ver docs/runbooks/activar-observabilidad.md.
  */
 
 /** DSN de Sentry (público por diseño: solo permite enviar errores). */
@@ -67,3 +68,27 @@ export const SENTRY_DATA_COLLECTION = {
   httpBodies: [],
   urlQueryParams: false,
 } as const;
+
+/**
+ * Vercel Analytics y Speed Insights (C8): solo con NEXT_PUBLIC_VERCEL_INSIGHTS=1,
+ * después de activarlos en el panel de Vercel. Sin activarlos allí, el script
+ * no existe y el navegador daría un error en cada página.
+ */
+export function vercelInsightsEnabled(
+  value: string | undefined = process.env.NEXT_PUBLIC_VERCEL_INSIGHTS,
+): boolean {
+  return value === "1";
+}
+
+/**
+ * Dirección que se envía a Vercel: sin parámetros ni ancla, que pueden llevar
+ * enlaces de acceso, búsquedas o identificadores de pago.
+ */
+export function urlWithoutQuery(url: string): string {
+  try {
+    const parsed = new URL(url);
+    return `${parsed.origin}${parsed.pathname}`;
+  } catch {
+    return url.split(/[?#]/)[0] ?? "";
+  }
+}

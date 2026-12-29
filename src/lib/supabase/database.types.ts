@@ -1514,6 +1514,29 @@ export type Database = {
         Args: { blocked: boolean; fee_bps: number; target: string };
         Returns: undefined;
       };
+      record_package_rejection: {
+        Args: {
+          file_name: string;
+          file_size: number;
+          findings: Json;
+          sha256: string;
+          stage: string;
+          target: string;
+        };
+        Returns: undefined;
+      };
+      package_rejections_for: {
+        Args: { target: string };
+        Returns: {
+          created_at: string;
+          file_name: string;
+          file_size: number;
+          findings: Json;
+          id: number;
+          sha256: string;
+          stage: string;
+        }[];
+      };
       version_private_fields: {
         Args: { artifacts: string[] };
         Returns: {

@@ -4,6 +4,9 @@
  * existen van como [PENDIENTE: …]; no se inventan.
  */
 
+import { CONSENT_COOKIE } from "@/lib/consent";
+import { LOCALE_COOKIE } from "@/lib/i18n/locale";
+
 export type LegalDoc = {
   slug: string;
   title: string;
@@ -86,7 +89,7 @@ Si cambiamos estos términos, te lo avisaremos con antelación razonable. Los ca
     slug: "privacidad",
     title: "Política de privacidad",
     summary: "Qué datos tratamos, para qué y cuáles son tus derechos (RGPD).",
-    updated: "2026-12-17",
+    updated: "2026-12-21",
     body: `## 1. Responsable
 
 ${TITULAR}
@@ -97,6 +100,7 @@ ${TITULAR}
 - **Compras, descargas y licencias:** para entregarte lo que compras y atender reclamaciones. Base legal: contrato y obligación legal (facturación).
 - **Datos de cobro de los creadores:** para pagarles sus ventas (los gestiona Stripe). Base legal: contrato.
 - **Valoraciones, respuestas y favoritos:** para mostrar opiniones y guardar tus preferencias. Base legal: contrato.
+- **Disputas de pago (contracargos):** si reclamas un cargo de Glivik a tu banco, enviamos a Stripe, y Stripe a tu banco, las pruebas del pedido: tu correo y tu nombre de usuario, la fecha del pago, las versiones de los términos y de la política de reembolsos que aceptaste (con la renuncia al desistimiento), el registro de tus descargas y las solicitudes de devolución que hiciste. Antes de enviarlas las revisa una persona del equipo de finanzas. Base legal: interés legítimo en defender el cobro frente a la reclamación [PENDIENTE: confirmar la base legal con el abogado].
 - **Correo en la lista de espera:** para avisarte cuando abramos. Base legal: consentimiento.
 - **Encuesta opcional de la lista de espera** (qué herramientas te interesan, cuánto pagarías y un comentario libre): para decidir qué traer primero al catálogo. Es anónima: no se guarda con tu correo ni con tu cuenta. Base legal: consentimiento.
 - **Correos automáticos (venta, revisión, resumen semanal):** para informarte de lo que pasa con tu cuenta. Base legal: contrato e interés legítimo; puedes desactivar el resumen semanal en tu panel.
@@ -108,8 +112,8 @@ No vendemos tus datos ni los usamos para publicidad de terceros.
 Solo con los proveedores que necesitamos para prestar el servicio, con contrato de encargado del tratamiento:
 
 - **Supabase** (base de datos, cuentas y archivos). Región: [PENDIENTE: región del proyecto de producción].
-- **Vercel** (alojamiento de la web).
-- **Stripe** (pagos y cobros de creadores).
+- **Vercel** (alojamiento de la web). Si aceptas las cookies de medición, también cuenta las visitas por página y mide la velocidad de carga (Vercel Analytics y Speed Insights). No instala cookies y recibe la dirección de la página sin sus parámetros. Base legal: consentimiento.
+- **Stripe** (pagos, cobros de creadores y disputas de pago). En una disputa, Stripe entrega las pruebas al banco que la abrió.
 - **Resend** (envío de correos).
 - **Sentry** (registro de errores técnicos, servidores en la UE). Recibe el error y la página donde ocurrió; lo configuramos para que no reciba tu correo, tu IP, cookies ni el contenido de formularios. Base legal: interés legítimo en que la web funcione.
 - **PostHog** (estadísticas de uso, servidores en la UE). Si aceptas las cookies de medición, mide páginas vistas y si compartes un artefacto o te apuntas a la lista de espera, sin grabar sesiones ni lo que escribes. Base legal: consentimiento. Aparte, Glivik le envía recuentos anónimos (una venta, una publicación, un alta de creador) que no llevan tu nombre, tu correo ni ningún identificador tuyo.
@@ -132,14 +136,14 @@ Ver la [política de cookies](/legal/cookies).`,
     slug: "cookies",
     title: "Política de cookies",
     summary: "Qué cookies usa Glivik y cómo cambiar tu elección.",
-    updated: "2026-12-07",
+    updated: "2026-12-21",
     body: `## Qué cookies usamos
 
 **Necesarias** (siempre activas, no requieren consentimiento):
 
 - \`sb-…-auth-token\`: mantiene tu sesión iniciada. Dura hasta que cierras sesión.
-- \`arca_consent\`: recuerda tu elección sobre cookies. Dura 6 meses.
-- \`arca_locale\`: recuerda el idioma en que navegas (español o inglés). Dura 1 año.
+- \`${CONSENT_COOKIE}\`: recuerda tu elección sobre cookies. Dura 6 meses.
+- \`${LOCALE_COOKIE}\`: recuerda el idioma en que navegas (español o inglés). Dura 1 año.
 
 Además, el navegador guarda en su almacenamiento local (\`theme\`) si prefieres el modo claro u oscuro. No sale de tu dispositivo.
 
@@ -147,7 +151,9 @@ Además, el navegador guarda en su almacenamiento local (\`theme\`) si prefieres
 
 - \`ph_…_posthog\`: estadísticas de uso de PostHog (servidores en la UE). Cuenta páginas vistas de forma agregada; no graba sesiones ni lo que escribes. Dura 1 año. Si no aceptas, PostHog ni siquiera se carga; si retiras tu consentimiento, deja de medir y borra tu identificador.
 
-Si Glivik todavía no tiene activada esta herramienta, no se instala ninguna cookie de medición.
+Con el mismo consentimiento, Vercel Analytics y Speed Insights cuentan las visitas por página y miden la velocidad de carga. No instalan cookies ni guardan nada en tu dispositivo; si no aceptas, no se cargan.
+
+Si Glivik todavía no tiene activadas estas herramientas, no se instala ninguna cookie de medición.
 
 ## Cambiar tu elección
 

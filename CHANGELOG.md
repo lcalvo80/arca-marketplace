@@ -4,6 +4,12 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Correos de compra, alta de cobros y aviso de seguridad (C47, C48)
+
+- Arreglado: el servidor no podía leer pedidos, artefactos ni perfiles en Supabase, así que no salían la confirmación de compra (con la constancia de la renuncia al desistimiento, D04) ni el aviso de venta, y fallaba leer la cuenta de cobros del creador. Causa: desde 2026 Supabase no da permisos solos a las tablas nuevas. La migración `20261229000100_permisos_servidor.sql` concede solo lectura en esas tres tablas.
+- Las pruebas ya imitan ese comportamiento (`supabase/tests/stubs.sql` y `auto_expose_new_tables = false`), y `29_permisos_servidor.sql` comprueba lo que el servidor lee y ejecuta. Antes concedían todo y tapaban el fallo.
+- Seguridad: `domutils` pasa a la rama 4 corregida mediante `overrides`. Se quitan 6 avisos (2 altos) que bloqueaban el control `security` de todos los PR.
+
 ### Agente de contenido de marca (GTM-01, GTM-03)
 
 - Nuevo agente `contenido-glivik` para Claude Code: prepara guiones, textos en español e inglés, diseños y vídeos de la marca Glivik para YouTube, X e Instagram, con el fin de atraer creadores y consumidores. No hace contenido para un creador ni un artefacto concreto (eso sigue en `/dashboard/promocion`).
@@ -18,6 +24,56 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 - Nueva habilidad `estrategia-contenido` (con fórmulas de gancho) y hoja `hechos.md`: cada dato del producto comprobado contra el código, con su fuente. Corrige errores de la primera pieza: la plantilla trae 7 archivos (5 obligatorios), la CTA tiene que existir en la web y el plazo de Fundador empieza al activar la cuenta.
 - El revisor suma dos bloques: eficacia de marketing y comprobación de hechos contra el código.
 - El control automático exige el brief estratégico y la misma CTA en todas las redes, y bloquea hashtags con marcas ajenas. Las reglas nuevas tienen pruebas.
+
+### Catálogo piloto publicado en staging (C39)
+
+- Las cinco fichas D01–D05 están publicadas en la web de pruebas (arca-dev) con la cuenta creadora «Glivik Estudio»: paquete final montado por Glivik, captura de escritorio y captura móvil.
+- Precios propuestos aprobados por el responsable para el piloto: 29 €, 19 €, 19 €, 9 € y gratis.
+- Cuenta de cobros de Stripe en modo prueba conectada a «Glivik Estudio»: las cuatro de pago se pueden comprar con tarjetas de prueba.
+- Compra de prueba real en staging (Trip Planner Studio, 9 €): pedido pagado, comisión de 1,80 €, transferencia al creador, licencia y asientos contables correctos.
+- Falta registrar las pruebas de compatibilidad y grabar los vídeos.
+
+### Estado al 22/12: GO de la prueba de portabilidad y ajustes de cuentas (C41, C46)
+
+- C41: el responsable firma **GO** en la prueba POR-01 (reconstruir los paquetes con una cuenta limpia de Claude). Se desbloquea C39, la publicación de las fichas piloto en staging.
+- Hechos los ajustes A1 (rama por defecto `dev`), A2 (ramas viejas borradas y borrado automático), A6 (detección de claves y Dependabot) y A9 (`CHECKOUT_ENABLED` retirada de producción), y R1 (nombre y descriptor de Glivik en Stripe).
+
+### Prueba automática de compra con Stripe en modo prueba (C2, T21)
+
+- Nueva prueba `e2e/compra-stripe.spec.ts`: un creador con cuenta conectada de prueba publica D01 a 29 €; un comprador paga con la tarjeta `4242` en la página real de Stripe; se comprueban el aviso de pago, la licencia, el importe y la comisión del 20 % (580 céntimos) con el pago dirigido al creador; después se reembolsa desde **/admin → Pedidos** y se comprueba que el acceso se pierde y que la transferencia al creador se revierte.
+- En la CI corre solo si existe el secreto `E2E_STRIPE_SECRET_KEY` (clave de prueba); sin él, el paso se salta. Los avisos se leen de la API de Stripe y se firman en la propia prueba.
+- Nueva variable `STRIPE_EVENT_SCOPE` (solo para pruebas): marca los pagos y hace que cada webhook atienda solo los suyos. Como la cuenta de prueba de Stripe es compartida, `dev` ignora los pagos de la CI y la CI los de `dev`. Las cuentas de creadores no llevan marca y se atienden igual.
+- Guía de Stripe: la clave restringida necesita también **Transfers** (escritura); sin ella, el reembolso devuelve el dinero pero no recupera la parte del creador.
+- La página de pago de Stripe sale con la marca de Glivik: el mismo logo claro que la cabecera de la web, el icono de app, fondo «paper», botón «ink», letra Inter y esquinas redondeadas; la portada del producto, si tiene; y junto al botón «Pagar», «Pagas a Glivik. Tendrás el acceso en tu biblioteca nada más pagar.». La factura en PDF, cuando se active, lleva el pie de Glivik. Nuevo logo `public/brand/logo-horizontal-light-*.png` (lo genera `pnpm brand:assets`). La ficha de la cuenta (nombre público, web, descriptor bancario, marca de recibos y alta de creadores) se cambia a mano en el panel de Stripe (guía «Marca de Glivik en Stripe»): hoy dice «Arca» y `www.arca.com`.
+- Arreglo encontrado en la compra de prueba (C15, T20): en las versiones de prueba, al volver de Stripe se llegaba a «Entra en Glivik» en vez de al pedido. La web mandaba de vuelta a la dirección del despliegue concreto (`…-fzpivm3ag-…`), que para el navegador es otra web sin la sesión iniciada. Ahora usa la dirección estable de la rama (`…-git-dev-…`). En producción no cambia nada.
+
+### Documentos y panel al día (C46)
+
+- `docs/pendientes.md`, `docs/estado-proyecto.md`, `docs/checklist-produccion.md` y el panel de seguimiento reflejan lo comprobado el 21/12 en GitHub, Stripe y Vercel, y los PR #71–#75.
+- Nuevas tareas del responsable: R29 (clave de Stripe solo para la CI, sin aprobación de reembolsos, para el PR #70), A8 (activar Vercel Analytics, opcional) y A9 (comprobar que `CHECKOUT_ENABLED` está apagado en Production antes de publicar). R26–R28, que solo estaban en el panel, pasan también al documento.
+- C15 (compra de prueba con reembolso en `dev`) y R23 quedan como hechas.
+
+### Vercel Analytics y Speed Insights (C8)
+
+- Código listo para contar visitas por página y medir la velocidad real (Core Web Vitals). Queda apagado hasta activarlos en el panel de Vercel y poner `NEXT_PUBLIC_VERCEL_INSIGHTS=1` (runbook `activar-observabilidad`).
+- Encendidos, solo se cargan si la persona acepta las cookies de medición, igual que PostHog. No instalan cookies y envían la dirección sin parámetros.
+- Política de privacidad, de cookies y aviso de cookies actualizados (versión del 21/12/2026).
+- La política de cookies nombraba `arca_consent` y `arca_locale`, pero la web usa `glivik_consent` y `glivik_locale` desde el cambio de marca. Ahora toma los nombres del código, con una prueba.
+
+### Privacidad: disputas de pago (S7)
+
+- El borrador de la política de privacidad explica qué datos del pedido se envían a Stripe y al banco cuando un comprador abre una disputa, y con qué base legal. Cierra en el borrador el hallazgo S7 de la revisión de seguridad; la base legal la confirma el abogado (R6, pregunta 15).
+
+### Dependencias al día
+
+- Versiones menores y parches: Next.js 16.5.3, Sentry 11.29, Supabase 2.121, Stripe 23.4, next-intl 4.17, PostHog 1.467, Radix 1.9, Playwright 1.66, Tailwind 4.3.5 y otras. Dependabot no las propone porque la rama por defecto sigue siendo `main` (A1).
+- Sin cambios de versión mayor: TypeScript 7, `@types/node` 26 y `@lhci/cli` 0.18 se dejan para una tarea aparte.
+
+### Registro de paquetes rechazados (C38)
+
+- Cuando Glivik rechaza un paquete, ahora guarda su huella SHA-256, el nombre y tamaño del archivo, en qué paso se rechazó (análisis, formato o montaje) y los avisos. El archivo se sigue borrando. Completa el escenario E02 del documento de demos.
+- Moderación ve los intentos rechazados en `/admin/revision/<id>`. Nadie puede cambiar ni borrar el registro desde la web, y si se borra el borrador el registro se conserva.
+- Nueva migración `20261228000100_paquetes_rechazados.sql` con su prueba `28_paquetes_rechazados.sql`.
 
 ### Marca en las pruebas de disputa
 

@@ -45,7 +45,11 @@ export async function POST(request: Request) {
   }
 
   try {
-    const outcome = await handleStripeEvent(event, webhookDeps(db, stripe));
+    const outcome = await handleStripeEvent(
+      event,
+      webhookDeps(db, stripe),
+      config.eventScope,
+    );
     return Response.json(outcome);
   } catch (error) {
     // Sin datos personales: solo el evento y el motivo. En Sentry, el área

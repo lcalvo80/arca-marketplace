@@ -1,7 +1,7 @@
 /*
- * Consentimiento de cookies. Hoy Glivik solo usa cookies necesarias; la
- * categoría «medición» existe para que, si algún día se añade una herramienta
- * de estadísticas, solo se cargue con un sí explícito.
+ * Consentimiento de cookies. Las herramientas de la categoría «medición»
+ * (PostHog, Vercel Analytics y Speed Insights) solo se cargan con un sí
+ * explícito.
  */
 
 export const CONSENT_COOKIE = "glivik_consent";
