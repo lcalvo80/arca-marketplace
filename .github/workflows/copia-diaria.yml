@@ -1,0 +1,70 @@
+name: Copia diaria
+
+# Copia de seguridad cifrada de Supabase (base de datos y archivos) y ensayo de
+# recuperación con esa misma copia (NFR-06, D06). Guía:
+# docs/runbooks/copias-de-seguridad.md
+#
+# Hoy solo copia arca-dev (datos de prueba). El repositorio es público: aunque
+# va cifrada, la copia de producción necesita otro destino (R5).
+on:
+  schedule:
+    - cron: "41 2 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: copia-diaria
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  copia:
+    name: copia
+    if: github.ref_name == 'dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: development
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_ID: ${{ vars.SUPABASE_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.1
+      # Sin contraseña propia se hace igualmente el ensayo, con una de un solo
+      # uso, pero la copia no se guarda en ningún sitio.
+      - name: Preparar el cifrado
+        id: clave
+        env:
+          PROPIA: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -n "$PROPIA" ]; then
+            [ "${#PROPIA}" -ge 30 ] || { echo "::error::BACKUP_PASSPHRASE debe tener al menos 30 caracteres"; exit 1; }
+            clave="$PROPIA"; echo "guardar=si" >> "$GITHUB_OUTPUT"
+          else
+            clave="$(openssl rand -hex 32)"; echo "::add-mask::$clave"
+            echo "::warning::Falta el secreto BACKUP_PASSPHRASE: se hace el ensayo, pero la copia NO se guarda."
+          fi
+          echo "BACKUP_PASSPHRASE=$clave" >> "$GITHUB_ENV"
+      - name: Vincular proyecto
+        run: supabase link --project-ref "$SUPABASE_PROJECT_ID" --password "$SUPABASE_DB_PASSWORD"
+      - name: Copiar y cifrar
+        run: scripts/copias/crear.sh "$RUNNER_TEMP/copia" --linked
+      - name: Guardar la copia cifrada (14 días)
+        if: steps.clave.outputs.guardar == 'si'
+        uses: actions/upload-artifact@v4
+        with:
+          name: copia-arca-dev
+          path: ${{ runner.temp }}/copia/*.tar.gpg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      # Después de guardar: si el ensayo falla, la copia queda para estudiarla.
+      - name: Ensayo de recuperación
+        run: scripts/copias/ensayo.sh "$RUNNER_TEMP"/copia/*.tar.gpg "$RUNNER_TEMP/ensayo.md"
+      - name: Publicar el resultado
+        if: always()
+        run: test ! -f "$RUNNER_TEMP/ensayo.md" || cat "$RUNNER_TEMP/ensayo.md" >> "$GITHUB_STEP_SUMMARY"

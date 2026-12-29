@@ -170,6 +170,21 @@ jobs:
             test-results/
           retention-days: 14
 
+  # Copias de seguridad (NFR-06): crea una copia cifrada, la restaura en un
+  # Supabase vacío y comprueba que una copia estropeada no pasa.
+  copias:
+    name: copias
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.1
+      - run: >-
+          supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta,realtime,mailpit
+      - run: scripts/copias/prueba.sh
+
   database:
     name: database
     runs-on: ubuntu-latest

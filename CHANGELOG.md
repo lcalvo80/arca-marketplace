@@ -12,6 +12,12 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 - **Admin → Indicadores:** trabajo pendiente de cada área, dinero por mes sacado del libro contable, catálogo y actividad. Cada persona ve solo lo de su área. Los porcentajes dicen de cuántos casos salen y avisan si son pocos. El informe en CSV queda en la auditoría.
 - Aún no hay margen real ni coste por cliente: Glivik no guarda lo que cobra Stripe por pago ni el gasto en promoción.
 
+### Copia de seguridad diaria con ensayo de recuperación (NFR-06, D06)
+
+- Nueva tarea **Copia diaria** en GitHub: copia cifrada de la base de datos y de los archivos de `arca-dev`, y restauración completa en un Supabase vacío que comprueba filas, libro contable, huellas de los paquetes y reglas de acceso.
+- Para guardar las copias falta crear el secreto `BACKUP_PASSPHRASE` ([guía](docs/runbooks/copias-de-seguridad.md)). La copia de producción necesita un destino privado (R5).
+- La CI prueba las copias en cada PR (`copias`).
+
 ### Conciliación a mano y servidores en Europa (PAY-05, D06)
 
 - **Admin → Contabilidad:** botón «Conciliar ahora», que hace lo mismo que la tarea diaria.
