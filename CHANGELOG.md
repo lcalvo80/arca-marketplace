@@ -4,6 +4,12 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Correos de compra, alta de cobros y aviso de seguridad (C47, C48)
+
+- Arreglado: el servidor no podía leer pedidos, artefactos ni perfiles en Supabase, así que no salían la confirmación de compra (con la constancia de la renuncia al desistimiento, D04) ni el aviso de venta, y fallaba leer la cuenta de cobros del creador. Causa: desde 2026 Supabase no da permisos solos a las tablas nuevas. La migración `20261229000100_permisos_servidor.sql` concede solo lectura en esas tres tablas.
+- Las pruebas ya imitan ese comportamiento (`supabase/tests/stubs.sql` y `auto_expose_new_tables = false`), y `29_permisos_servidor.sql` comprueba lo que el servidor lee y ejecuta. Antes concedían todo y tapaban el fallo.
+- Seguridad: `domutils` pasa a la rama 4 corregida mediante `overrides`. Se quitan 6 avisos (2 altos) que bloqueaban el control `security` de todos los PR.
+
 ### Catálogo piloto publicado en staging (C39)
 
 - Las cinco fichas D01–D05 están publicadas en la web de pruebas (arca-dev) con la cuenta creadora «Glivik Estudio»: paquete final montado por Glivik, captura de escritorio y captura móvil.

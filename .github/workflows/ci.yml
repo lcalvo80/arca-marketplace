@@ -97,6 +97,10 @@ jobs:
       - name: Arrancar Supabase local
         run: >-
           supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta,realtime,mailpit
+      - name: Permisos que usan las pruebas (no la app)
+        run: >-
+          psql postgresql://postgres:postgres@127.0.0.1:54322/postgres
+          -v ON_ERROR_STOP=1 -f e2e/support/permisos.sql
       - name: Pasar las claves locales al resto de pasos
         run: |
           supabase status -o env > "$RUNNER_TEMP/supabase.env"

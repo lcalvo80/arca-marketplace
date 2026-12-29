@@ -11,7 +11,8 @@ import { totp } from "./support/totp";
 /*
  * Flujos con sesión real (checklist de producción, punto 1). Necesitan un
  * Supabase de pruebas: en CI lo levanta el trabajo `e2e-sesiones`; en local,
- * `supabase start` y las variables E2E_SUPABASE_* (ver docs/operaciones.md).
+ * `supabase start`, los permisos de prueba (`e2e/support/permisos.sql`) y las
+ * variables E2E_SUPABASE_* (ver docs/operaciones.md).
  * Sin él, se saltan.
  */
 test.skip(!sessionsEnabled, "Sin Supabase de pruebas (E2E_SUPABASE_URL)");
