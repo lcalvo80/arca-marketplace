@@ -4,6 +4,10 @@ coverage
 pnpm-lock.yaml
 next-env.d.ts
 supabase/templates
+
+# Proyecto de vídeo del contenido de marca (fuera de la app)
+contenido/_video
+
 # artifact.html se genera con pnpm demos:build
 demos/*/paquete/artifact.html
 demos/dist
