@@ -9,3 +9,6 @@ grant select on public.package_rejections, public.waitlist_survey to service_rol
 grant select, delete on public.categories, public.compatibility_targets,
   public.compatibility_tests to service_role;
 grant select, update on public.platform_settings to service_role;
+-- Los disparadores de artifacts y artifact_versions comprueban quién modera.
+grant execute on function public.moderates(uuid), public.has_staff(public.staff_role)
+  to service_role;
