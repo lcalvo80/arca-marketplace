@@ -4,6 +4,7 @@ import { AdminPage, dateTime } from "@/components/admin/admin-page";
 import { EmptyState } from "@/components/marketplace/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Input } from "@/components/ui/input";
 import { getSettings, listStaff, listUsers } from "@/lib/admin/queries";
 import { revokeStaff } from "@/app/[locale]/admin/actions";
@@ -93,9 +94,9 @@ async function Users({
                   <form action={revokeStaff}>
                     <input type="hidden" name="target" value={m.user_id} />
                     <input type="hidden" name="role" value={m.role} />
-                    <Button type="submit" variant="outline" size="sm">
+                    <SubmitButton variant="outline" size="sm">
                       Quitar
-                    </Button>
+                    </SubmitButton>
                   </form>
                 ) : null}
               </li>

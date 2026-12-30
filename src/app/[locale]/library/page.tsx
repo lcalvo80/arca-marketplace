@@ -2,7 +2,6 @@ import { toLocale } from "@/lib/i18n/locale";
 import {
   AlertTriangleIcon,
   BookOpenIcon,
-  DownloadIcon,
   ExternalLinkIcon,
   FileTextIcon,
   SparklesIcon,
@@ -24,7 +23,7 @@ import {
   type LibraryItem,
 } from "@/lib/library/queries";
 import { requireUser } from "@/lib/supabase/session";
-import { downloadArtifact } from "./actions";
+import { DownloadForm } from "./download-form";
 
 export async function generateMetadata({
   params,
@@ -223,17 +222,10 @@ function LibraryCard({
               </Button>
             ) : null}
             {item.currentVersion ? (
-              <form action={downloadArtifact}>
-                <input
-                  type="hidden"
-                  name="artifactId"
-                  value={item.artifactId}
-                />
-                <Button type="submit">
-                  <DownloadIcon aria-hidden />
-                  {t("download")}
-                </Button>
-              </form>
+              <DownloadForm
+                artifactId={item.artifactId}
+                label={t("download")}
+              />
             ) : null}
             <Button asChild variant="outline">
               <a href={`/library/licencia/${item.artifactId}`} download>

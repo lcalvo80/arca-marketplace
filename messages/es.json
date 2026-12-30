@@ -218,7 +218,8 @@
     "sort": "Ordenar por",
     "apply": "Aplicar",
     "filtersCount": "Filtros ({count})",
-    "sheetText": "Afina el catálogo a lo que buscas."
+    "sheetText": "Afina el catálogo a lo que buscas.",
+    "searching": "Buscando…"
   },
   "artifact": {
     "notFound": "Artefacto no encontrado",
@@ -401,7 +402,7 @@
     "order": "Pedido",
     "back": "← Mis pedidos",
     "thanks": "¡Gracias por tu compra!",
-    "confirming": "Estamos confirmando el pago con Stripe. Suele tardar unos segundos: recarga la página.",
+    "confirming": "Estamos confirmando el pago con Stripe. Suele tardar unos segundos.",
     "incomplete": "Este pago no se ha completado. No se te ha cobrado nada.",
     "artifact": "Artefacto",
     "status": "Estado",
@@ -422,6 +423,12 @@
     "refundSent": "Hemos recibido tu solicitud de devolución. Te responderemos en un máximo de 72 horas; la conversación sigue en el caso de soporte.",
     "refundTitle": "Tu solicitud de devolución",
     "refundCase": "Ver la conversación"
+  },
+  "orderWatch": {
+    "auto": "Esta página se actualiza sola: no hace falta recargarla.",
+    "slow": "La confirmación está tardando más de lo normal. Si ya has pagado, no pagues otra vez: el acceso llegará en cuanto se confirme.",
+    "check": "Comprobar ahora",
+    "checking": "Comprobando…"
   },
   "favorites": {
     "title": "Mis favoritos",
@@ -512,7 +519,8 @@
     "system": "Sistema",
     "auto": "Auto",
     "artifacts": "Artefactos",
-    "searchCatalog": "Buscar «{q}» en el catálogo"
+    "searchCatalog": "Buscar «{q}» en el catálogo",
+    "searching": "Buscando…"
   },
   "cookies": {
     "label": "Cookies",

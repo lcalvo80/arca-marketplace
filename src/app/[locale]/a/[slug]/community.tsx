@@ -1,15 +1,14 @@
-import { BellIcon, BellOffIcon, HeartIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import {
   deleteReview,
   toggleFavorite,
   toggleVersionAlert,
 } from "@/app/_actions/community";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import type { ArtifactDetail } from "@/lib/catalog/queries";
 import { getFollowState, getMyReview } from "@/lib/community/queries";
 import { getBuyState } from "@/lib/purchase/state";
-import { cn } from "@/lib/utils";
+import { FollowButton } from "./follow-button";
 import { MyReviewForm, ReplyForm } from "./review-forms";
 
 type Target = Pick<
@@ -35,24 +34,23 @@ export async function FollowButtons({ artifact }: { artifact: Target }) {
         <input type="hidden" name="artifactId" value={artifact.id} />
         <input type="hidden" name="slug" value={artifact.slug} />
         <input type="hidden" name="on" value={state.favorite ? "0" : "1"} />
-        <Button type="submit" variant="outline" aria-pressed={state.favorite}>
-          <HeartIcon
-            aria-hidden
-            className={cn(
-              state.favorite && "fill-destructive text-destructive",
-            )}
-          />
-          {state.favorite ? t("inFavorites") : t("favorite")}
-        </Button>
+        <FollowButton
+          kind="favorite"
+          on={state.favorite}
+          labelOn={t("inFavorites")}
+          labelOff={t("favorite")}
+        />
       </form>
       <form action={toggleVersionAlert}>
         <input type="hidden" name="artifactId" value={artifact.id} />
         <input type="hidden" name="slug" value={artifact.slug} />
         <input type="hidden" name="on" value={state.alert ? "0" : "1"} />
-        <Button type="submit" variant="outline" aria-pressed={state.alert}>
-          {state.alert ? <BellOffIcon aria-hidden /> : <BellIcon aria-hidden />}
-          {state.alert ? t("stopAlerts") : t("alert")}
-        </Button>
+        <FollowButton
+          kind="alert"
+          on={state.alert}
+          labelOn={t("stopAlerts")}
+          labelOff={t("alert")}
+        />
       </form>
     </>
   );
@@ -74,9 +72,9 @@ export async function MyReview({ artifact }: { artifact: Target }) {
         <form action={deleteReview}>
           <input type="hidden" name="reviewId" value={mine.id} />
           <input type="hidden" name="slug" value={artifact.slug} />
-          <Button type="submit" variant="ghost" size="sm">
+          <SubmitButton variant="ghost" size="sm">
             {t("deleteReview")}
-          </Button>
+          </SubmitButton>
         </form>
       ) : null}
     </div>

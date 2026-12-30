@@ -3,7 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { setFeatured } from "@/app/[locale]/admin/actions";
 import { AdminPage, Notice } from "@/components/admin/admin-page";
 import { EmptyState } from "@/components/marketplace/empty-state";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { getPublished } from "@/lib/admin/queries";
 import { requireStaff } from "@/lib/supabase/session";
 
@@ -60,15 +60,14 @@ async function Featured({
               <form action={setFeatured}>
                 <input type="hidden" name="target" value={a.id} />
                 <input type="hidden" name="value" value={String(!a.featured)} />
-                <Button
-                  type="submit"
+                <SubmitButton
                   size="sm"
                   variant={a.featured ? "secondary" : "outline"}
                   aria-pressed={a.featured}
                 >
                   {a.featured ? "Quitar" : "Destacar"}
                   <span className="sr-only"> {a.title}</span>
-                </Button>
+                </SubmitButton>
               </form>
             </li>
           ))}

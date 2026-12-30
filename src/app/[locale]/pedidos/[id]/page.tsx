@@ -16,6 +16,7 @@ import {
 } from "@/lib/purchase/orders";
 import { isRefundOpen } from "@/lib/purchase/refunds";
 import { requireUser } from "@/lib/supabase/session";
+import { OrderWatcher } from "./order-watcher";
 
 export async function generateMetadata({
   params,
@@ -56,6 +57,10 @@ async function Order({
   const sp = await searchParams;
   const justPaid = sp.pagado === "1";
   const refundSent = sp.devolucion === "1";
+  // Stripe confirma el pago por su lado: puede llegar después que el comprador.
+  const confirming =
+    justPaid &&
+    (order.status === "pending" || order.status === "requires_action");
   // La solicitud más reciente (SUP-04): su estado y la conversación.
   const request = requests[0] ?? null;
   const t = await getTranslations("orders");
@@ -86,13 +91,13 @@ async function Order({
               ? t("refundPending")
               : order.status === "disputed"
                 ? t("disputed")
-                : (order.status === "pending" ||
-                      order.status === "requires_action") &&
-                    justPaid
+                : confirming
                   ? t("confirming")
                   : t("incomplete")}
         </p>
       ) : null}
+
+      {confirming ? <OrderWatcher /> : null}
 
       <dl className="bg-card shadow-soft divide-y rounded-2xl border">
         <Row label={t("artifact")}>

@@ -1,4 +1,5 @@
 import { ViewTransition, type ReactNode } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 
@@ -19,8 +20,15 @@ export function PageShell({ children }: { children: ReactNode }) {
   );
 }
 
+/** Hueco mientras llega una página: título, entradilla y contenido. */
 export function PageSkeleton() {
   return (
-    <div className="bg-muted h-64 animate-pulse rounded-3xl" aria-hidden />
+    <div className="space-y-8" aria-hidden>
+      <div className="space-y-3">
+        <Skeleton className="h-10 w-64 max-w-full rounded-xl" />
+        <Skeleton className="h-5 w-96 max-w-full rounded-lg" />
+      </div>
+      <Skeleton className="h-64 rounded-3xl" />
+    </div>
   );
 }

@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { claimFree } from "@/app/_actions/purchase";
 import { PriceTag } from "@/components/marketplace/price-tag";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import type { ArtifactDetail } from "@/lib/catalog/queries";
 import { getBuyState } from "@/lib/purchase/state";
 
@@ -85,9 +86,9 @@ async function BuyAction({
         <form action={claimFree} className={full}>
           <input type="hidden" name="artifactId" value={artifact.id} />
           <input type="hidden" name="slug" value={artifact.slug} />
-          <Button type="submit" size={size} className={full}>
+          <SubmitButton size={size} className={full}>
             {t("getFree")}
-          </Button>
+          </SubmitButton>
         </form>
       );
     case "buy":

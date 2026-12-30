@@ -26,6 +26,12 @@ export function requiredRoles(pathname: string): readonly Role[] | null {
   return RULES.find((rule) => matches(pathname, rule.prefix))?.roles ?? null;
 }
 
+/** ¿La ruta depende del rol, o basta con haber iniciado sesión? */
+export function needsRole(pathname: string): boolean {
+  const roles = requiredRoles(pathname);
+  return roles !== null && !roles.includes("buyer");
+}
+
 export type AccessDecision =
   | { type: "allow" }
   | { type: "login" }

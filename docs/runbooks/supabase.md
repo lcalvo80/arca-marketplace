@@ -7,7 +7,7 @@ Guía para el responsable. Se hace una sola vez y lleva unos 20 minutos. **Ningu
 ## 1. Crear el proyecto
 
 1. En [supabase.com/dashboard](https://supabase.com/dashboard) → **New project**.
-2. Nombre `arca-dev`, plan **Free**, región **Central EU (Frankfurt)**.
+2. Nombre `arca-dev`, plan **Free**, región **Central EU (Frankfurt)**. (El proyecto `arca-dev` actual quedó en eu-west-1, Irlanda: comprobado el 30/12/2026.)
 3. Genera la contraseña de la base de datos y guárdala en tu gestor de contraseñas: se usa en el paso 2.
 
 > El plan gratuito pausa el proyecto tras 7 días sin actividad. Se reactiva desde el panel con un clic.

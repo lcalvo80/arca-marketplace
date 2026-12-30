@@ -1,7 +1,7 @@
 import { closeLedgerPeriod } from "@/app/[locale]/admin/actions";
 import { dateTime } from "@/components/admin/admin-page";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import type { LedgerPeriod, NextLedgerPeriod } from "@/lib/admin/queries";
 import { formatSignedPrice, type Currency } from "@/lib/format";
 
@@ -81,7 +81,7 @@ export function LedgerPeriods({
                   He revisado el mes y entiendo que el cierre no se deshace.
                 </span>
               </label>
-              <Button type="submit">Cerrar {monthName(next.period)}</Button>
+              <SubmitButton>Cerrar {monthName(next.period)}</SubmitButton>
             </form>
           )}
         </div>

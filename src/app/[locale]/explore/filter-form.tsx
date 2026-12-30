@@ -1,9 +1,10 @@
 "use client";
 
-import { SlidersHorizontalIcon } from "lucide-react";
+import { LoaderCircleIcon, SlidersHorizontalIcon } from "lucide-react";
 import Form from "next/form";
 import { useLocale, useTranslations } from "next-intl";
-import { useId, useRef } from "react";
+import { useId, useRef, useTransition } from "react";
+import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -37,6 +38,8 @@ export function FilterForm({
   const locale = toLocale(useLocale());
   const formRef = useRef<HTMLFormElement>(null);
   const submit = () => formRef.current?.requestSubmit();
+  const router = useRouter();
+  const [searching, startTransition] = useTransition();
 
   return (
     <Form
@@ -46,6 +49,18 @@ export function FilterForm({
       role="search"
       aria-label={t("filterLabel")}
       className="space-y-5"
+      data-searching={searching || undefined}
+      onSubmit={(e) => {
+        // Misma navegación que haría el formulario, pero sabiendo cuándo acaba
+        // para poder avisar de que se está buscando.
+        e.preventDefault();
+        const search = new URLSearchParams();
+        for (const [key, value] of new FormData(e.currentTarget))
+          if (typeof value === "string") search.append(key, value);
+        startTransition(() =>
+          router.push(`/explore?${search}`, { scroll: false }),
+        );
+      }}
       onChange={(e) => {
         // El texto se envía con Enter o con el botón; el resto, al cambiar.
         if ((e.target as HTMLElement).getAttribute("name") !== "q") submit();
@@ -164,9 +179,17 @@ export function FilterForm({
         </select>
       </div>
 
-      <Button type="submit" className="w-full">
-        <SlidersHorizontalIcon strokeWidth={1.5} aria-hidden />
-        {t("apply")}
+      <Button
+        type="submit"
+        className="w-full"
+        aria-busy={searching || undefined}
+      >
+        {searching ? (
+          <LoaderCircleIcon aria-hidden className="animate-spin" />
+        ) : (
+          <SlidersHorizontalIcon strokeWidth={1.5} aria-hidden />
+        )}
+        {searching ? t("searching") : t("apply")}
       </Button>
     </Form>
   );

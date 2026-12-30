@@ -4,6 +4,7 @@ import {
   BookOpenIcon,
   CompassIcon,
   HomeIcon,
+  LoaderCircleIcon,
   MonitorIcon,
   MoonIcon,
   NewspaperIcon,
@@ -16,6 +17,7 @@ import { useRouter } from "@/i18n/navigation";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   Command,
   CommandDialog,
@@ -64,6 +66,8 @@ export function CommandMenu() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Suggestion[]>([]);
+  /** Última búsqueda respondida: si no es la escrita, aún se está buscando. */
+  const [answered, setAnswered] = useState("");
   const router = useRouter();
   const { setTheme } = useTheme();
   const q = query.trim();
@@ -80,6 +84,7 @@ export function CommandMenu() {
       } catch {
         // Búsqueda cancelada o sin red: se mantienen los resultados anteriores.
       }
+      if (!controller.signal.aborted) setAnswered(q);
     }, 200);
     return () => {
       clearTimeout(timer);
@@ -160,6 +165,23 @@ export function CommandMenu() {
             </CommandGroup>
             {q.length >= 2 ? (
               <CommandGroup heading={t("artifacts")}>
+                <p
+                  role="status"
+                  className={cn(
+                    "text-muted-foreground flex items-center gap-2 px-2 text-sm",
+                    answered !== q && "py-1.5",
+                  )}
+                >
+                  {answered !== q ? (
+                    <>
+                      <LoaderCircleIcon
+                        aria-hidden
+                        className="size-4 animate-spin"
+                      />
+                      {t("searching")}
+                    </>
+                  ) : null}
+                </p>
                 {results.map((r) => (
                   <CommandItem
                     key={r.slug}

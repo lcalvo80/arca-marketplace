@@ -3,7 +3,7 @@ import { submitDisputeEvidence } from "@/app/[locale]/admin/actions";
 import { AdminPage, Notice, dateTime } from "@/components/admin/admin-page";
 import { EmptyState } from "@/components/marketplace/empty-state";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { siteConfig } from "@/config/site";
 import { Link } from "@/i18n/navigation";
 import { listDisputes, type AdminDispute } from "@/lib/admin/queries";
@@ -199,7 +199,7 @@ function DisputeItem({
               no se pueden añadir ni corregir.
             </span>
           </label>
-          <Button type="submit">Enviar pruebas al banco</Button>
+          <SubmitButton>Enviar pruebas al banco</SubmitButton>
         </form>
       ) : null}
     </li>

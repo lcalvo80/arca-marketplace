@@ -4,7 +4,7 @@ import {
   CATEGORY_ICON_NAMES,
   CategoryIcon,
 } from "@/components/marketplace/category-icon";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { listCategories } from "@/lib/admin/queries";
 import { requireStaff } from "@/lib/supabase/session";
 import { deleteCategory } from "../actions";
@@ -63,9 +63,9 @@ async function Categories({
               {c.artifact_count === 0 ? (
                 <form action={deleteCategory} className="ml-auto">
                   <input type="hidden" name="target" value={c.id} />
-                  <Button type="submit" size="sm" variant="ghost">
+                  <SubmitButton size="sm" variant="ghost">
                     Borrar
-                  </Button>
+                  </SubmitButton>
                 </form>
               ) : null}
             </div>
