@@ -482,13 +482,15 @@ export async function listCategories(): Promise<AdminCategory[]> {
   const supabase = await client();
   const { data, error } = await supabase
     .from("categories")
-    .select("id, slug, name_es, name_en, icon, sort_order, artifacts(count)")
+    // Con `artifacts(count)` haría falta leer todas las columnas, y algunas son
+    // privadas (B-02).
+    .select("id, slug, name_es, name_en, icon, sort_order, artifacts(id)")
     .order("sort_order")
     .order("id");
   if (error) throw new Error(error.message);
   return data.map(({ artifacts, ...c }) => ({
     ...c,
-    artifact_count: artifacts[0]?.count ?? 0,
+    artifact_count: artifacts.length,
   }));
 }
 
