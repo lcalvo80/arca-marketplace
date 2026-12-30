@@ -59,4 +59,4 @@ Para qué: la web tiene tres tareas que se ejecutan solas (resumen semanal, esca
 2. Cambia el entorno a **Preview** y la rama a `dev`.
 3. Activa `conciliacion`, `soporte-escalado` y `resumen-semanal`.
 
-Cuando termines, dile al agente qué puntos has hecho para marcarlos en `docs/pendientes.md`.
+Cuando termines, dile al agente qué puntos has hecho para marcarlos en [pendientes.md](../pendientes.md), que es donde se mira el estado de cada uno.
