@@ -10,7 +10,9 @@ Cada día a las 5:13 (hora de Madrid), la tarea `/api/cron/conciliacion` compara
 2. **Compara (PAY-05).** Mira los cargos de Stripe de los últimos 3 días, los pedidos cobrados en ese tiempo y los pagos con incidencias abiertas. De cada pago compara: importe, moneda, asiento de venta, devoluciones (Stripe, pedido y libro), lo que se quedó el creador (transferencia menos lo recuperado) y las disputas. También revisa si falló alguna transferencia de Stripe a tu banco.
 3. **Nunca corrige saldos.** Cada diferencia es una incidencia. Las que tienen menos de 24 horas quedan **en espera** (puede ser un aviso que aún no ha llegado). Si siguen al día siguiente, pasan a **abiertas**.
 
-Solo **lee** de Stripe: no cobra, no devuelve y no mueve dinero. Ejecutarla dos veces no duplica nada.
+Antes de comparar, **termina las devoluciones que quedaron a medias**: si Stripe ya devolvió el dinero al comprador, recupera la parte del creador y lo anota. Si una devolución aprobada no llegó a Stripe, no la envía: avisa (`stripe-refund`) y queda en **Contabilidad → Devoluciones a medias** para que la reintente una persona.
+
+Fuera de eso, solo **lee** de Stripe: no cobra ni devuelve dinero a compradores. Ejecutarla dos veces no duplica nada.
 
 ## Lanzarla cuando quieras
 

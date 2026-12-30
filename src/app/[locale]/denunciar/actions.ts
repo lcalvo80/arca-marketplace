@@ -1,6 +1,7 @@
 "use server";
 
 import { notifyReport } from "@/lib/email/notify";
+import { actionTexts } from "@/lib/i18n/action-errors";
 import { reportSchema } from "@/lib/moderation/reports";
 import { limitByIp, limitByUser } from "@/lib/security/limit";
 import { RATE_LIMITS } from "@/lib/security/rate-limit";
@@ -25,21 +26,24 @@ function field(formData: FormData, name: string): string {
   return typeof value === "string" ? value : "";
 }
 
-const TOO_MANY = "Has enviado muchas denuncias seguidas. Espera un poco.";
+type Texts = Awaited<ReturnType<typeof actionTexts>>;
 
 /** Traduce los códigos de la base de datos a un mensaje para la persona. */
-function dbError(error: { code?: string; message: string }): string {
+function dbError(
+  { t, db }: Texts,
+  error: { code?: string; message: string },
+): string {
   switch (error.code) {
     case "53400":
-      return TOO_MANY;
+      return t("tooManyReports");
     case "23505":
-      return "Ya tienes una denuncia abierta sobre este producto. Te escribiremos con la decisión.";
+      return t("reportPending");
     case "22023":
-      return error.message;
+      return db(error.message, t("reportFailed"));
     case "P0002":
-      return "Este producto ya no está publicado.";
+      return t("productGone");
     default:
-      return "No hemos podido registrar la denuncia. Inténtalo de nuevo.";
+      return t("reportFailed");
   }
 }
 
@@ -47,6 +51,8 @@ export async function submitReport(
   _prev: ReportState | null,
   formData: FormData,
 ): Promise<ReportState> {
+  const texts = await actionTexts();
+  const { t, issue } = texts;
   if (field(formData, "website")) return { ok: true, number: 0 }; // trampa para bots
   const parsed = reportSchema.safeParse({
     artifactId: field(formData, "artifactId"),
@@ -57,7 +63,7 @@ export async function submitReport(
   if (!parsed.success)
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Datos no válidos.",
+      error: issue(parsed.error),
     };
   const d = parsed.data;
 
@@ -70,7 +76,7 @@ export async function submitReport(
   let result: { id: string; number: number } | null = null;
   if (supabase && userId) {
     if (!(await limitByUser(RATE_LIMITS.report, userId)))
-      return { ok: false, error: TOO_MANY };
+      return { ok: false, error: t("tooManyReports") };
     const { data, error } = await supabase
       .rpc("submit_report", {
         artifact: d.artifactId,
@@ -79,19 +85,18 @@ export async function submitReport(
         evidence: d.evidence ?? null,
       })
       .single();
-    if (error) return { ok: false, error: dbError(error) };
+    if (error) return { ok: false, error: dbError(texts, error) };
     result = data;
   } else {
     if (!(await limitByIp(RATE_LIMITS.report)))
-      return { ok: false, error: TOO_MANY };
+      return { ok: false, error: t("tooManyReports") };
     const email = contactEmailSchema.safeParse(field(formData, "email").trim());
-    if (!email.success)
-      return { ok: false, error: email.error.issues[0]?.message };
+    if (!email.success) return { ok: false, error: issue(email.error) };
     const admin = createAdminClient();
     if (!admin)
       return {
         ok: false,
-        error: "El formulario no está disponible ahora mismo.",
+        error: t("formUnavailable"),
       };
     const { data, error } = await admin
       .rpc("submit_public_report", {
@@ -102,7 +107,7 @@ export async function submitReport(
         evidence: d.evidence ?? null,
       })
       .single();
-    if (error) return { ok: false, error: dbError(error) };
+    if (error) return { ok: false, error: dbError(texts, error) };
     result = data;
   }
   await notifyReport(result.id, "received");

@@ -13,7 +13,8 @@
     "navCategories": "Categorías",
     "navHowItWorks": "Cómo funciona",
     "navSell": "Vender",
-    "navHelp": "Ayuda"
+    "navHelp": "Ayuda",
+    "skip": "Saltar al contenido"
   },
   "mobileNav": {
     "label": "Navegación principal",
@@ -222,6 +223,7 @@
     "searching": "Buscando…"
   },
   "artifact": {
+    "table": "Tabla",
     "notFound": "Artefacto no encontrado",
     "metaDescription": "{title}, por {creator}.",
     "reviews": "Valoraciones",
@@ -282,6 +284,8 @@
     "soonNote": "Las compras se abren cuando terminemos la revisión legal. Mientras tanto, mira las capturas y el vídeo.",
     "vat": "IVA incluido. Pago seguro con Stripe.",
     "forever": "Acceso para siempre y actualizaciones incluidas.",
+    "vatShort": "IVA incluido · Pago seguro con Stripe · Para siempre",
+    "foreverShort": "Para siempre, con actualizaciones",
     "pausedNote": "Hemos detenido las ventas un momento. Lo que ya has comprado sigue en tu biblioteca.",
     "inviteNote": "De momento, Glivik está en pruebas solo para personas invitadas."
   },
@@ -351,7 +355,11 @@
     "submit": "Enviarme un enlace para entrar",
     "invalidEmail": "Escribe un email válido.",
     "tooMany": "Has pedido demasiados enlaces. Espera unos minutos y vuelve a probar.",
-    "sendFailed": "No hemos podido enviar el enlace. Inténtalo de nuevo."
+    "sendFailed": "No hemos podido enviar el enlace. Inténtalo de nuevo.",
+    "resend": "Reenviar el enlace",
+    "resent": "Enlace reenviado.",
+    "changeEmail": "Cambiar el correo",
+    "legal": "Antes de entrar puedes leer los <terms>términos</terms> y la <privacy>política de privacidad</privacy>."
   },
   "orderStatus": {
     "pending": "Pendiente de pago",
@@ -370,7 +378,65 @@
     "acceso": "No tienes este artefacto en tu biblioteca.",
     "version": "Este artefacto no tiene ahora ninguna versión disponible para descargar.",
     "otro": "No hemos podido preparar la descarga. Inténtalo de nuevo.",
-    "licencia": "Esa versión salió después del periodo de actualizaciones que incluye tu licencia."
+    "licencia": "Esa versión salió después del periodo de actualizaciones que incluye tu licencia.",
+    "integridad": "El archivo no coincide con la versión aprobada, así que no te lo entregamos. Ya hemos avisado al equipo."
+  },
+  "actionErrors": {
+    "invalid": "Datos no válidos.",
+    "signIn": "Inicia sesión de nuevo.",
+    "unavailable": "Servicio no disponible ahora mismo.",
+    "formUnavailable": "El formulario no está disponible ahora mismo.",
+    "tooManyAttempts": "Demasiados intentos. Espera unos minutos.",
+    "tooManyMessages": "Demasiados mensajes seguidos. Espera un poco.",
+    "tooManyTickets": "Has abierto muchos casos seguidos. Espera un poco.",
+    "tooManyRequests": "Has enviado muchas solicitudes seguidas. Espera un poco.",
+    "tooManyReports": "Has enviado muchas denuncias seguidas. Espera un poco.",
+    "saved": "Guardado.",
+    "saveFailed": "No hemos podido guardar los cambios.",
+    "maxChars": "Como mucho {max} caracteres.",
+    "tooLong": "El texto es demasiado largo.",
+    "explainMin": "Explica qué pasa (al menos {max} caracteres).",
+    "email": "Escribe un correo válido.",
+    "countryFormat": "El país son dos letras (ES, MX…).",
+    "installFirst": "Descarga primero esta versión.",
+    "installFailed": "No hemos podido guardar tu respuesta.",
+    "codeFormat": "Escribe los 6 números que muestra la app.",
+    "codeWrong": "El código no es correcto o ha caducado. Prueba con el siguiente.",
+    "mfaUnavailable": "No se puede activar ahora mismo. Si sigue pasando, escríbenos desde la ayuda.",
+    "mfaRestart": "Vuelve a empezar.",
+    "mfaOn": "Verificación en dos pasos activa.",
+    "reauthEmail": "Por seguridad, vuelve a iniciar sesión antes de cambiar el correo.",
+    "sameEmail": "Ese ya es tu correo.",
+    "emailChangeFailed": "No hemos podido iniciar el cambio. Revisa el correo.",
+    "emailChangeSent": "Te hemos enviado un enlace al correo nuevo. El cambio se hace al confirmarlo.",
+    "closeConfirm": "Escribe {word} para confirmar.",
+    "reauthClose": "Por seguridad, vuelve a iniciar sesión antes de cerrar la cuenta.",
+    "closeFailed": "No hemos podido cerrar la cuenta. Inténtalo de nuevo.",
+    "adminAccount": "Una cuenta de administración no se cierra desde aquí.",
+    "paymentInProgress": "Tienes un pago en curso. Espera a que termine e inténtalo de nuevo.",
+    "ticketTopic": "Elige un tema.",
+    "ticketSubject": "Escribe un asunto.",
+    "messageRequired": "Escribe un mensaje.",
+    "ticketClosed": "Este caso está cerrado. Abre uno nuevo si lo necesitas.",
+    "ticketNotFound": "Caso no encontrado.",
+    "ticketFailed": "No hemos podido guardar el caso. Inténtalo de nuevo.",
+    "ticketSent": "Mensaje enviado.",
+    "orderNotFound": "Pedido no encontrado.",
+    "refundNotAllowed": "Este pedido no admite una devolución.",
+    "refundPending": "Ya tienes una solicitud en curso para este pedido.",
+    "requestFailed": "No hemos podido enviar la solicitud. Inténtalo de nuevo.",
+    "disagreeMin": "Explica por qué no estás de acuerdo (al menos 10 caracteres).",
+    "alreadyAppealed": "Ya has recurrido esta decisión.",
+    "appealNotAllowed": "Esta decisión no se puede recurrir (o ha pasado el plazo de seis meses).",
+    "appealFailed": "No hemos podido enviar el recurso. Inténtalo de nuevo.",
+    "productNotFound": "Producto no encontrado.",
+    "productGone": "Este producto ya no está publicado.",
+    "ownProduct": "No puedes denunciar tu propio producto.",
+    "reportReason": "Elige un motivo.",
+    "reportLink": "El enlace de prueba debe empezar por https://",
+    "ipEvidence": "Para derechos de autor o marca, añade un enlace a la obra original o explica la infracción con más detalle.",
+    "reportPending": "Ya tienes una denuncia abierta sobre este producto. Te escribiremos con la decisión.",
+    "reportFailed": "No hemos podido registrar la denuncia. Inténtalo de nuevo."
   },
   "library": {
     "title": "Mi biblioteca",
@@ -416,7 +482,7 @@
     "processing": "Tu pago está en proceso (por ejemplo, un adeudo bancario). Tendrás el artefacto en tu biblioteca en cuanto el banco lo confirme; no hace falta que hagas nada.",
     "refundPending": "Estamos tramitando el reembolso de este pedido.",
     "disputed": "Este pago está en revisión por una reclamación ante el banco. Te escribiremos con el resultado.",
-    "accepted": "Versiones aceptadas al comprar: {terms} y {refunds}.",
+    "accepted": "Condiciones aceptadas al comprar: términos del {terms} y reembolsos del {refunds}.",
     "retry": "Volver a intentar el pago",
     "refunded": "Devuelto",
     "requestRefund": "Solicitar una devolución",
@@ -1051,7 +1117,7 @@
     "title": "Ventas",
     "heading": "Ventas e ingresos",
     "back": "Panel",
-    "lead": "Los cobros con Stripe se activarán más adelante. Cuando estén listos, desde aquí podrás ir a tu cuenta de cobros.",
+    "lead": "Lo que has vendido en Glivik y lo que te queda después del IVA y la comisión.",
     "period": "Periodo",
     "last30": "Últimos 30 días",
     "last12": "Últimos 12 meses",
@@ -1075,12 +1141,6 @@
       "status": "Estado",
       "amount": "Importe",
       "net": "Neto"
-    },
-    "status": {
-      "pending": "Pendiente",
-      "paid": "Pagado",
-      "refunded": "Reembolsado",
-      "failed": "Fallido"
     }
   },
   "dashboardPayouts": {
@@ -1169,7 +1229,7 @@
     "maxChars": "Como mucho {max} caracteres.",
     "httpsLink": "El enlace debe empezar por https://.",
     "priceFormat": "Escribe un importe como 12 o 12,50.",
-    "priceMin": "El precio mínimo es 1 €, o 0 para ofrecerlo gratis.",
+    "priceMin": "El precio mínimo es 2 €, o 0 para ofrecerlo gratis.",
     "priceMax": "El precio es demasiado alto.",
     "versionFormat": "Usa el formato 1.2.0.",
     "changelogMin": "Cuenta qué cambia en esta versión.",
@@ -1188,7 +1248,8 @@
       "detalles": "Detalles",
       "precio": "Precio y licencia",
       "enviar": "Vista previa y enviar",
-      "label": "Pasos"
+      "label": "Pasos",
+      "done": "completo"
     },
     "rejectedTitle": "Motivo del rechazo",
     "rejectedFix": "Corrígelo y vuelve a enviarlo a revisión.",
@@ -1266,7 +1327,8 @@
       "noDemo": "No has subido demo. Es opcional, pero ayuda mucho a vender: la gente puede probarlo antes de comprar.",
       "published": "Ya está publicado.",
       "inReview": "Ya está en revisión.",
-      "submitTitle": "Enviar a revisión"
+      "submitTitle": "Enviar a revisión",
+      "demoOff": "La demo en la ficha está apagada por ahora: los compradores verán la portada, las capturas y el vídeo."
     }
   },
   "dashboardForm": {
@@ -1302,7 +1364,8 @@
     "instructions": "Instrucciones de uso y personalización",
     "instructionsPh": "Cómo abrirlo, el prompt que usaste y cómo adaptarlo.",
     "instructionsHint": "Las recibe quien lo compre, junto con el paquete.",
-    "instructionsLocked": "Se guardan con el paquete: sube primero el archivo en el paso «Archivos»."
+    "instructionsLocked": "Se guardan con el paquete: sube primero el archivo en el paso «Archivos».",
+    "shareHint": "Si el artefacto es gratis, el enlace se ve en su ficha. Si es de pago, solo lo ven quienes lo compran."
   },
   "dashboardPricing": {
     "saveNow": "Guardar ahora",

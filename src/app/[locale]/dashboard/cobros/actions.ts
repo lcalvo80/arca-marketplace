@@ -9,6 +9,7 @@ import {
   recipientAccountParams,
 } from "@/lib/stripe/accounts";
 import { readStripeAccountId } from "@/lib/stripe/connect";
+import { localePath } from "@/lib/i18n/redirect";
 import { needsStepUp } from "@/lib/auth/step-up";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -22,11 +23,12 @@ const PATH = "/dashboard/cobros";
  * Stripe. Después se vuelve aquí.
  */
 async function requireStepUp(): Promise<void> {
+  const to = await localePath();
   const supabase = await createClient();
   if (!supabase) return;
   const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   if (needsStepUp(data))
-    redirect(`/account/seguridad?next=${encodeURIComponent(PATH)}`);
+    redirect(to(`/account/seguridad?next=${encodeURIComponent(PATH)}`));
 }
 
 /**
@@ -35,12 +37,13 @@ async function requireStepUp(): Promise<void> {
  * los guarda (VEN-01).
  */
 export async function startPayoutOnboarding(): Promise<void> {
+  const to = await localePath();
   const user = await requireUser(PATH, ["creator", "admin"]);
   await requireStepUp();
   const stripe = getStripe();
   const db = createAdminClient();
-  if (!stripe || !db) redirect(`${PATH}?error=apagado`);
-  if (!user.email) redirect(`${PATH}?error=stripe`);
+  if (!stripe || !db) redirect(to(`${PATH}?error=apagado`));
+  if (!user.email) redirect(to(`${PATH}?error=stripe`));
 
   let url: string;
   try {
@@ -70,18 +73,19 @@ export async function startPayoutOnboarding(): Promise<void> {
     url = link.url;
   } catch (e) {
     console.error("Alta de cobros", e instanceof Error ? e.message : e);
-    redirect(`${PATH}?error=stripe`);
+    redirect(to(`${PATH}?error=stripe`));
   }
   redirect(url);
 }
 
 /** Abre el panel de Stripe del creador (ingresos, transferencias y datos bancarios). */
 export async function openStripeDashboard(): Promise<void> {
+  const to = await localePath();
   const user = await requireUser(PATH, ["creator", "admin"]);
   await requireStepUp();
   const stripe = getStripe();
   const db = createAdminClient();
-  if (!stripe || !db) redirect(`${PATH}?error=apagado`);
+  if (!stripe || !db) redirect(to(`${PATH}?error=apagado`));
 
   let url: string | null = null;
   try {
@@ -94,7 +98,7 @@ export async function openStripeDashboard(): Promise<void> {
     }
   } catch (e) {
     console.error("Panel de Stripe", e instanceof Error ? e.message : e);
-    redirect(`${PATH}?error=stripe`);
+    redirect(to(`${PATH}?error=stripe`));
   }
-  redirect(url ?? PATH);
+  redirect(to(url ?? PATH));
 }

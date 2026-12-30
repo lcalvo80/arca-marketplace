@@ -2,7 +2,8 @@ import { z } from "zod";
 import type { Database } from "@/lib/supabase/database.types";
 
 /*
- * Casos de soporte (SUP-02, SUP-03, VEN-06). Validación de formularios y
+ * Casos de soporte (SUP-02, SUP-03, VEN-06). Los errores son códigos de
+ * «actionErrors»: los traduce `actionTexts`. Validación de formularios y
  * lectura de los mensajes que devuelve `ticket_detail`. Sin dependencias de
  * servidor para poder probarlo.
  */
@@ -56,37 +57,31 @@ const uuid = z
   .or(z.literal("").transform(() => undefined));
 
 export const newTicketSchema = z.object({
-  category: z.enum(TICKET_CATEGORIES, { error: "Elige un tema." }),
+  category: z.enum(TICKET_CATEGORIES, { error: "ticketTopic" }),
   subject: z
     .string()
     .trim()
-    .min(3, "Escribe un asunto.")
-    .max(SUBJECT_MAX, `El asunto tiene como máximo ${SUBJECT_MAX} caracteres.`),
+    .min(3, "ticketSubject")
+    .max(SUBJECT_MAX, `maxChars:${SUBJECT_MAX}`),
   message: z
     .string()
     .trim()
-    .min(10, "Explica qué pasa (al menos 10 caracteres).")
-    .max(
-      MESSAGE_MAX,
-      `El mensaje tiene como máximo ${MESSAGE_MAX} caracteres.`,
-    ),
+    .min(10, "explainMin:10")
+    .max(MESSAGE_MAX, `maxChars:${MESSAGE_MAX}`),
   artifactId: uuid,
   versionId: uuid,
   orderId: uuid,
 });
 
-export const contactEmailSchema = z.email("Escribe un correo válido.");
+export const contactEmailSchema = z.email("email");
 
 export const replySchema = z.object({
   ticketId: z.uuid(),
   message: z
     .string()
     .trim()
-    .min(1, "Escribe un mensaje.")
-    .max(
-      MESSAGE_MAX,
-      `El mensaje tiene como máximo ${MESSAGE_MAX} caracteres.`,
-    ),
+    .min(1, "messageRequired")
+    .max(MESSAGE_MAX, `maxChars:${MESSAGE_MAX}`),
   internal: z.boolean(),
 });
 

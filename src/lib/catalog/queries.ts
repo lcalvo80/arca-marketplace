@@ -253,7 +253,7 @@ export async function getArtifact(
     .from("artifacts")
     .select(
       `id, slug, title, tagline, description_md, requirements_md, tags, price_cents, currency,
-       license_type, cover_path, demo_path, claude_share_url, rating_avg, rating_count,
+       license_type, cover_path, demo_path, rating_avg, rating_count,
        sales_count, published_at, updated_at,
        category:categories (slug, name_es),
        creator:profiles!artifacts_creator_id_fkey (username, display_name, avatar_url, bio, is_founding_creator),
@@ -274,9 +274,15 @@ export async function getArtifact(
       y.created_at.localeCompare(x.created_at),
   );
   const current = versions.find((v) => v.is_current);
-  const { data: compat } = current
-    ? await supabase.rpc("version_compatibility", { target: current.id })
-    : { data: [] };
+  const [{ data: compat }, { data: shareLink }] = await Promise.all([
+    current
+      ? supabase.rpc("version_compatibility", { target: current.id })
+      : { data: [] },
+    // B-02: el de un producto de pago solo se ve en la biblioteca.
+    a.price_cents === 0
+      ? supabase.rpc("free_share_link", { target: a.id })
+      : { data: null },
+  ]);
   return {
     id: a.id,
     slug: a.slug,
@@ -301,7 +307,7 @@ export async function getArtifact(
     demoUrl: livePreviewEnabled()
       ? storageUrl("artifact-demos", a.demo_path)
       : undefined,
-    claudeShareUrl: a.claude_share_url,
+    claudeShareUrl: shareLink,
     updatedAt: a.updated_at,
     creator: {
       username: a.creator.username,

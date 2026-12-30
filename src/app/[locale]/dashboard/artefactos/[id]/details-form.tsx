@@ -147,6 +147,7 @@ export function DetailsForm({
               placeholder="https://…"
               {...err(e, "claudeShareUrl")}
             />
+            <p className="text-muted-foreground text-sm">{t("shareHint")}</p>
             <FieldError id="claudeShareUrl-error" message={e.claudeShareUrl} />
           </div>
           <div className="space-y-1.5">

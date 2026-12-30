@@ -4,6 +4,8 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { safeNextPath } from "@/lib/auth/access";
+import { actionTexts } from "@/lib/i18n/action-errors";
+import { localePath } from "@/lib/i18n/redirect";
 import { limitByUser } from "@/lib/security/limit";
 import { RATE_LIMITS } from "@/lib/security/rate-limit";
 import { createClient } from "@/lib/supabase/server";
@@ -24,7 +26,7 @@ export type MfaState = {
 const codeSchema = z
   .string()
   .trim()
-  .regex(/^\d{6}$/, "Escribe los 6 números que muestra la app.");
+  .regex(/^\d{6}$/, "codeFormat");
 
 async function session() {
   const supabase = await createClient();
@@ -36,10 +38,11 @@ async function session() {
 
 /** Empieza el alta: devuelve el QR y la clave para la app. */
 export async function startEnrollment(): Promise<MfaState> {
+  const { t } = await actionTexts();
   const s = await session();
-  if (!s) return { ok: false, error: "Inicia sesión de nuevo." };
+  if (!s) return { ok: false, error: t("signIn") };
   if (!(await limitByUser(RATE_LIMITS.account, s.userId)))
-    return { ok: false, error: "Demasiados intentos. Espera unos minutos." };
+    return { ok: false, error: t("tooManyAttempts") };
   // Un alta que no se terminó se descarta antes de empezar otra.
   const { data: factors } = await s.supabase.auth.mfa.listFactors();
   for (const f of factors?.all ?? [])
@@ -52,8 +55,7 @@ export async function startEnrollment(): Promise<MfaState> {
   if (error || !data)
     return {
       ok: false,
-      error:
-        "No se puede activar ahora mismo. Si sigue pasando, escríbenos desde la ayuda.",
+      error: t("mfaUnavailable"),
     };
   return {
     ok: true,
@@ -70,14 +72,15 @@ export async function verifyCode(
   _prev: MfaState | null,
   formData: FormData,
 ): Promise<MfaState> {
+  const { t, issue } = await actionTexts();
   const s = await session();
-  if (!s) return { ok: false, error: "Inicia sesión de nuevo." };
+  if (!s) return { ok: false, error: t("signIn") };
   if (!(await limitByUser(RATE_LIMITS.loginIp, s.userId)))
-    return { ok: false, error: "Demasiados intentos. Espera unos minutos." };
+    return { ok: false, error: t("tooManyAttempts") };
   const code = codeSchema.safeParse(formData.get("code") ?? "");
-  if (!code.success) return { ok: false, error: code.error.issues[0]?.message };
+  if (!code.success) return { ok: false, error: issue(code.error) };
   const factorId = z.uuid().safeParse(formData.get("factorId"));
-  if (!factorId.success) return { ok: false, error: "Vuelve a empezar." };
+  if (!factorId.success) return { ok: false, error: t("mfaRestart") };
   const { error } = await s.supabase.auth.mfa.challengeAndVerify({
     factorId: factorId.data,
     code: code.data,
@@ -85,12 +88,12 @@ export async function verifyCode(
   if (error)
     return {
       ok: false,
-      error: "El código no es correcto o ha caducado. Prueba con el siguiente.",
+      error: t("codeWrong"),
     };
   const next = safeNextPath(formData.get("next"), "");
-  if (next) redirect(next);
+  if (next) redirect((await localePath())(next));
   refresh();
-  return { ok: true, message: "Verificación en dos pasos activa." };
+  return { ok: true, message: t("mfaOn") };
 }
 
 /** Desactiva la verificación (exige una sesión ya verificada). */

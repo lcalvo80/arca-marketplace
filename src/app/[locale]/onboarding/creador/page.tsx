@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { PageShell, PageSkeleton } from "@/components/layout/page-shell";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Link } from "@/i18n/navigation";
+import { localePath } from "@/lib/i18n/redirect";
 import { formatBps } from "@/lib/fees";
 import { getPublicFees } from "@/lib/growth/queries";
 import { intlLocale, toLocale } from "@/lib/i18n/locale";
@@ -46,7 +47,7 @@ async function BecomeCreator({
 }: PageProps<"/[locale]/onboarding/creador">) {
   const user = await requireUser("/onboarding/creador");
   if (user.role === "admin" || user.creatorAgreementAccepted) {
-    redirect("/dashboard");
+    redirect((await localePath())("/dashboard"));
   }
   const supabase = await createClient();
   const [{ locale }, { error }, fees, gate] = await Promise.all([

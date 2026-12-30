@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
 import { notifyAppeal } from "@/lib/email/notify";
+import { actionTexts } from "@/lib/i18n/action-errors";
 import { limitByUser } from "@/lib/security/limit";
 import { RATE_LIMITS } from "@/lib/security/rate-limit";
 import { createClient } from "@/lib/supabase/server";
@@ -12,11 +13,7 @@ export type AppealState = { ok: boolean; error?: string } | null;
 
 const appealSchema = z.object({
   target: z.uuid(),
-  message: z
-    .string()
-    .trim()
-    .min(10, "Explica por qué no estás de acuerdo (al menos 10 caracteres).")
-    .max(2000, "El texto es demasiado largo."),
+  message: z.string().trim().min(10, "disagreeMin").max(2000, "tooLong"),
 });
 
 /**
@@ -28,15 +25,16 @@ export async function appealReport(
   _prev: AppealState,
   formData: FormData,
 ): Promise<AppealState> {
+  const { t, issue, db } = await actionTexts();
   const supabase = await createClient();
-  if (!supabase) return { ok: false, error: "Inicia sesión de nuevo." };
+  if (!supabase) return { ok: false, error: t("signIn") };
   const { data: claims } = await supabase.auth.getClaims();
   const userId = claims?.claims?.sub;
-  if (!userId) return { ok: false, error: "Inicia sesión de nuevo." };
+  if (!userId) return { ok: false, error: t("signIn") };
   if (!(await limitByUser(RATE_LIMITS.report, userId)))
     return {
       ok: false,
-      error: "Has enviado muchos avisos seguidos. Espera un poco.",
+      error: t("tooManyRequests"),
     };
   const parsed = appealSchema.safeParse({
     target: formData.get("target"),
@@ -45,7 +43,7 @@ export async function appealReport(
   if (!parsed.success)
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Datos no válidos.",
+      error: issue(parsed.error),
     };
   const { data, error } = await supabase.rpc("appeal_report", {
     target: parsed.data.target,
@@ -56,8 +54,8 @@ export async function appealReport(
       ok: false,
       error:
         error.code === "22023" || error.code === "23505"
-          ? error.message
-          : "No hemos podido enviar el recurso. Inténtalo de nuevo.",
+          ? db(error.message, t("appealFailed"))
+          : t("appealFailed"),
     };
   after(() => notifyAppeal(data, "received"));
   refresh();

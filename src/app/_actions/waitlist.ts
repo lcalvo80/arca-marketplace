@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { pickAttribution } from "@/lib/attribution";
 import { limitByIp } from "@/lib/security/limit";
 import { RATE_LIMITS } from "@/lib/security/rate-limit";
-import { createPublicClient } from "@/lib/supabase/public";
+import { createAdminClient } from "@/lib/supabase/admin";
 import {
   WAITLIST_TAG,
   surveySchema,
@@ -32,7 +32,7 @@ export async function joinWaitlist(
     const common = await getTranslations("common");
     return { status: "error", message: common("tooMany") };
   }
-  const supabase = createPublicClient();
+  const supabase = createAdminClient();
   if (!supabase) {
     return { status: "error", message: t("unavailable") };
   }
@@ -71,7 +71,7 @@ export async function answerWaitlistSurvey(
     const common = await getTranslations("common");
     return { status: "error", message: common("tooMany") };
   }
-  const supabase = createPublicClient();
+  const supabase = createAdminClient();
   if (!supabase) {
     return { status: "error", message: t("saveFailed") };
   }

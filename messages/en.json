@@ -13,7 +13,8 @@
     "navCategories": "Categories",
     "navHowItWorks": "How it works",
     "navSell": "Sell",
-    "navHelp": "Help"
+    "navHelp": "Help",
+    "skip": "Skip to content"
   },
   "mobileNav": {
     "label": "Main navigation",
@@ -222,6 +223,7 @@
     "searching": "Searching…"
   },
   "artifact": {
+    "table": "Table",
     "notFound": "Artifact not found",
     "metaDescription": "{title}, by {creator}.",
     "reviews": "Reviews",
@@ -282,6 +284,8 @@
     "soonNote": "Purchases open once our legal review is done. Meanwhile, check the screenshots and video.",
     "vat": "VAT included. Secure payment with Stripe.",
     "forever": "Lifetime access and updates included.",
+    "vatShort": "VAT included · Secure payment with Stripe · Yours forever",
+    "foreverShort": "Yours forever, updates included",
     "pausedNote": "Sales are paused for now. Anything you already bought is still in your library.",
     "inviteNote": "For now, Glivik is in a private pilot for invited people only."
   },
@@ -351,7 +355,11 @@
     "submit": "Email me a sign-in link",
     "invalidEmail": "Enter a valid email.",
     "tooMany": "You have requested too many links. Wait a few minutes and try again.",
-    "sendFailed": "We could not send the link. Please try again."
+    "sendFailed": "We could not send the link. Please try again.",
+    "resend": "Send the link again",
+    "resent": "Link sent again.",
+    "changeEmail": "Change the email",
+    "legal": "Before signing in, you can read the <terms>terms</terms> and the <privacy>privacy policy</privacy>."
   },
   "orderStatus": {
     "pending": "Awaiting payment",
@@ -370,7 +378,65 @@
     "acceso": "This artifact is not in your library.",
     "version": "This artifact has no version available to download right now.",
     "otro": "We could not prepare the download. Please try again.",
-    "licencia": "That version came out after the update period your licence includes."
+    "licencia": "That version came out after the update period your licence includes.",
+    "integridad": "The file doesn't match the approved version, so we haven't delivered it. We've alerted the team."
+  },
+  "actionErrors": {
+    "invalid": "That isn't valid.",
+    "signIn": "Sign in again.",
+    "unavailable": "The service isn't available right now.",
+    "formUnavailable": "The form isn't available right now.",
+    "tooManyAttempts": "Too many attempts. Wait a few minutes.",
+    "tooManyMessages": "Too many messages in a row. Wait a moment.",
+    "tooManyTickets": "You've opened a lot of cases in a row. Wait a moment.",
+    "tooManyRequests": "You've sent a lot of requests in a row. Wait a moment.",
+    "tooManyReports": "You've sent a lot of reports in a row. Wait a moment.",
+    "saved": "Saved.",
+    "saveFailed": "We couldn't save the changes.",
+    "maxChars": "At most {max} characters.",
+    "tooLong": "The text is too long.",
+    "explainMin": "Tell us what's wrong (at least {max} characters).",
+    "email": "Enter a valid email.",
+    "countryFormat": "The country is two letters (ES, GB…).",
+    "installFirst": "Download this version first.",
+    "installFailed": "We couldn't save your answer.",
+    "codeFormat": "Enter the 6 digits shown in the app.",
+    "codeWrong": "The code is wrong or has expired. Try the next one.",
+    "mfaUnavailable": "It can't be turned on right now. If this keeps happening, contact us from Help.",
+    "mfaRestart": "Start again.",
+    "mfaOn": "Two-step verification is on.",
+    "reauthEmail": "For your security, sign in again before changing your email.",
+    "sameEmail": "That's already your email.",
+    "emailChangeFailed": "We couldn't start the change. Check the email address.",
+    "emailChangeSent": "We've sent a link to your new email. The change happens once you confirm it.",
+    "closeConfirm": "Type {word} to confirm.",
+    "reauthClose": "For your security, sign in again before closing your account.",
+    "closeFailed": "We couldn't close your account. Try again.",
+    "adminAccount": "An admin account can't be closed from here.",
+    "paymentInProgress": "You have a payment in progress. Wait for it to finish and try again.",
+    "ticketTopic": "Choose a topic.",
+    "ticketSubject": "Enter a subject.",
+    "messageRequired": "Write a message.",
+    "ticketClosed": "This case is closed. Open a new one if you need to.",
+    "ticketNotFound": "Case not found.",
+    "ticketFailed": "We couldn't save the case. Try again.",
+    "ticketSent": "Message sent.",
+    "orderNotFound": "Order not found.",
+    "refundNotAllowed": "This order can't be refunded.",
+    "refundPending": "You already have a request open for this order.",
+    "requestFailed": "We couldn't send the request. Try again.",
+    "disagreeMin": "Explain why you disagree (at least 10 characters).",
+    "alreadyAppealed": "You've already appealed this decision.",
+    "appealNotAllowed": "This decision can't be appealed (or the six-month limit has passed).",
+    "appealFailed": "We couldn't send the appeal. Try again.",
+    "productNotFound": "Product not found.",
+    "productGone": "This product is no longer published.",
+    "ownProduct": "You can't report your own product.",
+    "reportReason": "Choose a reason.",
+    "reportLink": "The evidence link must start with https://",
+    "ipEvidence": "For copyright or trademark, add a link to the original work or explain the infringement in more detail.",
+    "reportPending": "You already have an open report about this product. We'll write to you with the decision.",
+    "reportFailed": "We couldn't record the report. Try again."
   },
   "library": {
     "title": "My library",
@@ -416,7 +482,7 @@
     "processing": "Your payment is being processed (for example, a bank debit). The artifact will appear in your library as soon as the bank confirms it; you don't need to do anything.",
     "refundPending": "We are processing the refund for this order.",
     "disputed": "This payment is under review because of a bank claim. We will write to you with the outcome.",
-    "accepted": "Versions accepted at purchase: {terms} and {refunds}.",
+    "accepted": "Terms accepted at purchase: terms of {terms} and refunds of {refunds}.",
     "retry": "Try the payment again",
     "refunded": "Refunded",
     "requestRefund": "Request a refund",
@@ -1051,7 +1117,7 @@
     "title": "Sales",
     "heading": "Sales and earnings",
     "back": "Dashboard",
-    "lead": "Stripe payouts will be switched on later. When they're ready, you'll be able to go to your payout account from here.",
+    "lead": "What you've sold on Glivik and what you keep after VAT and the fee.",
     "period": "Period",
     "last30": "Last 30 days",
     "last12": "Last 12 months",
@@ -1075,12 +1141,6 @@
       "status": "Status",
       "amount": "Amount",
       "net": "Net"
-    },
-    "status": {
-      "pending": "Pending",
-      "paid": "Paid",
-      "refunded": "Refunded",
-      "failed": "Failed"
     }
   },
   "dashboardPayouts": {
@@ -1169,7 +1229,7 @@
     "maxChars": "{max} characters at most.",
     "httpsLink": "The link must start with https://.",
     "priceFormat": "Enter an amount like 12 or 12.50.",
-    "priceMin": "The minimum price is €1, or 0 to offer it for free.",
+    "priceMin": "The minimum price is €2, or 0 to offer it for free.",
     "priceMax": "The price is too high.",
     "versionFormat": "Use the format 1.2.0.",
     "changelogMin": "Say what changes in this version.",
@@ -1188,7 +1248,8 @@
       "detalles": "Details",
       "precio": "Price and license",
       "enviar": "Preview and submit",
-      "label": "Steps"
+      "label": "Steps",
+      "done": "complete"
     },
     "rejectedTitle": "Reason for rejection",
     "rejectedFix": "Fix it and submit it for review again.",
@@ -1266,7 +1327,8 @@
       "noDemo": "You haven't uploaded a demo. It's optional, but it really helps sales: people can try it before buying.",
       "published": "It's already published.",
       "inReview": "It's already in review.",
-      "submitTitle": "Submit for review"
+      "submitTitle": "Submit for review",
+      "demoOff": "Demos on the product page are off for now: buyers will see the cover, screenshots and video."
     }
   },
   "dashboardForm": {
@@ -1302,7 +1364,8 @@
     "instructions": "Usage and customization instructions",
     "instructionsPh": "How to open it, the prompt you used and how to adapt it.",
     "instructionsHint": "Buyers receive them together with the package.",
-    "instructionsLocked": "They're saved with the package: upload the file first in the “Files” step."
+    "instructionsLocked": "They're saved with the package: upload the file first in the “Files” step.",
+    "shareHint": "If the artifact is free, the link shows on its page. If it's paid, only buyers see it."
   },
   "dashboardPricing": {
     "saveNow": "Save now",

@@ -4,6 +4,16 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Correcciones de la auditoría del 30/12/2026 (C66)
+
+- **Archivos aprobados (PKG-05, B-01):** el paquete, las imágenes y la demo que pasaron la revisión ya no se pueden sustituir ni borrar. Antes de cada descarga se comprueba que el archivo es exactamente el aprobado.
+- **Datos (SEC, B-02, B-04, B-09):** el enlace de Claude de un producto de pago solo lo ve quien lo compra; el creador recibe el importe y el estado de sus ventas, sin datos de quien compra; la lista de espera y su encuesta solo se rellenan desde el servidor.
+- **Devoluciones (SUP-05, B-03):** cada devolución se guarda antes de enviarla a Stripe y se puede reintentar sin pagarla dos veces. Las que quedan a medias salen en Admin → Contabilidad y la conciliación diaria las termina.
+- **IVA y precio (PAY-06, B-06, B-07):** con claves reales no se vende sin `STRIPE_AUTOMATIC_TAX=1`. El precio mínimo sube de 1 € a 2 €, porque por debajo la comisión no cubre el coste de Stripe. Lo ya publicado no cambia.
+- **Textos (F-01 a F-03):** las guías muestran tablas; los errores de biblioteca, cuenta, soporte, devoluciones, denuncias y recursos salen en el idioma de cada persona; Ventas enseña el estado real de cada venta y oculta los intentos sin pagar.
+- **Uso (U-01 a U-10):** la barra de compra en móvil indica IVA, pago seguro y acceso para siempre; los pasos del editor solo llevan ✓ si están completos; al entrar se puede reenviar el enlace o corregir el correo, y se enlazan términos y privacidad; ventas en tarjetas en móvil; enlace para saltar al contenido.
+- **Mantenimiento (F-06, F-07, B-08):** las redirecciones conservan el idioma, se retiran dos dependencias sin uso y hay pruebas nuevas de todo lo anterior (`supabase/tests/34_auditoria.sql`).
+
 ### Dependencias al día (C64)
 
 - Un solo PR sustituye a los siete de Dependabot (#82 a #87 y #89): acciones de GitHub, `lucide-react`, `next-intl`, `posthog-js`, `@lhci/cli`, `@vitejs/plugin-react` y TypeScript 6.

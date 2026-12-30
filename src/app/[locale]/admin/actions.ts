@@ -30,7 +30,13 @@ import { reportError } from "@/lib/observability/report";
 import { getStripe } from "@/lib/stripe/client";
 import { runReconciliation } from "@/lib/stripe/reconcile";
 import { reconcileDeps } from "@/lib/stripe/reconcile-deps";
-import { refundOrder as stripeRefund } from "@/lib/stripe/refund";
+import {
+  finishRefunds,
+  refundStore,
+  sendRefund,
+  toOperation,
+} from "@/lib/stripe/refund-deps";
+import { runRefund, type RefundOutcome } from "@/lib/stripe/refund";
 import { saveDisputeEvidence } from "@/lib/stripe/dispute";
 import { isDisputeId } from "@/lib/stripe/dispute-evidence";
 import { siteConfig } from "@/config/site";
@@ -327,6 +333,8 @@ export async function refundOrder(
       ok: false,
       error: "Los pagos están apagados: no hay nada que reembolsar en Stripe.",
     };
+  const service = createAdminClient();
+  if (!service) return { ok: false, error: "Falta la clave de servidor." };
   const supabase = await db();
   const { data, error } = await supabase.rpc("admin_refund_order", {
     target,
@@ -335,43 +343,89 @@ export async function refundOrder(
   if (error) return fail(error.message);
   const order = data[0];
   if (!order) return { ok: false, error: "Pedido no encontrado." };
+  let outcome: RefundOutcome;
   try {
-    const result = await stripeRefund(stripe, {
+    outcome = await sendRefund(service, stripe, {
       orderId: target,
+      requestId: null,
       paymentIntentId: order.payment_intent,
       amountCents: order.amount_cents,
+      creatorShareCents: null,
       reason,
     });
-    // Libro contable (PAY-03): lo recuperado del creador. Si falla, el
-    // reembolso ya está hecho: se avisa para anotarlo a mano.
-    if (result.reversedCents > 0) {
-      const { error: ledgerError } = (await createAdminClient()?.rpc(
-        "ledger_transfer_reversed",
-        {
-          target,
-          cents: result.reversedCents,
-          ref: result.refundId,
-        },
-      )) ?? { error: new Error("Falta la clave de servidor") };
-      if (ledgerError) {
-        await reportError(ledgerError, "ledger-transfer-reversal", {
-          order_id: target,
-        });
-      }
-    }
   } catch (err) {
-    await reportError(err, "stripe-refund", { order_id: target });
-    return {
-      ok: false,
-      error:
-        "Stripe no ha aceptado el reembolso. Revisa el pago en el panel de Stripe (ver el runbook de reembolso manual).",
-    };
+    outcome = { state: "unknown", error: err };
   }
-  return {
-    ok: true,
-    message:
-      "Reembolso enviado a Stripe. El pedido pasará a «Reembolsado» en cuanto Stripe lo confirme.",
-  };
+  return refundMessage(
+    outcome,
+    target,
+    "Reembolso enviado a Stripe. El pedido pasará a «Reembolsado» en cuanto Stripe lo confirme.",
+  );
+}
+
+/** Lo que ve finanzas según cómo haya acabado la devolución (B-03). */
+async function refundMessage(
+  outcome: RefundOutcome,
+  orderId: string,
+  success: string,
+): Promise<ActionResult> {
+  if ("error" in outcome)
+    await reportError(outcome.error, "stripe-refund", { order_id: orderId });
+  switch (outcome.state) {
+    case "done":
+      return { ok: true, message: success };
+    case "recovering":
+      return {
+        ok: true,
+        message:
+          "El comprador ya tiene su devolución: no la repitas. Falta recuperar la parte del creador; se reintenta cada día y también desde Contabilidad.",
+      };
+    case "rejected":
+      return {
+        ok: false,
+        error:
+          "Stripe ha rechazado la devolución y no se ha movido dinero. Puedes volver a decidirla (ver el runbook de reembolso manual).",
+      };
+    default:
+      return {
+        ok: false,
+        error:
+          "No sabemos si Stripe ha recibido la devolución. No la hagas a mano: reinténtala desde Contabilidad, que no la paga dos veces.",
+      };
+  }
+}
+
+/** Reintenta una devolución a medias (Contabilidad). Nunca la paga dos veces. */
+export async function retryRefund(
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const target = String(formData.get("target") ?? "");
+  if (!isUuid(target)) return { ok: false, error: "Devolución no válida." };
+  const stripe = getStripe();
+  const service = createAdminClient();
+  if (!stripe || !service)
+    return { ok: false, error: "Los pagos están apagados." };
+  const supabase = await db();
+  const { data, error } = await supabase.rpc("admin_refund_operation_retry", {
+    target,
+  });
+  if (error) return fail(error.message);
+  const op = data[0];
+  if (!op) return { ok: true, message: "Esta devolución ya está terminada." };
+  const outcome = await runRefund(
+    stripe,
+    refundStore(service),
+    toOperation(op),
+    { reason: "reintento", send: true },
+  );
+  const result = await refundMessage(
+    outcome,
+    op.order_id,
+    "Devolución terminada.",
+  );
+  if (outcome.state !== "unknown") refresh();
+  return result;
 }
 
 /**
@@ -768,7 +822,8 @@ export async function decideRefund(
   const ticket = String(formData.get("ticket") ?? "");
   const moves = remedyMovesMoney(d.remedy);
   const stripe = moves ? getStripe() : null;
-  if (moves && !stripe)
+  const service = moves ? createAdminClient() : null;
+  if (moves && (!stripe || !service))
     return {
       ok: false,
       error: "Los pagos están apagados: no se puede devolver dinero ahora.",
@@ -791,61 +846,36 @@ export async function decideRefund(
   const stamp = String(Date.now());
   const decided = data[0];
 
-  if (stripe && decided) {
-    const admin = createAdminClient();
+  let result: ActionResult = {
+    ok: true,
+    message:
+      "Decisión guardada. Quien la pidió ya tiene la respuesta en su caso.",
+  };
+  if (stripe && service && decided) {
+    let outcome: RefundOutcome;
     try {
-      const result = await stripeRefund(stripe, {
+      outcome = await sendRefund(service, stripe, {
         orderId: decided.order_id,
+        requestId: d.target,
         paymentIntentId: decided.payment_intent,
         amountCents: decided.refund_cents,
+        creatorShareCents: decided.creator_share_cents,
         reason: d.note || d.remedy,
-        // Una clave por aprobación: un doble clic no devuelve dos veces y un
-        // reintento tras un error de Stripe sale como envío nuevo.
-        key: `solicitud-${d.target}-${stamp}`,
-        reverseCapCents: decided.creator_share_cents,
       });
-      await admin?.rpc("refund_request_sent", {
-        target: d.target,
-        refund: result.refundId,
-        ok: true,
-      });
-      if (result.reversedCents > 0) {
-        const { error: ledgerError } = (await admin?.rpc(
-          "ledger_transfer_reversed",
-          {
-            target: decided.order_id,
-            cents: result.reversedCents,
-            ref: result.refundId,
-          },
-        )) ?? { error: new Error("Falta la clave de servidor") };
-        if (ledgerError)
-          await reportError(ledgerError, "ledger-transfer-reversal", {
-            order_id: decided.order_id,
-          });
-      }
     } catch (err) {
-      await reportError(err, "stripe-refund", { order_id: decided.order_id });
-      await admin?.rpc("refund_request_sent", {
-        target: d.target,
-        refund: "", // sin devolución en Stripe: se ignora
-        ok: false,
-      });
-      return {
-        ok: false,
-        error:
-          "Stripe no ha aceptado la devolución. La solicitud queda pendiente de volver a decidir (ver el runbook de reembolso manual).",
-      };
+      outcome = { state: "unknown", error: err };
     }
+    result = await refundMessage(
+      outcome,
+      decided.order_id,
+      "Devolución enviada a Stripe. Quien la pidió ya tiene la respuesta en su caso.",
+    );
+    if (!result.ok) return result;
   }
 
   if (isUuid(ticket)) after(() => notifyTicket(ticket, "reply", stamp));
   refresh();
-  return {
-    ok: true,
-    message: moves
-      ? "Devolución enviada a Stripe. Quien la pidió ya tiene la respuesta en su caso."
-      : "Decisión guardada. Quien la pidió ya tiene la respuesta en su caso.",
-  };
+  return result;
 }
 
 /**
@@ -1017,12 +1047,14 @@ export async function reconcileNow(): Promise<ActionResult> {
       error: "Los pagos están apagados: no hay nada que conciliar.",
     };
   try {
+    // Antes de comparar, se terminan las devoluciones que quedaron a medias.
+    const refunds = await finishRefunds(service, stripe);
     const result = await runReconciliation(
       reconcileDeps(service, stripe),
       new Date(),
     );
     refresh();
-    const summary = `${result.checked} pagos revisados, ${result.recovered} pedidos recuperados y ${result.open} incidencias abiertas.`;
+    const summary = `${result.checked} pagos revisados, ${result.recovered} pedidos recuperados, ${result.open} incidencias abiertas y ${refunds.pending} devoluciones a medias.`;
     return result.failures.length > 0
       ? {
           ok: false,

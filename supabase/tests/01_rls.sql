@@ -52,7 +52,10 @@ do $$ begin
   perform 1 from public.waitlist;
   raise exception 'FALLO: anon no debe leer la lista de espera';
 exception when insufficient_privilege then null; end $$;
-insert into public.waitlist (email, role_interest, source) values ('interesado@example.com', 'creator', 'test');
+do $$ begin
+  insert into public.waitlist (email, role_interest, source) values ('interesado@example.com', 'creator', 'test');
+  raise exception 'FALLO: la lista de espera solo se rellena desde el servidor (B-09)';
+exception when insufficient_privilege then null; end $$;
 do $$ begin
   insert into public.artifacts (creator_id, slug, title) values ('00000000-0000-4000-a000-000000000001', 'x-anon', 'Anon');
   raise exception 'FALLO: anon no debe crear artefactos';

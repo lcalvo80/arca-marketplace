@@ -6,12 +6,14 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageShell, PageSkeleton } from "@/components/layout/page-shell";
 import { EmptyState } from "@/components/marketplace/empty-state";
+import { localePath } from "@/lib/i18n/redirect";
 import { getMyOrders } from "@/lib/creator/queries";
 import {
   periodStart,
   summarizeSales,
   type Bucket,
   type Period,
+  type SaleLike,
 } from "@/lib/creator/sales";
 import { formatPrice, formatSignedPrice } from "@/lib/format";
 import { intlLocale, toLocale } from "@/lib/i18n/locale";
@@ -29,8 +31,16 @@ export async function generateMetadata({
   return { title: t("title"), robots: { index: false } };
 }
 
+/** Pedidos en los que hubo cobro, con lo que pasó después. */
+const SOLD = new Set<SaleLike["status"]>([
+  "processing",
+  "paid",
+  "refund_pending",
+  "refunded",
+  "disputed",
+]);
+
 type T = Awaited<ReturnType<typeof getTranslations<"dashboardSales">>>;
-const STATUSES = ["pending", "paid", "refunded", "failed"] as const;
 
 export default function SalesPage({
   searchParams,
@@ -116,13 +126,14 @@ async function Sales({
 }: Pick<PageProps<"/[locale]/dashboard/ventas">, "searchParams">) {
   const user = await requireUser("/dashboard/ventas", ["creator", "admin"]);
   if (user.role === "creator" && !user.creatorAgreementAccepted)
-    redirect("/onboarding/creador");
+    redirect((await localePath())("/onboarding/creador"));
   const { periodo } = await searchParams;
   const period: Period = periodo === "12m" ? "12m" : "30d";
   const now = new Date();
-  const [orders, t, locale] = await Promise.all([
+  const [orders, t, statusLabel, locale] = await Promise.all([
     getMyOrders(periodStart(period, now)),
     getTranslations("dashboardSales"),
+    getTranslations("orderStatus"),
     getLocale(),
   ]);
   const nf = intlLocale(toLocale(locale));
@@ -130,10 +141,10 @@ async function Sales({
   const zero = formatSignedPrice(0, "EUR", nf);
   const money = (cents: number, currency: "EUR" | "USD" = "EUR") =>
     formatPrice(cents, currency, nf, zero);
-  const statusLabel = (status: string) =>
-    (STATUSES as readonly string[]).includes(status)
-      ? t(`status.${status as (typeof STATUSES)[number]}`)
-      : status;
+  // Un intento sin pagar no es una venta: no aparece en la lista.
+  const sales = orders.filter((o) => SOLD.has(o.status)).slice(0, 100);
+  const date = (iso: string) =>
+    new Intl.DateTimeFormat(nf, { dateStyle: "medium" }).format(new Date(iso));
 
   return (
     <div className="space-y-10">
@@ -192,52 +203,94 @@ async function Sales({
 
       <section className="space-y-4">
         <h2 className="text-2xl font-semibold">{t("orders")}</h2>
-        {orders.length === 0 ? (
+        {sales.length === 0 ? (
           <EmptyState title={t("emptyTitle")} description={t("emptyLead")} />
         ) : (
-          <div className="overflow-x-auto rounded-2xl border">
-            <table className="w-full text-sm">
-              <caption className="sr-only">{t("table.caption")}</caption>
-              <thead className="bg-muted/50 text-left">
-                <tr>
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    {t("table.date")}
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    {t("table.artifact")}
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    {t("table.status")}
-                  </th>
-                  <th scope="col" className="px-4 py-3 text-right font-medium">
-                    {t("table.amount")}
-                  </th>
-                  <th scope="col" className="px-4 py-3 text-right font-medium">
-                    {t("table.net")}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {orders.slice(0, 100).map((o) => (
-                  <tr key={o.id}>
-                    <td className="px-4 py-3 tabular-nums">
-                      {new Intl.DateTimeFormat(nf, {
-                        dateStyle: "medium",
-                      }).format(new Date(o.createdAt))}
-                    </td>
-                    <td className="px-4 py-3">{o.artifactTitle}</td>
-                    <td className="px-4 py-3">{statusLabel(o.status)}</td>
-                    <td className="px-4 py-3 text-right tabular-nums">
-                      {money(o.amountCents, o.currency)}
-                    </td>
-                    <td className="px-4 py-3 text-right tabular-nums">
-                      {money(o.netCents, o.currency)}
-                    </td>
+          <>
+            {/* En móvil, una tarjeta por venta: la tabla cortaba lo que gana. */}
+            <ul className="space-y-3 sm:hidden">
+              {sales.map((o) => (
+                <li key={o.id} className="space-y-3 rounded-2xl border p-4">
+                  <div className="space-y-1">
+                    <p className="font-medium break-words">{o.artifactTitle}</p>
+                    <p className="text-muted-foreground text-sm">
+                      {date(o.createdAt)} · {statusLabel(o.status)}
+                    </p>
+                  </div>
+                  <dl className="flex justify-between gap-4 text-sm">
+                    <div>
+                      <dt className="text-muted-foreground">
+                        {t("table.amount")}
+                      </dt>
+                      <dd className="tabular-nums">
+                        {money(o.amountCents, o.currency)}
+                      </dd>
+                    </div>
+                    <div className="text-right">
+                      <dt className="text-muted-foreground">
+                        {t("table.net")}
+                      </dt>
+                      <dd className="font-semibold tabular-nums">
+                        {money(o.netCents, o.currency)}
+                      </dd>
+                    </div>
+                  </dl>
+                </li>
+              ))}
+            </ul>
+            <div
+              role="region"
+              aria-label={t("table.caption")}
+              tabIndex={0}
+              className="hidden overflow-x-auto rounded-2xl border sm:block"
+            >
+              <table className="w-full text-sm">
+                <caption className="sr-only">{t("table.caption")}</caption>
+                <thead className="bg-muted/50 text-left">
+                  <tr>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      {t("table.date")}
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      {t("table.artifact")}
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      {t("table.status")}
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-4 py-3 text-right font-medium"
+                    >
+                      {t("table.amount")}
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-4 py-3 text-right font-medium"
+                    >
+                      {t("table.net")}
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y">
+                  {sales.map((o) => (
+                    <tr key={o.id}>
+                      <td className="px-4 py-3 tabular-nums">
+                        {date(o.createdAt)}
+                      </td>
+                      <td className="px-4 py-3">{o.artifactTitle}</td>
+                      <td className="px-4 py-3">{statusLabel(o.status)}</td>
+                      <td className="px-4 py-3 text-right tabular-nums">
+                        {money(o.amountCents, o.currency)}
+                      </td>
+                      <td className="px-4 py-3 text-right tabular-nums">
+                        {money(o.netCents, o.currency)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
     </div>

@@ -24,7 +24,11 @@ export default function Error({
       .catch(() => {});
   }, [error]);
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-16 sm:px-6">
+    <main
+      id="contenido"
+      tabIndex={-1}
+      className="mx-auto w-full max-w-6xl flex-1 px-4 py-16 outline-none sm:px-6"
+    >
       <h1 className="sr-only">{t("heading")}</h1>
       <EmptyState
         title={t("title")}

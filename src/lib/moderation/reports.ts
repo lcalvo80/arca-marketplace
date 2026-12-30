@@ -56,27 +56,22 @@ export function reasonLabel(reason: string): string {
 const evidence = z
   .string()
   .trim()
-  .max(EVIDENCE_MAX, `El enlace tiene como máximo ${EVIDENCE_MAX} caracteres.`)
+  .max(EVIDENCE_MAX, `maxChars:${EVIDENCE_MAX}`)
   .refine((v) => v === "" || /^https:\/\/\S+$/i.test(v), {
-    error: "El enlace de prueba debe empezar por https://",
+    error: "reportLink",
   })
   .transform((v) => (v === "" ? undefined : v));
 
+/** Los errores son códigos de «actionErrors»: los traduce `actionTexts`. */
 export const reportSchema = z
   .object({
-    artifactId: z.uuid({ error: "Producto no encontrado." }),
-    reason: z.enum(REPORT_REASONS, { error: "Elige un motivo." }),
+    artifactId: z.uuid({ error: "productNotFound" }),
+    reason: z.enum(REPORT_REASONS, { error: "reportReason" }),
     details: z
       .string()
       .trim()
-      .min(
-        DETAILS_MIN,
-        `Explica qué pasa (al menos ${DETAILS_MIN} caracteres).`,
-      )
-      .max(
-        DETAILS_MAX,
-        `El detalle tiene como máximo ${DETAILS_MAX} caracteres.`,
-      ),
+      .min(DETAILS_MIN, `explainMin:${DETAILS_MIN}`)
+      .max(DETAILS_MAX, `maxChars:${DETAILS_MAX}`),
     evidence,
   })
   .refine(
@@ -86,8 +81,7 @@ export const reportSchema = z
       d.details.length >= IP_DETAILS_MIN,
     {
       path: ["evidence"],
-      error:
-        "Para derechos de autor o marca, añade un enlace a la obra original o explica la infracción con más detalle.",
+      error: "ipEvidence",
     },
   );
 

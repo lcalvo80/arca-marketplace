@@ -3,7 +3,8 @@ import { z } from "@/lib/zod";
 /** Formularios del panel del creador. Mismos límites que la base de datos. */
 
 export const PLACEHOLDER_TITLE = "Artefacto sin título";
-export const MIN_PAID_CENTS = 100;
+/** Por debajo de 1,66 € la comisión no cubre lo que cobra Stripe (B-07). */
+export const MIN_PAID_CENTS = 200;
 export const MAX_PRICE_CENTS = 100_000_000;
 export const MAX_TAGS = 10;
 

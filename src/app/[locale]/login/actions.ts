@@ -6,6 +6,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { siteConfig } from "@/config/site";
 import { safeNextPath } from "@/lib/auth/access";
 import { splitLocale, toLocale, withLocale } from "@/lib/i18n/locale";
+import { localePath } from "@/lib/i18n/redirect";
 import {
   emailSchema,
   providerSchema,
@@ -70,24 +71,27 @@ export async function signInWithEmail(
 }
 
 export async function signInWithProvider(formData: FormData): Promise<void> {
+  const to = await localePath();
   const provider = providerSchema.safeParse(formData.get("provider"));
   const next = safeNextPath(formData.get("next"));
-  if (!provider.success) redirect("/login?error=provider");
-  if (!(await limitByIp(RATE_LIMITS.loginIp))) redirect("/login?error=rate");
+  if (!provider.success) redirect(to("/login?error=provider"));
+  if (!(await limitByIp(RATE_LIMITS.loginIp)))
+    redirect(to("/login?error=rate"));
 
   const supabase = await createClient();
-  if (!supabase) redirect("/login?error=config");
+  if (!supabase) redirect(to("/login?error=config"));
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: provider.data,
     options: { redirectTo: await returnUrl("/auth/callback", next) },
   });
-  if (error || !data.url) redirect("/login?error=provider");
+  if (error || !data.url) redirect(to("/login?error=provider"));
   redirect(data.url);
 }
 
 export async function signOut(): Promise<void> {
+  const to = await localePath();
   const supabase = await createClient();
   await supabase?.auth.signOut();
-  redirect("/");
+  redirect(to("/"));
 }

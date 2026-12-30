@@ -2,6 +2,7 @@ import { toLocale } from "@/lib/i18n/locale";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { Link } from "@/i18n/navigation";
 import { enabledOAuthProviders } from "@/lib/supabase/providers";
 import { Logo } from "@/components/brand/logo";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -47,7 +48,11 @@ export default async function LoginPage({
   return (
     <>
       <SiteHeader />
-      <main className="bg-hero-grain flex flex-1 items-center justify-center px-4 py-16">
+      <main
+        id="contenido"
+        tabIndex={-1}
+        className="bg-hero-grain flex flex-1 items-center justify-center px-4 py-16 outline-none"
+      >
         <div className="bg-card w-full max-w-sm space-y-6 rounded-3xl border p-6 shadow-[var(--shadow-soft)] sm:p-8">
           <div className="space-y-2 text-center">
             <Logo variant="symbol" className="mx-auto size-10" title="" />
@@ -57,6 +62,20 @@ export default async function LoginPage({
           <Suspense fallback={<Skeleton className="h-48 w-full rounded-2xl" />}>
             <LoginOptions searchParams={searchParams} />
           </Suspense>
+          <p className="text-muted-foreground text-center text-xs">
+            {t.rich("legal", {
+              terms: (chunks) => (
+                <Link href="/legal/terminos" className="text-link underline">
+                  {chunks}
+                </Link>
+              ),
+              privacy: (chunks) => (
+                <Link href="/legal/privacidad" className="text-link underline">
+                  {chunks}
+                </Link>
+              ),
+            })}
+          </p>
         </div>
       </main>
       <SiteFooter />

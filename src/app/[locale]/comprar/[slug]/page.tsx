@@ -1,3 +1,4 @@
+import { localePath } from "@/lib/i18n/redirect";
 import { toLocale } from "@/lib/i18n/locale";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -49,7 +50,7 @@ async function Confirm({
   ]);
   if (!a) notFound();
   const buyState = await getBuyState(a.id, a.creatorUsername, a.priceCents);
-  if (buyState === "free") redirect(`/a/${a.slug}`);
+  if (buyState === "free") redirect((await localePath())(`/a/${a.slug}`));
   // Precio, versión y licencia los fija el servidor (ORD-02): lo que se muestra
   // es lo que se cobra durante 15 minutos.
   const quote =

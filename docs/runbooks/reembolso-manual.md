@@ -8,7 +8,16 @@ En **`/admin/pedidos`**, busca el pedido (número, correo, usuario o artefacto) 
 
 Si la persona lo pidió desde su pedido, la solicitud está en **`/admin/devoluciones`**: ahí se decide con la vía que corresponda (corrección, rebaja del precio, resolución, desistimiento o rechazo motivado) y la respuesta le llega en su caso de soporte. Si Stripe rechaza el envío, la solicitud aparece como «Error de Stripe: volver a decidir».
 
-Usa los pasos de abajo solo si el botón falla o Stripe rechaza el reembolso.
+### Si se queda a medias
+
+Devolver tiene dos pasos: Stripe devuelve el dinero al comprador y después Glivik recupera la parte del creador. Si algo se corta en medio, la devolución aparece en **Admin → Contabilidad → Devoluciones a medias**:
+
+- **«El comprador ya tiene su dinero»:** falta recuperar la parte del creador. La conciliación diaria lo reintenta sola; también puedes pulsar **Reintentar**.
+- **«No sabemos si Stripe la recibió»:** pulsa **Reintentar**. Glivik mira primero en Stripe si ya existe y no la paga dos veces.
+
+**No repitas esa devolución a mano en Stripe:** el comprador cobraría dos veces.
+
+Usa los pasos de abajo solo si Stripe rechaza el reembolso y el pedido no está en «Devoluciones a medias».
 
 ## 1. Comprobar el pedido
 

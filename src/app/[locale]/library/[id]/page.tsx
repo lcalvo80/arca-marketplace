@@ -185,6 +185,8 @@ async function Guide({
                       />
                     </div>
                     <pre
+                      role="region"
+                      tabIndex={0}
                       aria-label={t("promptLabel")}
                       className="bg-muted max-h-80 overflow-auto rounded-xl p-4 text-xs whitespace-pre-wrap"
                     >
