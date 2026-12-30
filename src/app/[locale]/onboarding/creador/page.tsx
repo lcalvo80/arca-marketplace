@@ -9,6 +9,7 @@ import { Link } from "@/i18n/navigation";
 import { formatBps } from "@/lib/fees";
 import { getPublicFees } from "@/lib/growth/queries";
 import { intlLocale, toLocale } from "@/lib/i18n/locale";
+import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/supabase/session";
 import { acceptCreatorAgreement } from "./actions";
 
@@ -47,11 +48,15 @@ async function BecomeCreator({
   if (user.role === "admin" || user.creatorAgreementAccepted) {
     redirect("/dashboard");
   }
-  const [{ locale }, { error }, fees] = await Promise.all([
+  const supabase = await createClient();
+  const [{ locale }, { error }, fees, gate] = await Promise.all([
     params,
     searchParams,
     getPublicFees(),
+    supabase?.rpc("my_creator_gate"),
   ]);
+  // Piloto cerrado (TST-05). Quien ya era creador solo acepta el acuerdo.
+  const inviteOnly = user.role === "buyer" && gate?.data === false;
   const lang = toLocale(locale);
   const numberLocale = intlLocale(lang);
   const [t, tSite] = await Promise.all([
@@ -77,7 +82,22 @@ async function BecomeCreator({
           </li>
         ))}
       </ul>
-      <form action={acceptCreatorAgreement} className="space-y-6">
+      {inviteOnly ? (
+        <p role="status" className="bg-muted rounded-xl border p-4 text-sm">
+          {t.rich("inviteOnly", {
+            link: (chunks) => (
+              <Link href="/waitlist" className="text-link underline">
+                {chunks}
+              </Link>
+            ),
+          })}
+        </p>
+      ) : null}
+      <form
+        action={acceptCreatorAgreement}
+        className="space-y-6"
+        hidden={inviteOnly}
+      >
         <section
           aria-labelledby="acuerdo-title"
           className="bg-card space-y-3 rounded-2xl border p-6"

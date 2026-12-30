@@ -12,6 +12,10 @@ Cada día a las 5:13 (hora de Madrid), la tarea `/api/cron/conciliacion` compara
 
 Solo **lee** de Stripe: no cobra, no devuelve y no mueve dinero. Ejecutarla dos veces no duplica nada.
 
+## Lanzarla cuando quieras
+
+**Admin → Contabilidad → Conciliación con Stripe → «Conciliar ahora»** (finanzas o admin). Hace lo mismo que la tarea diaria y al terminar dice cuántos pagos ha revisado y qué ha encontrado. Úsalo después de arreglar una incidencia, sin esperar al día siguiente.
+
 ## Qué hacer con cada incidencia
 
 | Incidencia                              | Qué suele pasar                                                      | Qué hacer                                                                                                                           |
@@ -38,9 +42,9 @@ En la misma sección: «Descargar informe (CSV)» (incidencias vivas) o «con la
 
 ## Si la tarea no se ejecuta
 
-- Vercel → proyecto → _Settings → Cron Jobs_ (o _Schedules_): debe aparecer `conciliacion`.
+- Vercel → proyecto → _Observability → Schedules_: debe aparecer `conciliacion` activa. Vercel la enciende sola en producción, pero en las versiones de prueba (rama `dev`) nace **apagada**: elige la rama `dev` y pulsa **Enable**. Sigue encendida en los despliegues siguientes.
 - Necesita `CRON_SECRET`, las claves de Stripe y `SUPABASE_SECRET_KEY` en ese entorno. Con los pagos apagados responde `{"skipped": …}` sin hacer nada.
-- Para lanzarla a mano: `curl -H "Authorization: Bearer $CRON_SECRET" https://<dominio>/api/cron/conciliacion`.
+- Para lanzarla sin entrar en la web: `curl -H "Authorization: Bearer $CRON_SECRET" https://<dominio>/api/cron/conciliacion`.
 
 ## Cierre de meses (PAY-03)
 

@@ -281,7 +281,9 @@
     "ownedNote": "Lo tienes en tu biblioteca.",
     "soonNote": "Las compras se abren cuando terminemos la revisión legal. Mientras tanto, mira las capturas y el vídeo.",
     "vat": "IVA incluido. Pago seguro con Stripe.",
-    "forever": "Acceso para siempre y actualizaciones incluidas."
+    "forever": "Acceso para siempre y actualizaciones incluidas.",
+    "pausedNote": "Hemos detenido las ventas un momento. Lo que ya has comprado sigue en tu biblioteca.",
+    "inviteNote": "De momento, Glivik está en pruebas solo para personas invitadas."
   },
   "follow": {
     "inFavorites": "En favoritos",
@@ -469,7 +471,9 @@
     "sumSupportValue": "Primera respuesta en 24 h si es urgente y en 72 h en el resto de casos.",
     "held": "Este precio se mantiene 15 minutos. Si cambia, te lo mostramos antes de cobrar.",
     "openOrder": "Ya tienes un pago en curso para este artefacto. Si sigues, continúas ese pago (no se cobra dos veces). <link>Ver el pedido</link>.",
-    "errExpired": "El precio ha caducado o ha cambiado. Te mostramos el precio actual: revísalo y vuelve a pulsar el botón."
+    "errExpired": "El precio ha caducado o ha cambiado. Te mostramos el precio actual: revísalo y vuelve a pulsar el botón.",
+    "paused": "Hemos detenido las ventas un momento. No se te ha cobrado nada. Vuelve a intentarlo más tarde.",
+    "invite": "De momento, Glivik está en pruebas solo para personas invitadas. No se te ha cobrado nada."
   },
   "creators": {
     "metaTitle": "Vende tus artefactos de IA",
@@ -1378,6 +1382,7 @@
     "errorAgreement": "Para continuar, acepta el acuerdo de creador.",
     "errorGeneric": "No hemos podido activar tu cuenta de creador. Inténtalo de nuevo.",
     "submitBuyer": "Activar mi cuenta de creador",
-    "submit": "Aceptar y continuar"
+    "submit": "Aceptar y continuar",
+    "inviteOnly": "De momento, solo pueden publicar los creadores invitados al piloto. Apúntate a la <link>lista de espera</link> y te avisaremos."
   }
 }

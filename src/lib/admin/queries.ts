@@ -398,7 +398,7 @@ export async function getSettings() {
   const { data, error } = await supabase
     .from("platform_settings")
     .select(
-      "default_fee_bps, founding_fee_bps, founding_creator_limit, founding_until, updates_window_days, staff_mfa_required",
+      "default_fee_bps, founding_fee_bps, founding_creator_limit, founding_until, updates_window_days, staff_mfa_required, sales_paused, pilot_only",
     )
     .single();
   if (error) throw new Error(error.message);
@@ -698,4 +698,53 @@ export async function getPackageRejections(
       ? (r.findings as unknown as Finding[])
       : [],
   }));
+}
+
+/* ---------- Ventas y piloto (GTM-05, TST-05) ---------- */
+
+export async function getLaunch() {
+  const supabase = await client();
+  const [settings, invites] = await Promise.all([
+    supabase
+      .from("platform_settings")
+      .select("sales_paused, pilot_only")
+      .single(),
+    supabase.rpc("admin_list_pilot_invites"),
+  ]);
+  const error = settings.error ?? invites.error;
+  if (error) throw new Error(error.message);
+  return {
+    salesPaused: settings.data!.sales_paused,
+    pilotOnly: settings.data!.pilot_only,
+    invites: invites.data ?? [],
+  };
+}
+
+/* ---------- Indicadores (GTM-04, ADM-01) ---------- */
+
+export async function getWorkQueues() {
+  const supabase = await client();
+  const { data, error } = await supabase.rpc("admin_work_queues");
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+/** Dinero por mes (finanzas y admin). */
+export async function getFinanceKpis() {
+  const supabase = await client();
+  const { data, error } = await supabase.rpc("admin_finance_kpis");
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+/** Personas, catálogo y uso (solo admin). */
+export async function getBusinessKpis() {
+  const supabase = await client();
+  const [months, catalog] = await Promise.all([
+    supabase.rpc("admin_business_kpis"),
+    supabase.rpc("admin_catalog_kpis"),
+  ]);
+  const error = months.error ?? catalog.error;
+  if (error) throw new Error(error.message);
+  return { months: months.data ?? [], catalog: catalog.data![0] };
 }

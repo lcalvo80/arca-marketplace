@@ -98,6 +98,8 @@ async function BuyAction({
         </Button>
       );
     case "soon":
+    case "paused":
+    case "invite":
       return (
         <>
           <Button
@@ -106,13 +108,19 @@ async function BuyAction({
             disabled
             aria-describedby={noteId}
           >
-            {t("buy")}
+            {artifact.priceCents === 0 ? t("getFree") : t("buy")}
           </Button>
           <p
             id={noteId}
             className={compact ? "sr-only" : "text-muted-foreground text-sm"}
           >
-            {t("soonNote")}
+            {t(
+              state === "paused"
+                ? "pausedNote"
+                : state === "invite"
+                  ? "inviteNote"
+                  : "soonNote",
+            )}
           </p>
         </>
       );

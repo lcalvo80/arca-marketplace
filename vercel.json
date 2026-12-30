@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["fra1"],
   "schedules": {
     "resumen-semanal": {
       "schedule": "0 7 * * 1",

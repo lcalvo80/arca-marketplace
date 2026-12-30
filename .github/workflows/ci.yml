@@ -134,6 +134,16 @@ jobs:
           STRIPE_WEBHOOK_SECRET: whsec_e2e_local_pruebas
           E2E_STRIPE_WEBHOOK_SECRET: whsec_e2e_local_pruebas
         run: pnpm exec playwright test e2e/catalogo-piloto.spec.ts --trace off
+      # Parar las ventas y piloto por invitación (GTM-05, TST-05): cambian la
+      # web entera, así que van solas y de una en una.
+      - name: Ventas, piloto e indicadores
+        env:
+          STRIPE_SECRET_KEY: sk_test_e2e_local_sin_red
+          STRIPE_WEBHOOK_SECRET: whsec_e2e_local_pruebas
+          CHECKOUT_ENABLED: "1"
+        run: >-
+          pnpm exec playwright test e2e/ventas-piloto.spec.ts
+          --workers=1 --trace off
       # Compra real con Stripe en modo prueba (C2): pago con la tarjeta 4242
       # en la página de Stripe, aviso, licencia y reembolso desde /admin. Solo
       # corre si el repositorio tiene el secreto E2E_STRIPE_SECRET_KEY (clave
@@ -162,6 +172,21 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 14
+
+  # Copias de seguridad (NFR-06): crea una copia cifrada, la restaura en un
+  # Supabase vacío y comprueba que una copia estropeada no pasa.
+  copias:
+    name: copias
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.1
+      - run: >-
+          supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta,realtime,mailpit
+      - run: scripts/copias/prueba.sh
 
   database:
     name: database

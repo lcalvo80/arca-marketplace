@@ -45,7 +45,9 @@ export function Notice({
   );
 }
 
+/** Siempre en hora de Madrid: el servidor funciona en UTC. */
 export const dateTime = new Intl.DateTimeFormat("es-ES", {
+  timeZone: "Europe/Madrid",
   dateStyle: "medium",
   timeStyle: "short",
 });

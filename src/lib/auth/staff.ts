@@ -35,6 +35,11 @@ export const ADMIN_AREAS: readonly {
   permission: Permission | readonly Permission[];
 }[] = [
   { href: "/admin", label: "Revisión", permission: "moderator" },
+  {
+    href: "/admin/indicadores",
+    label: "Indicadores",
+    permission: ["moderator", "support", "finance"],
+  },
   { href: "/admin/reportes", label: "Reportes", permission: "moderator" },
   { href: "/admin/soporte", label: "Soporte", permission: "support" },
   { href: "/admin/usuarios", label: "Usuarios", permission: "admin" },
@@ -58,6 +63,11 @@ export const ADMIN_AREAS: readonly {
     permission: "moderator",
   },
   { href: "/admin/encuesta", label: "Encuesta", permission: "admin" },
+  {
+    href: "/admin/lanzamiento",
+    label: "Ventas y piloto",
+    permission: "admin",
+  },
   { href: "/admin/ajustes", label: "Ajustes", permission: "admin" },
   { href: "/admin/auditoria", label: "Auditoría", permission: "admin" },
 ];

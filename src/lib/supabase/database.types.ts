@@ -869,6 +869,8 @@ export type Database = {
       };
       platform_settings: {
         Row: {
+          sales_paused: boolean;
+          pilot_only: boolean;
           staff_mfa_required: boolean;
           compat_max_age_days: number;
           compat_required_for_sale: boolean;
@@ -883,6 +885,8 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          sales_paused?: boolean;
+          pilot_only?: boolean;
           staff_mfa_required?: boolean;
           compat_max_age_days?: number;
           compat_required_for_sale?: boolean;
@@ -896,6 +900,8 @@ export type Database = {
           updates_window_days?: number | null;
         };
         Update: {
+          sales_paused?: boolean;
+          pilot_only?: boolean;
           staff_mfa_required?: boolean;
           compat_max_age_days?: number;
           compat_required_for_sale?: boolean;
@@ -2201,6 +2207,87 @@ export type Database = {
           has_account: boolean;
           creator_email: string | null;
         }[];
+      };
+      my_purchase_gate: { Args: { paid: boolean }; Returns: string };
+      my_creator_gate: { Args: Record<PropertyKey, never>; Returns: boolean };
+      admin_set_sales_paused: {
+        Args: { paused: boolean; reason: string };
+        Returns: undefined;
+      };
+      admin_set_pilot_only: { Args: { enabled: boolean }; Returns: undefined };
+      admin_invite_pilot: {
+        Args: { emails: string[]; creators: boolean };
+        Returns: number;
+      };
+      admin_remove_pilot_invite: {
+        Args: { target: string };
+        Returns: undefined;
+      };
+      admin_list_pilot_invites: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          email: string;
+          as_creator: boolean;
+          created_at: string;
+          username: string | null;
+          is_creator: boolean;
+        }[];
+      };
+      admin_work_queues: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          queue: string;
+          total: number;
+          late: number;
+          oldest: string | null;
+        }[];
+      };
+      admin_finance_kpis: {
+        Args: { month_count?: number };
+        Returns: {
+          month: string;
+          gross_cents: number;
+          refunded_cents: number;
+          lost_disputes_cents: number;
+          net_cents: number;
+          vat_cents: number;
+          fee_cents: number;
+          sales: number;
+          refunded_orders: number;
+          disputes: number;
+          checkouts: number;
+          checkouts_paid: number;
+          period_closed: boolean;
+        }[];
+      };
+      admin_business_kpis: {
+        Args: { month_count?: number };
+        Returns: {
+          month: string;
+          signups: number;
+          published: number;
+          free_claims: number;
+          installs_ok: number;
+          installs_answered: number;
+          downloads: number;
+          tickets: number;
+        }[];
+      };
+      admin_catalog_kpis: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          active_products: number;
+          active_free_products: number;
+          active_categories: number;
+          active_creators: number;
+          buyers: number;
+          repeat_buyers: number;
+          waitlist: number;
+        }[];
+      };
+      admin_log_kpi_export: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
       };
       my_staff_access: {
         Args: Record<PropertyKey, never>;

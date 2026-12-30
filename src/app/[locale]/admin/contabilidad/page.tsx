@@ -23,6 +23,7 @@ import type { Database } from "@/lib/supabase/database.types";
 import { requireStaff } from "@/lib/supabase/session";
 import { AdjustmentForm } from "./adjustment-form";
 import { LedgerPeriods } from "./periods";
+import { ReconcileForm } from "./reconcile-form";
 
 export const metadata: Metadata = {
   title: "Contabilidad",
@@ -157,6 +158,7 @@ async function Ledger({
           ajuste.
         </p>
         <LastRun run={reconciliation.runs[0]} />
+        <ReconcileForm />
         {reconciliation.exceptions.length === 0 ? (
           <p className="text-sm">
             <Badge variant="secondary">Sin incidencias abiertas</Badge>
@@ -377,7 +379,8 @@ function LastRun({
   if (!run)
     return (
       <p className="text-muted-foreground text-sm">
-        Aún no se ha ejecutado. Se ejecuta cada día a las 5:13 (hora de Madrid).
+        Aún no se ha ejecutado. En producción se ejecuta cada día a las 5:13
+        (hora de Madrid); en staging hay que activarla en Vercel.
       </p>
     );
   return (

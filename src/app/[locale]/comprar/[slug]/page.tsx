@@ -159,7 +159,11 @@ async function Confirm({
               ? t("owned")
               : state === "owner"
                 ? t("owner")
-                : t("soon")}
+                : state === "paused"
+                  ? t("paused")
+                  : state === "invite"
+                    ? t("invite")
+                    : t("soon")}
           </p>
           <Button asChild variant="outline">
             <Link href={state === "owned" ? "/library" : `/a/${a.slug}`}>
