@@ -97,4 +97,4 @@ Depende de la decisión **D03** (quién es el vendedor ante Hacienda, art. 9 bis
 
 ## 6. Producción
 
-Solo tras la orden «publica en producción»: repite los pasos 2 a 5 en **modo live** (claves `sk_live_…`), con la URL de producción y las variables en **Production**. Stripe revisará la cuenta de la plataforma antes de permitir cobros reales.
+Solo tras la orden «publica en producción»: repite los pasos 2 a 5 en **modo live** (claves `sk_live_…`), con la URL de producción y las variables en **Production**. Cada destino de Stripe tiene su propia clave de firma: en Vercel, crea las tres `…_WEBHOOK_SECRET` solo para **Production**, sin reutilizar las de pruebas ni marcar varios entornos a la vez. Stripe revisará la cuenta de la plataforma antes de permitir cobros reales.

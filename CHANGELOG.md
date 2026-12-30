@@ -15,6 +15,14 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 - Los correos de compra salen después de responder a Stripe.
 - Lighthouse mide también en móvil. De momento avisa, sin frenar los PR.
 
+### Mejoras que no bloquean el lanzamiento (C49–C52)
+
+- Node 26 en el proyecto y en la CI, la misma versión que ya usaba Vercel.
+- Índices para las 39 claves foráneas que Supabase señalaba, y una prueba que falla si una clave nueva no tiene el suyo.
+- `docs/pendientes.md` es la única lista de tareas, con lo pendiente arriba y lo hecho en un historial. Se retira `docs/estado-proyecto.md`, y la guía del responsable y la checklist ya no repiten estados.
+- Archivado el GO de POR-01 (sin detalle, no se conservó) y preparada la prueba corta de compatibilidad de los cinco productos piloto.
+- La clave de avisos v2 de Stripe de pruebas ya no está en Production.
+
 ### Correos de compra, alta de cobros y aviso de seguridad (C47, C48)
 
 - Arreglado: el servidor no podía leer pedidos, artefactos ni perfiles en Supabase, así que no salían la confirmación de compra (con la constancia de la renuncia al desistimiento, D04) ni el aviso de venta, y fallaba leer la cuenta de cobros del creador. Causa: desde 2026 Supabase no da permisos solos a las tablas nuevas. La migración `20261229000100_permisos_servidor.sql` concede solo lectura en esas tres tablas.

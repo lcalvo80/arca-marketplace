@@ -14,15 +14,15 @@ Leyenda: ✅ hecho · 🟡 hecho en parte o pendiente de una decisión o clave �
 | 6   | Rate limiting en login, subida, descarga, checkout y webhooks | ✅     | Hecho ([ADR 0007](decisiones/0007-cabeceras-y-limites.md)) y con Upstash Redis (gratis) conectado a Vercel (R3). Queda el ajuste de seguridad R24 (contraseña de Upstash).                                                                                                                                                                                      |
 | 7   | Sentry y PostHog en producción; alertas                       | 🟡     | Activos en `dev` (región UE) y con sus claves también en Production. Reglas de alerta definidas por área y botón de prueba en Admin → Ajustes. Vercel Analytics y Speed Insights listos y apagados (C8, A8). **Falta:** crear las tres reglas en Sentry y probarlas con el botón (R4): [activar-observabilidad](runbooks/activar-observabilidad.md#alertas-r4). |
 | 8   | Copias de seguridad y runbooks                                | 🟡     | Runbooks: [rollback](runbooks/rollback.md), [webhook caído](runbooks/webhook-caido.md), [reembolso manual](runbooks/reembolso-manual.md), [incidente de seguridad](runbooks/incidente-seguridad.md), [copias de seguridad](runbooks/copias-de-seguridad.md). **Falta:** decidir el plan de copias de `arca-prod` y probar una restauración.                     |
-| 9   | Documentación                                                 | ✅     | README, [arquitectura](arquitectura.md) con diagramas Mermaid, ADRs 0001–0010, [guía de operaciones](operaciones.md) y [estado del proyecto](estado-proyecto.md).                                                                                                                                                                                               |
+| 9   | Documentación                                                 | ✅     | README, [arquitectura](arquitectura.md) con diagramas Mermaid, ADRs 0001–0010 y [guía de operaciones](operaciones.md).                                                                                                                                                                                                                                          |
 | 10  | Revisión legal                                                | ⛔     | Textos legales en borrador. Requiere abogado: términos, privacidad, IVA ([ADR 0005](decisiones/0005-iva-y-comision.md)) y las condiciones de Anthropic sobre vender contenido hecho con Claude. Bloquea el lanzamiento público, no el despliegue.                                                                                                               |
 
 ## Además, antes de producción
 
-La lista completa de lo que falta (código, claves, decisiones y ajustes) está en [pendientes.md](pendientes.md).
+- Compatibilidad: exigirla para vender en `/admin/compatibilidad` y tener una prueba vigente por producto (R31).
+- Equipo: verificación en dos pasos exigida en `/admin/ajustes` (R32).
+- Stripe: claves de firma propias de producción, distintas de las de pruebas (A11, R28).
 
-- Crear el proyecto Supabase `arca-prod` y sus secretos en GitHub (`db-migrate.yml`) y en Vercel Production (R2, R28).
-- Comprobar que `CHECKOUT_ENABLED` está apagado en Vercel Production (A9): existe desde el 17/12 y su valor no se puede leer.
-- Dominio: glivik.com ya funciona con HTTPS (R8, R20). La vista previa aislada en un dominio separado ([ADR 0004](decisiones/0004-vista-previa-aislada.md)) sigue pendiente (R9).
-- Ajustes de GitHub pendientes: rama por defecto `dev` (A1), detección de claves (A6) y borrado automático de ramas (A2). El entorno `development` ya está (A3).
-- Pruebas de navegador y Lighthouse corren en CI sobre la app compilada (trabajos `e2e` y `e2e-sesiones`); el antiguo `e2e.yml`, que nunca llegaba a ejecutarse, se ha retirado. Lighthouse contra producción: medir con PageSpeed tras publicar.
+Esta lista solo dice qué condiciones hay que cumplir para publicar. Las tareas que faltan, con su responsable y su estado, están en [pendientes.md](pendientes.md): las de prioridad **P1** van antes de publicar.
+
+Lighthouse contra producción se mide con PageSpeed después de publicar; antes, las pruebas de navegador y Lighthouse corren en la CI sobre la app compilada.
