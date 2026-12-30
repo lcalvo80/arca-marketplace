@@ -4,6 +4,26 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Parar las ventas, piloto por invitación e indicadores (GTM-04, GTM-05, TST-05, ADM-01)
+
+- **Admin → Ventas y piloto:** el admin detiene o reanuda las ventas al momento, con un motivo que queda en la auditoría y sin volver a desplegar. Lo ya comprado, lo gratuito, las devoluciones y el soporte siguen funcionando. Guía: [parar las ventas](docs/runbooks/parar-ventas.md).
+- Piloto cerrado: con el interruptor activado, solo las personas invitadas por su correo compran, consiguen productos gratuitos o se hacen creadoras. Los dos interruptores están apagados: nada cambia hasta que se usen.
+- La base de datos aplica las dos reglas, así que no se pueden saltar desde otra pestaña o con una cotización anterior.
+- **Admin → Indicadores:** trabajo pendiente de cada área, dinero por mes sacado del libro contable, catálogo y actividad. Cada persona ve solo lo de su área. Los porcentajes dicen de cuántos casos salen y avisan si son pocos. El informe en CSV queda en la auditoría.
+- Aún no hay margen real ni coste por cliente: Glivik no guarda lo que cobra Stripe por pago ni el gasto en promoción.
+
+### Copia de seguridad diaria con ensayo de recuperación (NFR-06, D06)
+
+- Nueva tarea **Copia diaria** en GitHub: copia cifrada de la base de datos y de los archivos de `arca-dev`, y restauración completa en un Supabase vacío que comprueba filas, libro contable, huellas de los paquetes y reglas de acceso.
+- Para guardar las copias falta crear el secreto `BACKUP_PASSPHRASE` ([guía](docs/runbooks/copias-de-seguridad.md)). La copia de producción necesita un destino privado (R5).
+- La CI prueba las copias en cada PR (`copias`).
+
+### Conciliación a mano y servidores en Europa (PAY-05, D06)
+
+- **Admin → Contabilidad:** botón «Conciliar ahora», que hace lo mismo que la tarea diaria.
+- Las funciones de Vercel pasan de Estados Unidos (`iad1`) a Fráncfort (`fra1`), más cerca de la base de datos y de los compradores.
+- Las fechas de la administración salen en hora de Madrid; antes salían en la del servidor (UTC). El menú de administración ocupa varias líneas en pantallas grandes en vez de esconder áreas.
+
 ### Mejoras que no bloquean el lanzamiento (C49–C52)
 
 - Node 26 en el proyecto y en la CI, la misma versión que ya usaba Vercel.

@@ -280,7 +280,9 @@
     "ownedNote": "It is in your library.",
     "soonNote": "Purchases open once our legal review is done. Meanwhile, check the screenshots and video.",
     "vat": "VAT included. Secure payment with Stripe.",
-    "forever": "Lifetime access and updates included."
+    "forever": "Lifetime access and updates included.",
+    "pausedNote": "Sales are paused for now. Anything you already bought is still in your library.",
+    "inviteNote": "For now, Glivik is in a private pilot for invited people only."
   },
   "follow": {
     "inFavorites": "In favorites",
@@ -462,7 +464,9 @@
     "sumSupportValue": "First reply within 24 h if urgent and within 72 h otherwise.",
     "held": "This price is held for 15 minutes. If it changes, we show you before charging.",
     "openOrder": "You already have a payment in progress for this artifact. If you continue, you resume that payment (you won't be charged twice). <link>See the order</link>.",
-    "errExpired": "The price has expired or changed. We are showing you the current price: check it and press the button again."
+    "errExpired": "The price has expired or changed. We are showing you the current price: check it and press the button again.",
+    "paused": "Sales are paused for now. You have not been charged. Please try again later.",
+    "invite": "For now, Glivik is in a private pilot for invited people only. You have not been charged."
   },
   "creators": {
     "metaTitle": "Sell your AI artifacts",
@@ -1370,6 +1374,7 @@
     "errorAgreement": "To continue, accept the creator agreement.",
     "errorGeneric": "We couldn't activate your creator account. Please try again.",
     "submitBuyer": "Activate my creator account",
-    "submit": "Accept and continue"
+    "submit": "Accept and continue",
+    "inviteOnly": "For now, only creators invited to the pilot can publish. Join the <link>waitlist</link> and we will let you know."
   }
 }

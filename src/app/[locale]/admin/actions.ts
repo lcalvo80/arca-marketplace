@@ -14,6 +14,7 @@ import {
   notifyRoleChange,
   notifyVersionReviewed,
 } from "@/lib/email/notify";
+import { parseEmails } from "@/lib/admin/pilot";
 import { decisionSchema, liftSchema } from "@/lib/moderation/reports";
 import { percentToBps } from "@/lib/fees";
 import {
@@ -27,6 +28,8 @@ import { trackServer } from "@/lib/observability/server-events";
 import { sentryDsn } from "@/lib/observability/config";
 import { reportError } from "@/lib/observability/report";
 import { getStripe } from "@/lib/stripe/client";
+import { runReconciliation } from "@/lib/stripe/reconcile";
+import { reconcileDeps } from "@/lib/stripe/reconcile-deps";
 import { refundOrder as stripeRefund } from "@/lib/stripe/refund";
 import { saveDisputeEvidence } from "@/lib/stripe/dispute";
 import { isDisputeId } from "@/lib/stripe/dispute-evidence";
@@ -916,4 +919,121 @@ export async function submitDisputeEvidence(formData: FormData): Promise<void> {
     redirect("/admin/disputas?error=anotar");
   }
   redirect("/admin/disputas?enviada=1");
+}
+
+/* ---------- Ventas y piloto (GTM-05, TST-05) ---------- */
+
+/** Detener o reanudar las ventas nuevas, sin volver a desplegar. */
+export async function setSalesPaused(
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const paused = formData.get("paused") === "true";
+  const reason = String(formData.get("reason") ?? "").trim();
+  if (reason.length < 10 || reason.length > 500)
+    return {
+      ok: false,
+      error: "Explica el motivo (entre 10 y 500 caracteres).",
+    };
+  const supabase = await db();
+  const { error } = await supabase.rpc("admin_set_sales_paused", {
+    paused,
+    reason,
+  });
+  if (error) return fail(error.message);
+  refresh();
+  return {
+    ok: true,
+    message: paused ? "Ventas detenidas." : "Ventas reanudadas.",
+  };
+}
+
+/** Abrir Glivik a todos o solo a las personas invitadas. */
+export async function setPilotOnly(
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const enabled = formData.get("enabled") === "true";
+  const supabase = await db();
+  const { error } = await supabase.rpc("admin_set_pilot_only", { enabled });
+  if (error) return fail(error.message);
+  refresh();
+  return {
+    ok: true,
+    message: enabled
+      ? "Piloto cerrado: solo personas invitadas."
+      : "Abierto a todos.",
+  };
+}
+
+export async function invitePilot(
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const parsed = parseEmails(String(formData.get("emails") ?? ""));
+  if (!parsed.ok) return parsed;
+  const supabase = await db();
+  const { error } = await supabase.rpc("admin_invite_pilot", {
+    emails: parsed.emails,
+    creators: formData.get("creators") === "on",
+  });
+  if (error) return fail(error.message);
+  refresh();
+  return {
+    ok: true,
+    message:
+      parsed.emails.length === 1
+        ? "Persona invitada. Avísale tú: Glivik no le envía ningún correo."
+        : `${parsed.emails.length} personas invitadas. Avísales tú: Glivik no les envía ningún correo.`,
+  };
+}
+
+export async function removePilotInvite(
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const supabase = await db();
+  const { error } = await supabase.rpc("admin_remove_pilot_invite", {
+    target: String(formData.get("target") ?? ""),
+  });
+  if (error) return fail(error.message);
+  refresh();
+  return { ok: true, message: "Invitación retirada." };
+}
+
+/* ---------- Conciliación a mano (PAY-05) ---------- */
+
+/**
+ * La misma conciliación de cada día, cuando finanzas la pide. Lee de Stripe y
+ * recupera pagos atascados; repetirla es seguro.
+ */
+export async function reconcileNow(): Promise<ActionResult> {
+  await requireStaff("/admin/contabilidad", "finance");
+  const stripe = getStripe();
+  const service = createAdminClient();
+  if (!stripe || !service)
+    return {
+      ok: false,
+      error: "Los pagos están apagados: no hay nada que conciliar.",
+    };
+  try {
+    const result = await runReconciliation(
+      reconcileDeps(service, stripe),
+      new Date(),
+    );
+    refresh();
+    const summary = `${result.checked} pagos revisados, ${result.recovered} pedidos recuperados y ${result.open} incidencias abiertas.`;
+    return result.failures.length > 0
+      ? {
+          ok: false,
+          error: `Terminó con ${result.failures.length} fallos. ${summary}`,
+        }
+      : { ok: true, message: `Conciliación terminada: ${summary}` };
+  } catch (error) {
+    await reportError(error, "reconciliation");
+    return {
+      ok: false,
+      error: "No se ha podido conciliar. Inténtalo de nuevo en unos minutos.",
+    };
+  }
 }

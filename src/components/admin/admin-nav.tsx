@@ -23,7 +23,7 @@ export function AdminNavLinks({
 }) {
   return (
     <nav aria-label="Administración" className="-mx-1 overflow-x-auto">
-      <ul className="flex gap-1 px-1 pb-1">
+      <ul className="flex gap-1 px-1 pb-1 lg:flex-wrap">
         {links.map((l) => {
           const active =
             pathname !== null &&
