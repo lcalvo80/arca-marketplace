@@ -2,7 +2,7 @@
 
 Foto breve de dónde está Glivik. La lista completa de tareas, con prioridad y responsable, es [pendientes.md](pendientes.md); aquí solo va el resumen.
 
-**Última actualización:** 2026-12-30, a partir del repositorio y de sus PR abiertos. No se han vuelto a comprobar Stripe, Vercel ni Supabase.
+**Última actualización:** 2026-12-30, a partir del repositorio y de sus PR. No se han vuelto a comprobar Stripe, Vercel ni Supabase.
 
 ## Hecho
 
@@ -12,11 +12,14 @@ Foto breve de dónde está Glivik. La lista completa de tareas, con prioridad y 
 - Corrección de los correos de compra y del alta de cobros, fusionada en `dev` (C47, PR #90).
 - Agente de contenido de marca, fusionado en `dev` (PR #65).
 - Node 26, índices de la base de datos y un solo plan de tareas (C49, C50, C52, PR #91).
+- Parar las ventas, piloto por invitación, indicadores y copia diaria (C60 a C63, PR #92).
+- Respuesta inmediata y menos esperas en toda la web (PR #93).
+- Dependencias al día (C64, PR #96).
+- Hallazgos de la auditoría del 30/12: archivos aprobados, datos privados, devoluciones, IVA, precio mínimo, textos, móvil y accesibilidad (C66, PR #97).
 
 ## En curso
 
-- [PR #92](https://github.com/lcalvo80/arca-marketplace/pull/92): parar ventas, piloto, indicadores y copia diaria (abierto).
-- [PR #93](https://github.com/lcalvo80/arca-marketplace/pull/93): respuesta inmediata y menos esperas en toda la web (abierto).
+- Análisis de los archivos subidos en un entorno aislado (C65, MOD-01).
 
 ## Pendiente
 

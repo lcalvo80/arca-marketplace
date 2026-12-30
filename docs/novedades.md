@@ -6,5 +6,7 @@ Plantilla: un título `## AAAA-MM-DD` por día y debajo una lista de cambios.
 
 ## 2026-12-30
 
+- Auditoría completa y corrección de sus hallazgos (C66): lo que se aprueba ya no se puede cambiar, una devolución no se paga dos veces, cada persona ve solo sus datos y los avisos salen en los dos idiomas.
+- El precio mínimo de un producto de pago pasa de 1 € a 2 €.
 - Creación de la estructura de documentación.
 - Primeras once especificaciones por categoría en `docs/funcionalidades/`, propuestas a partir de la especificación V2.0.
