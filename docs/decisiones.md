@@ -1,0 +1,23 @@
+# Registro de decisiones
+
+Decisiones técnicas y de producto, con la más reciente arriba. Cada una lleva fecha y motivo.
+
+Las decisiones anteriores al 30/12/2026 están en los [ADR](decisiones/) (0001 a 0010) y no se copian aquí. Si una decisión nueva necesita más detalle, se crea su ADR y se enlaza desde este registro.
+
+## Plantilla
+
+```markdown
+## AAAA-MM-DD · Título
+
+- **Contexto:** qué pasaba y por qué había que decidir.
+- **Decisión:** qué se ha decidido.
+- **Motivo:** por qué esta opción y no otra.
+- **Consecuencias:** qué cambia a partir de ahora.
+```
+
+## 2026-12-30 · Estructura de documentación
+
+- **Contexto:** el repositorio ya tenía especificación, ADR, runbooks y una lista de tareas, pero no una entrada breve con la visión, el estado y las novedades.
+- **Decisión:** se crean `vision-y-alcance.md`, `decisiones.md`, `estado.md`, `novedades.md`, `glosario.md` y la carpeta `funcionalidades/`, y se añade el flujo de trabajo a `CLAUDE.md`.
+- **Motivo:** el responsable pidió una estructura fija de documentación y trabajo dentro del repositorio.
+- **Consecuencias:** los documentos nuevos resumen y enlazan. El detalle sigue en su sitio: tareas en [pendientes.md](pendientes.md), decisiones extensas en los [ADR](decisiones/) y cambios por versión en el [CHANGELOG](../CHANGELOG.md). Al terminar cada tarea hay que actualizar también `estado.md` y `novedades.md`.
