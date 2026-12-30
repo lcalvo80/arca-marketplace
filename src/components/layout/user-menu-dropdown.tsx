@@ -4,7 +4,6 @@ import {
   LayoutDashboardIcon,
   LibraryIcon,
   LifeBuoyIcon,
-  LogOutIcon,
   SettingsIcon,
   HeartIcon,
   ReceiptIcon,
@@ -24,6 +23,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { SignOutItem } from "./sign-out-item";
 import type { Role } from "@/lib/auth/access";
 
 type Props = {
@@ -110,11 +110,7 @@ export function UserMenuDropdown({
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <form action={signOut}>
-          <DropdownMenuItem asChild>
-            <button type="submit" className="w-full">
-              <LogOutIcon strokeWidth={1.5} /> {t("signOut")}
-            </button>
-          </DropdownMenuItem>
+          <SignOutItem label={t("signOut")} />
         </form>
       </DropdownMenuContent>
     </DropdownMenu>

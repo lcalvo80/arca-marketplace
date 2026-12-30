@@ -1,5 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { isRole, loginPath, type Role } from "@/lib/auth/access";
 import {
   areasFor,
@@ -25,8 +26,19 @@ export type CurrentUser = {
   staff: boolean;
 };
 
-/** Usuario actual con su perfil público, o null. Lee cookies: úsalo dentro de <Suspense>. */
-export async function getCurrentUser(): Promise<CurrentUser | null> {
+/** Fila de acceso interno; la cabecera, la página y sus permisos comparten la lectura. */
+const readStaffAccess = cache(async () => {
+  const supabase = await createClient();
+  if (!supabase) return null;
+  const { data } = await supabase.rpc("my_staff_access").maybeSingle();
+  return data;
+});
+
+/**
+ * Usuario actual con su perfil público, o null. Lee cookies: úsalo dentro de
+ * <Suspense>. Se lee una vez por petición (nunca se comparte entre peticiones).
+ */
+export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const supabase = await createClient();
   if (!supabase) return null;
 
@@ -34,17 +46,17 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   const claims = data?.claims;
   if (!claims?.sub) return null;
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("username, display_name, avatar_url, role, creator_agreement_at")
-    .eq("id", claims.sub)
-    .maybeSingle();
+  const [{ data: profile }, { data: closed }, access] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("username, display_name, avatar_url, role, creator_agreement_at")
+      .eq("id", claims.sub)
+      .maybeSingle(),
+    supabase.rpc("my_account").maybeSingle(),
+    readStaffAccess(),
+  ]);
   if (!profile) return null;
   // Una cuenta cerrada no vuelve a entrar (IAM-06), aunque su token siga vivo.
-  const [{ data: closed }, { data: access }] = await Promise.all([
-    supabase.rpc("my_account").maybeSingle(),
-    supabase.rpc("my_staff_access").maybeSingle(),
-  ]);
   if (closed?.closed_at) return null;
 
   return {
@@ -57,13 +69,11 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     creatorAgreementAccepted: profile.creator_agreement_at !== null,
     staff: Boolean(access && (access.is_admin || access.roles.length > 0)),
   };
-}
+});
 
 /** Acceso interno de la persona con sesión (sin sesión, ninguno). */
 export async function getStaffAccess(): Promise<StaffAccess> {
-  const supabase = await createClient();
-  if (!supabase) return NO_ACCESS;
-  const { data } = await supabase.rpc("my_staff_access").maybeSingle();
+  const data = await readStaffAccess();
   if (!data) return NO_ACCESS;
   return {
     isAdmin: data.is_admin,

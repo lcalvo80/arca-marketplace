@@ -4,7 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Suspense } from "react";
 import { PageShell, PageSkeleton } from "@/components/layout/page-shell";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { getLedgerSummary, getPayoutStatus } from "@/lib/creator/queries";
 import { formatBps } from "@/lib/fees";
 import { formatSignedPrice } from "@/lib/format";
@@ -159,16 +159,16 @@ async function Payouts({
       <div className="flex flex-wrap gap-3">
         {!status?.chargesEnabled ? (
           <form action={startPayoutOnboarding}>
-            <Button type="submit" size="lg">
+            <SubmitButton size="lg">
               {status?.hasAccount ? t("continue") : t("start")}
-            </Button>
+            </SubmitButton>
           </form>
         ) : null}
         {status?.chargesEnabled ? (
           <form action={openStripeDashboard}>
-            <Button type="submit" size="lg" variant="outline">
+            <SubmitButton size="lg" variant="outline">
               {t("open")}
-            </Button>
+            </SubmitButton>
           </form>
         ) : null}
       </div>

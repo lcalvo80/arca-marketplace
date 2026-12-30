@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { readStripeConfig } from "@/lib/stripe/config";
 import { getStripe } from "@/lib/stripe/client";
 import { handleStripeEvent, verifyStripeEvent } from "@/lib/stripe/webhook";
@@ -45,9 +46,27 @@ export async function POST(request: Request) {
   }
 
   try {
+    const deps = webhookDeps(db, stripe);
     const outcome = await handleStripeEvent(
       event,
-      webhookDeps(db, stripe),
+      {
+        ...deps,
+        // Los correos salen después de responder: el pago ya está confirmado y
+        // Stripe no espera por ellos.
+        async purchaseConfirmed(orderId, email) {
+          after(async () => {
+            try {
+              await deps.purchaseConfirmed(orderId, email);
+            } catch (error) {
+              console.error(
+                "Correo de compra",
+                orderId,
+                error instanceof Error ? error.message : error,
+              );
+            }
+          });
+        },
+      },
       config.eventScope,
     );
     return Response.json(outcome);

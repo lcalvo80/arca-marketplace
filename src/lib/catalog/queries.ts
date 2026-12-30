@@ -9,6 +9,9 @@ import { storageUrl } from "./storage";
 /**
  * Lecturas públicas del catálogo. Se guardan en caché unos minutos y se pueden
  * invalidar con la etiqueta CATALOG_TAG (p. ej. al aprobar un artefacto, Fase 4).
+ * En Vercel la memoria no se conserva entre visitas: lo que se repite va con
+ * «use cache: remote» (caché compartida). Las búsquedas, con demasiadas
+ * combinaciones de filtros, siguen en memoria.
  * Si Supabase no está configurado devuelven vacío: la web se ve, sin datos.
  */
 export const CATALOG_TAG = "catalog";
@@ -157,7 +160,7 @@ export async function quickSearch(q: string) {
 
 /** Secciones de la portada. */
 export async function getHomeSections() {
-  "use cache";
+  "use cache: remote";
   cacheLife("minutes");
   cacheTag(CATALOG_TAG);
   const [featured, latest, bestSellers] = await Promise.all([
@@ -173,7 +176,7 @@ export async function getHomeSections() {
 }
 
 export async function getCategories(): Promise<Category[]> {
-  "use cache";
+  "use cache: remote";
   cacheLife("hours");
   cacheTag(CATALOG_TAG);
   const supabase = createPublicClient();
@@ -193,7 +196,7 @@ export async function getCategories(): Promise<Category[]> {
 }
 
 export async function getFeaturedCreators(): Promise<CreatorSummary[]> {
-  "use cache";
+  "use cache: remote";
   cacheLife("minutes");
   cacheTag(CATALOG_TAG);
   const supabase = createPublicClient();
@@ -241,7 +244,7 @@ export type ArtifactDetail = ArtifactSummary & {
 export async function getArtifact(
   slug: string,
 ): Promise<ArtifactDetail | null> {
-  "use cache";
+  "use cache: remote";
   cacheLife("minutes");
   cacheTag(CATALOG_TAG, `artifact:${slug}`);
   const supabase = createPublicClient();
@@ -331,7 +334,7 @@ export async function getArtifact(
 }
 
 export async function getRelated(slug: string, category: string | null) {
-  "use cache";
+  "use cache: remote";
   cacheLife("minutes");
   cacheTag(CATALOG_TAG);
   const { items } = await runSearch({ category, sort: "popular", limit: 4 });
@@ -349,7 +352,7 @@ export type Review = {
 };
 
 export async function getReviews(artifactId: string): Promise<Review[]> {
-  "use cache";
+  "use cache: remote";
   cacheLife("minutes");
   cacheTag(CATALOG_TAG);
   const supabase = createPublicClient();
@@ -388,7 +391,7 @@ export type CreatorProfile = CreatorSummary & {
 export async function getCreator(
   username: string,
 ): Promise<CreatorProfile | null> {
-  "use cache";
+  "use cache: remote";
   cacheLife("minutes");
   cacheTag(CATALOG_TAG, `creator:${username}`);
   const supabase = createPublicClient();

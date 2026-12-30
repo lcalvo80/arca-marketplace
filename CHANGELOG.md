@@ -13,6 +13,17 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 - La primera copia diaria se creó bien, pero su ensayo falló: `arca-dev` usa una versión de Supabase más nueva que la del ensayo. Ahora la copia guarda esas versiones, el ensayo arranca con las mismas y una tabla interna vacía ya no lo impide. La CI prueba ese caso.
 
+### Velocidad: respuesta inmediata y menos esperas (NFR)
+
+- Todos los botones que esperan al servidor se desactivan al pulsarlos y muestran que están trabajando (`SubmitButton`). Favorito y avisos cambian al instante y vuelven atrás si no se guardan.
+- Tras pagar, la página del pedido se comprueba sola durante dos minutos. Si la confirmación tarda más, lo explica y ofrece «Comprobar ahora».
+- Menos consultas en cadena: la cuenta y los permisos se leen una vez por petición y a la vez; comprar, la guía de la biblioteca y el pago hacen en paralelo lo que no depende entre sí. Los permisos se siguen comprobando igual.
+- El catálogo público repetido (fichas, portada, categorías, creadores y valoraciones) usa la caché compartida (`use cache: remote`): en Vercel la memoria no se conservaba entre visitas.
+- Los filtros y el buscador ⌘K avisan mientras buscan, y la ficha tiene un hueco de carga con su forma.
+- Al navegador solo viajan los textos que usa (`src/lib/i18n/client-messages.ts`, con una prueba que falla si falta o sobra un grupo).
+- Los correos de compra salen después de responder a Stripe.
+- Lighthouse mide también en móvil. De momento avisa, sin frenar los PR.
+
 ### Parar las ventas, piloto por invitación e indicadores (GTM-04, GTM-05, TST-05, ADM-01)
 
 - **Admin → Ventas y piloto:** el admin detiene o reanuda las ventas al momento, con un motivo que queda en la auditoría y sin volver a desplegar. Lo ya comprado, lo gratuito, las devoluciones y el soporte siguen funcionando. Guía: [parar las ventas](docs/runbooks/parar-ventas.md).

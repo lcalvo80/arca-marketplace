@@ -2,7 +2,6 @@ import { toLocale } from "@/lib/i18n/locale";
 import {
   AlertTriangleIcon,
   ArrowLeftIcon,
-  DownloadIcon,
   ShieldCheckIcon,
 } from "lucide-react";
 import type { Metadata } from "next";
@@ -24,7 +23,7 @@ import {
   type LibraryVersion,
 } from "@/lib/library/queries";
 import { requireUser } from "@/lib/supabase/session";
-import { downloadArtifact } from "../actions";
+import { DownloadForm } from "../download-form";
 import { InstallFeedback } from "./install-feedback";
 
 export async function generateMetadata({
@@ -48,30 +47,6 @@ export default function GuidePage(props: PageProps<"/[locale]/library/[id]">) {
   );
 }
 
-function DownloadButton({
-  artifactId,
-  version,
-  label,
-  variant = "default",
-}: {
-  artifactId: string;
-  version: string;
-  label: string;
-  variant?: "default" | "outline";
-}) {
-  return (
-    <form action={downloadArtifact}>
-      <input type="hidden" name="artifactId" value={artifactId} />
-      <input type="hidden" name="version" value={version} />
-      <input type="hidden" name="from" value="guide" />
-      <Button type="submit" variant={variant}>
-        <DownloadIcon aria-hidden />
-        {label}
-      </Button>
-    </form>
-  );
-}
-
 /**
  * LIB-03 / POR-03: guía de instalación de la versión que le toca, con el
  * prompt exacto, la prueba inicial y qué hacer si algo falla. Nunca pide
@@ -83,8 +58,12 @@ async function Guide({
 }: PageProps<"/[locale]/library/[id]">) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
+  // Se pide a la vez que se comprueba la sesión: la base de datos solo devuelve
+  // lo de quien pregunta. Sin sesión manda la redirección, no el error.
+  const pending = getLibraryEntry(id);
+  pending.catch(() => {});
   await requireUser(`/library/${id}`);
-  const entry = await getLibraryEntry(id);
+  const entry = await pending;
   if (!entry) notFound();
   const { item, versions } = entry;
   const { error } = await searchParams;
@@ -179,7 +158,8 @@ async function Guide({
             </h2>
             <ol className="space-y-6">
               <Step n={1} title={t("step1Title")}>
-                <DownloadButton
+                <DownloadForm
+                  from="guide"
                   artifactId={item.artifactId}
                   version={version.version}
                   label={t("downloadVersion", { version: version.version })}
@@ -300,7 +280,8 @@ async function Guide({
                   </CreatorMarkdown>
                 ) : null}
                 {v.access === "ok" && v.id !== version?.id ? (
-                  <DownloadButton
+                  <DownloadForm
+                    from="guide"
                     artifactId={item.artifactId}
                     version={v.version}
                     variant="outline"

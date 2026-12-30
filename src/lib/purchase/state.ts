@@ -26,24 +26,25 @@ export const getBuyState = cache(
       createClient(),
     ]);
     if (user?.username === creatorUsername) return "owner";
-    if (user && supabase) {
-      const { data: owned } = await supabase.rpc("has_entitlement", {
-        target: artifactId,
-      });
-      if (owned) return "owned";
-    }
-    if (priceCents > 0 && !checkoutEnabled()) return "soon";
-    if (!supabase) return priceCents === 0 ? "free" : "soon";
-    // La base de datos vuelve a comprobarlo al cotizar, al crear el pedido y al
-    // conseguir lo gratuito: esto solo decide qué se muestra.
-    const { data: gate } = await supabase.rpc("my_purchase_gate", {
-      paid: priceCents > 0,
-    });
-    if (gate === "paused" || gate === "invite") return gate;
-    if (priceCents === 0) return "free";
-    const { data: purchasable } = await supabase.rpc("artifact_purchasable", {
-      target: artifactId,
-    });
-    return purchasable ? "buy" : "soon";
+    const paid = priceCents > 0;
+    // La base de datos vuelve a comprobarlo todo al cotizar, al crear el pedido
+    // y al conseguir lo gratuito: esto solo decide qué se muestra. Las tres
+    // preguntas no dependen entre sí, así que van a la vez.
+    const [owned, gate, purchasable] = await Promise.all([
+      user && supabase
+        ? supabase.rpc("has_entitlement", { target: artifactId })
+        : null,
+      supabase && (!paid || checkoutEnabled())
+        ? supabase.rpc("my_purchase_gate", { paid })
+        : null,
+      supabase && paid && checkoutEnabled()
+        ? supabase.rpc("artifact_purchasable", { target: artifactId })
+        : null,
+    ]);
+    if (owned?.data) return "owned";
+    if (paid && !checkoutEnabled()) return "soon";
+    if (gate?.data === "paused" || gate?.data === "invite") return gate.data;
+    if (!paid) return "free";
+    return purchasable?.data ? "buy" : "soon";
   },
 );
