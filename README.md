@@ -13,7 +13,7 @@
 
 ## Arrancar en local en 5 pasos
 
-1. **Requisitos:** Node 22 (`nvm use`) y pnpm 10 (`corepack enable`).
+1. **Requisitos:** Node 26 (`nvm use`) y pnpm 10 (`corepack enable`).
 2. **Instalar:** `pnpm install`
 3. **Variables:** `cp .env.example .env.local` y rellena los valores (pídelos al responsable; nunca se suben al repositorio).
 4. **Arrancar:** `pnpm dev` y abre <http://localhost:3000>.

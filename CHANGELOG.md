@@ -24,11 +24,34 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 - Las funciones de Vercel pasan de Estados Unidos (`iad1`) a Fráncfort (`fra1`), más cerca de la base de datos y de los compradores.
 - Las fechas de la administración salen en hora de Madrid; antes salían en la del servidor (UTC). El menú de administración ocupa varias líneas en pantallas grandes en vez de esconder áreas.
 
+### Mejoras que no bloquean el lanzamiento (C49–C52)
+
+- Node 26 en el proyecto y en la CI, la misma versión que ya usaba Vercel.
+- Índices para las 39 claves foráneas que Supabase señalaba, y una prueba que falla si una clave nueva no tiene el suyo.
+- `docs/pendientes.md` es la única lista de tareas, con lo pendiente arriba y lo hecho en un historial. Se retira `docs/estado-proyecto.md`, y la guía del responsable y la checklist ya no repiten estados.
+- Archivado el GO de POR-01 (sin detalle, no se conservó) y preparada la prueba corta de compatibilidad de los cinco productos piloto.
+- La clave de avisos v2 de Stripe de pruebas ya no está en Production.
+
 ### Correos de compra, alta de cobros y aviso de seguridad (C47, C48)
 
 - Arreglado: el servidor no podía leer pedidos, artefactos ni perfiles en Supabase, así que no salían la confirmación de compra (con la constancia de la renuncia al desistimiento, D04) ni el aviso de venta, y fallaba leer la cuenta de cobros del creador. Causa: desde 2026 Supabase no da permisos solos a las tablas nuevas. La migración `20261229000100_permisos_servidor.sql` concede solo lectura en esas tres tablas.
 - Las pruebas ya imitan ese comportamiento (`supabase/tests/stubs.sql` y `auto_expose_new_tables = false`), y `29_permisos_servidor.sql` comprueba lo que el servidor lee y ejecuta. Antes concedían todo y tapaban el fallo.
 - Seguridad: `domutils` pasa a la rama 4 corregida mediante `overrides`. Se quitan 6 avisos (2 altos) que bloqueaban el control `security` de todos los PR.
+
+### Agente de contenido de marca (GTM-01, GTM-03)
+
+- Nuevo agente `contenido-glivik` para Claude Code: prepara guiones, textos en español e inglés, diseños y vídeos de la marca Glivik para YouTube, X e Instagram, con el fin de atraer creadores y consumidores. No hace contenido para un creador ni un artefacto concreto (eso sigue en `/dashboard/promocion`).
+- Nuevo agente `revisor-contenido`, de solo lectura: comprueba alcance, veracidad, avisos legales, marca y especificaciones de cada red antes de que el responsable apruebe.
+- Seis habilidades en `.claude/skills/`: voz de Glivik (con glosario ES/EN), YouTube, X, Instagram, producción de vídeo y lista de revisión.
+- Control automático al guardar (`scripts/contenido/validar.mjs`): largo de los posts de X, enlaces con UTM de marca, frases prohibidas, aviso de independencia, capítulos, texto alternativo, «datos de ejemplo» y subtítulos. Reglas con pruebas en `src/lib/contenido/`.
+- Carpeta `contenido/` con plantillas y guía. Los vídeos y capturas no se suben a git. Investigación y configuración en `docs/producto/agente-contenido.md`.
+
+### Agente de contenido: estrategia y comprobación de hechos (GTM-01, GTM-03)
+
+- El agente `contenido-glivik` trabaja ahora como un equipo de marketing. Antes de escribir hace un diagnóstico (fase, decisiones abiertas, destino publicado) y un brief estratégico: etapa del embudo, insight, objeción, idea única, ángulo, 5 ganchos puntuados, prueba, CTA por fase, KPI e hipótesis. Al terminar se autoevalúa con nota mínima de 4.
+- Nueva habilidad `estrategia-contenido` (con fórmulas de gancho) y hoja `hechos.md`: cada dato del producto comprobado contra el código, con su fuente. Corrige errores de la primera pieza: la plantilla trae 7 archivos (5 obligatorios), la CTA tiene que existir en la web y el plazo de Fundador empieza al activar la cuenta.
+- El revisor suma dos bloques: eficacia de marketing y comprobación de hechos contra el código.
+- El control automático exige el brief estratégico y la misma CTA en todas las redes, y bloquea hashtags con marcas ajenas. Las reglas nuevas tienen pruebas.
 
 ### Catálogo piloto publicado en staging (C39)
 

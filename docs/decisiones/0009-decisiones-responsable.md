@@ -72,6 +72,11 @@ Respuestas del responsable a las ocho decisiones abiertas de la revisión del 17
 
 **Umbral de la prueba de portabilidad POR-01** (17/12/2026): GO si al menos 8 de las 10 muestras se reconstruyen bien en Claude web, ninguna falla en seguridad (caso C05) y el formato es repetible. Detalle en el [protocolo POR-01](../producto/portabilidad/protocolo-por-01.md).
 
+## Cuarta ronda (29/12/2026): mejoras que no bloquean el lanzamiento
+
+- **PR #65 (agente de contenido):** se fusiona ya en `dev`. Cambia la D4 del 17/12, que lo dejaba para la Fase 3.
+- **POR-01:** el responsable solo conserva el GO del 22/12, sin detalle. Se archiva así y la compatibilidad de los productos piloto se demuestra con una [prueba corta](../producto/portabilidad/prueba-corta-compatibilidad.md).
+
 ## Qué cambia en el código
 
 - Migración `20261215000100_decisiones_responsable.sql`: comisión general 20 % (antes 15 %), las cuatro combinaciones de compatibilidad y los nuevos plazos de soporte.

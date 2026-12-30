@@ -384,9 +384,14 @@ test("C2 · compra real con Stripe en modo prueba, aviso, licencia y reembolso d
     .eq("buyer_id", buyerId);
   expect(after).toEqual([]);
 
-  // En Stripe: dinero devuelto y la transferencia al creador revertida.
+  // En Stripe: dinero devuelto y la transferencia al creador revertida. El
+  // cargo se vuelve a leer: justo tras el pago puede no traer aún la
+  // transferencia, porque Stripe la añade un instante después.
+  const settled = await stripe().charges.retrieve(charge.id);
   const transferId =
-    typeof charge.transfer === "string" ? charge.transfer : charge.transfer?.id;
+    typeof settled.transfer === "string"
+      ? settled.transfer
+      : settled.transfer?.id;
   expect(transferId).toBeTruthy();
   const transfer = await stripe().transfers.retrieve(transferId!);
   expect(transfer.amount_reversed).toBe(transfer.amount);
