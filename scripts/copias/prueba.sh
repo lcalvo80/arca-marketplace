@@ -20,6 +20,13 @@ version() {
     select id, '$1', 'copia-prueba/p.zip', 18, '$2', 'approved' from public.artifacts order by slug limit 1"
 }
 
+# El proyecto de verdad puede llevar una versión de auth más nueva que la del
+# ensayo: una columna de más en una tabla interna vacía no debe impedirlo.
+auth="alter table auth.custom_oauth_providers"
+admin=postgresql://supabase_admin:postgres@127.0.0.1:54322/postgres
+psql "$admin" -X -q -v ON_ERROR_STOP=1 -c "$auth add column columna_nueva text"
+trap 'psql "$admin" -X -q -c "$auth drop column if exists columna_nueva"; rm -rf "$out"' EXIT
+
 version 99.0.0 "$hash"
 scripts/copias/crear.sh "$out/bien" --local
 scripts/copias/ensayo.sh "$out"/bien/*.tar.gpg "$out/bien.md"

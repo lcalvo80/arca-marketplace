@@ -31,6 +31,8 @@ echo "Copia descifrada e íntegra."
 # Puertos y nombre propios, para no tocar otro Supabase local.
 supabase init --workdir "$stack" --yes >/dev/null 2>&1
 sed -i -E 's/^project_id = .*/project_id = "ensayo-copias"/; s/\b543([0-9]{2})\b/553\1/g' "$stack/supabase/config.toml"
+mkdir -p "$stack/supabase/.temp"
+[[ ! -d "$copia/versiones" ]] || cp -R "$copia/versiones/." "$stack/supabase/.temp/"
 supabase start --workdir "$stack" \
   -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta,realtime,mailpit >/dev/null 2>"$work/error" ||
   { cat "$work/error" >&2; exit 1; }
@@ -41,8 +43,14 @@ echo "Restaurando la base de datos…"
 # Los ajustes de roles dependen de la plataforma: los que ya existan o no se
 # puedan cambiar no impiden restaurar los datos.
 psql "$url" -X -q -f "$copia/roles.sql" >/dev/null 2>&1 || true
+# Las tablas vacías no se cargan: así, una tabla interna nueva de Supabase que
+# nadie usa no impide recuperar el resto.
+awk '/^COPY .* FROM stdin;$/ {head=$0; next}
+     head != "" && /^\\\.$/ {head=""; next}
+     head != "" {print head; head=""}
+     {print}' "$copia/datos.sql" >"$work/datos.sql"
 sql -q --single-transaction -f "$copia/estructura.sql" \
-  -c 'set session_replication_role = replica' -f "$copia/datos.sql" \
+  -c 'set session_replication_role = replica' -f "$work/datos.sql" \
   -c 'set session_replication_role = origin' -f "$copia/extras.sql" >/dev/null
 sql -q -c 'drop schema if exists supabase_migrations cascade' >/dev/null 2>&1
 sql -q --single-transaction -f "$copia/migraciones-estructura.sql" -f "$copia/migraciones-datos.sql" >/dev/null
@@ -63,6 +71,8 @@ awk '/^COPY .* FROM stdin;$/ {t=$2; n=0; inside=1; next}
      inside {n++}' "$copia/datos.sql" >"$work/esperado"
 rows=0
 while IFS=$'\t' read -r table expected; do
+  # Una tabla interna vacía puede no existir en otra versión de Supabase.
+  [[ "$expected" != 0 || "$(sql -c "select to_regclass('$table') is not null" </dev/null)" == t ]] || continue
   actual="$(sql -c "select count(*) from $table" </dev/null)"
   rows=$((rows + actual))
   [[ "$actual" == "$expected" ]] || problems+=("$table: $actual filas restauradas de $expected")

@@ -4,6 +4,15 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Dependencias al día (C64)
+
+- Un solo PR sustituye a los siete de Dependabot (#82 a #87 y #89): acciones de GitHub, `lucide-react`, `next-intl`, `posthog-js`, `@lhci/cli`, `@vitejs/plugin-react` y TypeScript 6.
+- `minimatch` pasa a una versión sin el aviso de seguridad GHSA-p9q2-3w37-w9wr (solo afectaba a herramientas de desarrollo).
+
+### Ensayo de recuperación con la versión real de Supabase (NFR-06)
+
+- La primera copia diaria se creó bien, pero su ensayo falló: `arca-dev` usa una versión de Supabase más nueva que la del ensayo. Ahora la copia guarda esas versiones, el ensayo arranca con las mismas y una tabla interna vacía ya no lo impide. La CI prueba ese caso.
+
 ### Velocidad: respuesta inmediata y menos esperas (NFR)
 
 - Todos los botones que esperan al servidor se desactivan al pulsarlos y muestran que están trabajando (`SubmitButton`). Favorito y avisos cambian al instante y vuelven atrás si no se guardan.
