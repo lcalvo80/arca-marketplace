@@ -1108,7 +1108,8 @@
         "manifest-assigned": "Glivik assigns the productId: it has been replaced.",
         "manifest-version": "Glivik assigns the version: it will be {version}.",
         "manifest-compatibility": "Glivik only records compatibility after testing it (POR-02): it has been cleared.",
-        "manifest-locales": "No languages were declared: Spanish is assumed."
+        "manifest-locales": "No languages were declared: Spanish is assumed.",
+        "upload-mismatch": "The file we received is not the one you chose."
       }
     },
     "free": "Free"
@@ -1405,7 +1406,8 @@
     "progress": "{progress}%",
     "checking": "Checking {name}…",
     "done": "{name} uploaded.",
-    "watch": " We'll review it carefully because of this:"
+    "watch": " We'll review it carefully because of this:",
+    "analyzing": "Checking {name}… It usually takes less than a minute. You can leave this page: it will carry on."
   },
   "dashboardErrors": {
     "save": "Couldn't save. Please try again.",
@@ -1426,7 +1428,9 @@
     "packageRejected": "The package can't be accepted.",
     "versionNotHigher": "Version {version} must be higher than the previous ones.",
     "maxScreenshots": "{max} screenshots at most.",
-    "slug": "We couldn't reserve the artifact's address."
+    "slug": "We couldn't reserve the artifact's address.",
+    "scanRunning": "We are already checking another package for this product. Wait for it to finish.",
+    "scanFailed": "We could not check the package. It is not your fault: upload it again in a while."
   },
   "creatorOnboarding": {
     "title": "Become a creator",

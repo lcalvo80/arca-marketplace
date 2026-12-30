@@ -13,3 +13,6 @@ demos/*/paquete/artifact.html
 demos/dist
 demos/_comun/shell.html
 demos/*/paquete/examples/ejemplo.json
+
+# Analizador de paquetes generado (pnpm analizador)
+.analizador

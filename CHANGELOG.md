@@ -4,6 +4,13 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Análisis de paquetes en un entorno aislado (MOD-01)
+
+- Los ZIP que suben los creadores entran en un almacén de cuarentena y se analizan en una máquina desechable, sin red ni claves. Antes los abría la propia web.
+- Una cuenta creadora ya no puede crear versiones ni cambiar un ZIP aprobado llamando a la API de Supabase: solo el servidor, y solo tras un análisis correcto.
+- El análisis sigue aunque se cierre la página. Si falla, se reintenta cinco veces; un fallo nunca aprueba un paquete.
+- La tarea `subidas` (cada hora) retoma lo pendiente y limpia la cuarentena. Decisión: [ADR 0011](docs/decisiones/0011-analisis-aislado.md).
+
 ### Correcciones de la auditoría del 30/12/2026 (C66)
 
 - **Archivos aprobados (PKG-05, B-01):** el paquete, las imágenes y la demo que pasaron la revisión ya no se pueden sustituir ni borrar. Antes de cada descarga se comprueba que el archivo es exactamente el aprobado.

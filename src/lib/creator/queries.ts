@@ -303,3 +303,19 @@ export async function getLedgerSummary(): Promise<LedgerSummary | null> {
     balanceCents: data.balance_cents,
   };
 }
+
+/** Paquete de este artefacto que se está analizando ahora (MOD-01). */
+export async function getRunningPackage(
+  artifactId: string,
+): Promise<{ uploadId: string; name: string } | null> {
+  const session = await currentUserId();
+  if (!session) return null;
+  const { data } = await session.supabase
+    .from("package_uploads")
+    .select("id, file_name")
+    .eq("artifact_id", artifactId)
+    .eq("creator_id", session.id)
+    .in("status", ["queued", "scanning"])
+    .maybeSingle();
+  return data ? { uploadId: data.id, name: data.file_name } : null;
+}

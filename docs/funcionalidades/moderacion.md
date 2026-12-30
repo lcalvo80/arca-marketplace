@@ -31,6 +31,6 @@ Resumen de la aceptación de cada requisito. Las reglas y pruebas completas est�
 
 Según el repositorio a 2026-12-30. Las tareas se siguen en [pendientes.md](../pendientes.md).
 
-- Hechos en `dev`: MOD-03 (bloque V5) y los estados de versión (bloque V4).
+- Hechos: MOD-01 (C65), MOD-03 (bloque V5) y los estados de versión (bloque V4).
 - En parte: MOD-02, MOD-04 y MOD-05.
-- Pendientes: análisis en un entorno aislado (MOD-01), muestras de moderación y validación legal de textos y plazos (R6).
+- Pendientes: muestras de moderación y validación legal de textos y plazos (R6).

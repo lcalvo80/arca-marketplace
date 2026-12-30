@@ -37,6 +37,9 @@ export default defineConfig({
         "src/lib/email/notify.ts",
         "src/lib/growth/queries.ts",
         "src/lib/growth/referral.ts",
+        // Análisis aislado: conexión con Supabase y programa que se empaqueta
+        // aparte (se prueba ejecutándolo, en scanner/run.test.ts).
+        "src/lib/scanner/{deps,entry}.ts",
         // Ayuda de los tests para construir zips.
         "src/lib/upload/test-zip.ts",
       ],

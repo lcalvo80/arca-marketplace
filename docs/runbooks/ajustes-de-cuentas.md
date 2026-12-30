@@ -53,10 +53,10 @@ Para qué: el repositorio es público (D5). Si alguien sube una clave por descui
 
 ## A7 · Vercel: tareas programadas en `dev` (opcional)
 
-Para qué: la web tiene tres tareas que se ejecutan solas (resumen semanal, escalado de soporte y conciliación diaria con Stripe). Vercel solo las enciende en Producción, que hoy sirve una versión antigua sin ellas; en Preview las crea apagadas. Actívalas en `dev` solo si quieres probarlas antes de publicar.
+Para qué: la web tiene cuatro tareas que se ejecutan solas (resumen semanal, escalado de soporte, conciliación diaria con Stripe y limpieza de subidas). Vercel solo las enciende en Producción, que hoy sirve una versión antigua sin ellas; en Preview las crea apagadas. Actívalas en `dev` solo si quieres probarlas antes de publicar.
 
 1. En Vercel, abre el proyecto `arca-marketplace` y entra en **Schedules**.
 2. Cambia el entorno a **Preview** y la rama a `dev`.
-3. Activa `conciliacion`, `soporte-escalado` y `resumen-semanal`.
+3. Activa `conciliacion`, `soporte-escalado`, `resumen-semanal` y `subidas`. La última retoma los análisis de paquetes que fallaron y borra restos; sin ella, un análisis que falla solo se reintenta mientras la página sigue abierta.
 
 Cuando termines, dile al agente qué puntos has hecho para marcarlos en [pendientes.md](../pendientes.md), que es donde se mira el estado de cada uno.

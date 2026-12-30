@@ -39,11 +39,9 @@ values ('11c00000-0000-4000-a000-000000000001', '11b00000-0000-4000-a000-0000000
         'x/1.zip', 10, repeat('1', 64), 'approved', true);
 
 -- ---------- Versión nueva: revisión → publicada; la anterior, sustituida ----------
-select pg_temp.as_user('11a00000-0000-4000-a000-000000000001');
 insert into public.artifact_versions (artifact_id, version, file_path, file_size, sha256)
 values ('11b00000-0000-4000-a000-000000000001', '1.1.0',
         'x/2.zip', 10, repeat('2', 64));
-reset role;
 select pg_temp.as_user('11a00000-0000-4000-a000-000000000002');
 do $$ begin
   perform public.admin_move_version(pg_temp.vid('1.1.0'), 'approved', 'Directo sin revisión');
@@ -106,11 +104,9 @@ do $$ begin
 exception when check_violation then null; end $$;
 
 -- ---------- Cuarentena (MOD-02) ----------
-select pg_temp.as_user('11a00000-0000-4000-a000-000000000001');
 insert into public.artifact_versions (artifact_id, version, file_path, file_size, sha256)
 values ('11b00000-0000-4000-a000-000000000001', '1.2.0',
         'x/3.zip', 10, repeat('3', 64));
-reset role;
 select pg_temp.as_user('11a00000-0000-4000-a000-000000000002');
 do $$ begin
   perform public.admin_move_version(pg_temp.vid('1.2.0'), 'pending', 'No estaba en cuarentena.');

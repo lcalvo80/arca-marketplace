@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "pnpm analizador && next dev",
+    "build": "pnpm analizador && next build",
     "start": "next start",
     "lint": "eslint",
     "format": "prettier --write .",
@@ -20,7 +20,8 @@
     "brand:assets": "node scripts/brand-assets.mjs",
     "db:test": "bash scripts/db-test.sh",
     "db:types": "pnpm dlx supabase@2 gen types typescript --project-id \"$SUPABASE_PROJECT_ID\" --schema public > src/lib/supabase/database.types.ts && prettier --write src/lib/supabase/database.types.ts",
-    "email:templates": "UPDATE_TEMPLATES=1 vitest run src/lib/email/supabase-templates.test.ts"
+    "email:templates": "UPDATE_TEMPLATES=1 vitest run src/lib/email/supabase-templates.test.ts",
+    "analizador": "node scripts/analizador.mjs"
   },
   "dependencies": {
     "@react-email/render": "2.3.2",
@@ -28,6 +29,7 @@
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",
     "@vercel/analytics": "^2.0.1",
+    "@vercel/sandbox": "^5.4.1",
     "@vercel/speed-insights": "^2.1.1",
     "class-variance-authority": "^0.7.1",
     "cmdk": "^1.1.1",
@@ -64,6 +66,7 @@
     "jsdom": "^31.3.0",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "rolldown": "1.3.4",
     "shadcn": "^4.24.1",
     "tailwindcss": "4.3.5",
     "typescript": "^6",

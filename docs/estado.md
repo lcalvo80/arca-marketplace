@@ -16,10 +16,11 @@ Foto breve de dónde está Glivik. La lista completa de tareas, con prioridad y 
 - Respuesta inmediata y menos esperas en toda la web (PR #93).
 - Dependencias al día (C64, PR #96).
 - Hallazgos de la auditoría del 30/12: archivos aprobados, datos privados, devoluciones, IVA, precio mínimo, textos, móvil y accesibilidad (C66, PR #97).
+- Análisis de los archivos subidos en un entorno aislado, con cuarentena (C65, MOD-01).
 
 ## En curso
 
-- Análisis de los archivos subidos en un entorno aislado (C65, MOD-01).
+- Nada en curso.
 
 ## Pendiente
 

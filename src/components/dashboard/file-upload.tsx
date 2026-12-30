@@ -3,13 +3,18 @@
 import { CheckCircle2Icon, UploadCloudIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
+  finalizePackageUpload,
   finalizeUpload,
+  packageUploadStatus,
+  preparePackageUpload,
   prepareUpload,
+  type PackageStatus,
 } from "@/app/[locale]/dashboard/actions";
 import type { UploadPurpose } from "@/lib/creator/paths";
 import type { Finding } from "@/lib/upload/findings";
+import { PACKAGE_MAX_BYTES } from "@/lib/upload/limits";
 import { cn } from "@/lib/utils";
 import { FindingsList } from "./findings-list";
 
@@ -21,6 +26,8 @@ type Props = {
   accept: string;
   /** Para una versión nueva de un artefacto publicado. */
   version?: { version: string; changelogMd: string; instructionsMd?: string };
+  /** Análisis del paquete que ya estaba en marcha al abrir la página. */
+  running?: { uploadId: string; name: string } | null;
   disabled?: boolean;
   onUploaded?: () => void;
 };
@@ -29,6 +36,7 @@ type State =
   | { phase: "idle" }
   | { phase: "uploading"; progress: number; name: string }
   | { phase: "checking"; name: string }
+  | { phase: "analyzing"; name: string }
   | { phase: "done"; name: string; findings: Finding[] }
   | { phase: "error"; message: string; findings?: Finding[] };
 
@@ -58,6 +66,16 @@ function put(
   });
 }
 
+async function sha256Hex(file: File): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    await file.arrayBuffer(),
+  );
+  return Array.from(new Uint8Array(digest), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
+}
+
 export function FileUpload({
   artifactId,
   purpose,
@@ -65,6 +83,7 @@ export function FileUpload({
   hint,
   accept,
   version,
+  running,
   disabled,
   onUploaded,
 }: Props) {
@@ -72,40 +91,122 @@ export function FileUpload({
   const router = useRouter();
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [state, setState] = useState<State>({ phase: "idle" });
+  const [state, setState] = useState<State>(
+    running ? { phase: "analyzing", name: running.name } : { phase: "idle" },
+  );
   const [dragging, setDragging] = useState(false);
-  const busy = state.phase === "uploading" || state.phase === "checking";
+  const busy =
+    state.phase === "uploading" ||
+    state.phase === "checking" ||
+    state.phase === "analyzing";
+  // Al salir de la página se deja de preguntar; el análisis sigue solo.
+  const alive = useRef(true);
 
-  async function upload(file: File) {
-    setState({ phase: "uploading", progress: 0, name: file.name });
-    const prepared = await prepareUpload({
+  const succeed = useCallback(
+    (name: string, findings: Finding[]) => {
+      setState({ phase: "done", name, findings });
+      onUploaded?.();
+      router.refresh();
+    },
+    [onUploaded, router],
+  );
+
+  /** Pregunta cómo va el análisis del paquete hasta que termina. */
+  const follow = useCallback(
+    async (uploadId: string, name: string, first?: PackageStatus) => {
+      let status = first ?? (await packageUploadStatus(uploadId));
+      for (let n = 0; alive.current && status.state === "working"; n++) {
+        setState({ phase: "analyzing", name });
+        await new Promise((r) => setTimeout(r, n < 15 ? 2000 : 10_000));
+        if (!alive.current) return;
+        // Un corte de red no da por perdido el análisis: se vuelve a preguntar.
+        status = await packageUploadStatus(uploadId).catch(
+          (): PackageStatus => ({ state: "working" }),
+        );
+      }
+      if (!alive.current) return;
+      if (status.state === "done") succeed(name, status.findings);
+      else if (status.state === "error")
+        setState({
+          phase: "error",
+          message: status.error,
+          findings: status.findings,
+        });
+    },
+    [succeed],
+  );
+
+  const runningId = running?.uploadId;
+  const runningName = running?.name ?? "";
+  const followed = useRef<string | null>(null);
+  useEffect(() => {
+    alive.current = true;
+    if (runningId && followed.current !== runningId) {
+      followed.current = runningId;
+      void follow(runningId, runningName);
+    }
+    return () => {
+      alive.current = false;
+      followed.current = null;
+    };
+    // Solo al abrir la página: `follow` cambia con cada repintado del padre.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [runningId]);
+
+  async function send(url: string, file: File): Promise<boolean> {
+    const sent = await put(url, file, (progress) =>
+      setState({ phase: "uploading", progress, name: file.name }),
+    );
+    setState(
+      sent
+        ? { phase: "checking", name: file.name }
+        : { phase: "error", message: t("interrupted") },
+    );
+    return sent;
+  }
+
+  async function uploadPackage(file: File) {
+    const prepared = await preparePackageUpload({
       artifactId,
-      purpose,
       fileName: file.name,
       size: file.size,
-      version: version?.version,
+      // Un archivo vacío o enorme lo rechaza el servidor sin leerlo aquí.
+      sha256:
+        file.size <= PACKAGE_MAX_BYTES ? await sha256Hex(file) : "0".repeat(64),
+      version,
     });
     if (!prepared.ok) {
       setState({ phase: "error", message: prepared.error });
       return;
     }
-    const sent = await put(prepared.signedUrl, file, (progress) =>
-      setState({ phase: "uploading", progress, name: file.name }),
+    if (!(await send(prepared.signedUrl, file))) return;
+    // Para no seguirlo dos veces si la página se refresca mientras tanto.
+    followed.current = prepared.uploadId;
+    await follow(
+      prepared.uploadId,
+      file.name,
+      await finalizePackageUpload(prepared.uploadId),
     );
-    if (!sent) {
-      setState({
-        phase: "error",
-        message: t("interrupted"),
-      });
+  }
+
+  async function upload(file: File) {
+    setState({ phase: "uploading", progress: 0, name: file.name });
+    if (purpose === "package") return uploadPackage(file);
+    const prepared = await prepareUpload({
+      artifactId,
+      purpose,
+      fileName: file.name,
+      size: file.size,
+    });
+    if (!prepared.ok) {
+      setState({ phase: "error", message: prepared.error });
       return;
     }
-    setState({ phase: "checking", name: file.name });
+    if (!(await send(prepared.signedUrl, file))) return;
     const result = await finalizeUpload({
       artifactId,
       purpose,
       path: prepared.path,
-      fileName: file.name,
-      version,
     });
     if (!result.ok) {
       setState({
@@ -115,9 +216,7 @@ export function FileUpload({
       });
       return;
     }
-    setState({ phase: "done", name: file.name, findings: result.findings });
-    onUploaded?.();
-    router.refresh();
+    succeed(file.name, result.findings);
   }
 
   function pick(files: FileList | null) {
@@ -183,6 +282,9 @@ export function FileUpload({
         ) : null}
         {state.phase === "checking" ? (
           <p>{t("checking", { name: state.name })}</p>
+        ) : null}
+        {state.phase === "analyzing" ? (
+          <p>{t("analyzing", { name: state.name })}</p>
         ) : null}
         {state.phase === "done" ? (
           <div className="space-y-2">

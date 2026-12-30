@@ -4,7 +4,6 @@ import type {
   ReconciliationRun,
 } from "./reconciliation";
 import { createHash } from "node:crypto";
-import { readUploaded } from "@/lib/creator/storage-read";
 import type { Database } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 import type { Finding } from "@/lib/upload/findings";
@@ -265,14 +264,12 @@ export async function rescanVersion(
   artifact: { id: string; license: Enums["license_type"] },
 ): Promise<Rescan> {
   const supabase = await client();
-  const bytes = await readUploaded(
-    supabase,
-    "artifact-files",
-    version.filePath,
-    PACKAGE_MAX_BYTES,
-  );
-  if (!bytes)
+  const { data } = await supabase.storage
+    .from("artifact-files")
+    .download(version.filePath);
+  if (!data || data.size > PACKAGE_MAX_BYTES)
     return { findings: null, hashMatches: null, manifestOk: null, kind: null };
+  const bytes = new Uint8Array(await data.arrayBuffer());
   const result = validatePackage(version.fileName, bytes);
   const sha = createHash("sha256").update(bytes).digest("hex");
   // PKG-02: volver a montarlo debe dar exactamente el mismo ZIP.

@@ -14,10 +14,12 @@ export function VersionForm({
   artifactId,
   suggested,
   instructions,
+  running,
 }: {
   artifactId: string;
   suggested: string;
   instructions: string | null;
+  running: { uploadId: string; name: string } | null;
 }) {
   const t = useTranslations("dashboardVersion");
   const router = useRouter();
@@ -85,6 +87,7 @@ export function VersionForm({
         hint={parsed.success ? t("hint") : t("fillFirst")}
         accept=".zip"
         disabled={!parsed.success}
+        running={running}
         version={
           parsed.success
             ? {

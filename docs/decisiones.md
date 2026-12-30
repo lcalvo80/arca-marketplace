@@ -15,6 +15,13 @@ Las decisiones anteriores al 30/12/2026 están en los [ADR](decisiones/) (0001 a
 - **Consecuencias:** qué cambia a partir de ahora.
 ```
 
+## 2026-12-30 · Análisis de paquetes en una máquina aislada
+
+- **Contexto:** la propia web abría los ZIP de los creadores, y una cuenta creadora podía registrar una versión sin análisis llamando a la API de Supabase.
+- **Decisión:** los paquetes entran en cuarentena y se analizan en Vercel Sandbox, sin red ni claves. Solo el servidor crea versiones ([ADR 0011](decisiones/0011-analisis-aislado.md)).
+- **Motivo:** lo exige MOD-01, y el plan gratuito de Vercel lo cubre.
+- **Consecuencias:** el resultado tarda unos segundos. Si se agota el cupo mensual, los análisis esperan y nada se aprueba solo.
+
 ## 2026-12-30 · Precio mínimo de 2 €
 
 - **Contexto:** se podía vender desde 1 €, pero por debajo de 1,66 € la comisión no cubre lo que cobra Stripe.

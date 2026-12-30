@@ -741,6 +741,81 @@ export type Database = {
         };
         Relationships: [];
       };
+      package_uploads: {
+        Row: {
+          id: string;
+          artifact_id: string | null;
+          creator_id: string;
+          file_name: string;
+          file_size: number;
+          sha256: string;
+          path: string;
+          new_version: string | null;
+          changelog_md: string | null;
+          instructions_md: string | null;
+          status: string;
+          attempts: number;
+          locked_until: string | null;
+          next_attempt_at: string | null;
+          last_error: string | null;
+          rejection_stage: string | null;
+          findings: Json;
+          version_id: string | null;
+          package_sha256: string | null;
+          created_at: string;
+          finished_at: string | null;
+          purged_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          artifact_id?: string | null;
+          creator_id: string;
+          file_name: string;
+          file_size: number;
+          sha256: string;
+          path: string;
+          new_version?: string | null;
+          changelog_md?: string | null;
+          instructions_md?: string | null;
+          status?: string;
+          attempts?: number;
+          locked_until?: string | null;
+          next_attempt_at?: string | null;
+          last_error?: string | null;
+          rejection_stage?: string | null;
+          findings?: Json;
+          version_id?: string | null;
+          package_sha256?: string | null;
+          created_at?: string;
+          finished_at?: string | null;
+          purged_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          artifact_id?: string | null;
+          creator_id?: string;
+          file_name?: string;
+          file_size?: number;
+          sha256?: string;
+          path?: string;
+          new_version?: string | null;
+          changelog_md?: string | null;
+          instructions_md?: string | null;
+          status?: string;
+          attempts?: number;
+          locked_until?: string | null;
+          next_attempt_at?: string | null;
+          last_error?: string | null;
+          rejection_stage?: string | null;
+          findings?: Json;
+          version_id?: string | null;
+          package_sha256?: string | null;
+          created_at?: string;
+          finished_at?: string | null;
+          purged_at?: string | null;
+        };
+        Relationships: [];
+      };
       orders: {
         Row: {
           amount_cents: number;
@@ -1538,15 +1613,62 @@ export type Database = {
         Args: { blocked: boolean; fee_bps: number; target: string };
         Returns: undefined;
       };
-      record_package_rejection: {
+      create_package_upload: {
         Args: {
+          changelog_md?: string;
           file_name: string;
           file_size: number;
-          findings: Json;
+          instructions_md?: string;
+          new_version?: string;
           sha256: string;
-          stage: string;
           target: string;
         };
+        Returns: { upload_id: string; upload_path: string }[];
+      };
+      finalize_package_upload: {
+        Args: { upload: string };
+        Returns: string;
+      };
+      claim_package_upload: {
+        Args: { upload?: string };
+        Returns: Json;
+      };
+      complete_package_upload: {
+        Args: {
+          attempt: number;
+          file_path: string;
+          file_size: number;
+          findings: Json;
+          manifest: Json;
+          package_sha256: string;
+          prompt_md: string;
+          tests_md: string;
+          upload: string;
+          version: string;
+        };
+        Returns: string[] | null;
+      };
+      reject_package_upload: {
+        Args: {
+          actual_sha256: string;
+          actual_size: number;
+          attempt: number;
+          findings: Json;
+          stage: string;
+          upload: string;
+        };
+        Returns: boolean;
+      };
+      retry_package_upload: {
+        Args: { attempt: number; error: string; upload: string };
+        Returns: string | null;
+      };
+      package_uploads_to_purge: {
+        Args: never;
+        Returns: { id: string; path: string }[];
+      };
+      package_uploads_purged: {
+        Args: { ids: string[] };
         Returns: undefined;
       };
       package_rejections_for: {
@@ -2029,10 +2151,6 @@ export type Database = {
           status: Database["public"]["Enums"]["order_status"];
           created_at: string;
         }[];
-      };
-      storage_file_registered: {
-        Args: { object_name: string };
-        Returns: boolean;
       };
       storage_file_deletable: {
         Args: { bucket: string; object_name: string };
