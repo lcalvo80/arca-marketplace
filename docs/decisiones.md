@@ -15,6 +15,13 @@ Las decisiones anteriores al 30/12/2026 están en los [ADR](decisiones/) (0001 a
 - **Consecuencias:** qué cambia a partir de ahora.
 ```
 
+## 2026-12-30 · Categorías de las especificaciones
+
+- **Contexto:** `docs/funcionalidades/` necesita un archivo por categoría y el responsable delegó la elección en el agente.
+- **Decisión:** once categorías, una por cada área funcional de la especificación V2.0 ([lista](funcionalidades/README.md)).
+- **Motivo:** así cada requisito mantiene su identificador y no se crea otra clasificación distinta.
+- **Consecuencias:** las áreas transversales no tienen archivo propio. El responsable puede cambiar la lista.
+
 ## 2026-12-30 · Estructura de documentación
 
 - **Contexto:** el repositorio ya tenía especificación, ADR, runbooks y una lista de tareas, pero no una entrada breve con la visión, el estado y las novedades.
