@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageShell, PageSkeleton } from "@/components/layout/page-shell";
+import { localePath } from "@/lib/i18n/redirect";
 import { getMyArtifact } from "@/lib/creator/queries";
 import { nextVersion } from "@/lib/creator/schemas";
 import { awaitsModeration, wasPublished } from "@/lib/versions/status";
@@ -40,7 +41,7 @@ async function NewVersion({
 }: Pick<PageProps<"/[locale]/dashboard/artefactos/[id]/version">, "params">) {
   const user = await requireUser("/dashboard", ["creator", "admin"]);
   if (user.role === "creator" && !user.creatorAgreementAccepted)
-    redirect("/onboarding/creador");
+    redirect((await localePath())("/onboarding/creador"));
   const { id } = await params;
   const [artifact, t] = await Promise.all([
     getMyArtifact(id),
@@ -51,7 +52,7 @@ async function NewVersion({
     wasPublished(v.reviewStatus),
   );
   if (published.length === 0)
-    redirect(`/dashboard/artefactos/${id}?paso=archivos`);
+    redirect((await localePath())(`/dashboard/artefactos/${id}?paso=archivos`));
   const pending = artifact.versions.find((v) =>
     awaitsModeration(v.reviewStatus),
   );

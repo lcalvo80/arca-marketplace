@@ -18,6 +18,7 @@ import { PageShell, PageSkeleton } from "@/components/layout/page-shell";
 import { EmptyState } from "@/components/marketplace/empty-state";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { localePath } from "@/lib/i18n/redirect";
 import {
   getMyArtifacts,
   getMyOrders,
@@ -158,7 +159,7 @@ async function Dashboard({
 }: Pick<PageProps<"/[locale]/dashboard">, "searchParams">) {
   const user = await requireUser("/dashboard", ["creator", "admin"]);
   if (user.role === "creator" && !user.creatorAgreementAccepted)
-    redirect("/onboarding/creador");
+    redirect((await localePath())("/onboarding/creador"));
   const params = await searchParams;
   const [t, locale] = await Promise.all([
     getTranslations("dashboard"),

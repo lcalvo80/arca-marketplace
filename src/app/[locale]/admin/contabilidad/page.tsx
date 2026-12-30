@@ -12,6 +12,7 @@ import {
   getLedger,
   getLedgerPeriods,
   getReconciliation,
+  listRefundOperations,
   type LedgerEntry,
 } from "@/lib/admin/queries";
 import {
@@ -24,6 +25,7 @@ import { requireStaff } from "@/lib/supabase/session";
 import { AdjustmentForm } from "./adjustment-form";
 import { LedgerPeriods } from "./periods";
 import { ReconcileForm } from "./reconcile-form";
+import { RetryRefundForm } from "./retry-refund-form";
 
 export const metadata: Metadata = {
   title: "Contabilidad",
@@ -71,8 +73,13 @@ async function Ledger({
 }: Pick<PageProps<"/[locale]/admin/contabilidad">, "searchParams">) {
   await requireStaff("/admin/contabilidad", "finance");
   const params = await searchParams;
-  const [{ balances, entries, adjustments }, reconciliation, periods] =
-    await Promise.all([getLedger(), getReconciliation(), getLedgerPeriods()]);
+  const [{ balances, entries, adjustments }, reconciliation, periods, refunds] =
+    await Promise.all([
+      getLedger(),
+      getReconciliation(),
+      getLedgerPeriods(),
+      listRefundOperations(),
+    ]);
   const total = balances.reduce((sum, b) => sum + b.balance_cents, 0);
   const pending = adjustments.filter((a) => a.approved === null);
   const decided = adjustments.filter((a) => a.approved !== null);
@@ -147,6 +154,43 @@ async function Ledger({
           </>
         )}
       </section>
+
+      {refunds.length > 0 ? (
+        <section id="devoluciones" className="space-y-3">
+          <h2 className="text-xl font-semibold">Devoluciones a medias</h2>
+          <p className="text-muted-foreground text-sm">
+            Se quedaron a mitad por un corte con Stripe. No las repitas en el
+            panel de Stripe: «Reintentar» sigue donde se quedaron y no devuelve
+            el dinero dos veces.
+          </p>
+          <ul className="divide-y rounded-2xl border">
+            {refunds.map((r) => (
+              <li
+                key={r.id}
+                className="flex flex-wrap items-start justify-between gap-3 p-4 text-sm"
+              >
+                <div className="min-w-0 space-y-1">
+                  <p className="font-medium break-words">
+                    {r.artifact_title} ·{" "}
+                    {formatSignedPrice(r.amount_cents, r.currency)}
+                  </p>
+                  <p>
+                    {r.status === "recovering"
+                      ? "El comprador ya tiene su dinero. Falta recuperar la parte del creador."
+                      : "No sabemos si Stripe la recibió."}
+                  </p>
+                  <p className="text-muted-foreground text-xs">
+                    Pedido {r.order_id.slice(0, 8)} ·{" "}
+                    {dateTime.format(new Date(r.created_at))} ·{" "}
+                    {r.attempts === 1 ? "1 fallo" : `${r.attempts} fallos`}
+                  </p>
+                </div>
+                <RetryRefundForm target={r.id} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section id="conciliacion" className="space-y-3">
         <h2 className="text-xl font-semibold">Conciliación con Stripe</h2>

@@ -2,6 +2,7 @@
 
 import { redirect } from "@/i18n/navigation";
 import { notifyTicket } from "@/lib/email/notify";
+import { actionTexts } from "@/lib/i18n/action-errors";
 import { toLocale } from "@/lib/i18n/locale";
 import { refundRequestSchema } from "@/lib/purchase/refunds";
 import { limitByUser } from "@/lib/security/limit";
@@ -24,14 +25,15 @@ export async function requestRefund(
   _prev: RefundRequestState,
   formData: FormData,
 ): Promise<RefundRequestState> {
+  const { t, issue, db } = await actionTexts();
   const supabase = await createClient();
-  if (!supabase) return { error: "Inicia sesión de nuevo." };
+  if (!supabase) return { error: t("signIn") };
   const { data: claims } = await supabase.auth.getClaims();
   const userId = claims?.claims?.sub;
-  if (!userId) return { error: "Inicia sesión de nuevo." };
+  if (!userId) return { error: t("signIn") };
   if (!(await limitByUser(RATE_LIMITS.support, userId)))
     return {
-      error: "Has enviado muchas solicitudes seguidas. Espera un poco.",
+      error: t("tooManyRequests"),
     };
 
   const parsed = refundRequestSchema.safeParse({
@@ -39,8 +41,7 @@ export async function requestRefund(
     reason: field(formData, "reason"),
     details: field(formData, "details"),
   });
-  if (!parsed.success)
-    return { error: parsed.error.issues[0]?.message ?? "Datos no válidos." };
+  if (!parsed.success) return { error: issue(parsed.error) };
   const d = parsed.data;
 
   const { data, error } = await supabase
@@ -52,10 +53,10 @@ export async function requestRefund(
     .single();
   if (error) {
     if (error.code === "22023" || error.code === "23505")
-      return { error: error.message };
-    if (error.code === "P0002") return { error: "Pedido no encontrado." };
+      return { error: db(error.message, t("requestFailed")) };
+    if (error.code === "P0002") return { error: t("orderNotFound") };
     return {
-      error: "No hemos podido enviar la solicitud. Inténtalo de nuevo.",
+      error: t("requestFailed"),
     };
   }
   await notifyTicket(data.ticket_id, "opened", "0");

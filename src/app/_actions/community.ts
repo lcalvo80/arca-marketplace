@@ -8,6 +8,7 @@ import { loginPath } from "@/lib/auth/access";
 import { CATALOG_TAG } from "@/lib/catalog/queries";
 import { REVIEW_MAX, replySchema, reviewSchema } from "@/lib/community/schemas";
 import { isUuid } from "@/lib/creator/paths";
+import { localePath } from "@/lib/i18n/redirect";
 import { limitByUser } from "@/lib/security/limit";
 import { RATE_LIMITS } from "@/lib/security/rate-limit";
 import { createClient } from "@/lib/supabase/server";
@@ -27,11 +28,12 @@ function readSlug(formData: FormData) {
 }
 
 async function signedIn(next: string) {
+  const to = await localePath();
   const supabase = await createClient();
-  if (!supabase) redirect("/login?error=config");
+  if (!supabase) redirect(to("/login?error=config"));
   const { data } = await supabase.auth.getClaims();
   const userId = data?.claims?.sub;
-  if (!userId) redirect(loginPath(next));
+  if (!userId) redirect(to(loginPath(next)));
   return { supabase, userId };
 }
 

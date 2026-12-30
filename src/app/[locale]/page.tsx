@@ -93,7 +93,7 @@ export default async function Home() {
   return (
     <>
       <SiteHeader />
-      <main className="flex-1">
+      <main id="contenido" tabIndex={-1} className="flex-1 outline-none">
         <section className="bg-hero-grain relative overflow-hidden border-b">
           <HeroBlocks />
           <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-20 sm:px-6 sm:py-28">
@@ -120,7 +120,7 @@ export default async function Home() {
                 name="q"
                 type="search"
                 placeholder={t("searchPlaceholder")}
-                className="bg-background h-12 flex-1 text-base"
+                className="bg-background h-12 text-base sm:flex-1"
               />
               <Button type="submit" size="lg">
                 <SearchIcon strokeWidth={1.5} aria-hidden />

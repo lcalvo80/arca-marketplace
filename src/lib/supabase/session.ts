@@ -11,6 +11,7 @@ import {
   type Permission,
   type StaffAccess,
 } from "@/lib/auth/staff";
+import { localePath } from "@/lib/i18n/redirect";
 import { createClient } from "./server";
 
 export type CurrentUser = {
@@ -92,12 +93,14 @@ export async function requireStaff(
   path: string,
   permission: Permission | readonly Permission[],
 ): Promise<CurrentUser> {
+  const to = await localePath();
   const user = await requireUser(path);
   const access = await getStaffAccess();
-  if (!isStaff(access)) redirect("/");
-  if (!holds(access, permission)) redirect(areasFor(access)[0]?.href ?? "/");
+  if (!isStaff(access)) redirect(to("/"));
+  if (!holds(access, permission))
+    redirect(to(areasFor(access)[0]?.href ?? "/"));
   if (needsMfa(access))
-    redirect(`/account/seguridad?next=${encodeURIComponent(path)}`);
+    redirect(to(`/account/seguridad?next=${encodeURIComponent(path)}`));
   return user;
 }
 
@@ -106,8 +109,9 @@ export async function requireUser(
   path: string,
   roles?: readonly Role[],
 ): Promise<CurrentUser> {
+  const to = await localePath();
   const user = await getCurrentUser();
-  if (!user) redirect(loginPath(path));
-  if (roles && !roles.includes(user.role)) redirect("/");
+  if (!user) redirect(to(loginPath(path)));
+  if (roles && !roles.includes(user.role)) redirect(to("/"));
   return user;
 }

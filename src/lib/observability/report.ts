@@ -11,8 +11,8 @@ export const ALERT_AREAS = {
   "stripe-checkout-attach":
     "El pago se abrió, pero no se pudo enlazar con el pedido.",
   "stripe-refund": "Una devolución no se ha podido enviar a Stripe.",
-  "ledger-transfer-reversal":
-    "Se recuperó dinero de un creador, pero no se anotó en el libro.",
+  "package-integrity":
+    "Un archivo guardado no coincide con la versión aprobada y no se entrega.",
   "stripe-dispute-evidence":
     "No se han podido preparar las pruebas de una disputa en Stripe.",
   reconciliation:

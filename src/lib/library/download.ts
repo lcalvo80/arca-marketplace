@@ -28,9 +28,11 @@ export function downloadErrorKey(
 }
 
 export const DOWNLOAD_ERRORS: Record<
-  ReturnType<typeof downloadErrorKey>,
+  ReturnType<typeof downloadErrorKey> | "integridad",
   string
 > = {
+  integridad:
+    "El archivo guardado no coincide con la versión que revisamos, así que no te lo entregamos. Ya hemos avisado al equipo.",
   limite:
     "Has hecho muchas descargas seguidas (máximo 20 por hora). Inténtalo dentro de un rato.",
   acceso: "No tienes este artefacto en tu biblioteca.",

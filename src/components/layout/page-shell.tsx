@@ -10,7 +10,11 @@ export function PageShell({ children }: { children: ReactNode }) {
       <SiteHeader />
       {/* Al menos una pantalla de alto: el pie empieza fuera de la vista y no
           salta mientras llega el contenido en streaming (CLS). */}
-      <main className="mx-auto min-h-[calc(100dvh-4rem)] w-full max-w-6xl flex-1 px-4 py-12 sm:px-6 sm:py-16">
+      <main
+        id="contenido"
+        tabIndex={-1}
+        className="mx-auto min-h-[calc(100dvh-4rem)] w-full max-w-6xl flex-1 px-4 py-12 outline-none sm:px-6 sm:py-16"
+      >
         {/* Al navegar, el contenido cambia con un fundido (View Transitions);
             cabecera y barras se quedan quietas. */}
         <ViewTransition>{children}</ViewTransition>

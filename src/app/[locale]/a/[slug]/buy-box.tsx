@@ -163,14 +163,20 @@ export function BuyBox({ artifact }: { artifact: ArtifactDetail }) {
 
 /** Barra fija inferior en móvil, para que la acción principal esté siempre a mano. */
 export function MobileBuyBar({ artifact }: { artifact: ArtifactDetail }) {
+  const t = useTranslations("buy");
   return (
     <div className="bg-background/95 fixed inset-x-0 bottom-0 z-30 border-t px-4 py-3 backdrop-blur-md lg:hidden">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
-        <PriceTag
-          amountCents={artifact.priceCents}
-          currency={artifact.currency}
-          size="lg"
-        />
+        <div className="min-w-0">
+          <PriceTag
+            amountCents={artifact.priceCents}
+            currency={artifact.currency}
+            size="lg"
+          />
+          <p className="text-muted-foreground text-xs">
+            {artifact.priceCents > 0 ? t("vatShort") : t("foreverShort")}
+          </p>
+        </div>
         <Suspense fallback={<Placeholder artifact={artifact} size="default" />}>
           <BuyAction
             artifact={artifact}

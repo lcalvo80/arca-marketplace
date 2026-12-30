@@ -45,8 +45,8 @@ export const refundRequestSchema = z.object({
   details: z
     .string()
     .trim()
-    .min(10, "Explica qué pasa (al menos 10 caracteres).")
-    .max(DETAILS_MAX, "El texto es demasiado largo."),
+    .min(10, "explainMin:10")
+    .max(DETAILS_MAX, "tooLong"),
 });
 
 /** «12,50» o «12.5» → 1250 céntimos; null si no es un importe válido. */

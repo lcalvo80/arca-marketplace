@@ -107,7 +107,7 @@ describe("detailsSchema", () => {
 });
 
 describe("pricingSchema", () => {
-  it("acepta gratis o desde 1 €", () => {
+  it("acepta gratis o desde 2 € (B-07)", () => {
     expect(
       pricingSchema.parse({ price: "0", currency: "EUR", license: "personal" })
         .price,
@@ -124,6 +124,8 @@ describe("pricingSchema", () => {
       currency: "EUR",
       license: "commercial",
     });
+    expect(pricingSchema.safeParse({ price: "1,99" }).success).toBe(false);
+    expect(pricingSchema.safeParse({ price: "2" }).success).toBe(true);
     expect(
       pricingSchema.safeParse({
         price: "0,50",

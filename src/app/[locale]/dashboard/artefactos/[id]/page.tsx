@@ -9,11 +9,13 @@ import { PageShell, PageSkeleton } from "@/components/layout/page-shell";
 import { FileUpload } from "@/components/dashboard/file-upload";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { Button } from "@/components/ui/button";
+import { localePath } from "@/lib/i18n/redirect";
 import { storageUrl } from "@/lib/catalog/storage";
 import { getMyArtifact, type CreatorArtifact } from "@/lib/creator/queries";
 import { getInstallStats } from "@/lib/library/queries";
 import { missingForReview } from "@/lib/creator/schemas";
 import { MAX_SCREENSHOTS, PACKAGE_TEMPLATE_URL } from "@/lib/upload/limits";
+import { livePreviewEnabled } from "@/lib/flags";
 import { formatBps } from "@/lib/fees";
 import { intlLocale, toLocale, type Locale } from "@/lib/i18n/locale";
 import { requireUser } from "@/lib/supabase/session";
@@ -46,8 +48,36 @@ const STEPS = [
   { key: "precio" },
   { key: "enviar" },
 ] as const;
+/** Lo que se completa en el primer paso; el resto, en los detalles. */
+const FILE_NEEDS = new Set(["needPackage", "needCover"]);
 type Step = (typeof STEPS)[number]["key"];
 type T = Awaited<ReturnType<typeof getTranslations<"dashboardEditor">>>;
+
+function missingFor(artifact: CreatorArtifact) {
+  return missingForReview({
+    title: artifact.title,
+    tagline: artifact.tagline,
+    descriptionMd: artifact.descriptionMd,
+    categoryId: artifact.categoryId,
+    coverPath: artifact.coverPath,
+    hasPackage: artifact.versions.some((v) => countsAsPackage(v.reviewStatus)),
+  });
+}
+
+/** Pasos que ya tienen todo lo que pide la revisión: solo esos llevan ✓. */
+function completedSteps(artifact: CreatorArtifact): Set<Step> {
+  const missing = missingFor(artifact);
+  const done = new Set<Step>();
+  if (!missing.some((m) => FILE_NEEDS.has(m))) done.add("archivos");
+  if (!missing.some((m) => !FILE_NEEDS.has(m))) {
+    done.add("detalles");
+    // El precio nace en 0 €: se da por visto cuando los detalles están listos.
+    done.add("precio");
+  }
+  if (artifact.status === "approved" || artifact.status === "pending_review")
+    done.add("enviar");
+  return done;
+}
 
 export default function EditArtifactPage({
   params,
@@ -68,7 +98,7 @@ async function Editor({
 }: PageProps<"/[locale]/dashboard/artefactos/[id]">) {
   const user = await requireUser("/dashboard", ["creator", "admin"]);
   if (user.role === "creator" && !user.creatorAgreementAccepted)
-    redirect("/onboarding/creador");
+    redirect((await localePath())("/onboarding/creador"));
   const { id } = await params;
   const { paso } = await searchParams;
   const [artifact, t, locale] = await Promise.all([
@@ -83,6 +113,7 @@ async function Editor({
   const published = artifact.status === "approved";
   const editable = artifact.status !== "archived";
   const index = STEPS.findIndex((s) => s.key === step);
+  const done = completedSteps(artifact);
 
   return (
     <div className="space-y-8">
@@ -146,14 +177,19 @@ async function Editor({
                 <span
                   className={cn(
                     "flex size-6 shrink-0 items-center justify-center rounded-full border text-xs",
-                    i < index &&
+                    done.has(s.key) &&
                       "bg-primary text-primary-foreground border-transparent",
                   )}
                   aria-hidden
                 >
-                  {i < index ? <CheckIcon className="size-3.5" /> : i + 1}
+                  {done.has(s.key) ? <CheckIcon className="size-3.5" /> : i + 1}
                 </span>
-                {t(`steps.${s.key}`)}
+                <span>
+                  {t(`steps.${s.key}`)}
+                  {done.has(s.key) ? (
+                    <span className="sr-only"> ({t("steps.done")})</span>
+                  ) : null}
+                </span>
               </Link>
             </li>
           ))}
@@ -363,30 +399,37 @@ function FilesStep({ artifact, t }: { artifact: CreatorArtifact; t: T }) {
         )}
       </Section>
 
-      <Section title={t("demo.title")} description={t("demo.lead")}>
-        {artifact.demoPath ? (
-          <div className="flex flex-wrap items-center gap-3 text-sm">
-            <span>{t("demo.has")}</span>
-            <a
-              href={`/preview/borrador/${artifact.id}`}
-              target="_blank"
-              rel="noopener"
-              className="text-link inline-flex items-center gap-1 underline"
-            >
-              {t("demo.try")}{" "}
-              <ExternalLinkIcon className="size-3.5" aria-hidden />
-            </a>
-            <RemoveDemoButton artifactId={artifact.id} />
-          </div>
-        ) : null}
-        <FileUpload
-          artifactId={artifact.id}
-          purpose="demo"
-          label={artifact.demoPath ? t("demo.replace") : t("demo.upload")}
-          hint={t("demo.hint")}
-          accept=".html,.htm"
-        />
-      </Section>
+      {livePreviewEnabled() || artifact.demoPath ? (
+        <Section
+          title={t("demo.title")}
+          description={
+            livePreviewEnabled() ? t("demo.lead") : t("review.demoOff")
+          }
+        >
+          {artifact.demoPath ? (
+            <div className="flex flex-wrap items-center gap-3 text-sm">
+              <span>{t("demo.has")}</span>
+              <a
+                href={`/preview/borrador/${artifact.id}`}
+                target="_blank"
+                rel="noopener"
+                className="text-link inline-flex items-center gap-1 underline"
+              >
+                {t("demo.try")}{" "}
+                <ExternalLinkIcon className="size-3.5" aria-hidden />
+              </a>
+              <RemoveDemoButton artifactId={artifact.id} />
+            </div>
+          ) : null}
+          <FileUpload
+            artifactId={artifact.id}
+            purpose="demo"
+            label={artifact.demoPath ? t("demo.replace") : t("demo.upload")}
+            hint={t("demo.hint")}
+            accept=".html,.htm"
+          />
+        </Section>
+      ) : null}
 
       <Section title={t("cover.title")} description={t("cover.lead")}>
         {cover ? (
@@ -514,19 +557,14 @@ async function PricingStep({
 }
 
 function ReviewStep({ artifact, t }: { artifact: CreatorArtifact; t: T }) {
-  const missing = missingForReview({
-    title: artifact.title,
-    tagline: artifact.tagline,
-    descriptionMd: artifact.descriptionMd,
-    categoryId: artifact.categoryId,
-    coverPath: artifact.coverPath,
-    hasPackage: artifact.versions.some((v) => countsAsPackage(v.reviewStatus)),
-  });
+  const missing = missingFor(artifact);
   return (
     <div className="space-y-10">
       <Section
         title={t("review.previewTitle")}
-        description={t("review.previewLead")}
+        description={
+          livePreviewEnabled() ? t("review.previewLead") : t("review.demoOff")
+        }
       >
         {artifact.demoPath ? (
           <div className="bg-card overflow-hidden rounded-2xl border">
@@ -540,9 +578,9 @@ function ReviewStep({ artifact, t }: { artifact: CreatorArtifact; t: T }) {
               className="h-[28rem] w-full bg-white"
             />
           </div>
-        ) : (
+        ) : livePreviewEnabled() ? (
           <p className="text-muted-foreground text-sm">{t("review.noDemo")}</p>
-        )}
+        ) : null}
       </Section>
       {artifact.status === "approved" ||
       artifact.status === "pending_review" ? (

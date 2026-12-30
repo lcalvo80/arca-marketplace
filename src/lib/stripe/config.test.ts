@@ -94,4 +94,15 @@ describe("checkoutEnabled", () => {
   it("claves e interruptor abren la compra", () => {
     expect(checkoutEnabled({ ...full, CHECKOUT_ENABLED: "1" })).toBe(true);
   });
+
+  it("con una clave real no se vende sin calcular el IVA (B-06)", () => {
+    // Por partes: así no parece una clave de verdad.
+    const live = {
+      ...full,
+      STRIPE_SECRET_KEY: ["sk", "live", "abc"].join("_"),
+      CHECKOUT_ENABLED: "1",
+    };
+    expect(checkoutEnabled(live)).toBe(false);
+    expect(checkoutEnabled({ ...live, STRIPE_AUTOMATIC_TAX: "1" })).toBe(true);
+  });
 });

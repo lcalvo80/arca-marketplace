@@ -1003,6 +1003,24 @@ export type Database = {
           },
         ];
       };
+      refund_operations: {
+        Row: {
+          id: string;
+          order_id: string;
+          request_id: string | null;
+          amount_cents: number;
+          creator_share_cents: number | null;
+          status: Database["public"]["Enums"]["refund_operation_status"];
+          stripe_refund_id: string | null;
+          recovered_cents: number | null;
+          attempts: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       refund_requests: {
         Row: {
           id: string;
@@ -1985,6 +2003,105 @@ export type Database = {
           order_id: string;
         }[];
       };
+      artifact_private_fields: {
+        Args: { artifacts: string[] };
+        Returns: {
+          id: string;
+          claude_share_url: string | null;
+          rejection_reason: string | null;
+        }[];
+      };
+      free_share_link: {
+        Args: { target: string };
+        Returns: string | null;
+      };
+      my_sales: {
+        Args: { since: string };
+        Returns: {
+          id: string;
+          artifact_id: string;
+          artifact_title: string;
+          amount_cents: number;
+          tax_cents: number;
+          platform_fee_cents: number;
+          refunded_cents: number;
+          currency: Database["public"]["Enums"]["currency_code"];
+          status: Database["public"]["Enums"]["order_status"];
+          created_at: string;
+        }[];
+      };
+      storage_file_registered: {
+        Args: { object_name: string };
+        Returns: boolean;
+      };
+      storage_file_deletable: {
+        Args: { bucket: string; object_name: string };
+        Returns: boolean;
+      };
+      refund_operation_open: {
+        Args: {
+          target_order: string;
+          target_request: string | null;
+          amount: number;
+          share: number | null;
+        };
+        Returns: Database["public"]["Tables"]["refund_operations"]["Row"];
+      };
+      refund_operation_sent: {
+        Args: { target: string; refund: string };
+        Returns: undefined;
+      };
+      refund_operation_rejected: {
+        Args: { target: string };
+        Returns: undefined;
+      };
+      refund_operation_done: {
+        Args: { target: string; cents: number };
+        Returns: undefined;
+      };
+      refund_operation_failed: {
+        Args: { target: string };
+        Returns: undefined;
+      };
+      refund_operations_open: {
+        Args: never;
+        Returns: {
+          id: string;
+          order_id: string;
+          request_id: string | null;
+          amount_cents: number;
+          creator_share_cents: number | null;
+          status: Database["public"]["Enums"]["refund_operation_status"];
+          stripe_refund_id: string | null;
+          payment_intent: string;
+        }[];
+      };
+      admin_refund_operations: {
+        Args: never;
+        Returns: {
+          id: string;
+          order_id: string;
+          artifact_title: string;
+          amount_cents: number;
+          currency: Database["public"]["Enums"]["currency_code"];
+          status: Database["public"]["Enums"]["refund_operation_status"];
+          attempts: number;
+          created_at: string;
+        }[];
+      };
+      admin_refund_operation_retry: {
+        Args: { target: string };
+        Returns: {
+          id: string;
+          order_id: string;
+          request_id: string | null;
+          amount_cents: number;
+          creator_share_cents: number | null;
+          status: Database["public"]["Enums"]["refund_operation_status"];
+          stripe_refund_id: string | null;
+          payment_intent: string;
+        }[];
+      };
       refund_request_sent: {
         Args: { target: string; refund: string; ok: boolean };
         Returns: undefined;
@@ -2625,6 +2742,7 @@ export type Database = {
         | "withdrawal"
         | "rejected";
       reconciliation_status: "pending" | "open" | "resolved" | "closed";
+      refund_operation_status: "sending" | "recovering" | "done" | "rejected";
       refund_request_status:
         "open" | "correcting" | "approved" | "refunded" | "rejected" | "failed";
       report_status: "open" | "reviewing" | "resolved" | "dismissed";
@@ -2834,6 +2952,7 @@ export const Constants = {
         "rejected",
       ],
       reconciliation_status: ["pending", "open", "resolved", "closed"],
+      refund_operation_status: ["sending", "recovering", "done", "rejected"],
       refund_request_status: [
         "open",
         "correcting",

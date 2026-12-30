@@ -15,6 +15,13 @@ Las decisiones anteriores al 30/12/2026 están en los [ADR](decisiones/) (0001 a
 - **Consecuencias:** qué cambia a partir de ahora.
 ```
 
+## 2026-12-30 · Precio mínimo de 2 €
+
+- **Contexto:** se podía vender desde 1 €, pero por debajo de 1,66 € la comisión no cubre lo que cobra Stripe.
+- **Decisión:** el mínimo sube a 2 €. Lo gratuito y lo ya publicado no cambian.
+- **Motivo:** no perder dinero en cada venta. El responsable encargó resolver los hallazgos de la auditoría; la cifra es propuesta del agente.
+- **Consecuencias:** se comprueba en el formulario y en la base de datos. El responsable puede cambiar la cifra.
+
 ## 2026-12-30 · Categorías de las especificaciones
 
 - **Contexto:** `docs/funcionalidades/` necesita un archivo por categoría y el responsable delegó la elección en el agente.

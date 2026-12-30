@@ -1,3 +1,4 @@
+import { versionDate } from "@/lib/legal/version-date";
 import { render } from "@react-email/render";
 import type { ReactElement } from "react";
 import {
@@ -142,12 +143,6 @@ function consentDate(iso: string, locale: Locale): string {
     timeStyle: "short",
     timeZone: "Europe/Madrid",
   }).format(new Date(iso));
-}
-
-/** `terminos@2026-12-07` → `2026-12-07`. */
-function versionDate(version: string | null): string | null {
-  if (!version) return null;
-  return version.split("@")[1] ?? version;
 }
 
 export function saleEmail(data: {

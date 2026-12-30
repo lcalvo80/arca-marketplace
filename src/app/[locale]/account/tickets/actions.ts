@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import { redirect } from "@/i18n/navigation";
 import { notifyTicket } from "@/lib/email/notify";
+import { actionTexts } from "@/lib/i18n/action-errors";
 import { toLocale } from "@/lib/i18n/locale";
 import { limitByIp, limitByUser } from "@/lib/security/limit";
 import { RATE_LIMITS } from "@/lib/security/rate-limit";
@@ -32,19 +33,24 @@ async function session() {
   return userId ? { supabase, userId } : null;
 }
 
+type Texts = Awaited<ReturnType<typeof actionTexts>>;
+
 /** Traduce los códigos de la base de datos a un mensaje para la persona. */
-function dbError(error: { code?: string; message: string }): string {
+function dbError(
+  { t, db }: Texts,
+  error: { code?: string; message: string },
+): string {
   switch (error.code) {
     case "53400":
-      return "Has abierto muchos casos seguidos. Espera un poco.";
+      return t("tooManyTickets");
     case "55000":
-      return "Este caso está cerrado. Abre uno nuevo si lo necesitas.";
+      return t("ticketClosed");
     case "22023":
-      return error.message;
+      return db(error.message, t("ticketFailed"));
     case "P0002":
-      return "Caso no encontrado.";
+      return t("ticketNotFound");
     default:
-      return "No hemos podido guardar el caso. Inténtalo de nuevo.";
+      return t("ticketFailed");
   }
 }
 
@@ -73,15 +79,17 @@ export async function openTicket(
   _prev: TicketState | null,
   formData: FormData,
 ): Promise<TicketState> {
+  const texts = await actionTexts();
+  const { t, issue } = texts;
   const s = await session();
-  if (!s) return { ok: false, error: "Inicia sesión de nuevo." };
+  if (!s) return { ok: false, error: t("signIn") };
   if (!(await limitByUser(RATE_LIMITS.support, s.userId)))
-    return { ok: false, error: dbError({ code: "53400", message: "" }) };
+    return { ok: false, error: t("tooManyTickets") };
   const parsed = readTicket(formData);
   if (!parsed.success)
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Datos no válidos.",
+      error: issue(parsed.error),
     };
   const d = parsed.data;
   const { data, error } = await s.supabase
@@ -94,7 +102,7 @@ export async function openTicket(
       ord: d.orderId ?? null,
     })
     .single();
-  if (error) return { ok: false, error: dbError(error) };
+  if (error) return { ok: false, error: dbError(texts, error) };
   await notifyTicket(data.id, "opened", "0");
   redirect({
     href: `/account/tickets/${data.id}?nuevo=1`,
@@ -111,23 +119,24 @@ export async function contactSupport(
   _prev: TicketState | null,
   formData: FormData,
 ): Promise<TicketState> {
+  const texts = await actionTexts();
+  const { t, issue } = texts;
   if (field(formData, "website")) return { ok: true, number: 0 }; // trampa para bots
   if (!(await limitByIp(RATE_LIMITS.support)))
-    return { ok: false, error: dbError({ code: "53400", message: "" }) };
+    return { ok: false, error: t("tooManyTickets") };
   const email = contactEmailSchema.safeParse(field(formData, "email").trim());
-  if (!email.success)
-    return { ok: false, error: email.error.issues[0]?.message };
+  if (!email.success) return { ok: false, error: issue(email.error) };
   const parsed = readTicket(formData);
   if (!parsed.success)
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Datos no válidos.",
+      error: issue(parsed.error),
     };
   const db = createAdminClient();
   if (!db)
     return {
       ok: false,
-      error: "El formulario no está disponible ahora mismo.",
+      error: t("formUnavailable"),
     };
   const { data, error } = await db
     .rpc("open_contact_ticket", {
@@ -137,7 +146,7 @@ export async function contactSupport(
       msg: parsed.data.message,
     })
     .single();
-  if (error) return { ok: false, error: dbError(error) };
+  if (error) return { ok: false, error: dbError(texts, error) };
   await notifyTicket(data.id, "opened", "0");
   return { ok: true, number: Number(data.number) };
 }
@@ -147,12 +156,14 @@ export async function replyTicket(
   _prev: TicketState | null,
   formData: FormData,
 ): Promise<TicketState> {
+  const texts = await actionTexts();
+  const { t, issue } = texts;
   const s = await session();
-  if (!s) return { ok: false, error: "Inicia sesión de nuevo." };
+  if (!s) return { ok: false, error: t("signIn") };
   if (!(await limitByUser(RATE_LIMITS.supportReply, s.userId)))
     return {
       ok: false,
-      error: "Demasiados mensajes seguidos. Espera un poco.",
+      error: t("tooManyMessages"),
     };
   const parsed = replySchema.safeParse({
     ticketId: field(formData, "ticketId"),
@@ -162,7 +173,7 @@ export async function replyTicket(
   if (!parsed.success)
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Datos no válidos.",
+      error: issue(parsed.error),
     };
   const { ticketId, message, internal } = parsed.data;
   const { data: before } = await s.supabase
@@ -173,12 +184,12 @@ export async function replyTicket(
     msg: message,
     internal_note: internal,
   });
-  if (error) return { ok: false, error: dbError(error) };
+  if (error) return { ok: false, error: dbError(texts, error) };
   // Solo se avisa a quien pidió ayuda cuando le contesta otra persona.
   if (!internal && before && before.viewer !== "requester")
     await notifyTicket(ticketId, "reply", new Date().toISOString());
   refresh();
-  return { ok: true, message: "Mensaje enviado." };
+  return { ok: true, message: t("ticketSent") };
 }
 
 const manageSchema = z.object({
@@ -194,8 +205,10 @@ export async function manageTicket(
   _prev: TicketState | null,
   formData: FormData,
 ): Promise<TicketState> {
+  const texts = await actionTexts();
+  const { t } = texts;
   const s = await session();
-  if (!s) return { ok: false, error: "Inicia sesión de nuevo." };
+  if (!s) return { ok: false, error: t("signIn") };
   const parsed = manageSchema.safeParse({
     ticketId: field(formData, "ticketId"),
     status: field(formData, "status"),
@@ -203,7 +216,7 @@ export async function manageTicket(
     assignToMe: field(formData, "assignToMe") === "on",
     share: field(formData, "share") === "on",
   });
-  if (!parsed.success) return { ok: false, error: "Datos no válidos." };
+  if (!parsed.success) return { ok: false, error: t("invalid") };
   const d = parsed.data;
   const { data: before } = await s.supabase
     .rpc("ticket_detail", { target: d.ticketId })
@@ -221,7 +234,7 @@ export async function manageTicket(
       error:
         error.code === "42501"
           ? "Solo soporte gestiona casos."
-          : dbError(error),
+          : dbError(texts, error),
     };
   if (d.share && before && !before.shared_with_creator)
     await notifyTicket(d.ticketId, "shared", new Date().toISOString());

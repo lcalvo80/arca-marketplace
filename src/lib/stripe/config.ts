@@ -1,6 +1,6 @@
 // Configuración de Stripe. Mientras falte alguna clave, los pagos quedan
 // apagados: la web funciona, lo gratis se puede conseguir y el botón de compra
-// explica que las compras llegan pronto. Ver docs/guias/activar-stripe.md.
+// explica que las compras llegan pronto. Ver docs/runbooks/activar-stripe.md.
 
 export type StripeConfig = {
   secretKey: string;
@@ -72,7 +72,12 @@ export function paymentsEnabled(env?: Env): boolean {
  * `CHECKOUT_ENABLED=1`, que solo se activa con el visto bueno legal y fiscal
  * (V2.0: POR-06, PAY-06, GATE-06; ADR 0008). Los webhooks y los reembolsos
  * dependen solo de `paymentsEnabled`, para cerrar lo que ya esté en curso.
+ *
+ * Con una clave real exige además `STRIPE_AUTOMATIC_TAX=1` (B-06): la ficha dice
+ * «IVA incluido» y, sin calcularlo, Glivik lo pagaría de su comisión.
  */
 export function checkoutEnabled(env: Env = serverEnv()): boolean {
-  return paymentsEnabled(env) && env.CHECKOUT_ENABLED?.trim() === "1";
+  const config = readStripeConfig(env);
+  if (!config || env.CHECKOUT_ENABLED?.trim() !== "1") return false;
+  return config.automaticTax || !/^(sk|rk)_live_/.test(config.secretKey);
 }

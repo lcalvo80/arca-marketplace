@@ -1,3 +1,4 @@
+import { versionDate } from "@/lib/legal/version-date";
 import { toLocale } from "@/lib/i18n/locale";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -67,6 +68,13 @@ async function Order({
   const r = await getTranslations("refunds");
   const status = await getTranslations("orderStatus");
   const format = await getFormatter();
+  // «terminos@2026-12-09» se guarda como prueba; se enseña solo la fecha.
+  const conditionsDate = (version: string) => {
+    const day = versionDate(version) ?? version;
+    return /^\d{4}-\d{2}-\d{2}$/.test(day)
+      ? format.dateTime(new Date(day), { dateStyle: "long" })
+      : day;
+  };
   const dateTime = (iso: string) =>
     format.dateTime(new Date(iso), { dateStyle: "long", timeStyle: "short" });
 
@@ -186,8 +194,8 @@ async function Order({
       {order.termsVersion && order.refundsVersion ? (
         <p className="text-muted-foreground text-sm">
           {t("accepted", {
-            terms: order.termsVersion,
-            refunds: order.refundsVersion,
+            terms: conditionsDate(order.termsVersion),
+            refunds: conditionsDate(order.refundsVersion),
           })}
         </p>
       ) : null}

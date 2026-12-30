@@ -4,7 +4,7 @@ import type { Database } from "@/lib/supabase/database.types";
 
 /**
  * Datos del panel del creador. Usan la sesión del usuario (RLS): cada creador
- * solo ve sus artefactos y los pedidos de sus artefactos. No se cachean.
+ * solo ve sus artefactos y sus ventas. No se cachean.
  */
 
 type Status = Database["public"]["Enums"]["artifact_status"];
@@ -58,7 +58,7 @@ export type CreatorArtifact = {
 };
 
 const SELECT = `id, slug, title, tagline, description_md, category_id, tags, price_cents, currency,
-  license_type, requirements_md, status, rejection_reason, cover_path, demo_path, claude_share_url,
+  license_type, requirements_md, status, cover_path, demo_path,
   rating_avg, rating_count, sales_count, published_at, updated_at,
   versions:artifact_versions (id, version, review_status, is_current, rejection_reason, changelog_md,
     file_size, created_at),
@@ -133,22 +133,28 @@ async function currentUserId() {
 }
 
 /**
- * La ruta del paquete y las instrucciones no se leen de la tabla (C26: no son
- * públicas). Se piden aparte con version_private_fields y se unen a cada versión.
+ * La ruta del paquete, las instrucciones, el enlace de Claude y el motivo de
+ * rechazo no se leen de las tablas (C26, B-02: no son públicos). Se piden aparte.
  */
 async function withPrivateFields(
   supabase: NonNullable<Awaited<ReturnType<typeof createClient>>>,
   rows: Row[],
 ): Promise<Row[]> {
   if (rows.length === 0) return rows;
-  const { data, error } = await supabase.rpc("version_private_fields", {
-    artifacts: rows.map((r) => r.id),
-  });
+  const artifacts = rows.map((r) => r.id);
+  const [versions, own] = await Promise.all([
+    supabase.rpc("version_private_fields", { artifacts }),
+    supabase.rpc("artifact_private_fields", { artifacts }),
+  ]);
+  const error = versions.error ?? own.error;
   if (error)
     throw new Error(`No se pudieron leer tus versiones: ${error.message}`);
-  const byId = new Map(data.map((v) => [v.id, v]));
+  const byId = new Map((versions.data ?? []).map((v) => [v.id, v]));
+  const ownById = new Map((own.data ?? []).map((a) => [a.id, a]));
   return rows.map((r) => ({
     ...r,
+    claude_share_url: ownById.get(r.id)?.claude_share_url ?? null,
+    rejection_reason: ownById.get(r.id)?.rejection_reason ?? null,
     versions: r.versions.map((v) => ({
       ...v,
       file_path: byId.get(v.id)?.file_path ?? "",
@@ -207,25 +213,22 @@ export type CreatorOrder = {
   createdAt: string;
 };
 
-/** Pedidos de los artefactos del creador desde una fecha (los más recientes primero). */
+/**
+ * Ventas del creador desde una fecha, las más recientes primero. Solo importes,
+ * fecha y estado: no llega nada de quien compró (B-04).
+ */
 export async function getMyOrders(since: Date): Promise<CreatorOrder[]> {
   const session = await currentUserId();
   if (!session) return [];
-  const { data, error } = await session.supabase
-    .from("orders")
-    .select(
-      "id, artifact_id, amount_cents, tax_cents, platform_fee_cents, currency, status, created_at, artifact:artifacts!inner (title, creator_id)",
-    )
-    .eq("artifact.creator_id", session.id)
-    .gte("created_at", since.toISOString())
-    .order("created_at", { ascending: false })
-    .limit(2000);
+  const { data, error } = await session.supabase.rpc("my_sales", {
+    since: since.toISOString(),
+  });
   if (error)
     throw new Error(`No se pudieron leer las ventas: ${error.message}`);
   return data.map((o) => ({
     id: o.id,
     artifactId: o.artifact_id,
-    artifactTitle: o.artifact?.title ?? "",
+    artifactTitle: o.artifact_title,
     amountCents: o.amount_cents,
     taxCents: o.tax_cents,
     feeCents: o.platform_fee_cents,

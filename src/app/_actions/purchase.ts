@@ -15,6 +15,7 @@ import { checkoutEnabled, readStripeConfig } from "@/lib/stripe/config";
 import { EVENTS } from "@/lib/observability/events";
 import { reportError } from "@/lib/observability/report";
 import { trackServer } from "@/lib/observability/server-events";
+import { localePath } from "@/lib/i18n/redirect";
 import { limitByUser } from "@/lib/security/limit";
 import { RATE_LIMITS } from "@/lib/security/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -36,11 +37,12 @@ function readTarget(formData: FormData) {
 }
 
 async function signedIn(next: string) {
+  const to = await localePath();
   const supabase = await createClient();
-  if (!supabase) redirect("/login?error=config");
+  if (!supabase) redirect(to("/login?error=config"));
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
-  if (!claims?.sub) redirect(loginPath(next));
+  if (!claims?.sub) redirect(to(loginPath(next)));
   return {
     supabase,
     userId: claims.sub,
@@ -50,13 +52,14 @@ async function signedIn(next: string) {
 
 /** «Conseguir gratis»: acceso directo (requiere sesión). */
 export async function claimFree(formData: FormData): Promise<void> {
+  const to = await localePath();
   const target = readTarget(formData);
-  if (!target) redirect("/explore");
+  if (!target) redirect(to("/explore"));
   const { supabase } = await signedIn(`/a/${target.slug}`);
   const { error } = await supabase.rpc("claim_free_artifact", {
     target: target.artifactId,
   });
-  redirect(`/a/${target.slug}?${error ? "error=gratis" : "conseguido=1"}`);
+  redirect(to(`/a/${target.slug}?${error ? "error=gratis" : "conseguido=1"}`));
 }
 
 /** `requote`: el precio caducó o cambió; la página vuelve a cotizar. */

@@ -151,7 +151,7 @@ export async function getReviewItem(id: string): Promise<ReviewItem | null> {
     .from("artifacts")
     .select(
       `id, slug, title, tagline, description_md, tags, price_cents, currency, license_type, requirements_md,
-       claude_share_url, status, featured, cover_path, demo_path,
+       status, featured, cover_path, demo_path,
        category:categories (name_es),
        creator:profiles!artifacts_creator_id_fkey (id, username, display_name),
        media:artifact_media (id, type, path, sort_order),
@@ -171,11 +171,15 @@ export async function getReviewItem(id: string): Promise<ReviewItem | null> {
     .order("id");
   if (eventsError) throw new Error(eventsError.message);
   // Ruta del paquete e instrucciones: no son públicas (C26), van por función.
-  const { data: privateFields, error: privateError } = await supabase.rpc(
-    "version_private_fields",
-    { artifacts: [id] },
-  );
+  const [
+    { data: privateFields, error: privateError },
+    { data: own, error: ownError },
+  ] = await Promise.all([
+    supabase.rpc("version_private_fields", { artifacts: [id] }),
+    supabase.rpc("artifact_private_fields", { artifacts: [id] }),
+  ]);
   if (privateError) throw new Error(privateError.message);
+  if (ownError) throw new Error(ownError.message);
   const privateById = new Map(privateFields.map((p) => [p.id, p]));
   // blocked_at no se puede leer de la tabla: solo a través de la función del admin.
   const { data: users } = data.creator
@@ -200,7 +204,7 @@ export async function getReviewItem(id: string): Promise<ReviewItem | null> {
     currency: data.currency,
     license: data.license_type,
     requirementsMd: data.requirements_md,
-    claudeShareUrl: data.claude_share_url,
+    claudeShareUrl: own[0]?.claude_share_url ?? null,
     status: data.status,
     featured: data.featured,
     coverPath: data.cover_path,
@@ -478,13 +482,15 @@ export async function listCategories(): Promise<AdminCategory[]> {
   const supabase = await client();
   const { data, error } = await supabase
     .from("categories")
-    .select("id, slug, name_es, name_en, icon, sort_order, artifacts(count)")
+    // Con `artifacts(count)` haría falta leer todas las columnas, y algunas son
+    // privadas (B-02).
+    .select("id, slug, name_es, name_en, icon, sort_order, artifacts(id)")
     .order("sort_order")
     .order("id");
   if (error) throw new Error(error.message);
   return data.map(({ artifacts, ...c }) => ({
     ...c,
-    artifact_count: artifacts[0]?.count ?? 0,
+    artifact_count: artifacts.length,
   }));
 }
 
@@ -634,6 +640,17 @@ export async function listDisputes(
 }
 
 /* ---------- Devoluciones (SUP-04, SUP-05) ---------- */
+
+export type AdminRefundOperation =
+  Fn["admin_refund_operations"]["Returns"][number];
+
+/** Devoluciones a medias: enviadas sin confirmar o sin recuperar del creador. */
+export async function listRefundOperations(): Promise<AdminRefundOperation[]> {
+  const supabase = await client();
+  const { data, error } = await supabase.rpc("admin_refund_operations");
+  if (error) throw new Error(error.message);
+  return data;
+}
 
 export type AdminRefundRequest = Fn["admin_refund_requests"]["Returns"][number];
 

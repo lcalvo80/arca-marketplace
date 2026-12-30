@@ -39,30 +39,34 @@ begin
 end;
 $$;
 
--- Un visitante sin cuenta responde, pero no puede leer ninguna respuesta.
+-- B-09: con la clave pública nadie responde ni lee; solo el servidor.
 select pg_temp.as_anon();
+select pg_temp.fails($$insert into public.waitlist_survey (role_interest, categories, price_band)
+                       values ('buyer', '{}', 'gratis')$$, 'un visitante no escribe sin pasar por el servidor');
+select pg_temp.fails($$select * from public.waitlist_survey$$, 'un visitante no lee las respuestas');
+select pg_temp.fails($$select public.waitlist_survey_summary()$$, 'un visitante no ve el resumen');
+reset role;
+
+select pg_temp.as_user('27a00000-0000-4000-a000-000000000002');
+select pg_temp.fails($$insert into public.waitlist_survey (role_interest, categories, price_band)
+                       values ('buyer', '{}', 'gratis')$$, 'un usuario no escribe sin pasar por el servidor');
+select pg_temp.fails($$select * from public.waitlist_survey$$, 'un usuario no lee las respuestas');
+select pg_temp.fails($$select public.waitlist_survey_summary()$$, 'un usuario no ve el resumen');
+reset role;
+
+-- El servidor guarda las respuestas; la tabla solo admite lo previsto.
+set local role service_role;
 insert into public.waitlist_survey (role_interest, categories, price_band, comment, source)
 values ('buyer', array['productividad', 'negocios'], '5_15', 'Plantillas para facturas', 'home');
 insert into public.waitlist_survey (role_interest, categories, price_band)
-values ('creator', array['productividad'], 'gratis');
-select pg_temp.fails($$select * from public.waitlist_survey$$, 'un visitante no lee las respuestas');
-select pg_temp.fails($$select public.waitlist_survey_summary()$$, 'un visitante no ve el resumen');
+values ('creator', array['productividad'], 'gratis'),
+       ('both', array['negocios', 'utilidades'], 'hasta_5');
 select pg_temp.fails($$insert into public.waitlist_survey (role_interest, categories, price_band)
                        values ('buyer', array['casinos'], 'gratis')$$, 'solo categorías del catálogo inicial');
 select pg_temp.fails($$insert into public.waitlist_survey (role_interest, categories, price_band)
                        values ('buyer', '{}', 'un_millon')$$, 'solo los tramos de precio previstos');
 select pg_temp.fails($$insert into public.waitlist_survey (role_interest, categories, price_band, comment)
                        values ('buyer', '{}', 'gratis', repeat('x', 501))$$, 'el comentario tiene un máximo de 500 caracteres');
-select pg_temp.fails($$insert into public.waitlist_survey (id, role_interest, categories, price_band)
-                       values (999, 'buyer', '{}', 'gratis')$$, 'no se elige el identificador');
-reset role;
-
--- Con cuenta y sin ser admin: responde, pero tampoco ve nada.
-select pg_temp.as_user('27a00000-0000-4000-a000-000000000002');
-insert into public.waitlist_survey (role_interest, categories, price_band)
-values ('both', array['negocios', 'utilidades'], 'hasta_5');
-select pg_temp.fails($$select * from public.waitlist_survey$$, 'un usuario no lee las respuestas');
-select pg_temp.fails($$select public.waitlist_survey_summary()$$, 'un usuario no ve el resumen');
 reset role;
 
 -- La tabla no guarda nada que identifique a quien responde.

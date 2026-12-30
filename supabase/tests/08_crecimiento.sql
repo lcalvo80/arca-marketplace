@@ -21,10 +21,12 @@ end;
 $$;
 
 -- ---------- Lista de espera ----------
-set local role anon;
+set local role service_role;
 insert into public.waitlist (email, source, utm) values
   ('a@example.com', 'waitlist', '{"ref":"invita","utm_source":"x"}'),
   ('b@example.com', 'home', '{}');
+reset role;
+set local role anon;
 select pg_temp.check(public.waitlist_count() >= 2, 'el contador funciona para visitantes');
 do $$ begin
   perform email from public.waitlist;

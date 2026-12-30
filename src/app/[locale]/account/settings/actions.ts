@@ -2,10 +2,14 @@
 
 import { refresh } from "next/cache";
 import { redirect as nextRedirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
 import { z } from "zod";
 import { siteConfig } from "@/config/site";
 import { redirect } from "@/i18n/navigation";
 import { CLOSE_CONFIRMATION, signedInRecently } from "@/lib/account/reauth";
+import { actionTexts } from "@/lib/i18n/action-errors";
+import { localePath } from "@/lib/i18n/redirect";
+import { toLocale } from "@/lib/i18n/locale";
 import { limitByUser } from "@/lib/security/limit";
 import { RATE_LIMITS } from "@/lib/security/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -25,15 +29,12 @@ async function session() {
 }
 
 const profileSchema = z.object({
-  displayName: z
-    .string()
-    .trim()
-    .max(80, "El nombre tiene como máximo 80 caracteres."),
+  displayName: z.string().trim().max(80, "maxChars:80"),
   country: z
     .string()
     .trim()
     .toUpperCase()
-    .regex(/^([A-Z]{2})?$/, "El país son dos letras (ES, MX…)."),
+    .regex(/^([A-Z]{2})?$/, "countryFormat"),
   locale: z.enum(["es", "en"]),
 });
 
@@ -42,8 +43,9 @@ export async function saveProfile(
   _prev: AccountState | null,
   formData: FormData,
 ): Promise<AccountState> {
+  const { t, issue } = await actionTexts();
   const s = await session();
-  if (!s) return { ok: false, error: "Inicia sesión de nuevo." };
+  if (!s) return { ok: false, error: t("signIn") };
   const parsed = profileSchema.safeParse({
     displayName: formData.get("displayName") ?? "",
     country: formData.get("country") ?? "",
@@ -52,7 +54,7 @@ export async function saveProfile(
   if (!parsed.success)
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Datos no válidos.",
+      error: issue(parsed.error),
     };
   const { displayName, country, locale } = parsed.data;
   const { data: before } = await s.supabase
@@ -68,13 +70,12 @@ export async function saveProfile(
       locale,
     })
     .eq("id", s.userId);
-  if (error)
-    return { ok: false, error: "No hemos podido guardar los cambios." };
+  if (error) return { ok: false, error: t("saveFailed") };
   // Al cambiar de idioma, la página se abre en el nuevo.
   if (before && before.locale !== locale)
     redirect({ href: `${SETTINGS}?guardado=1`, locale });
   refresh();
-  return { ok: true, message: "Guardado." };
+  return { ok: true, message: t("saved") };
 }
 
 /** Correos que recibe: resumen semanal, novedades de versiones y comerciales. */
@@ -82,8 +83,9 @@ export async function saveEmailPrefs(
   _prev: AccountState | null,
   formData: FormData,
 ): Promise<AccountState> {
+  const { t } = await actionTexts();
   const s = await session();
-  if (!s) return { ok: false, error: "Inicia sesión de nuevo." };
+  if (!s) return { ok: false, error: t("signIn") };
   const prefs = {
     product_updates: formData.get("productUpdates") === "on",
     marketing: formData.get("marketing") === "on",
@@ -103,10 +105,9 @@ export async function saveEmailPrefs(
       : await s.supabase
           .from("email_prefs")
           .insert({ user_id: s.userId, ...prefs });
-  if (error)
-    return { ok: false, error: "No hemos podido guardar los cambios." };
+  if (error) return { ok: false, error: t("saveFailed") };
   refresh();
-  return { ok: true, message: "Guardado." };
+  return { ok: true, message: t("saved") };
 }
 
 /**
@@ -118,16 +119,16 @@ export async function changeEmail(
   _prev: AccountState | null,
   formData: FormData,
 ): Promise<AccountState> {
+  const { t } = await actionTexts();
   const s = await session();
-  if (!s) return { ok: false, error: "Inicia sesión de nuevo." };
+  if (!s) return { ok: false, error: t("signIn") };
   if (!signedInRecently(s.claims))
     return {
       ok: false,
-      error:
-        "Por seguridad, vuelve a iniciar sesión antes de cambiar el correo.",
+      error: t("reauthEmail"),
     };
   if (!(await limitByUser(RATE_LIMITS.account, s.userId)))
-    return { ok: false, error: "Demasiados intentos. Prueba más tarde." };
+    return { ok: false, error: t("tooManyAttempts") };
   const email = z
     .email()
     .max(254)
@@ -136,9 +137,9 @@ export async function changeEmail(
         .trim()
         .toLowerCase(),
     );
-  if (!email.success) return { ok: false, error: "Escribe un correo válido." };
+  if (!email.success) return { ok: false, error: t("email") };
   if (email.data === s.claims.email)
-    return { ok: false, error: "Ese ya es tu correo." };
+    return { ok: false, error: t("sameEmail") };
   const { error } = await s.supabase.auth.updateUser(
     { email: email.data },
     {
@@ -148,12 +149,11 @@ export async function changeEmail(
   if (error)
     return {
       ok: false,
-      error: "No hemos podido iniciar el cambio. Revisa el correo.",
+      error: t("emailChangeFailed"),
     };
   return {
     ok: true,
-    message:
-      "Te hemos enviado un enlace al correo nuevo. El cambio se hace al confirmarlo.",
+    message: t("emailChangeSent"),
   };
 }
 
@@ -166,19 +166,21 @@ export async function closeAccount(
   _prev: AccountState | null,
   formData: FormData,
 ): Promise<AccountState> {
+  const { t, db } = await actionTexts();
   const s = await session();
-  if (!s) return { ok: false, error: "Inicia sesión de nuevo." };
+  if (!s) return { ok: false, error: t("signIn") };
   const typed = String(formData.get("confirm") ?? "").trim();
   if (!Object.values(CLOSE_CONFIRMATION).includes(typed as "CERRAR"))
     return {
       ok: false,
-      error: `Escribe ${CLOSE_CONFIRMATION.es} para confirmar.`,
+      error: t("closeConfirm", {
+        word: CLOSE_CONFIRMATION[toLocale(await getLocale())],
+      }),
     };
   if (!signedInRecently(s.claims))
     return {
       ok: false,
-      error:
-        "Por seguridad, vuelve a iniciar sesión antes de cerrar la cuenta.",
+      error: t("reauthClose"),
     };
   const { error } = await s.supabase.rpc("close_my_account");
   if (error)
@@ -186,8 +188,8 @@ export async function closeAccount(
       ok: false,
       error:
         error.code === "55000" || error.code === "22023"
-          ? error.message
-          : "No hemos podido cerrar la cuenta. Inténtalo de nuevo.",
+          ? db(error.message, t("closeFailed"))
+          : t("closeFailed"),
     };
   // Sin clave de servidor no se puede bloquear el acceso en Auth; la cuenta
   // ya está cerrada en la base de datos y la sesión deja de valer.
@@ -195,12 +197,14 @@ export async function closeAccount(
     ban_duration: "876000h",
   });
   await s.supabase.auth.signOut();
-  nextRedirect("/?cuenta=cerrada");
+  nextRedirect((await localePath())("/?cuenta=cerrada"));
 }
 
 /** Cierra la sesión y vuelve al login para confirmar quién eres. */
 export async function reauthenticate(): Promise<void> {
   const supabase = await createClient();
   await supabase?.auth.signOut();
-  nextRedirect(`/login?next=${encodeURIComponent(SETTINGS)}`);
+  nextRedirect(
+    (await localePath())(`/login?next=${encodeURIComponent(SETTINGS)}`),
+  );
 }

@@ -113,7 +113,11 @@ export default function BrandPage() {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
+      <main
+        id="contenido"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-6xl px-4 pb-16 outline-none sm:px-6"
+      >
         <header className="space-y-4 py-16">
           <p className="text-muted-foreground font-mono text-sm tracking-widest uppercase">
             Manual de marca
