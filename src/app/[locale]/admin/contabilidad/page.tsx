@@ -7,7 +7,7 @@ import {
 import { AdminPage, Notice, dateTime } from "@/components/admin/admin-page";
 import { EmptyState } from "@/components/marketplace/empty-state";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import {
   getLedger,
   getLedgerPeriods,
@@ -207,9 +207,9 @@ async function Ledger({
                   {e.assigned_to_me ? null : (
                     <form action={assignReconciliation}>
                       <input type="hidden" name="target" value={e.id} />
-                      <Button type="submit" size="sm" variant="outline">
+                      <SubmitButton size="sm" variant="outline">
                         Me la quedo
-                      </Button>
+                      </SubmitButton>
                     </form>
                   )}
                   <details className="min-w-60 flex-1">
@@ -238,9 +238,7 @@ async function Ledger({
                         rows={2}
                         className="w-full rounded-md border bg-transparent p-2 text-sm"
                       />
-                      <Button type="submit" size="sm">
-                        Cerrar incidencia
-                      </Button>
+                      <SubmitButton size="sm">Cerrar incidencia</SubmitButton>
                     </form>
                   </details>
                 </div>
@@ -295,23 +293,17 @@ async function Ledger({
                 ) : (
                   <form action={decideAdjustment} className="flex gap-2">
                     <input type="hidden" name="target" value={a.id} />
-                    <Button
-                      type="submit"
-                      name="decision"
-                      value="approve"
-                      size="sm"
-                    >
+                    <SubmitButton name="decision" value="approve" size="sm">
                       Aprobar
-                    </Button>
-                    <Button
-                      type="submit"
+                    </SubmitButton>
+                    <SubmitButton
                       name="decision"
                       value="reject"
                       size="sm"
                       variant="outline"
                     >
                       Rechazar
-                    </Button>
+                    </SubmitButton>
                   </form>
                 )}
               </li>

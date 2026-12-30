@@ -4,6 +4,7 @@ import {
   decideAccess,
   isRole,
   loginPath,
+  needsRole,
   requiredRoles,
   type Role,
 } from "@/lib/auth/access";
@@ -62,7 +63,10 @@ export async function updateSession(
   if (!protectedRoute) return response;
 
   let role: Role | null = null;
-  if (userId) {
+  if (userId && !needsRole(pathname)) {
+    // Basta con tener sesión: la página comprueba la cuenta y sus permisos.
+    role = "buyer";
+  } else if (userId) {
     const { data: profile } = await supabase
       .from("profiles")
       .select("role")

@@ -3,6 +3,7 @@ import {
   decideAccess,
   isRole,
   loginPath,
+  needsRole,
   requiredRoles,
   safeNextPath,
 } from "./access";
@@ -29,6 +30,16 @@ describe("requiredRoles", () => {
     expect(requiredRoles("/pedidos")).toContain("buyer");
     expect(requiredRoles("/pedidos/123")).toContain("creator");
     expect(requiredRoles("/favoritos")).toContain("buyer");
+  });
+});
+
+describe("needsRole", () => {
+  it("solo las rutas de creador dependen del rol; el resto, de la sesión", () => {
+    expect(needsRole("/dashboard/ventas")).toBe(true);
+    expect(needsRole("/comprar/mi-artefacto")).toBe(false);
+    expect(needsRole("/library")).toBe(false);
+    expect(needsRole("/admin")).toBe(false);
+    expect(needsRole("/")).toBe(false);
   });
 });
 

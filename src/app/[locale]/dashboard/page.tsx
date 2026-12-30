@@ -17,6 +17,7 @@ import { StatusBadge } from "@/components/dashboard/status-badge";
 import { PageShell, PageSkeleton } from "@/components/layout/page-shell";
 import { EmptyState } from "@/components/marketplace/empty-state";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import {
   getMyArtifacts,
   getMyOrders,
@@ -99,9 +100,9 @@ function ArtifactActions({
     <div className="flex flex-wrap gap-2 md:justify-end">
       {a.status === "archived" ? (
         <form action={restoreArtifact.bind(null, a.id)}>
-          <Button type="submit" variant="outline" size="sm">
+          <SubmitButton variant="outline" size="sm">
             {t("actions.restore")}
-          </Button>
+          </SubmitButton>
         </form>
       ) : (
         <Button asChild variant="outline" size="sm">
@@ -217,10 +218,10 @@ async function Dashboard({
         </div>
         {!blocked ? (
           <form action={createDraft}>
-            <Button type="submit" variant="signal" size="lg">
+            <SubmitButton variant="signal" size="lg">
               <PlusIcon strokeWidth={1.5} aria-hidden />
               {t("newArtifact")}
-            </Button>
+            </SubmitButton>
           </form>
         ) : null}
       </div>
@@ -465,9 +466,9 @@ async function Dashboard({
             name="enabled"
             value={weeklySummary ? "0" : "1"}
           />
-          <Button type="submit" variant="outline" size="sm">
+          <SubmitButton variant="outline" size="sm">
             {weeklySummary ? t("emails.off") : t("emails.on")}
-          </Button>
+          </SubmitButton>
         </form>
       </section>
     </div>

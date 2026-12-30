@@ -98,15 +98,23 @@ export async function startCheckout(
     return { error: t("errClosed") };
   }
 
-  const { data: order, error } = await db
-    .rpc("create_checkout_order", {
-      buyer: userId,
-      quote: quoteId,
-      waiver_accepted: true,
-      terms: legalVersion("terminos"),
-      refunds: legalVersion("reembolsos"),
-    })
-    .single();
+  const [{ data: order, error }, { data: media }] = await Promise.all([
+    db
+      .rpc("create_checkout_order", {
+        buyer: userId,
+        quote: quoteId,
+        waiver_accepted: true,
+        terms: legalVersion("terminos"),
+        refunds: legalVersion("reembolsos"),
+      })
+      .single(),
+    // Portada para la página de pago; si no hay o falla, Stripe va sin imagen.
+    db
+      .from("artifacts")
+      .select("cover_path")
+      .eq("id", target.artifactId)
+      .maybeSingle(),
+  ]);
   if (error || !order) {
     if (error?.code === "P0001") {
       return { error: t("errExpired"), requote: true };
@@ -125,13 +133,6 @@ export async function startCheckout(
   ) {
     redirect(order.checkout_url);
   }
-
-  // Portada para la página de pago; si no hay o falla, Stripe va sin imagen.
-  const { data: media } = await db
-    .from("artifacts")
-    .select("cover_path")
-    .eq("id", target.artifactId)
-    .maybeSingle();
 
   let url: string | null = null;
   try {

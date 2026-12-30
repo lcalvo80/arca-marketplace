@@ -46,6 +46,29 @@ test.describe("catálogo con datos (V2.0)", () => {
 });
 
 test.describe("comprador", () => {
+  test("el favorito cambia al pulsarlo, se guarda y se puede quitar", async ({
+    page,
+    context,
+  }, info) => {
+    const email = uniqueEmail("favorito", info.project.name);
+    await ensureUser(email);
+    await signIn(context, email, BASE);
+
+    await page.goto("/es/a/planificador-semanal");
+    await page.getByRole("button", { name: "Favorito", exact: true }).click();
+    const saved = page.getByRole("button", { name: "En favoritos" });
+    await expect(saved).toHaveAttribute("aria-pressed", "true");
+    await expect(saved).not.toHaveAttribute("aria-busy", "true");
+
+    await page.reload();
+    await saved.click();
+    const removed = page.getByRole("button", { name: "Favorito", exact: true });
+    await expect(removed).toHaveAttribute("aria-pressed", "false");
+    await expect(removed).not.toHaveAttribute("aria-busy", "true");
+    await page.reload();
+    await expect(removed).toBeVisible();
+  });
+
   test("consigue un artefacto gratis y lo ve en su biblioteca", async ({
     page,
     context,

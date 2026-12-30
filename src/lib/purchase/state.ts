@@ -23,17 +23,17 @@ export const getBuyState = cache(
       createClient(),
     ]);
     if (user?.username === creatorUsername) return "owner";
-    if (user && supabase) {
-      const { data: owned } = await supabase.rpc("has_entitlement", {
-        target: artifactId,
-      });
-      if (owned) return "owned";
-    }
+    const sellable = priceCents > 0 && checkoutEnabled();
+    const [owned, purchasable] = await Promise.all([
+      user && supabase
+        ? supabase.rpc("has_entitlement", { target: artifactId })
+        : null,
+      sellable && supabase
+        ? supabase.rpc("artifact_purchasable", { target: artifactId })
+        : null,
+    ]);
+    if (owned?.data) return "owned";
     if (priceCents === 0) return "free";
-    if (!checkoutEnabled() || !supabase) return "soon";
-    const { data: purchasable } = await supabase.rpc("artifact_purchasable", {
-      target: artifactId,
-    });
-    return purchasable ? "buy" : "soon";
+    return purchasable?.data ? "buy" : "soon";
   },
 );

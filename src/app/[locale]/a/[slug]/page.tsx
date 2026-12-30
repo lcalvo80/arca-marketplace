@@ -20,6 +20,7 @@ import { CreatorMarkdown } from "@/components/marketplace/markdown";
 import { RatingStars } from "@/components/marketplace/rating-stars";
 import { ShareButton } from "@/components/marketplace/share-button";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { exploreHref } from "@/lib/catalog/filters";
 import { categoryLabel } from "@/lib/i18n/category";
 import { localizedAlternates } from "@/lib/i18n/metadata";
@@ -151,7 +152,10 @@ async function ArtifactContent({
   params: PageProps<"/[locale]/a/[slug]">["params"];
 }) {
   const { slug } = await params;
-  const a = await getArtifact(slug);
+  const [a, categories] = await Promise.all([
+    getArtifact(slug),
+    getCategories(),
+  ]);
   if (!a) notFound();
   // La portada ya se muestra arriba: la galería enseña el resto (CAT-04).
   const gallery = a.media;
@@ -161,7 +165,7 @@ async function ArtifactContent({
   const date = (iso: string) =>
     format.dateTime(new Date(iso), { dateStyle: "long" });
   const categoryName = categoryLabel(
-    await getCategories(),
+    categories,
     toLocale(await getLocale()),
     a.categorySlug,
     a.categoryName,
@@ -376,12 +380,29 @@ async function ArtifactContent({
   );
 }
 
+/** Hueco con la forma de la ficha: cabecera, portada y caja de compra. */
+function ArtifactSkeleton() {
+  return (
+    <div className="grid gap-10 lg:grid-cols-[1fr_20rem]" aria-hidden>
+      <div className="space-y-10">
+        <div className="space-y-4">
+          <Skeleton className="h-6 w-40 rounded-full" />
+          <Skeleton className="h-12 w-3/4 rounded-xl" />
+          <Skeleton className="h-6 w-full rounded-lg" />
+        </div>
+        <Skeleton className="aspect-[16/10] rounded-2xl" />
+      </div>
+      <Skeleton className="hidden h-64 rounded-2xl lg:block" />
+    </div>
+  );
+}
+
 export default function ArtifactPage({
   params,
 }: PageProps<"/[locale]/a/[slug]">) {
   return (
     <PageShell>
-      <Suspense fallback={<PageSkeleton />}>
+      <Suspense fallback={<ArtifactSkeleton />}>
         <ArtifactContent params={params} />
       </Suspense>
     </PageShell>

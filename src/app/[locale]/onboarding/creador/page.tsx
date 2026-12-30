@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageShell, PageSkeleton } from "@/components/layout/page-shell";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Link } from "@/i18n/navigation";
 import { formatBps } from "@/lib/fees";
 import { getPublicFees } from "@/lib/growth/queries";
@@ -130,9 +130,9 @@ async function BecomeCreator({
             {error === "agreement" ? t("errorAgreement") : t("errorGeneric")}
           </p>
         ) : null}
-        <Button type="submit" variant="signal" size="lg">
+        <SubmitButton variant="signal" size="lg">
           {user.role === "buyer" ? t("submitBuyer") : t("submit")}
-        </Button>
+        </SubmitButton>
       </form>
     </section>
   );

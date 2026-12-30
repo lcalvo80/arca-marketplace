@@ -218,7 +218,8 @@
     "sort": "Sort by",
     "apply": "Apply",
     "filtersCount": "Filters ({count})",
-    "sheetText": "Narrow the catalog down to what you need."
+    "sheetText": "Narrow the catalog down to what you need.",
+    "searching": "Searching…"
   },
   "artifact": {
     "notFound": "Artifact not found",
@@ -399,7 +400,7 @@
     "order": "Order",
     "back": "← My orders",
     "thanks": "Thank you for your purchase!",
-    "confirming": "We are confirming the payment with Stripe. It usually takes a few seconds: reload the page.",
+    "confirming": "We are confirming the payment with Stripe. It usually takes a few seconds.",
     "incomplete": "This payment was not completed. You have not been charged.",
     "artifact": "Artifact",
     "status": "Status",
@@ -420,6 +421,12 @@
     "refundSent": "We've received your refund request. We'll reply within 72 hours; the conversation continues in the support case.",
     "refundTitle": "Your refund request",
     "refundCase": "See the conversation"
+  },
+  "orderWatch": {
+    "auto": "This page updates by itself: no need to reload it.",
+    "slow": "Confirmation is taking longer than usual. If you have already paid, do not pay again: access will arrive as soon as it is confirmed.",
+    "check": "Check now",
+    "checking": "Checking…"
   },
   "favorites": {
     "title": "My favorites",
@@ -508,7 +515,8 @@
     "system": "System",
     "auto": "Auto",
     "artifacts": "Artifacts",
-    "searchCatalog": "Search “{q}” in the catalog"
+    "searchCatalog": "Search “{q}” in the catalog",
+    "searching": "Searching…"
   },
   "cookies": {
     "label": "Cookies",

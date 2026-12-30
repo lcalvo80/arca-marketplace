@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { PageShell, PageSkeleton } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Link } from "@/i18n/navigation";
 import { CLOSE_CONFIRMATION, signedInRecently } from "@/lib/account/reauth";
 import { createClient } from "@/lib/supabase/server";
@@ -87,9 +88,9 @@ async function Settings() {
   const reauth = recent ? null : (
     <form action={reauthenticate} className="space-y-2">
       <p className="text-muted-foreground text-sm">{t("reauthNeeded")}</p>
-      <Button type="submit" variant="outline" size="sm">
+      <SubmitButton variant="outline" size="sm">
         {t("reauthButton")}
-      </Button>
+      </SubmitButton>
     </form>
   );
 

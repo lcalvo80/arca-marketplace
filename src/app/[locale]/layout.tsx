@@ -11,6 +11,7 @@ import { VercelInsights } from "@/components/vercel-insights";
 import { CookieBanner } from "@/components/legal/cookie-consent";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { siteConfig } from "@/config/site";
+import { clientMessages } from "@/lib/i18n/client-messages";
 import { isLocale, LOCALES, ogLocale, toLocale } from "@/lib/i18n/locale";
 import "../globals.css";
 
@@ -81,7 +82,10 @@ export default async function LocaleLayout({
       className={`${inter.variable} ${geistMono.variable} h-full`}
     >
       <body className="flex min-h-full flex-col">
-        <NextIntlClientProvider locale={locale} messages={messages}>
+        <NextIntlClientProvider
+          locale={locale}
+          messages={clientMessages(messages)}
+        >
           <ThemeProvider>
             <TooltipProvider>
               {children}

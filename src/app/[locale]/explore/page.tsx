@@ -73,7 +73,7 @@ async function Results({ filters }: { filters: CatalogFilters }) {
   const categoryName = localized.find((c) => c.slug === filters.category)?.name;
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[16rem_1fr]">
+    <div className="group/results grid gap-10 lg:grid-cols-[16rem_1fr]">
       <aside
         aria-label={t("filters")}
         className="hidden lg:sticky lg:top-24 lg:block lg:self-start"
@@ -84,7 +84,10 @@ async function Results({ filters }: { filters: CatalogFilters }) {
           categories={localized}
         />
       </aside>
-      <section aria-labelledby="resultados-title" className="min-w-0 space-y-6">
+      <section
+        aria-labelledby="resultados-title"
+        className="min-w-0 space-y-6 transition-opacity group-has-data-searching/results:opacity-50"
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <MobileFilters
             key={`m-${filtersToSearch(filters).toString()}`}

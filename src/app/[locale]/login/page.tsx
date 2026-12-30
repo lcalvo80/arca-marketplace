@@ -6,7 +6,7 @@ import { enabledOAuthProviders } from "@/lib/supabase/providers";
 import { Logo } from "@/components/brand/logo";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { safeNextPath } from "@/lib/auth/access";
@@ -103,15 +103,9 @@ async function LoginOptions({
           <form action={signInWithProvider} className="grid gap-2">
             <input type="hidden" name="next" value={next} />
             {providers.map((p) => (
-              <Button
-                key={p}
-                type="submit"
-                name="provider"
-                value={p}
-                variant="outline"
-              >
+              <SubmitButton key={p} name="provider" value={p} variant="outline">
                 {t(p)}
-              </Button>
+              </SubmitButton>
             ))}
           </form>
         </>

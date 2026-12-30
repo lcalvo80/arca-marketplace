@@ -8,7 +8,7 @@ import {
 import { AdminPage, Notice, dateTime } from "@/components/admin/admin-page";
 import { EmptyState } from "@/components/marketplace/empty-state";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -177,20 +177,19 @@ function Appeals({ appeals }: { appeals: AdminAppeal[] }) {
                   placeholder="Motivo (lo recibe quien recurrió)"
                 />
                 <div className="flex flex-wrap gap-2">
-                  <Button type="submit" name="overturn" value="1" size="sm">
+                  <SubmitButton name="overturn" value="1" size="sm">
                     {a.appellant_role === "creator"
                       ? "Dar la razón (levanta la suspensión)"
                       : "Dar la razón (vuelve a revisión)"}
-                  </Button>
-                  <Button
-                    type="submit"
+                  </SubmitButton>
+                  <SubmitButton
                     name="overturn"
                     value="0"
                     size="sm"
                     variant="outline"
                   >
                     Mantener la decisión
-                  </Button>
+                  </SubmitButton>
                 </div>
               </form>
             </li>
@@ -304,28 +303,26 @@ function Report({ report: r }: { report: ReportRow }) {
           </label>
           <div className="flex flex-wrap gap-2">
             {r.status === "open" ? (
-              <Button
-                type="submit"
+              <SubmitButton
                 name="status"
                 value="reviewing"
                 variant="outline"
                 size="sm"
               >
                 Marcar en revisión
-              </Button>
+              </SubmitButton>
             ) : null}
-            <Button type="submit" name="status" value="resolved" size="sm">
+            <SubmitButton name="status" value="resolved" size="sm">
               Hemos actuado
-            </Button>
-            <Button
-              type="submit"
+            </SubmitButton>
+            <SubmitButton
               name="status"
               value="dismissed"
               variant="outline"
               size="sm"
             >
               Descartar
-            </Button>
+            </SubmitButton>
           </div>
         </form>
       ) : null}
@@ -345,9 +342,9 @@ function Report({ report: r }: { report: ReportRow }) {
               placeholder="Por qué vuelve al catálogo (p. ej., recurso aceptado)"
             />
           </label>
-          <Button type="submit" variant="outline" size="sm">
+          <SubmitButton variant="outline" size="sm">
             Levantar
-          </Button>
+          </SubmitButton>
         </form>
       ) : null}
     </li>

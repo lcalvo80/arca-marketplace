@@ -14,6 +14,7 @@ import { AdminPage, dateTime } from "@/components/admin/admin-page";
 import { FindingsList } from "@/components/dashboard/findings-list";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import {
   canApprove,
   MANUAL_CHECKS,
@@ -468,9 +469,9 @@ async function Review({
                 name="value"
                 value={String(!item.featured)}
               />
-              <Button type="submit" variant="outline">
+              <SubmitButton variant="outline">
                 {item.featured ? "Quitar de Destacados" : "Añadir a Destacados"}
-              </Button>
+              </SubmitButton>
             </form>
           ) : null}
         </aside>

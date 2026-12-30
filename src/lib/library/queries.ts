@@ -99,13 +99,14 @@ export async function getMyLibrary(): Promise<LibraryItem[]> {
 export async function getLibraryEntry(
   artifactId: string,
 ): Promise<{ item: LibraryItem; versions: LibraryVersion[] } | null> {
-  const item = (await getMyLibrary()).find((i) => i.artifactId === artifactId);
-  if (!item) return null;
   const supabase = await createClient();
   if (!supabase) return null;
-  const { data, error } = await supabase.rpc("my_library_item", {
-    target: artifactId,
-  });
+  const [library, { data, error }] = await Promise.all([
+    getMyLibrary(),
+    supabase.rpc("my_library_item", { target: artifactId }),
+  ]);
+  const item = library.find((i) => i.artifactId === artifactId);
+  if (!item) return null;
   if (error) throw new Error(`No se pudo leer la versión: ${error.message}`);
   const versions = data.map((r): LibraryVersion => ({
     id: r.version_id,

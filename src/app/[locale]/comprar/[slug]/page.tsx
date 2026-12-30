@@ -43,8 +43,10 @@ async function Confirm({
   params: PageProps<"/[locale]/comprar/[slug]">["params"];
 }) {
   const { slug, locale } = await params;
-  const user = await requireUser(`/comprar/${slug}`);
-  const a = await getArtifact(slug);
+  const [user, a] = await Promise.all([
+    requireUser(`/comprar/${slug}`),
+    getArtifact(slug),
+  ]);
   if (!a) notFound();
   const buyState = await getBuyState(a.id, a.creatorUsername, a.priceCents);
   if (buyState === "free") redirect(`/a/${a.slug}`);

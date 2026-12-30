@@ -4,6 +4,17 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 
 ## [Sin publicar]
 
+### Velocidad: respuesta inmediata y menos esperas (NFR)
+
+- Todos los botones que esperan al servidor se desactivan al pulsarlos y muestran que están trabajando (`SubmitButton`). Favorito y avisos cambian al instante y vuelven atrás si no se guardan.
+- Tras pagar, la página del pedido se comprueba sola durante dos minutos. Si la confirmación tarda más, lo explica y ofrece «Comprobar ahora».
+- Menos consultas en cadena: la cuenta y los permisos se leen una vez por petición y a la vez; comprar, la guía de la biblioteca y el pago hacen en paralelo lo que no depende entre sí. Los permisos se siguen comprobando igual.
+- El catálogo público repetido (fichas, portada, categorías, creadores y valoraciones) usa la caché compartida (`use cache: remote`): en Vercel la memoria no se conservaba entre visitas.
+- Los filtros y el buscador ⌘K avisan mientras buscan, y la ficha tiene un hueco de carga con su forma.
+- Al navegador solo viajan los textos que usa (`src/lib/i18n/client-messages.ts`, con una prueba que falla si falta o sobra un grupo).
+- Los correos de compra salen después de responder a Stripe.
+- Lighthouse mide también en móvil. De momento avisa, sin frenar los PR.
+
 ### Correos de compra, alta de cobros y aviso de seguridad (C47, C48)
 
 - Arreglado: el servidor no podía leer pedidos, artefactos ni perfiles en Supabase, así que no salían la confirmación de compra (con la constancia de la renuncia al desistimiento, D04) ni el aviso de venta, y fallaba leer la cuenta de cobros del creador. Causa: desde 2026 Supabase no da permisos solos a las tablas nuevas. La migración `20261229000100_permisos_servidor.sql` concede solo lectura en esas tres tablas.

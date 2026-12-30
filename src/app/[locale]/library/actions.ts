@@ -14,8 +14,9 @@ const VERSION = /^\d+\.\d+\.\d+$/;
  * Descargar: la base de datos comprueba el acceso, la licencia y el límite y
  * registra la descarga; después se firma una URL de 5 minutos para ese
  * paquete. Sin versión, la más reciente que incluye la licencia (LIB-04).
+ * Devuelve la URL firmada; si algo falla, vuelve a la página con el motivo.
  */
-export async function downloadArtifact(formData: FormData): Promise<void> {
+export async function requestDownload(formData: FormData): Promise<string> {
   const artifactId = String(formData.get("artifactId") ?? "");
   if (!isUuid(artifactId)) redirect("/library");
   const wanted = String(formData.get("version") ?? "");
@@ -43,7 +44,12 @@ export async function downloadArtifact(formData: FormData): Promise<void> {
       download: downloadFilename(data.slug, data.version, data.file_path),
     });
   if (!signed?.signedUrl) redirect(`${back}?error=otro`);
-  redirect(signed.signedUrl);
+  return signed.signedUrl;
+}
+
+/** Descargar sin JavaScript: el formulario lleva directamente al archivo. */
+export async function downloadArtifact(formData: FormData): Promise<void> {
+  redirect(await requestDownload(formData));
 }
 
 export type InstallState = { ok: boolean; error?: string } | null;

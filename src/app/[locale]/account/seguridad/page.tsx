@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { PageShell, PageSkeleton } from "@/components/layout/page-shell";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { safeNextPath } from "@/lib/auth/access";
 import { needsMfa } from "@/lib/auth/staff";
 import { toLocale } from "@/lib/i18n/locale";
@@ -78,9 +78,7 @@ async function Mfa({
           <p className="font-medium">{t("on")}</p>
           <form action={removeFactor}>
             <input type="hidden" name="factorId" value={factor.id} />
-            <Button type="submit" variant="outline">
-              {t("disable")}
-            </Button>
+            <SubmitButton variant="outline">{t("disable")}</SubmitButton>
           </form>
           <p className="text-muted-foreground text-sm">{t("disableHint")}</p>
         </>
