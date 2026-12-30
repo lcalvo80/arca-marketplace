@@ -43,6 +43,15 @@ supabase db query "$target" --agent no -o json -f scripts/copias/extras.sql 2>"$
   jq -er '(if type == "array" then . else .rows end)[0].sql' >"$copia/extras.sql" ||
   { cat "$work/error" >&2; echo "No se han podido leer las reglas de auth y storage" >&2; exit 1; }
 
+# Versiones de los servicios del proyecto (las anota `supabase link`): el ensayo
+# arranca con las mismas, porque cada versión de auth añade columnas y tablas.
+mkdir "$copia/versiones"
+if [[ "$target" == "--linked" ]]; then
+  for v in gotrue-version storage-version storage-migration postgres-version; do
+    [[ ! -s "supabase/.temp/$v" ]] || cp "supabase/.temp/$v" "$copia/versiones/$v"
+  done
+fi
+
 echo "Archivos…"
 supabase storage ls ss:/// "$target" --experimental --agent no 2>"$work/error" |
   grep '/$' >"$work/buckets" ||

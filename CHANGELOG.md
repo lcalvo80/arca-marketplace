@@ -9,6 +9,10 @@ Todos los cambios relevantes se documentan aquí. Formato basado en [Keep a Chan
 - Un solo PR sustituye a los siete de Dependabot (#82 a #87 y #89): acciones de GitHub, `lucide-react`, `next-intl`, `posthog-js`, `@lhci/cli`, `@vitejs/plugin-react` y TypeScript 6.
 - `minimatch` pasa a una versión sin el aviso de seguridad GHSA-p9q2-3w37-w9wr (solo afectaba a herramientas de desarrollo).
 
+### Ensayo de recuperación con la versión real de Supabase (NFR-06)
+
+- La primera copia diaria se creó bien, pero su ensayo falló: `arca-dev` usa una versión de Supabase más nueva que la del ensayo. Ahora la copia guarda esas versiones, el ensayo arranca con las mismas y una tabla interna vacía ya no lo impide. La CI prueba ese caso.
+
 ### Parar las ventas, piloto por invitación e indicadores (GTM-04, GTM-05, TST-05, ADM-01)
 
 - **Admin → Ventas y piloto:** el admin detiene o reanuda las ventas al momento, con un motivo que queda en la auditoría y sin volver a desplegar. Lo ya comprado, lo gratuito, las devoluciones y el soporte siguen funcionando. Guía: [parar las ventas](docs/runbooks/parar-ventas.md).
