@@ -19,6 +19,12 @@
       "timezone": "Europe/Madrid",
       "path": "/api/cron/conciliacion",
       "requestMethod": "GET"
+    },
+    "subidas": {
+      "schedule": "41 * * * *",
+      "timezone": "Europe/Madrid",
+      "path": "/api/cron/subidas",
+      "requestMethod": "GET"
     }
   }
 }

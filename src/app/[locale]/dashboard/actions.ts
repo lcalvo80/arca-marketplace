@@ -3,6 +3,7 @@
 import { randomBytes } from "node:crypto";
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { CATALOG_TAG } from "@/lib/catalog/queries";
 import {
@@ -15,7 +16,6 @@ import {
 import {
   detailsSchema,
   missingForReview,
-  nextVersion,
   PLACEHOLDER_TITLE,
   pricingSchema,
   slugify,
@@ -23,10 +23,8 @@ import {
 } from "@/lib/creator/schemas";
 import { creatorErrorText } from "@/lib/creator/error-text";
 import { readUploaded } from "@/lib/creator/storage-read";
-import { assemblePackage } from "@/lib/package/assemble";
-import { wasPublished } from "@/lib/versions/status";
+import { QUARANTINE_BUCKET, runScan } from "@/lib/scanner/deps";
 import { hasBlocking, type Finding } from "@/lib/upload/findings";
-import { rejectionArgs, type RejectionStage } from "@/lib/upload/rejections";
 import {
   DEMO_MAX_BYTES,
   IMAGE_MAX_BYTES,
@@ -35,13 +33,10 @@ import {
   PACKAGE_MAX_BYTES,
   PACKAGE_TEMPLATE_URL,
 } from "@/lib/upload/limits";
-import {
-  validateDemo,
-  validateMedia,
-  validatePackage,
-} from "@/lib/upload/validate";
+import { validateDemo, validateMedia } from "@/lib/upload/validate";
 import { limitByUser } from "@/lib/security/limit";
 import { RATE_LIMITS } from "@/lib/security/rate-limit";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 /*
@@ -75,30 +70,6 @@ async function ownArtifact(s: Session, artifactId: string) {
     .eq("creator_id", s.userId)
     .maybeSingle();
   return data;
-}
-
-/**
- * C38 · E02: deja constancia de un paquete rechazado (huella, paso y avisos).
- * Si el registro falla, el rechazo sigue adelante: no se bloquea al creador.
- */
-async function recordRejection(
-  s: Session,
-  input: { artifactId: string; fileName: string },
-  bytes: Uint8Array,
-  stage: RejectionStage,
-  findings: readonly Finding[],
-): Promise<void> {
-  const { error } = await s.supabase.rpc(
-    "record_package_rejection",
-    rejectionArgs({
-      artifactId: input.artifactId,
-      fileName: input.fileName,
-      bytes,
-      stage,
-      findings,
-    }),
-  );
-  if (error) console.error("[package-rejection]", error.message);
 }
 
 /** Si el artefacto estaba publicado, el catálogo debe dejar de mostrar lo viejo. */
@@ -136,7 +107,13 @@ export async function deleteDraft(artifactId: string): Promise<void> {
   const s = await session();
   const a = await ownArtifact(s, artifactId);
   if (!a || a.status !== "draft") redirect("/dashboard?error=delete");
-  // Primero los archivos (las reglas de Storage solo dejan borrar los propios).
+  // Primero la fila: si no se puede borrar, no pierde sus archivos.
+  const { data: deleted } = await s.supabase
+    .from("artifacts")
+    .delete()
+    .eq("id", artifactId)
+    .select("id");
+  if (!deleted?.length) redirect("/dashboard?error=delete");
   for (const bucket of [
     "artifact-files",
     "artifact-demos",
@@ -154,7 +131,6 @@ export async function deleteDraft(artifactId: string): Promise<void> {
       }
     }
   }
-  await s.supabase.from("artifacts").delete().eq("id", artifactId);
   redirect("/dashboard?borrado=1");
 }
 
@@ -184,7 +160,8 @@ export async function restoreArtifact(artifactId: string): Promise<void> {
 
 // ---------------------------------------------------------------------------
 // Subidas: el servidor elige la ruta y firma la subida; el navegador sube el
-// archivo directamente a Supabase; luego el servidor lo valida y lo registra.
+// archivo directamente a Supabase. Las imágenes y la demo se validan al
+// terminar; los paquetes van a cuarentena y se analizan aparte (MOD-01).
 // ---------------------------------------------------------------------------
 
 const MAX_BYTES: Record<UploadPurpose, number> = {
@@ -194,15 +171,27 @@ const MAX_BYTES: Record<UploadPurpose, number> = {
   screenshot: IMAGE_MAX_BYTES,
 };
 
+type MediaPurpose = Exclude<UploadPurpose, "package">;
+
 export type PrepareResult =
   { ok: true; signedUrl: string; path: string } | { ok: false; error: string };
 
+function sizeError(
+  t: ErrorTexts,
+  purpose: UploadPurpose,
+  size: number,
+): string | null {
+  const max = MAX_BYTES[purpose];
+  return Number.isInteger(size) && size > 0 && size <= max
+    ? null
+    : t("tooBig", { mb: Math.round(max / 1048576) });
+}
+
 export async function prepareUpload(input: {
   artifactId: string;
-  purpose: UploadPurpose;
+  purpose: MediaPurpose;
   fileName: string;
   size: number;
-  version?: string;
 }): Promise<PrepareResult> {
   const s = await session();
   const t = await errorTexts();
@@ -210,38 +199,12 @@ export async function prepareUpload(input: {
     return { ok: false, error: t("rateLimit") };
   const a = await ownArtifact(s, input.artifactId);
   if (!a) return { ok: false, error: t("notFound") };
-  if (!(input.purpose in BUCKET_FOR)) return { ok: false, error: t("badType") };
-  if (
-    !Number.isFinite(input.size) ||
-    input.size <= 0 ||
-    input.size > MAX_BYTES[input.purpose]
-  ) {
-    return {
-      ok: false,
-      error: t("tooBig", {
-        mb: Math.round(MAX_BYTES[input.purpose] / 1048576),
-      }),
-    };
-  }
-  const lower = input.fileName.toLowerCase();
-  if (
-    input.purpose === "package" &&
-    !PACKAGE_EXTENSIONS.some((e) => lower.endsWith(e))
-  ) {
-    return {
-      ok: false,
-      error: t("packageZip", { url: PACKAGE_TEMPLATE_URL }),
-    };
-  }
-  if (input.purpose === "demo" && !/\.html?$/.test(lower)) {
+  if (!Object.hasOwn(BUCKET_FOR, input.purpose))
+    return { ok: false, error: t("badType") };
+  const tooBig = sizeError(t, input.purpose, input.size);
+  if (tooBig) return { ok: false, error: tooBig };
+  if (input.purpose === "demo" && !/\.html?$/i.test(input.fileName)) {
     return { ok: false, error: t("demoHtml") };
-  }
-  if (
-    input.purpose === "package" &&
-    input.version &&
-    !versionSchema.shape.version.safeParse(input.version).success
-  ) {
-    return { ok: false, error: t("badVersion") };
   }
   const path = uploadPath({
     userId: s.userId,
@@ -262,16 +225,17 @@ export type FinalizeResult =
 
 export async function finalizeUpload(input: {
   artifactId: string;
-  purpose: UploadPurpose;
+  purpose: MediaPurpose;
   path: string;
-  fileName: string;
-  /** Solo para una versión nueva de un artefacto ya publicado. */
-  version?: { version: string; changelogMd: string; instructionsMd?: string };
 }): Promise<FinalizeResult> {
   const s = await session();
   const t = await errorTexts();
   const a = await ownArtifact(s, input.artifactId);
-  if (!a || !isOwnPath(input.path, s.userId, input.artifactId, input.purpose)) {
+  if (
+    !a ||
+    !Object.hasOwn(BUCKET_FOR, input.purpose) ||
+    !isOwnPath(input.path, s.userId, input.artifactId, input.purpose)
+  ) {
     return { ok: false, error: t("badFile") };
   }
   const bucket = BUCKET_FOR[input.purpose];
@@ -279,158 +243,25 @@ export async function finalizeUpload(input: {
     await s.supabase.storage.from(bucket).remove([input.path]);
   };
   const bytes = await readUploaded(
-    s.supabase,
     bucket,
     input.path,
     MAX_BYTES[input.purpose],
   );
   if (!bytes) {
     await discard();
-    return {
-      ok: false,
-      error: t("unreadable"),
-    };
+    return { ok: false, error: t("unreadable") };
   }
 
   const result =
-    input.purpose === "package"
-      ? validatePackage(input.fileName, bytes)
-      : input.purpose === "demo"
-        ? validateDemo(bytes)
-        : validateMedia(bytes, input.purpose === "screenshot");
+    input.purpose === "demo"
+      ? validateDemo(bytes)
+      : validateMedia(bytes, input.purpose === "screenshot");
   if (!result.ok || hasBlocking(result.findings)) {
     await discard();
-    if (input.purpose === "package")
-      await recordRejection(s, input, bytes, "validacion", result.findings);
-    return {
-      ok: false,
-      error: t("rejected"),
-      findings: result.findings,
-    };
+    return { ok: false, error: t("rejected"), findings: result.findings };
   }
 
-  if (input.purpose === "package" && result.kind !== "zip") {
-    await discard();
-    await recordRejection(s, input, bytes, "formato", [
-      {
-        code: "package-not-zip",
-        severity: "block",
-        message:
-          "El paquete tiene que ser un .zip con el formato de la plantilla.",
-      },
-    ]);
-    return {
-      ok: false,
-      error: t("packageV2", { url: PACKAGE_TEMPLATE_URL }),
-    };
-  }
-
-  const wasPublic = a.status === "approved";
-  let findings: Finding[] = result.findings;
-  if (input.purpose === "package") {
-    let version: string;
-    let changelogMd: string | null = t("firstVersion");
-    let instructionsMd: string | null = null;
-    if (input.version) {
-      const parsed = versionSchema.safeParse(input.version);
-      if (!parsed.success) {
-        await discard();
-        const code = parsed.error.issues[0]?.message;
-        return {
-          ok: false,
-          error: code
-            ? creatorErrorText(await getTranslations("creatorErrors"), code)
-            : t("badVersion"),
-        };
-      }
-      ({ version, changelogMd, instructionsMd } = parsed.data);
-    } else {
-      // En un borrador, subir otro paquete sustituye al pendiente.
-      const { data: listed } = await s.supabase
-        .from("artifact_versions")
-        .select("id, version, review_status")
-        .eq("artifact_id", input.artifactId);
-      // Ruta e instrucciones no son públicas (C26): se piden aparte.
-      const { data: privateFields } = await s.supabase.rpc(
-        "version_private_fields",
-        { artifacts: [input.artifactId] },
-      );
-      const existing = (listed ?? []).map((v) => {
-        const p = privateFields?.find((x) => x.id === v.id);
-        return {
-          ...v,
-          file_path: p?.file_path ?? "",
-          instructions_md: p?.instructions_md ?? null,
-        };
-      });
-      if (existing?.some((v) => wasPublished(v.review_status))) {
-        await discard();
-        return {
-          ok: false,
-          error: t("alreadyPublished"),
-        };
-      }
-      for (const v of existing ?? []) {
-        if (v.review_status !== "pending") continue;
-        instructionsMd = instructionsMd ?? v.instructions_md;
-        await s.supabase.from("artifact_versions").delete().eq("id", v.id);
-        if (v.file_path)
-          await s.supabase.storage.from(bucket).remove([v.file_path]);
-      }
-      // Si hubo versiones rechazadas, en cuarentena o retiradas, la nueva
-      // lleva el número siguiente: un número usado no se reutiliza (PKG-04).
-      version = nextVersion(
-        (existing ?? [])
-          .filter((v) => v.review_status !== "pending")
-          .map((v) => v.version),
-      );
-    }
-    // PKG-02: Glivik genera el manifiesto definitivo y el ZIP exacto que
-    // recibirá el comprador; ese ZIP sustituye al subido.
-    const assembled = assemblePackage({
-      bytes,
-      productId: input.artifactId,
-      version,
-      license: a.license_type,
-    });
-    findings = [...result.findings, ...assembled.findings];
-    if (!assembled.ok) {
-      await discard();
-      await recordRejection(s, input, bytes, "montaje", findings);
-      return { ok: false, error: t("packageRejected"), findings };
-    }
-    const { error: uploadError } = await s.supabase.storage
-      .from(bucket)
-      .upload(input.path, assembled.zip, {
-        upsert: true,
-        contentType: "application/zip",
-      });
-    if (uploadError) {
-      await discard();
-      return { ok: false, error: dbError(t, uploadError.message) };
-    }
-    const { error } = await s.supabase.from("artifact_versions").insert({
-      artifact_id: input.artifactId,
-      version,
-      file_path: input.path,
-      file_size: assembled.zip.byteLength,
-      sha256: assembled.sha256,
-      manifest_json: assembled.manifest,
-      prompt_md: assembled.docs.prompt || null,
-      tests_md: assembled.docs.tests || null,
-      changelog_md: changelogMd,
-      instructions_md: instructionsMd,
-    });
-    if (error) {
-      await discard();
-      return {
-        ok: false,
-        error: /mayor que/.test(error.message)
-          ? t("versionNotHigher", { version })
-          : dbError(t, error.message),
-      };
-    }
-  } else if (input.purpose === "demo" || input.purpose === "cover") {
+  if (input.purpose === "demo" || input.purpose === "cover") {
     const previous = input.purpose === "demo" ? a.demo_path : a.cover_path;
     const { error } = await s.supabase
       .from("artifacts")
@@ -469,8 +300,155 @@ export async function finalizeUpload(input: {
       return { ok: false, error: dbError(t, error.message) };
     }
   }
-  refreshCatalogIf(wasPublic && input.purpose !== "package");
-  return { ok: true, findings };
+  refreshCatalogIf(a.status === "approved");
+  return { ok: true, findings: result.findings };
+}
+
+// ---------------------------------------------------------------------------
+// Paquetes (MOD-01): cuarentena, análisis aislado y resultado.
+// ---------------------------------------------------------------------------
+
+export type PreparePackageResult =
+  | { ok: true; signedUrl: string; uploadId: string }
+  | { ok: false; error: string };
+
+export async function preparePackageUpload(input: {
+  artifactId: string;
+  fileName: string;
+  size: number;
+  /** Huella que calcula el navegador, para comprobar que llega lo mismo. */
+  sha256: string;
+  /** Solo para una versión nueva de un artefacto ya publicado. */
+  version?: { version: string; changelogMd: string; instructionsMd?: string };
+}): Promise<PreparePackageResult> {
+  const s = await session();
+  const t = await errorTexts();
+  if (!(await limitByUser(RATE_LIMITS.upload, s.userId)))
+    return { ok: false, error: t("rateLimit") };
+  if (!(await ownArtifact(s, input.artifactId)))
+    return { ok: false, error: t("notFound") };
+  const tooBig = sizeError(t, "package", input.size);
+  if (tooBig) return { ok: false, error: tooBig };
+  const lower = input.fileName.toLowerCase();
+  if (!PACKAGE_EXTENSIONS.some((e) => lower.endsWith(e)))
+    return { ok: false, error: t("packageZip", { url: PACKAGE_TEMPLATE_URL }) };
+  if (!/^[0-9a-f]{64}$/.test(input.sha256))
+    return { ok: false, error: t("badFile") };
+  const version = input.version ? versionSchema.safeParse(input.version) : null;
+  if (version && !version.success) {
+    const code = version.error.issues[0]?.message;
+    return {
+      ok: false,
+      error: code
+        ? creatorErrorText(await getTranslations("creatorErrors"), code)
+        : t("badVersion"),
+    };
+  }
+  const admin = createAdminClient();
+  if (!admin) return { ok: false, error: t("save") };
+
+  const { data, error } = await s.supabase.rpc("create_package_upload", {
+    target: input.artifactId,
+    file_name: input.fileName.trim(),
+    file_size: input.size,
+    sha256: input.sha256,
+    new_version: version?.data.version,
+    changelog_md: version?.data.changelogMd ?? t("firstVersion"),
+    instructions_md: version?.data.instructionsMd ?? undefined,
+  });
+  const upload = data?.[0];
+  if (error || !upload) {
+    const text =
+      error?.code === "23514" && version
+        ? t("versionNotHigher", { version: version.data.version })
+        : error?.code === "22023"
+          ? t("alreadyPublished")
+          : error?.code === "54000"
+            ? t("rateLimit")
+            : dbError(t, error?.message);
+    return { ok: false, error: text };
+  }
+  // La cuarentena no admite escrituras con la sesión: firma el servidor.
+  const signed = await admin.storage
+    .from(QUARANTINE_BUCKET)
+    .createSignedUploadUrl(upload.upload_path);
+  if (signed.error || !signed.data) return { ok: false, error: t("save") };
+  return {
+    ok: true,
+    signedUrl: signed.data.signedUrl,
+    uploadId: upload.upload_id,
+  };
+}
+
+export type PackageStatus =
+  | { state: "working" }
+  | { state: "done"; findings: Finding[] }
+  | { state: "error"; error: string; findings?: Finding[] };
+
+/** El navegador terminó de subir: el paquete entra en la cola de análisis. */
+export async function finalizePackageUpload(
+  uploadId: string,
+): Promise<PackageStatus> {
+  const s = await session();
+  const t = await errorTexts();
+  if (!isUuid(uploadId)) return { state: "error", error: t("badFile") };
+  const { error } = await s.supabase.rpc("finalize_package_upload", {
+    upload: uploadId,
+  });
+  if (error)
+    return {
+      state: "error",
+      error:
+        error.code === "P0002"
+          ? t("unreadable")
+          : error.code === "55006"
+            ? t("scanRunning")
+            : dbError(t, error.message),
+    };
+  return packageUploadStatus(uploadId);
+}
+
+/** Cómo va el análisis. Si toca (re)intentarlo, lo pone en marcha. */
+export async function packageUploadStatus(
+  uploadId: string,
+): Promise<PackageStatus> {
+  const s = await session();
+  const t = await errorTexts();
+  if (!isUuid(uploadId)) return { state: "error", error: t("badFile") };
+  const { data: u, error } = await s.supabase
+    .from("package_uploads")
+    .select("status, rejection_stage, findings, next_attempt_at, locked_until")
+    .eq("id", uploadId)
+    .maybeSingle();
+  // Un corte puntual de la consulta no da por perdido el análisis.
+  if (error) return { state: "working" };
+  if (!u) return { state: "error", error: t("notFound") };
+  const findings = u.findings as unknown as Finding[];
+  switch (u.status) {
+    case "queued":
+    case "scanning": {
+      const due = u.status === "queued" ? u.next_attempt_at : u.locked_until;
+      if (due && Date.parse(due) <= Date.now()) after(() => runScan(uploadId));
+      return { state: "working" };
+    }
+    case "scanned":
+      return { state: "done", findings };
+    case "rejected":
+      return {
+        state: "error",
+        error:
+          u.rejection_stage === "formato"
+            ? t("packageV2", { url: PACKAGE_TEMPLATE_URL })
+            : u.rejection_stage === "montaje"
+              ? t("packageRejected")
+              : t("rejected"),
+        findings,
+      };
+    case "failed":
+      return { state: "error", error: t("scanFailed") };
+    default:
+      return { state: "error", error: t("unreadable") };
+  }
 }
 
 export async function removeMedia(

@@ -6,7 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageShell, PageSkeleton } from "@/components/layout/page-shell";
 import { localePath } from "@/lib/i18n/redirect";
-import { getMyArtifact } from "@/lib/creator/queries";
+import { getMyArtifact, getRunningPackage } from "@/lib/creator/queries";
 import { nextVersion } from "@/lib/creator/schemas";
 import { awaitsModeration, wasPublished } from "@/lib/versions/status";
 import { toLocale } from "@/lib/i18n/locale";
@@ -43,8 +43,9 @@ async function NewVersion({
   if (user.role === "creator" && !user.creatorAgreementAccepted)
     redirect((await localePath())("/onboarding/creador"));
   const { id } = await params;
-  const [artifact, t] = await Promise.all([
+  const [artifact, running, t] = await Promise.all([
     getMyArtifact(id),
+    getRunningPackage(id),
     getTranslations("dashboardVersion"),
   ]);
   if (!artifact) notFound();
@@ -86,6 +87,7 @@ async function NewVersion({
           artifactId={artifact.id}
           suggested={nextVersion(artifact.versions.map((v) => v.version))}
           instructions={current.instructionsMd}
+          running={running}
         />
       )}
     </div>

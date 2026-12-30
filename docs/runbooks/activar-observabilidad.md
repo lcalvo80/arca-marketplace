@@ -18,16 +18,17 @@ Cada error que la aplicación captura lleva la etiqueta `area`. Crea estas tres 
 
 **1. Dinero (aviso al momento).** Cuando: «A new issue is created» **o** «The issue changes state from resolved to unresolved». Filtro: «The event's tags match» `area` **is in** (si tu Sentry no admite listas, añade un filtro «equals» por área y elige «if **any** of these filters match»):
 
-| Área                      | Qué ha pasado                                                            | Qué hacer                                                                                                    |
-| ------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `webhook-stripe`          | Un evento de Stripe no se ha podido procesar.                            | [Webhook caído](webhook-caido.md)                                                                            |
-| `stripe-checkout`         | No se ha podido abrir el pago de un pedido.                              | Mira el error; la persona puede volver a intentarlo. Si se repite, revisa las claves.                        |
-| `stripe-checkout-attach`  | El pago se abrió, pero no se pudo enlazar con el pedido.                 | El webhook lo concilia; si no, [webhook caído](webhook-caido.md).                                            |
-| `stripe-refund`           | Una devolución no se ha podido enviar a Stripe.                          | [Reembolso manual](reembolso-manual.md)                                                                      |
-| `package-integrity`       | Un archivo guardado no coincide con la versión aprobada y no se entrega. | Suspende el producto en Admin y compara el archivo con la huella de su versión antes de volver a publicarlo. |
-| `stripe-dispute-evidence` | No se pudieron preparar las pruebas de una disputa.                      | [Disputas](disputas.md): revisa el borrador y envíalo desde Admin → Disputas.                                |
-| `reconciliation`          | La conciliación diaria con Stripe encontró diferencias o falló.          | [Conciliación](conciliacion.md): revisa las incidencias en Admin → Contabilidad.                             |
-| `alert-test`              | Prueba desde Admin → Ajustes → «Enviar un error de prueba».              | Nada: confirma que la alerta llega.                                                                          |
+| Área                      | Qué ha pasado                                                            | Qué hacer                                                                                                               |
+| ------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `webhook-stripe`          | Un evento de Stripe no se ha podido procesar.                            | [Webhook caído](webhook-caido.md)                                                                                       |
+| `stripe-checkout`         | No se ha podido abrir el pago de un pedido.                              | Mira el error; la persona puede volver a intentarlo. Si se repite, revisa las claves.                                   |
+| `stripe-checkout-attach`  | El pago se abrió, pero no se pudo enlazar con el pedido.                 | El webhook lo concilia; si no, [webhook caído](webhook-caido.md).                                                       |
+| `stripe-refund`           | Una devolución no se ha podido enviar a Stripe.                          | [Reembolso manual](reembolso-manual.md)                                                                                 |
+| `package-integrity`       | Un archivo guardado no coincide con la versión aprobada y no se entrega. | Suspende el producto en Admin y compara el archivo con la huella de su versión antes de volver a publicarlo.            |
+| `stripe-dispute-evidence` | No se pudieron preparar las pruebas de una disputa.                      | [Disputas](disputas.md): revisa el borrador y envíalo desde Admin → Disputas.                                           |
+| `reconciliation`          | La conciliación diaria con Stripe encontró diferencias o falló.          | [Conciliación](conciliacion.md): revisa las incidencias en Admin → Contabilidad.                                        |
+| `package-scan`            | Un paquete subido no se ha podido analizar. Se reintenta solo.           | Si se repite: Vercel → Sandboxes (cupo del mes) y tarea `subidas`. No es de dinero: puedes dejarlo fuera de esta regla. |
+| `alert-test`              | Prueba desde Admin → Ajustes → «Enviar un error de prueba».              | Nada: confirma que la alerta llega.                                                                                     |
 
 Frecuencia de acción: **5 minutos** (para no recibir el mismo aviso en bucle).
 

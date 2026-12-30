@@ -11,7 +11,11 @@ import { StatusBadge } from "@/components/dashboard/status-badge";
 import { Button } from "@/components/ui/button";
 import { localePath } from "@/lib/i18n/redirect";
 import { storageUrl } from "@/lib/catalog/storage";
-import { getMyArtifact, type CreatorArtifact } from "@/lib/creator/queries";
+import {
+  getMyArtifact,
+  getRunningPackage,
+  type CreatorArtifact,
+} from "@/lib/creator/queries";
 import { getInstallStats } from "@/lib/library/queries";
 import { missingForReview } from "@/lib/creator/schemas";
 import { MAX_SCREENSHOTS, PACKAGE_TEMPLATE_URL } from "@/lib/upload/limits";
@@ -350,7 +354,8 @@ async function InstallStats({ artifactId, t }: { artifactId: string; t: T }) {
   );
 }
 
-function FilesStep({ artifact, t }: { artifact: CreatorArtifact; t: T }) {
+async function FilesStep({ artifact, t }: { artifact: CreatorArtifact; t: T }) {
+  const running = await getRunningPackage(artifact.id);
   const pkg = artifact.versions[0];
   const published = artifact.versions.some((v) => wasPublished(v.reviewStatus));
   const cover = storageUrl("artifact-media", artifact.coverPath);
@@ -395,6 +400,7 @@ function FilesStep({ artifact, t }: { artifact: CreatorArtifact; t: T }) {
             label={pkg ? t("package.replace") : t("package.upload")}
             hint={t("package.hint")}
             accept=".zip"
+            running={running}
           />
         )}
       </Section>

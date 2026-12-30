@@ -41,6 +41,11 @@ const nextConfig: NextConfig = {
     ],
   },
   partialPrefetching: true,
+  // El analizador de paquetes se lee del disco al ejecutarse (MOD-01).
+  outputFileTracingIncludes: {
+    "/*/dashboard/**": ["./.analizador/analizador.mjs"],
+    "/api/cron/subidas": ["./.analizador/analizador.mjs"],
+  },
   turbopack: {
     rules: {
       "*.css": {

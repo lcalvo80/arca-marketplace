@@ -37,11 +37,11 @@ do $$ begin
 exception when insufficient_privilege then null; end $$;
 
 -- ---------- Versiones ----------
--- Aunque lo intente, la versión entra pendiente y sin ser la actual.
-insert into public.artifact_versions (artifact_id, version, file_path, file_size, sha256, is_current)
-values ('40000000-0000-4000-a000-000000000001', '1.0.0',
-        '30000000-0000-4000-a000-000000000001/40000000-0000-4000-a000-000000000001/a.html', 100, repeat('b', 64), true);
+-- La crea el servidor tras el análisis (MOD-01) y entra pendiente, sin ser la actual.
 reset role;
+insert into public.artifact_versions (artifact_id, version, file_path, file_size, sha256)
+values ('40000000-0000-4000-a000-000000000001', '1.0.0',
+        '30000000-0000-4000-a000-000000000001/40000000-0000-4000-a000-000000000001/a.html', 100, repeat('b', 64));
 update public.artifact_versions set id = '50000000-0000-4000-a000-000000000001' where version = '1.0.0'
    and artifact_id = '40000000-0000-4000-a000-000000000001';
 select pg_temp.as_user('30000000-0000-4000-a000-000000000001');
@@ -93,19 +93,18 @@ select public.admin_set_featured('40000000-0000-4000-a000-000000000001', true);
 reset role;
 
 -- ---------- Versión nueva de un artefacto publicado ----------
-select pg_temp.as_user('30000000-0000-4000-a000-000000000001');
--- V2.0 (PKG-02/03): guarda el manifiesto v1 y admite ZIP de hasta 25 MB.
+-- V2.0 (PKG-02/03, MOD-01): la crea el servidor; guarda el manifiesto v1 y admite ZIP de hasta 25 MB.
 insert into public.artifact_versions (artifact_id, version, file_path, file_size, sha256, changelog_md, manifest_json)
 values ('40000000-0000-4000-a000-000000000001', '1.1.0',
         '30000000-0000-4000-a000-000000000001/40000000-0000-4000-a000-000000000001/b.zip', 26214400, repeat('c', 64), 'Mejoras',
         '{"schemaVersion": 1, "entrypoint": "artifact.html"}');
-reset role;
 update public.artifact_versions set id = '50000000-0000-4000-a000-000000000002' where version = '1.1.0'
    and artifact_id = '40000000-0000-4000-a000-000000000001';
 select pg_temp.as_user('30000000-0000-4000-a000-000000000001');
 select pg_temp.check(
   (select status = 'approved' from public.artifacts where id = '40000000-0000-4000-a000-000000000001'),
   'una versión nueva no oculta el artefacto');
+reset role;
 do $$ begin
   insert into public.artifact_versions (artifact_id, version, file_path, file_size, sha256)
   values ('40000000-0000-4000-a000-000000000001', '2.0.0', 'x/y/z.zip', 26214401, repeat('d', 64));
@@ -121,6 +120,7 @@ do $$ begin
   values ('40000000-0000-4000-a000-000000000001', '1.0.5', 'x/y/z.html', 1, repeat('d', 64));
   raise exception 'FALLO: una versión nueva debe ser mayor que las anteriores';
 exception when check_violation then null; end $$;
+select pg_temp.as_user('30000000-0000-4000-a000-000000000001');
 -- Cambiar el precio no requiere revisión; cambiar el contenido, sí.
 update public.artifacts set price_cents = 900 where id = '40000000-0000-4000-a000-000000000001';
 select pg_temp.check(

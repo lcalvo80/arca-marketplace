@@ -32,5 +32,5 @@ Resumen de la aceptación de cada requisito. Las reglas y pruebas completas est�
 Según el repositorio a 2026-12-30. Las tareas se siguen en [pendientes.md](../pendientes.md).
 
 - Hechos en `dev`: bloques V8 y V12, con el escalado automático de casos.
-- Pendientes: adjuntos en los casos (esperan a MOD-01), página de estado del servicio y validación legal (R6).
+- Pendientes: adjuntos en los casos, página de estado del servicio y validación legal (R6).
 - Pendiente de comprobar: SUP-01, que no tiene estado propio en la lista de tareas.

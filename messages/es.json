@@ -1108,7 +1108,8 @@
         "manifest-assigned": "productId lo asigna Glivik: se ha sustituido.",
         "manifest-version": "La versión la asigna Glivik: será {version}.",
         "manifest-compatibility": "La compatibilidad solo la registra Glivik tras probarla (POR-02): se ha vaciado.",
-        "manifest-locales": "No se han declarado idiomas: se asume español."
+        "manifest-locales": "No se han declarado idiomas: se asume español.",
+        "upload-mismatch": "El archivo recibido no es el que se eligió."
       }
     },
     "free": "Gratis"
@@ -1405,7 +1406,8 @@
     "progress": "{progress} %",
     "checking": "Revisando {name}…",
     "done": "{name} subido.",
-    "watch": " Lo revisaremos con atención por esto:"
+    "watch": " Lo revisaremos con atención por esto:",
+    "analyzing": "Analizando {name}… Suele tardar menos de un minuto. Puedes salir de esta página: seguirá solo."
   },
   "dashboardErrors": {
     "save": "No se pudo guardar. Inténtalo de nuevo.",
@@ -1426,7 +1428,9 @@
     "packageRejected": "El paquete no se puede aceptar.",
     "versionNotHigher": "La versión {version} debe ser mayor que las anteriores.",
     "maxScreenshots": "Como mucho {max} capturas.",
-    "slug": "No hemos podido reservar la dirección del artefacto."
+    "slug": "No hemos podido reservar la dirección del artefacto.",
+    "scanRunning": "Ya estamos analizando otro paquete de este producto. Espera a que termine.",
+    "scanFailed": "No hemos podido analizar el paquete. No es culpa tuya: vuelve a subirlo dentro de un rato."
   },
   "creatorOnboarding": {
     "title": "Hazte creador",

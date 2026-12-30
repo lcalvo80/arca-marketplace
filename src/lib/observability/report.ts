@@ -17,6 +17,8 @@ export const ALERT_AREAS = {
     "No se han podido preparar las pruebas de una disputa en Stripe.",
   reconciliation:
     "La conciliación diaria con Stripe encontró diferencias o no pudo terminar.",
+  "package-scan":
+    "Un paquete no se ha podido analizar o la limpieza de subidas ha fallado.",
   "alert-test": "Prueba de alertas desde Admin → Ajustes.",
 } as const;
 

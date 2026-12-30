@@ -647,8 +647,9 @@ test.describe("catálogo piloto V13 (E01–E10)", () => {
       "automation-roi-lab-1.0.1.zip",
       fixed,
     );
+    // Al terminar el análisis, la web lleva al panel con la confirmación.
     await expect(
-      page.getByText("automation-roi-lab-1.0.1.zip subido."),
+      page.getByText(/^Versión nueva enviada a revisión/),
     ).toBeVisible({ timeout: 20_000 });
 
     // Mientras se revisa, el comprador sigue con la 1.0.0.

@@ -33,4 +33,4 @@ Resumen de la aceptación de cada requisito. Las reglas y pruebas completas est�
 Según el repositorio a 2026-12-30. Las tareas se siguen en [pendientes.md](../pendientes.md).
 
 - Hechos en `dev`: bloques V3 y V4.
-- En parte: PKG-03. El análisis aislado se sigue en [moderación](moderacion.md) (MOD-01).
+- En parte: PKG-03. El análisis aislado ya está hecho: ver [moderación](moderacion.md) (MOD-01).

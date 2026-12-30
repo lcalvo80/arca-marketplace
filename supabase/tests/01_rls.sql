@@ -135,8 +135,16 @@ do $$ begin
   update public.artifacts set status = 'pending_review' where slug = 'borrador-privado';
   raise exception 'FALLO: no se envía a revisión sin paquete';
 exception when check_violation then null; end $$;
+do $$ begin
+  insert into public.artifact_versions (artifact_id, version, file_path, file_size, sha256)
+  values ('20000000-0000-4000-a000-000000000001', '1.0.0', '00000000-0000-4000-a000-000000000001/x/a.html', 10, repeat('a', 64));
+  raise exception 'FALLO: la creadora no crea versiones saltándose el análisis';
+exception when insufficient_privilege then null; end $$;
+-- Las versiones las crea el servidor tras el análisis (MOD-01).
+reset role;
 insert into public.artifact_versions (artifact_id, version, file_path, file_size, sha256)
 values ('20000000-0000-4000-a000-000000000001', '1.0.0', '00000000-0000-4000-a000-000000000001/x/a.html', 10, repeat('a', 64));
+select pg_temp.as_user('00000000-0000-4000-a000-000000000001');
 update public.artifacts set status = 'pending_review' where slug = 'borrador-privado';
 do $$ begin
   update public.artifacts set sales_count = 999 where slug = 'borrador-privado';
@@ -172,9 +180,9 @@ reset role;
 
 -- ---------- Storage ----------
 select pg_temp.as_user('00000000-0000-4000-a000-000000000001');
-insert into storage.objects (bucket_id, name) values ('artifact-files', '00000000-0000-4000-a000-000000000001/a1/paquete.zip');
+insert into storage.objects (bucket_id, name) values ('artifact-media', '00000000-0000-4000-a000-000000000001/a1/foto.png');
 do $$ begin
-  insert into storage.objects (bucket_id, name) values ('artifact-files', '00000000-0000-4000-a000-000000000002/a1/paquete.zip');
+  insert into storage.objects (bucket_id, name) values ('artifact-media', '00000000-0000-4000-a000-000000000002/a1/foto.png');
   raise exception 'FALLO: no se sube a la carpeta de otro usuario';
 exception when insufficient_privilege then null; end $$;
 reset role;

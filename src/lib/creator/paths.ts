@@ -8,11 +8,11 @@
 
 export type UploadPurpose = "package" | "demo" | "cover" | "screenshot";
 
+/** Los paquetes no están: van a cuarentena y los guarda el servidor (MOD-01). */
 export const BUCKET_FOR: Record<
-  UploadPurpose,
-  "artifact-files" | "artifact-demos" | "artifact-media"
+  Exclude<UploadPurpose, "package">,
+  "artifact-demos" | "artifact-media"
 > = {
-  package: "artifact-files",
   demo: "artifact-demos",
   cover: "artifact-media",
   screenshot: "artifact-media",
